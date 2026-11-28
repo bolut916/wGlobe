@@ -225,6 +225,9 @@ sup_tr = f"""
 <p><b>Hesabımı nasıl silerim?</b><br>Profil → Ayarlar → Hesabı sil. Ayrıntılar: <a href="../delete-account/">hesap silme</a>.</p>
 <p><b>Bahşiş ne işe yarar?</b><br>Tamamen isteğe bağlıdır ve hiçbir özelliği açmaz; wGlobe herkes için aynıdır. Bahşişler uygulamanın geliştirilmesine destek olur. Ödemeyi App Store / Google Play işler.</p>
 <p><b>Gizlilik</b><br>Reklam ve izleme yok; konumunu istemeyiz. Ayrıntılar: <a href="../privacy/">gizlilik politikası</a>.</p>
+<h2>Yayıncılar ve hak sahipleri</h2>
+<p>wGlobe yayın yapmaz, yayın kaydetmez ve yayınları kendi sunucularında barındırmaz. İstasyonlar, açık <a href="https://www.radio-browser.info/">Radio Browser</a> dizininden gelir ve yayın doğrudan istasyonun kendi sunucusundan çalınır. İstasyon adları, logoları ve yayın içerikleri sahiplerine aittir.</p>
+<p>İstasyonunun wGlobe'da görünmesini istemiyorsan ya da bir istasyonun hakkını ihlal ettiğini düşünüyorsan {M} adresine istasyon adını ve bağlantısını yaz. Talebini inceleyip en geç birkaç iş günü içinde istasyonu uygulamada gizleriz. Kaydın Radio Browser dizininden de kaldırılması için ayrıca onlara başvurabilirsin.</p>
 """
 sup_en = f"""
 <div class="card"><b>Contact us:</b> {M}<br>We usually reply within a few days. If you're reporting a bug, your device model and the app version (at the bottom of Settings) help a lot.</div>
@@ -236,6 +239,9 @@ sup_en = f"""
 <p><b>How do I delete my account?</b><br>Profile → Settings → Delete account. Details: <a href="../delete-account/#en">account deletion</a>.</p>
 <p><b>What are tips for?</b><br>They are entirely optional and unlock nothing; wGlobe is the same for everyone. Tips support the app's development. Payments are handled by the App Store / Google Play.</p>
 <p><b>Privacy</b><br>No ads, no tracking, and we never ask for your location. Details: <a href="../privacy/#en">privacy policy</a>.</p>
+<h2>Broadcasters and rights holders</h2>
+<p>wGlobe does not broadcast, record or host any streams. Stations come from the open <a href="https://www.radio-browser.info/">Radio Browser</a> directory and every stream plays directly from the station's own server. Station names, logos and programming belong to their owners.</p>
+<p>If you don't want your station to appear in wGlobe, or you believe a station infringes your rights, write to {M} with the station name and link. We review every request and hide the station in the app within a few business days. You can also ask Radio Browser to remove the entry from their directory.</p>
 """
 page('support', 'Destek', 'Support', sup_tr, sup_en)
 print('ok')

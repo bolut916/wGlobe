@@ -1083,6 +1083,8 @@ svg.i.filled { fill: currentColor; }
 .pxs-links { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 10px; padding: 6px 0 0; font-size: 13px; }
 .pxs-links a { color: var(--fg-2); text-decoration: none; padding: 6px 2px; }
 .pxs-links a:active { color: var(--fg); }
+.pxs-credits { padding: 10px 8px 0; font-size: 11px; line-height: 1.5; text-align: center; color: var(--fg-3, rgba(232,240,255,.5)); }
+.pxs-credits a { color: var(--fg-2); text-decoration: underline; text-underline-offset: 2px; }
 .pxs-links span { color: var(--fg-4, rgba(232,240,255,0.3)); }
 @media (max-height: 760px) {
   .px-panel { height: 184px; }
@@ -1157,6 +1159,10 @@ svg.i.filled { fill: currentColor; }
 }
 
 .screen.no-debug .lod-badge { display: none !important; }
+.map-credit { position: absolute; right: 18px; bottom: calc(var(--tb-top, 83px) + 6px); transition: bottom 260ms var(--spring, ease); z-index: 3; max-width: 70%; font: 500 9px/1.2 -apple-system, system-ui, sans-serif; letter-spacing: .2px; color: rgba(232,240,255,.42); text-shadow: 0 1px 2px rgba(0,0,0,.6); pointer-events: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Mini oynatıcı açıkken atıf onun üstüne çıkar (Esri atfı harita göründükçe okunur kalmalı) */
+.screen.has-mini .map-credit { bottom: calc(var(--tb-b, 21px) + 124px); }
+html.desk .map-credit { right: 14px; bottom: 10px; }
 [hidden] { display: none !important; }
 /* (v59) Eski profilin üst perdesi kaldırıldı: Ayarlar'da üstte büyük başlık var, kaydırınca küçük başlık (.st-top) devralır */
 /* Uçuş modu: arayüz çekilir, şehir adı harf harf yükselir, ilerleme çizgisi bacak boyunca dolar */
@@ -1470,6 +1476,7 @@ html.desk #app.dsk-intro .dock { --y: 24px; animation: dskRise 560ms cubic-bezie
       <div class="map-stage" id="mapStage"></div>
       <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
       <div class="lod-badge" id="lodBadge" aria-hidden="true"></div>
+      <div class="map-credit" id="mapCredit" data-noi18n translate="no">Imagery © Esri, Maxar, Earthstar Geographics · NASA</div>
 
       <!-- AÇILIŞ + SEÇİM -->
       <section class="view" id="welcome" aria-label="Karşılama">
@@ -3890,7 +3897,10 @@ async function rbFetch(path) {
   }
   throw lastErr || new Error('radio-browser unreachable');
 }
+// Hak sahibinin isteğiyle gizlenen istasyonlar (Radio Browser stationuuid). Destek sayfasındaki kaldırma süreci buraya ekler.
+const STATION_BLOCK = new Set([]);
 function toStation(raw) {
+  if (!raw || STATION_BLOCK.has(raw.stationuuid)) return null;
   if (raw.lastcheckok !== 1 || raw.ssl_error === 1 || raw.hls === 1) return null;
   const url = [raw.url_resolved, raw.url].map(v => (v || '').trim()).find(v => v.toLowerCase().startsWith('https://'));
   const key = (raw.codec || '').trim().toUpperCase(), codec = CODECS[key] || CODECS[key.split(/[,;/ ]+/)[0]];
@@ -4550,7 +4560,7 @@ const SatMosaic = (() => {
 })();
 
 /** Sürüm etiketi: sitede hangi sürümün açık olduğunu rozetten görmek için (önbellek kontrolü). */
-const BUILD = 'v68';   // yayında sonuna commit kısaltması eklenir (deploy-pages.yml)
+const BUILD = 'v69';   // yayında sonuna commit kısaltması eklenir (deploy-pages.yml)
 const MapGlobe = (() => {
   const host = document.getElementById('mapStage');
   const badge = document.getElementById('lodBadge');
@@ -7350,6 +7360,9 @@ function renderSettings(animate) {
     <div ${nx()}><div class="px-acct"><button class="btn line press" id="signOut"><span class="lbl">${icon('log-out', 18)}${guest ? 'Misafirden çık' : 'Çıkış yap'}</span></button>${guest ? '' : `<button class="btn danger press" id="deleteAcct"><span class="lbl">${icon('trash', 18)}Hesabı sil</span></button>`}</div></div>
     ${pref('badge') ? `<div ${nx()}><div class="px-sec"><div class="px-head"><h3 class="h2">Ses günlüğü</h3><button class="auth-link press" id="alogClear">Temizle</button></div><pre class="alog">${audioLog.length ? esc(audioLog.slice().reverse().join('\n')) : 'Henüz kayıt yok'}</pre></div></div>` : ''}
     <div ${nx()} class="pxs-links">${[['privacy/', 'Gizlilik politikası'], ['support/', 'Destek'], ['delete-account/', 'Hesap silme']].map(([u, t]) => `<a href="${u}${EN ? '#en' : ''}" target="_blank" rel="noopener">${t}</a>`).join('<span aria-hidden="true">·</span>')}</div>
+    <div ${nx()} class="pxs-credits" data-noi18n translate="no">${EN
+      ? 'Satellite imagery © Esri, Maxar, Earthstar Geographics and the GIS User Community · Globe textures NASA Blue Marble / Black Marble · Borders Natural Earth · Weather and place search <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0) · Station directory <a href="https://www.radio-browser.info/" target="_blank" rel="noopener">Radio Browser</a> · Map engine MapLibre GL JS (BSD), three.js (MIT). Station names and streams belong to their broadcasters.'
+      : 'Uydu görüntüsü © Esri, Maxar, Earthstar Geographics ve GIS User Community · Küre dokuları NASA Blue Marble / Black Marble · Sınırlar Natural Earth · Hava durumu ve yer arama <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0) · İstasyon dizini <a href="https://www.radio-browser.info/" target="_blank" rel="noopener">Radio Browser</a> · Harita motoru MapLibre GL JS (BSD), three.js (MIT). İstasyon adları ve yayınlar sahiplerine aittir.'}</div>
     <div ${nx()} class="pxs-ver">wGlobe · ${BUILD}</div>`;
   body.classList.remove('anim'); if (animate && !reduceMotion.matches) { void body.offsetWidth; body.classList.add('anim'); }
   renderSleep(true);
@@ -8862,7 +8875,7 @@ function shortToUuid(s) {
 function shareLink(city, st) {
   const q = new URLSearchParams({ c: city.id });
   if (!CITIES.includes(city)) { q.set('n', city.name); q.set('la', city.lat.toFixed(2)); q.set('lo', city.lng.toFixed(2)); if (city.countryCode) q.set('cc', city.countryCode); }
-  if (st && !st.demo && !st.fallback) { if (UUID_RE.test(st.uuid || '')) q.set('s', uuidToShort(st.uuid)); else if (st.url) { q.set('su', st.url); q.set('sn', st.name); } }
+  if (st && !st.demo && !st.fallback) { if (UUID_RE.test(st.uuid || '')) q.set('s', uuidToShort(st.uuid)); }   // yalnız Radio Browser kimliği: bağlantı rastgele bir ses adresi taşıyamaz
   return SITE_URL + '?' + q.toString();
 }
 function shareText(city, st) {
@@ -8946,8 +8959,7 @@ async function linkStation(p, city) {
       if (st) return st;
     } catch (e) {}
   }
-  const su = p.su && /^https:\/\//i.test(p.su) ? p.su : null;   // eski uzun bağlantılar
-  return su ? { uuid: p.st || ('link-' + city.id), name: (p.sn || 'Paylaşılan istasyon').slice(0, 80), url: su, codec: 'MP3', bitrate: 0, fallback: false } : null;
+  return null;   // eski 'su'/'sn' (ham ses adresi + ad) bilerek desteklenmez: sahte istasyon adıyla keyfi ses çaldırılamasın
 }
 async function openSharedLink(p) {
   if (!p || !p.c) return;

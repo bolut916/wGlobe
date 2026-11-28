@@ -122,7 +122,7 @@ const cleanText = (v: unknown, max: number) => typeof v === 'string' ? v.replace
 
 /** wglobe://… ya da https://wglobe.app/?c=… bağlantısındaki paylaşım parametreleri */
 /** Paylaşım bağlantısının okunan alanları; başka hiçbir anahtar siteye aktarılmaz. */
-const LINK_KEYS = new Set(['c', 'n', 'co', 'cc', 'la', 'lo', 'tz', 's', 'st', 'su', 'sn']);
+const LINK_KEYS = new Set(['c', 'n', 'co', 'cc', 'la', 'lo', 'tz', 's', 'st']);
 const LINK_MAX = 600;
 
 /** Nesne biçimindeki paylaşım parametrelerini (widget bağlantısı) aynı beyaz listeyle süzer; 'c' yoksa null. */
