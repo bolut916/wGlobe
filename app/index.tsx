@@ -1,8 +1,10 @@
 /**
  * wGlobe uygulaması: web sitesiyle aynı arayüz, yerel bir kabuğun içinde.
  *
- * Tek kaynak → iki ürün: arayüz https://wglobe.app/ adresinden gelir; her güncelleme hem siteye
- * hem uygulamaya aynı anda yansır. Kabuk, web'in tek başına yapamadıklarını üstlenir:
+ * Tek kaynak → iki ürün: arayüz https://wglobe.app/app/ adresinden (uygulama kanalı) gelir. Web sitesi her yayında
+ * güncellenir; uygulama kanalı yalnız app-channel.txt ilerletilince değişir (bkz. .github/workflows/deploy-pages.yml).
+ * Böylece web'deki bir deneme, bilerek kanala alınana kadar uygulamaya ulaşmaz.
+ * Kabuk, web'in tek başına yapamadıklarını üstlenir:
  *   • Ses yerel çalar: arka planda ve kilit ekranında sürer; kilit ekranı/kulaklık tuşları çalışır (NativeRadio)
  *   • Dokunuş titreşimi (expo-haptics)
  *   • Paylaşım kartı sistemin paylaşım menüsüyle (görsel + bağlantı)
@@ -26,7 +28,7 @@ import { ensureWidget, updateFromWeb } from '@/widgets/store';
 import { Tips } from '@/shell/Tips';
 import { deviceLang } from '@/widgets/model';
 
-const SITE_URL = 'https://wglobe.app/';
+const SITE_URL = 'https://wglobe.app/app/';
 // Yalnız bu adres ağacı uygulamanın içinde açılır ve yerel köprüye mesaj gönderebilir. Düz metin karşılaştırması
 // (startsWith) 'https://wglobe.app.kotu.com' gibi sahte adresleri de geçirirdi; kalıp ana makineyi kesin sınırlar.
 const SITE_RE = /^https:\/\/wglobe\.app(?:[/?#]|$)/;

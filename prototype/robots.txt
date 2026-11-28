@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+# Uygulama kanalı web sitesinin kopyasıdır; arama sonuçlarında ikinci kez görünmesin
+Disallow: /app/
+
+Sitemap: https://wglobe.app/sitemap.xml

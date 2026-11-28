@@ -2,8 +2,12 @@
 # imagery and live radio) to the gh-pages branch on every push to main.
 #
 #   https://wglobe.app/       → web prototype
-#   https://wglobe.app/app/   → redirects to the prototype (the Expo app's web
-#                               build had the older UI)
+#   https://wglobe.app/app/   → the iPhone app's channel: the same interface, pinned
+#                               to the commit named in app-channel.txt
+#
+# Two channels: the website (root) follows main on every push; the app channel
+# changes only when app-channel.txt is moved to a newer commit ("promote"), so a
+# web experiment never reaches the app until it is promoted on purpose.
 #
 # dist/CNAME binds the custom domain; GitHub then redirects every old
 # https://bolut916.github.io/wGlobe/… address to the same path on wglobe.app.
@@ -30,6 +34,8 @@ jobs:
     steps:
       - name: Check out
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # the app channel is built from an older commit (app-channel.txt)
 
       - name: Set up Node
         uses: actions/setup-node@v4
@@ -45,19 +51,26 @@ jobs:
 
       - name: Assemble site
         run: |
-          mkdir -p dist/app
           cp -r prototype/. dist/
-          # Old links (/app/, unknown paths) land on the latest prototype.
+          # Unknown paths land on the website.
           REDIRECT='<!doctype html><meta charset="utf-8"><title>wGlobe</title><meta http-equiv="refresh" content="0; url=/"><script>location.replace("/")</script>'
-          echo "$REDIRECT" > dist/app/index.html
           echo "$REDIRECT" > dist/404.html
+          # iPhone app channel: the interface as of the pinned commit
+          REF=$(tr -d '[:space:]' < app-channel.txt)
+          git cat-file -e "$REF^{commit}"
+          mkdir -p "$RUNNER_TEMP/appch" dist/app
+          git archive "$REF" prototype | tar -x -C "$RUNNER_TEMP/appch"
+          cp -r "$RUNNER_TEMP/appch/prototype/." dist/app/
+          echo "app channel: $REF"
           touch dist/.nojekyll
           echo wglobe.app > dist/CNAME
 
       # İçerik Güvenliği Politikası: satır içi betiğin parmak izi her yayında yeniden hesaplanır.
       # Sitede beklenmeyen bir betik, olay niteliği ya da javascript: bağlantısı varsa yayın durur.
       - name: Add Content Security Policy
-        run: node scripts/csp.mjs dist/index.html https://wglobe.app/
+        run: |
+          node scripts/csp.mjs dist/index.html https://wglobe.app/
+          node scripts/csp.mjs dist/app/index.html https://wglobe.app/app/
 
       - name: Publish to gh-pages
         uses: peaceiris/actions-gh-pages@v4
