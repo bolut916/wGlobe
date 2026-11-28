@@ -166,7 +166,7 @@ kullanıcılar kayıt onayı alamaz.
 8. **App Review Information**:
    - Sign-in required: **No** (misafir modu her şeyi açar).
    - **Demo hesap (önerilir):** Supabase → *Authentication → Users → Add user → Create new user*, e-posta
-     `review@wglobe.app` (ya da istediğin bir adres), güçlü bir şifre, **Auto Confirm User** açık. Bilgileri
+     ✅ Oluşturuldu: `destek+review@wglobe.app` (onaylı; şifre depoda değil, sende). Yeniden gerekirse: güçlü bir şifre, **Auto Confirm User** açık. Bilgileri
      "Sign-in information" alanına yaz. İncelemeci bu hesabı silmeyi de deneyebilir; bir sonraki sürümde yeniden oluştur.
    - Notes (olduğu gibi yapıştır):
      ```text
