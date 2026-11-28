@@ -443,7 +443,7 @@ svg.i.filled { fill: currentColor; }
 #app.arrive .search { animation: arriveUp 420ms var(--e-enter) 90ms backwards; }
 #app.arrive .tabbar { --orb-x: -8px; --orb-y: 34px; --orb-rx: 44deg; --orb-ry: -6deg; animation: orbitIn 640ms linear 180ms backwards; }
 @media (prefers-reduced-motion: reduce) { #app.arrive .app-logo, #app.arrive .topbar, #app.arrive .search, #app.arrive .tabbar { animation: none; } }
-.hint { position: absolute; left: 0; right: 0; bottom: calc(var(--stack-top) + 18px); text-align: center; font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; color: var(--fg-3); opacity: 0; transition: opacity 320ms var(--e-enter); pointer-events: none !important; }
+.hint { position: absolute; left: 0; right: 0; bottom: calc(var(--stack-top) + 44px); text-align: center; font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; color: var(--fg-3); opacity: 0; transition: opacity 320ms var(--e-enter); pointer-events: none !important; }
 .hint.show { opacity: 1; transition-delay: 1000ms; }
 .hint.gone { opacity: 0 !important; transition: opacity var(--d-sheet-close) var(--e-exit); }
 
@@ -1159,9 +1159,8 @@ svg.i.filled { fill: currentColor; }
 }
 
 .screen.no-debug .lod-badge { display: none !important; }
-.map-credit { position: absolute; right: 18px; bottom: calc(var(--tb-top, 83px) + 6px); transition: bottom 260ms var(--spring, ease); z-index: 3; max-width: 70%; font: 500 9px/1.2 -apple-system, system-ui, sans-serif; letter-spacing: .2px; color: rgba(232,240,255,.42); text-shadow: 0 1px 2px rgba(0,0,0,.6); pointer-events: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-/* Mini oynatıcı açıkken atıf onun üstüne çıkar (Esri atfı harita göründükçe okunur kalmalı) */
-.screen.has-mini .map-credit { bottom: calc(var(--tb-b, 21px) + 124px); }
+.map-credit { position: absolute; right: 18px; bottom: calc(var(--stack-top, 83px) + 6px); transition: bottom 260ms var(--spring, ease); z-index: 3; max-width: calc(100% - 36px); text-align: right; font: 500 9px/1.3 -apple-system, system-ui, sans-serif; letter-spacing: 0; color: rgba(232,240,255,.42); text-shadow: 0 1px 2px rgba(0,0,0,.6); pointer-events: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Atıf, alt yığının (sekme çubuğu + mini oynatıcı) hemen üstünde durur; mini açılınca onunla birlikte kayar. */
 html.desk .map-credit { right: 14px; bottom: 10px; }
 [hidden] { display: none !important; }
 /* (v59) Eski profilin üst perdesi kaldırıldı: Ayarlar'da üstte büyük başlık var, kaydırınca küçük başlık (.st-top) devralır */
@@ -1476,7 +1475,7 @@ html.desk #app.dsk-intro .dock { --y: 24px; animation: dskRise 560ms cubic-bezie
       <div class="map-stage" id="mapStage"></div>
       <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
       <div class="lod-badge" id="lodBadge" aria-hidden="true"></div>
-      <div class="map-credit" id="mapCredit" data-noi18n translate="no">Imagery © Esri, Maxar, Earthstar Geographics · NASA</div>
+      <div class="map-credit" id="mapCredit" data-noi18n translate="no">Powered by Esri<br>Esri, Maxar, Earthstar Geographics, GIS User Community · NASA</div>
 
       <!-- AÇILIŞ + SEÇİM -->
       <section class="view" id="welcome" aria-label="Karşılama">
