@@ -62,6 +62,10 @@ jobs:
           git archive "$REF" prototype | tar -x -C "$RUNNER_TEMP/appch"
           cp -r "$RUNNER_TEMP/appch/prototype/." dist/app/
           echo "app channel: $REF"
+          # Sürüm etiketi (Ayarlar'ın altı, teknik rozet): sürüm + yayınlanan commit, ör. "v67 · a8c9287"
+          sed -i "s/^const BUILD = '\(v[0-9]*\)';/const BUILD = '\1 · ${GITHUB_SHA::7}';/" dist/index.html
+          sed -i "s/^const BUILD = '\(v[0-9]*\)';/const BUILD = '\1 · ${REF::7}';/" dist/app/index.html
+          grep -q "^const BUILD = 'v[0-9]* · " dist/index.html
           touch dist/.nojekyll
           echo wglobe.app > dist/CNAME
 
