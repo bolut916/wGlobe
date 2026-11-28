@@ -1369,6 +1369,95 @@ svg.i.filled { fill: currentColor; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; transition-delay: 0ms !important; }
 }
+/* ══════════════════════════════════════════════════════════════════════
+   MASAÜSTÜ (v68) · yalnız html.desk: ekran ≥ 1024 px ve uygulamanın içi değil
+   Sahne: küre sağ altta taşar, gezinme solda kenar çubuğu, şehir kartı sağda yüzer, oynatıcı sol altta.
+   Açılış (3 sn): küre 150 ms'de sağ alttan yükselir (1800 ms) → kenar çubuğu 700 → gezinme 820+60i
+   → başlık 1100+90i → şehirler 1500/1560+50i → oynatıcı 2200 (yay) → ipucu 2600.
+   ══════════════════════════════════════════════════════════════════════ */
+:root { --side: 248px; --dcard: 380px; }
+.dsk-side, .dsk-head { display: none; }
+html.desk .stage { padding: 0; gap: 0; }
+html.desk .phone { width: 100%; height: 100%; border-radius: 0; padding: 0; box-shadow: none; background: var(--bg); overflow: hidden; }
+html.desk .screen { border-radius: 0; --sat: 0px; --sab: 0px; }
+html.desk .screen, html.desk .screen.has-mini { --stack-top: 28px; }
+html.desk .notch, html.desk .statusbar, html.desk .notes { display: none; }
+html.desk .app-logo, html.desk .tabbar, html.desk .tb-sbg, html.desk #hint { display: none !important; }
+
+/* Kenar çubuğu */
+html.desk .dsk-side { pointer-events: auto; display: flex; position: absolute; left: 0; top: 0; bottom: 0; width: var(--side); z-index: 32; flex-direction: column; gap: 2px; padding: 28px 16px 22px; background: rgba(6,12,28,0.74); box-shadow: inset -1px 0 0 var(--hair); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+.dsk-logo { font: 800 24px/1 var(--display); letter-spacing: -0.05em; color: var(--fg); padding: 0 12px 24px; }
+.dsk-logo span { color: var(--accent-2); }
+.dsk-nav { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 0 12px; border-radius: 12px; color: var(--fg-2); font-size: 15px; font-weight: 500; text-align: left; transition: background 160ms var(--e-standard), color 160ms var(--e-standard); }
+.dsk-nav:hover { background: rgba(232,240,255,0.06); color: var(--fg); }
+.dsk-nav:focus-visible, .dsk-city:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#app[data-tab="globe"] .dsk-nav[data-dtab="globe"], #app[data-tab="explore"] .dsk-nav[data-dtab="explore"], #app[data-tab="themes"] .dsk-nav[data-dtab="themes"],
+#app[data-tab="profile"] .dsk-nav[data-dtab="profile"], #app[data-tab="search"] .dsk-nav[data-dtab="search"] { background: rgba(232,240,255,0.1); color: var(--fg); font-weight: 600; }
+.dsk-nav kbd { margin-left: auto; font: 500 11px var(--mono); color: var(--fg-3); background: rgba(232,240,255,0.07); border-radius: 6px; padding: 3px 7px; }
+.dsk-cap { font: 500 10.5px/1 var(--mono); letter-spacing: 0.14em; color: var(--fg-3); text-transform: uppercase; padding: 24px 12px 8px; }
+.dsk-cities { display: flex; flex-direction: column; gap: 2px; }
+.dsk-city { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 38px; padding: 0 12px; border-radius: 12px; font-size: 14px; color: var(--fg-2); transition: background 160ms var(--e-standard), color 160ms var(--e-standard); }
+.dsk-city:hover { background: rgba(232,240,255,0.06); color: var(--fg); }
+.dsk-city.on { background: rgba(156,203,255,0.14); color: var(--fg); box-shadow: inset 0 0 0 1px rgba(156,203,255,0.4); }
+.dsk-city time { font: 500 12.5px var(--mono); color: var(--fg-3); font-variant-numeric: tabular-nums; }
+.dsk-foot { margin-top: auto; display: flex; flex-direction: column; gap: 1px; padding: 12px; border-radius: 14px; background: rgba(232,240,255,0.05); box-shadow: inset 0 0 0 1px var(--hair); }
+.dsk-foot b { font-size: 13.5px; font-weight: 600; color: var(--fg); } .dsk-foot span { font-size: 12px; color: var(--fg-3); }
+
+/* Küre sekmesi: başlık solda, düğmeler sağ üstte, kart sağda */
+html.desk .dsk-head { display: flex; flex-direction: column; gap: 14px; position: absolute; left: calc(var(--side) + 48px); top: 64px; z-index: 4; pointer-events: none; max-width: 52vw; transition: opacity 320ms var(--e-standard); }
+html.desk #app.sheet-open .dsk-head { opacity: 0; }
+.dsk-eb, .dsk-hint { font: 500 11px/1 var(--mono); letter-spacing: 0.16em; color: var(--fg-3); text-transform: uppercase; }
+.dsk-h { margin: 0; font: 800 clamp(44px, 4.4vw, 72px)/0.98 var(--display); letter-spacing: -0.05em; color: var(--fg); text-wrap: balance; }
+.dsk-h span { display: block; }
+.dsk-hint { margin-top: 6px; }
+html.desk #pane-globe .topbar { top: 24px; right: 24px; }
+html.desk .sheet { left: auto; right: 24px; top: 24px; bottom: auto; width: var(--dcard); max-height: calc(100% - 48px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none;
+  opacity: 0; transform: translateX(calc(100% + 40px)); transition: transform 320ms var(--e-exit), opacity 200ms var(--e-exit); }
+html.desk .sheet::-webkit-scrollbar { display: none; }
+html.desk .sheet.open { opacity: 1; transform: none; transition: transform 460ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 260ms var(--e-enter); }
+html.desk .sheet .drag { visibility: hidden; height: 14px; }
+
+/* Diğer sekmeler: kenar çubuğunun sağında, okunur bir sütun */
+html.desk .pane:not(#pane-globe) { left: var(--side); }
+html.desk .pane .st-scroll { padding-left: max(48px, calc((100% - 760px) / 2)); padding-right: max(48px, calc((100% - 760px) / 2)); padding-top: 40px; padding-bottom: 120px; }
+html.desk .st-top { left: 0; right: 0; }
+
+/* Oynatıcı: sol altta, kenar çubuğunun yanında */
+html.desk .dock { left: calc(var(--side) + 40px); right: auto; width: 460px; bottom: 28px; }
+html.desk .mini { left: 0; right: 0; bottom: 0; height: 52px; }
+html.desk .mini-open { right: 84px; }
+html.desk .mini-tx { width: auto !important; flex: 1; }
+html.desk .tstrip, html.desk .flight { left: calc(var(--side) + 520px); right: 32px; bottom: 28px; }
+
+/* Karşılama, giriş, pencereler */
+html.desk .chooser { right: auto; width: min(640px, 50vw); padding: 80px 64px 64px; }
+html.desk .ch-actions { max-width: 380px; }
+html.desk .auth { left: calc(50% - 230px); right: auto; width: 460px; padding-top: 72px; padding-bottom: 56px; }
+html.desk .modal, html.desk .share { align-items: center; justify-content: center; }
+html.desk .modal-card { width: 440px; max-width: calc(100% - 32px); }
+
+/* Günün şehri, uçuş ve bildirimler: içerik alanına hizalı (kenar çubuğunun altında kalmasın) */
+html.desk .cotd-body { left: calc(var(--side) + 48px); right: auto; width: min(640px, calc(100% - var(--side) - 96px)); bottom: 120px; padding: 0; }
+html.desk .cotd-scrim { background: linear-gradient(90deg, rgba(5,11,24,0.88) 0, rgba(5,11,24,0.6) 38%, rgba(5,11,24,0) 70%); }
+html.desk .unlock { left: var(--side); right: 0; top: 20px; }
+html.desk #pane-globe.cotd-mode .dsk-head, html.desk #pane-globe.flying-mode .dsk-head { opacity: 0; }
+html.desk .dsk-head { text-shadow: 0 2px 24px rgba(5,11,24,0.7), 0 1px 3px rgba(5,11,24,0.6); }
+/* Açılış koreografisi */
+@keyframes dskSlide { from { opacity: 0; transform: translateX(-16px); } }
+@keyframes dskRise { from { opacity: 0; transform: translateY(var(--y, 8px)); } }
+@keyframes dskFade { from { opacity: 0; } }
+@keyframes dskGlobe { from { opacity: 0; transform: translate(160px, 220px) scale(0.94); } }
+html.desk .screen.dsk-intro #globeStage, html.desk .screen.dsk-intro #mapStage { animation: dskGlobe 1800ms cubic-bezier(0.16, 1, 0.3, 1) 150ms both; }
+html.desk #app.dsk-intro .dsk-side { animation: dskSlide 420ms cubic-bezier(0.2, 0.8, 0.2, 1) 700ms both; }
+html.desk #app.dsk-intro .dsk-logo, html.desk #app.dsk-intro .dsk-nav { animation: dskRise 320ms cubic-bezier(0.2, 0.8, 0.2, 1) calc(820ms + var(--i, 0) * 60ms) both; }
+html.desk #app.dsk-intro .dsk-head > *, html.desk #app.dsk-intro .dsk-h span { --y: 12px; animation: dskRise 480ms cubic-bezier(0.2, 0.8, 0.2, 1) calc(1100ms + var(--i, 0) * 90ms) both; }
+html.desk #app.dsk-intro .dsk-h { animation: none; }
+html.desk #app.dsk-intro .dsk-hint { animation: dskFade 400ms ease-out 2600ms both; }
+html.desk #app.dsk-intro .dsk-cap { animation: dskFade 320ms ease-out 1500ms both; }
+html.desk #app.dsk-intro .dsk-city { animation: dskRise 280ms cubic-bezier(0.2, 0.8, 0.2, 1) calc(1560ms + var(--i, 0) * 50ms) both; }
+html.desk #app.dsk-intro .dsk-foot { animation: dskFade 400ms ease-out 1900ms both; }
+html.desk #app.dsk-intro .dock { --y: 24px; animation: dskRise 560ms cubic-bezier(0.34, 1.4, 0.64, 1) 2200ms both; }
+
 </style>
 
 <div class="stage">
@@ -1499,6 +1588,7 @@ svg.i.filled { fill: currentColor; }
             <div class="ts-track" id="tsTrack" role="slider" tabindex="0" aria-label="Saat" aria-valuemin="-12" aria-valuemax="12" aria-valuenow="0" aria-valuetext="Şimdi"><canvas id="tsRuler"></canvas><span class="ts-needle"></span></div>
           </div>
           <div class="hint" id="hint">KÜREYİ ÇEVİR · BİR ŞEHRE DOKUN</div>
+          <div class="dsk-head" id="dskHead"><span class="dsk-eb" style="--i:0">tüm dünya · canlı</span><h1 class="dsk-h"><span style="--i:1">Bir şehre dokun.</span><span style="--i:2">O anın radyosunu dinle.</span></h1><span class="dsk-hint" style="--i:3">Sürükle, döndür · bir şehre tıkla</span></div>
           <div class="pulse-bar" id="pulseBar" hidden role="status" aria-live="polite">
             <span class="pb-dot" aria-hidden="true"></span>
             <span class="pb-tx"><b id="pbTitle">Canlı nabız</b><span id="pbSub">Dünya dinleniyor…</span></span>
@@ -1604,6 +1694,17 @@ svg.i.filled { fill: currentColor; }
             <div class="sr-recent" id="srRecent"></div>
           </div>
         </div>
+        <nav class="dsk-side" id="dskSide" aria-label="Gezinme">
+          <div class="dsk-logo" role="img" aria-label="wGlobe">w<span>Globe</span></div>
+          <button type="button" class="dsk-nav" data-dtab="globe" style="--i:0"><span data-icon="globe" data-size="20"></span><span>Küre</span></button>
+          <button type="button" class="dsk-nav" data-dtab="explore" style="--i:1"><span data-icon="compass" data-size="20"></span><span>Keşfet</span></button>
+          <button type="button" class="dsk-nav" data-dtab="themes" style="--i:2"><span data-icon="layers" data-size="20"></span><span>Koleksiyon</span></button>
+          <button type="button" class="dsk-nav" data-dtab="profile" style="--i:3"><span data-icon="settings" data-size="20"></span><span>Ayarlar</span></button>
+          <button type="button" class="dsk-nav" data-dtab="search" style="--i:4"><span data-icon="search" data-size="20"></span><span>Ara</span><kbd>/</kbd></button>
+          <div class="dsk-cap">Öne çıkan şehirler</div>
+          <div class="dsk-cities" id="dskCities"></div>
+          <div class="dsk-foot"><b>iPhone uygulaması</b><span>Yakında App Store'da</span></div>
+        </nav>
         <div class="app-logo" role="img" aria-label="wGlobe">w<span>Globe</span></div>
         <div class="dock" id="dock">
           <div class="mini off" id="mini">
@@ -1694,6 +1795,17 @@ if ((location.hostname === 'wglobe.app' || location.hostname === 'www.wglobe.app
   try { window.top.location.replace(location.href); } catch (e) {}
   throw new Error('çerçeve içinde açılmaz');
 }
+// ── Masaüstü (v68): geniş ekranda ve uygulamanın dışında tam ekran düzen. Telefon ve iPhone uygulaması etkilenmez. ──
+const DESK = (() => {
+  const inApp = !!(window.ReactNativeWebView && typeof window.ReactNativeWebView.postMessage === 'function');
+  const mq = matchMedia('(min-width: 1024px) and (min-height: 600px)');
+  const o = { on: false, side: 248, card: 380, changed: null };
+  const apply = () => { o.on = mq.matches && !inApp; document.documentElement.classList.toggle('desk', o.on); };
+  apply();
+  const onChange = () => { const was = o.on; apply(); if (was !== o.on && o.changed) o.changed(); };
+  if (mq.addEventListener) mq.addEventListener('change', onChange); else if (mq.addListener) mq.addListener(onChange);
+  return o;
+})();
 // ── Dil: Ayarlar'daki seçim, yoksa telefonun dili (Türkçe değilse İngilizce) ──
 const LANG = (() => {
   try { const p = (JSON.parse(localStorage.getItem('wglobe-prototype-v2') || 'null') || {}).prefs || {}; if (p.lang === 'tr' || p.lang === 'en') return p.lang; } catch (e) {}
@@ -2216,6 +2328,11 @@ I18N.add({
   "Yakında App Store'da": 'Coming soon to the App Store',
   'Gizlilik': 'Privacy',
   'Bağlantılar': 'Links',
+  'Bir şehre dokun.': 'Tap a city.',
+  'O anın radyosunu dinle.': 'Hear its radio, right now.',
+  'Sürükle, döndür · bir şehre tıkla': 'Drag to spin · click a city',
+  'Öne çıkan şehirler': 'Featured cities',
+  'Gezinme': 'Navigation',
   'Hesap servisine şu an ulaşılamıyor. Biraz sonra tekrar dene.': 'The account service is unreachable right now. Try again shortly.',
   'Bağlantının süresi dolmuş. Yeni bir sıfırlama bağlantısı iste.': 'This link has expired. Ask for a new reset link.',
   'Bir şeyler ters gitti. Tekrar dene.': 'Something went wrong. Try again.',
@@ -4103,11 +4220,14 @@ const currentStation = () => state.queue.stations ? state.queue.stations[state.i
 //  YERLEŞİMLER (piksel)
 // ═════════════════════════════════════════════════════════
 const sat = () => parseFloat(getComputedStyle($('#screen')).getPropertyValue('--sat')) || 0;
-const chooserLayout = (W, H) => ({ cx: W * 0.88, cy: H * 0.6, r: W * 0.6 });
+/** Masaüstü: küre sağ altta, kenarlardan taşar (telefondaki açılış ekranı gibi). cy < H: harita dolgusu sınırda kalır. */
+function deskGlobe(W, H) { const r = Math.min(H * 0.7, (W - DESK.side) * 0.52); return { cx: W - r * 0.42, cy: H * 0.97, r }; }
+const chooserLayout = (W, H) => DESK.on ? deskGlobe(W, H) : ({ cx: W * 0.88, cy: H * 0.6, r: W * 0.6 });
 let sheetH = 330;
 const ZOOM_THETA = 0.44;          // şehir, disk merkezinin ~25° üstünde → ufuk tepede görünür
 let hopStart = 0; const HOP_MS = 1100;
 function appLayout(W, H) {
+  if (DESK.on) return deskGlobe(W, H);
   const top = sat() + 60, bottom = H - 88;
   if (state.sheetOpen) {
     // Yakın plan: küre ekrandan büyük, şehir kartın üstündeki alanın ortasında
@@ -4353,6 +4473,7 @@ function setTab(tab) {
   if (tab === 'profile') renderProfile();
   mountGlobe();
   placeDock(prevTab !== tab);
+  if (DESK.on) renderDeskCities();
 }
 function mountGlobe() {
   updateAurora();
@@ -4429,12 +4550,12 @@ const SatMosaic = (() => {
 })();
 
 /** Sürüm etiketi: sitede hangi sürümün açık olduğunu rozetten görmek için (önbellek kontrolü). */
-const BUILD = 'v67';   // yayında sonuna commit kısaltması eklenir (deploy-pages.yml)
+const BUILD = 'v68';   // yayında sonuna commit kısaltması eklenir (deploy-pages.yml)
 const MapGlobe = (() => {
   const host = document.getElementById('mapStage');
   const badge = document.getElementById('lodBadge');
   let map = null, ready = false, failed = false, visible = false, onSelect = null, themeId = 'classic';
-  let activeId = null, flight = null, bottomPad = 0, topPad = 0, basePad = { top: 0, bottom: 0 }, lastTouch = 0, userMoving = false, rafId = 0, lastFrame = 0, detentLon = null;
+  let activeId = null, flight = null, bottomPad = 0, topPad = 0, leftPad = 0, rightPad = 0, basePad = { top: 0, bottom: 0, left: 0, right: 0 }, lastTouch = 0, userMoving = false, rafId = 0, lastFrame = 0, detentLon = null;
   // Açılış devir teslimi: harita intro sırasında görünmez yüklenir; ilk görüntü tamamlanınca
   // three.js küresinin açısını/boyutunu birebir alıp üstüne 400 ms'de belirir.
   let firstReady = false, revealed = false, revealStarted = false, pendingReveal = null, tap = null;
@@ -4469,7 +4590,7 @@ const MapGlobe = (() => {
 
   const available = () => !failed && typeof window.maplibregl !== 'undefined' && typeof window.topojson !== 'undefined';
   const cityFeatures = () => ({ type: 'FeatureCollection', features: CITIES.concat(Object.values(PLACES)).map(c => ({ type: 'Feature', properties: { id: c.id }, geometry: { type: 'Point', coordinates: [c.lng, c.lat] } })) });
-  const padding = () => ({ top: topPad, left: 0, right: 0, bottom: bottomPad });
+  const padding = () => ({ top: topPad, left: leftPad, right: rightPad, bottom: bottomPad });
   /** Haritada dokunulan noktaya en yakın konum (büyük daire mesafesi). */
   function nearestCity(lat, lng) { const c = nearestPlace(lat, lng); return c ? asPlace(c) : null; }
   /** Ekrandaki küre siluetinin yarıçapı (px): merkezden 60–90° uzaktaki noktaların en uzak izdüşümü. */
@@ -4486,8 +4607,9 @@ const MapGlobe = (() => {
   function matchView(v) {
     const H = host.clientHeight;
     const shift = H - 2 * v.cy;                       // merkez yukarıdaysa alttan, aşağıdaysa üstten boşluk
-    basePad = { top: Math.max(0, -shift), bottom: Math.max(0, shift) };
-    topPad = basePad.top; bottomPad = basePad.bottom;
+    const hshift = 2 * v.cx - host.clientWidth;      // masaüstü: merkez sağda → soldan boşluk
+    basePad = { top: Math.max(0, -shift), bottom: Math.max(0, shift), left: Math.max(0, hshift), right: Math.max(0, -hshift) };
+    topPad = basePad.top; bottomPad = basePad.bottom; leftPad = basePad.left; rightPad = basePad.right;
     map.jumpTo({ center: [v.lng, v.lat], zoom: Math.log2(2 * Math.PI * v.r / 512), padding: padding() });
     for (let k = 0; k < 3; k++) {
       const R = silhouetteRadius(); if (!R) break;
@@ -5539,7 +5661,7 @@ const MapGlobe = (() => {
   function easePad(ms = 600) {
     if (!ready || !visible) return;
     const p = map.getPadding(), q = padding();
-    if (Math.abs((p.bottom || 0) - q.bottom) < 1 && Math.abs((p.top || 0) - q.top) < 1) return;
+    if (Math.abs((p.bottom || 0) - q.bottom) < 1 && Math.abs((p.top || 0) - q.top) < 1 && Math.abs((p.left || 0) - q.left) < 1 && Math.abs((p.right || 0) - q.right) < 1) return;
     map.easeTo({ padding: q, duration: reduceMotion.matches ? 0 : ms, easing: easeInOutCubic, essential: true });
   }
   function flyTo(lng, lat, zoom, speed, pitch = 0, bearing = 0) {
@@ -5642,8 +5764,13 @@ const MapGlobe = (() => {
     /** Sheet açık: şehre in (kartın üstünde kalan alanın ortası). Kapalı: yörüngeye çık. */
     focus(city, open, sheetHeight) {
       if (!ready || !visible) return;
-      bottomPad = open ? Math.round(sheetHeight + 84) : basePad.bottom;
-      topPad = open ? 0 : basePad.top;
+      if (DESK.on) {   // kart sağda: şehir, kenar çubuğu ile kart arasındaki alanın ortasına iner
+        bottomPad = open ? 0 : basePad.bottom; topPad = open ? 0 : basePad.top;
+        leftPad = open ? DESK.side : basePad.left; rightPad = open ? DESK.card + 48 : basePad.right;
+      } else {
+        bottomPad = open ? Math.round(sheetHeight + 84) : basePad.bottom;
+        topPad = open ? 0 : basePad.top;
+      }
       // Dokunulan yere (ya da aranan/karıştırılan şehre) yumuşak bir kavisle yakınlaşılır; kart kapanınca kamera oynamaz.
       selectFromMap = false;
       if (!open) { easePad(); return; }
@@ -5675,10 +5802,10 @@ const MapGlobe = (() => {
     },
     get pulsing() { return !!(pulse && !pulse.off); },
     /** Dünyayı yukarıdan göster (nabız, gün doğumu): sheet kapalıyken yörüngeye çıkar */
-    overview(lng, lat, zoom = 1.35) { if (!ready || !visible) return; userControl = true; bottomPad = basePad.bottom; topPad = basePad.top; flyTo(lng, lat, zoom, 0.9, 0, 0); },
+    overview(lng, lat, zoom = 1.35) { if (!ready || !visible) return; userControl = true; bottomPad = basePad.bottom; topPad = basePad.top; leftPad = basePad.left; rightPad = basePad.right; flyTo(lng, lat, zoom, 0.9, 0, 0); },
     /** Günün şehri: şehri ekranın üst yarısında, yörüngeden gösterir */
     showcase(city, bottom) { if (!ready || !visible || !city) return; userControl = true; bottomPad = Math.round(bottom); topPad = 0; map.flyTo({ center: [city.lng, city.lat], zoom: 3.1, padding: padding(), curve: 1.5, duration: reduceMotion.matches ? 0 : 1800, essential: true }, { wglobeFlight: true }); flight = { lng: city.lng, lat: city.lat, zoom: 3.1 }; },
-    restorePad() { bottomPad = state.sheetOpen ? bottomPad : basePad.bottom; topPad = state.sheetOpen ? 0 : basePad.top; easePad(); },
+    restorePad() { bottomPad = state.sheetOpen ? bottomPad : basePad.bottom; topPad = state.sheetOpen ? 0 : basePad.top; if (!state.sheetOpen) { leftPad = basePad.left; rightPad = basePad.right; } easePad(); },
     _trail() { return { legs: legs.length, live: !!live }; },
     /** Yayın durumu değişti: dalgalar (çalıyor / bağlanıyor / sessiz) */
     syncStatus() { if (ready) waveSync(); },
@@ -5695,6 +5822,7 @@ function openSheet(open) {
   const city = CITY[state.activeCityId];
   const wasOpen = state.sheetOpen;
   state.sheetOpen = open;
+  $('#app').classList.toggle('sheet-open', !!open);
   Globe.resetZoom();
   updateDock();
   Globe.update({ autoRotate: !open });
@@ -5736,6 +5864,7 @@ function updateDock() {
   const show = state.view === 'app' && !!state.activeCityId && !(state.tab === 'globe' && state.sheetOpen) && !modeHide;
   $('#mini').classList.toggle('off', !show); $('#screen').classList.toggle('has-mini', show);
   if (state.activeCityId) $('#hint').classList.add('gone');
+  if (DESK.on) document.querySelectorAll('.dsk-city').forEach(b => b.classList.toggle('on', b.dataset.dcity === state.activeCityId));
   if (Dock) Dock.geom();
 }
 /** Mini oynatıcı: istasyon · çalan şarkı (yoksa şehir · ülke) · oynat/duraklat · sonraki istasyon */
@@ -5951,7 +6080,7 @@ function tickClock() {
 }
 // Sürükleyerek kapat
 const sheetEl = $('#sheet'); let dragPid = null, dragY0 = 0, dragLastY = 0, dragLastT = 0, dragVy = 0;
-function startSheetDrag(e) { if (!state.sheetOpen || e.target.closest('button') || dragPid !== null) return; dragPid = e.pointerId; e.currentTarget.setPointerCapture(dragPid); dragY0 = dragLastY = e.clientY; dragLastT = performance.now(); dragVy = 0; sheetEl.classList.add('dragging'); }
+function startSheetDrag(e) { if (DESK.on || !state.sheetOpen || e.target.closest('button') || dragPid !== null) return; dragPid = e.pointerId; e.currentTarget.setPointerCapture(dragPid); dragY0 = dragLastY = e.clientY; dragLastT = performance.now(); dragVy = 0; sheetEl.classList.add('dragging'); }
 function moveSheetDrag(e) { if (e.pointerId !== dragPid) return; const dy = e.clientY - dragY0; sheetEl.style.transform = `translateY(${dy > 0 ? dy : dy * 0.25}px)`; const now = performance.now(); dragVy = (e.clientY - dragLastY) / Math.max(1, now - dragLastT); dragLastY = e.clientY; dragLastT = now; }
 function endSheetDrag(e) { if (e.pointerId !== dragPid) return; dragPid = null; const dy = e.clientY - dragY0; sheetEl.classList.remove('dragging'); sheetEl.style.transform = ''; if (dy > 110 || dragVy > 0.9) { vibrate(5); openSheet(false); } }
 $('#drag').addEventListener('pointerdown', startSheetDrag);
@@ -6818,7 +6947,7 @@ var Dock = (() => {
     d.style.setProperty('--mtx-c', Math.max(40, bw - 138 - 15 - 29 - 9 - ctl - 8) + 'px');
     d.style.setProperty('--msx', Math.max(0.01, (bw - 138 - 48) / (bw - 48)).toFixed(4));
   }
-  function collapse() { if (collapsed || state.view !== 'app') return; geom(); collapsed = true; el().classList.add('collapsed'); }
+  function collapse() { if (DESK.on || collapsed || state.view !== 'app') return; geom(); collapsed = true; el().classList.add('collapsed'); }
   function expand() { acc = 0; if (!collapsed) return; collapsed = false; el().classList.remove('collapsed'); }
   function onScroll(e) {
     const t = e.target; if (!t || t.nodeType !== 1 || !t.matches(SCROLLERS)) return;
@@ -9172,7 +9301,34 @@ function afterIntro() {
   else { state.view = 'welcome'; $('#welcome').classList.add('choose'); mountGlobe(); }
 }
 /** Ana sayfa arayüzünün kademeli gelişi (logo+üst → arama → sekme çubuğu, 90 ms arayla). */
-function arrive() { const app = $('#app'); app.classList.remove('arrive'); void app.offsetWidth; app.classList.add('arrive'); setTimeout(() => app.classList.remove('arrive'), 1200); }
+function deskIntro() {
+  if (!DESK.on || reduceMotion.matches) return;
+  const app = $('#app'), sc = $('#screen');
+  app.classList.remove('dsk-intro'); sc.classList.remove('dsk-intro'); void app.offsetWidth;
+  app.classList.add('dsk-intro'); sc.classList.add('dsk-intro');
+  setTimeout(() => { app.classList.remove('dsk-intro'); sc.classList.remove('dsk-intro'); }, 3300);
+}
+function arrive() { deskIntro(); const app = $('#app'); app.classList.remove('arrive'); void app.offsetWidth; app.classList.add('arrive'); setTimeout(() => app.classList.remove('arrive'), 1200); }
+// ── Masaüstü kenar çubuğu: telefondaki sekme düğmelerini kullanır (aynı akış, aynı mantık) ──
+var DESK_CITIES = ['tokyo', 'istanbul', 'lisbon', 'reykjavik', 'new-york', 'cairo'];
+function renderDeskCities() {
+  const box = $('#dskCities'); if (!box) return;
+  box.innerHTML = DESK_CITIES.filter(id => CITY[id]).map((id, i) => { const c = CITY[id];
+    return `<button type="button" class="dsk-city${state.activeCityId === id ? ' on' : ''}" data-dcity="${id}" style="--i:${i}"><span data-noi18n>${esc(placeName(id, c.name))}</span><time>${cityTime(c.timezone).slice(0, 5)}</time></button>`; }).join('');
+}
+$('#dskSide').addEventListener('click', e => {
+  const n = e.target.closest('[data-dtab]');
+  if (n) { const t = n.dataset.dtab, tab = document.querySelector(`.tab[data-tab="${t}"]`); if (state.view === 'app' && tab && state.tab !== t) tab.click(); return; }
+  const c = e.target.closest('[data-dcity]'); if (c && state.view === 'app') { vibrate(6); openCity(c.dataset.dcity); setTimeout(renderDeskCities, 60); }
+});
+setInterval(() => { if (DESK.on) renderDeskCities(); }, 30000);
+document.addEventListener('keydown', e => {
+  if (!DESK.on || state.view !== 'app' || e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return;
+  const t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+  e.preventDefault(); const tab = document.querySelector('.tab[data-tab="search"]'); if (tab) tab.click();
+});
+DESK.changed = () => { dispatchEvent(new Event('resize')); if (state.view === 'app' || state.view === 'welcome') mountGlobe(); renderDeskCities(); };
+renderDeskCities();
 I18N.start();
 go('welcome', { replace: true });
 Cloud.boot();
