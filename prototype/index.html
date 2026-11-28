@@ -2164,6 +2164,7 @@ I18N.add({
   'Yeni kayıtlar şu an kapalı.': 'New sign-ups are closed right now.',
   'Onay e-postası bu adrese şu an gönderilemiyor. Biraz sonra tekrar dene ya da başka bir adres kullan.': 'We can’t send a confirmation email to this address right now. Try again later or use another address.',
   'Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.': 'Could not connect. Check your internet and try again.',
+  'E-posta şu an gönderilemedi. Biraz sonra tekrar dene.': 'The email couldn’t be sent right now. Try again in a moment.',
   'Hesap servisine şu an ulaşılamıyor. Biraz sonra tekrar dene.': 'The account service is unreachable right now. Try again shortly.',
   'Bağlantının süresi dolmuş. Yeni bir sıfırlama bağlantısı iste.': 'This link has expired. Ask for a new reset link.',
   'Bir şeyler ters gitti. Tekrar dene.': 'Something went wrong. Try again.',
@@ -7678,6 +7679,7 @@ const AUTH_MSG = {
   disabled: 'Yeni kayıtlar şu an kapalı.',
   network: 'Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.',
   unavailable: 'Hesap servisine şu an ulaşılamıyor. Biraz sonra tekrar dene.',
+  mailfail: 'E-posta şu an gönderilemedi. Biraz sonra tekrar dene.',
   session: 'Bağlantının süresi dolmuş. Yeni bir sıfırlama bağlantısı iste.',
   unknown: 'Bir şeyler ters gitti. Tekrar dene.',
 };
@@ -7714,6 +7716,8 @@ const Cloud = (() => {
   function errCode(e) {
     if (!e) return 'unknown';
     const code = String(e.code || e.error_code || ''), msg = String(e.message || e.msg || '').toLowerCase(), st = e.status | 0;
+    // 5xx: supabase-js bunları da "yeniden denenebilir" sayar; ağ hatası değil, sunucu (çoğu zaman e-posta gönderimi) hatası
+    if (st >= 500) return /e-?mail|smtp|sending/.test(msg) ? 'mailfail' : 'unavailable';
     if (e.name === 'Timeout' || e.name === 'AuthRetryableFetchError' || /failed to fetch|network|load failed|fetch failed|timeout|zaman aşımı/.test(msg)) return 'network';
     if (code === 'invalid_credentials' || /invalid login credentials/.test(msg)) return 'invalid';
     if (code === 'email_not_confirmed' || /email not confirmed/.test(msg)) return 'unconfirmed';
