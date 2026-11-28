@@ -6,6 +6,18 @@ adına yapılamaz. Her adımın sonunda bana haber verdiğin noktalar **"→ Cla
 **Sıra neden böyle:** Google, yeni kişisel geliştirici hesaplarında üretime çıkmadan önce **12 test kullanıcısının
 14 gün kesintisiz** kapalı testte kalmasını istiyor. En uzun bekleme bu, o yüzden Google hesabı en başta.
 
+## Durum (28 Kasım 2026)
+
+| Adım | Durum |
+|---|---|
+| 1. Alan adı | ✅ wglobe.app (Hostinger, DNS Hostinger'da), GitHub Pages + HTTPS, eski github.io adresi yönleniyor |
+| Destek e-postası | ✅ destek@wglobe.app: Hostinger e-posta (Starter), MX/SPF Hostinger'ın |
+| 2. Hesap e-postaları | ✅ Resend (bölge Tokyo, gönderim `send.` alt alanından), Supabase SMTP: smtp.resend.com:465, kullanıcı `resend`; şifre sıfırlama ve kayıt onayı denendi; **Confirm email açık** |
+| 3–7 | Bekliyor |
+
+DNS'te şunlara dokunma: GitHub (4 A, 4 AAAA, `www` CNAME), Resend (`resend._domainkey` TXT, `send` ve `rsend` CNAME, `_dmarc` TXT), Hostinger e-postanın MX/SPF kayıtları.
+Hostinger formunda "Ad" kutusuna alan adının sonunu yazma; telefonun otomatik düzeltmesi adları bozabiliyor (`resend` → `desene`).
+
 ---
 
 ## 1. Alan adı: wglobe.app (bugün, ~15 dk)
