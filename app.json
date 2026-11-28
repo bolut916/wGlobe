@@ -2,6 +2,7 @@
   "expo": {
     "name": "wGlobe",
     "slug": "wglobe",
+    "owner": "wglobe",
     "version": "1.0.0",
     "scheme": "wglobe",
     "orientation": "portrait",
@@ -156,6 +157,11 @@
     "experiments": {
       "typedRoutes": true,
       "baseUrl": "/app"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "fe50f0f2-5fb3-4859-b3f0-5e65ef08845a"
+      }
     }
   }
 }
