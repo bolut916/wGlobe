@@ -164,14 +164,44 @@ kullanıcılar kayıt onayı alamaz.
    ```
    Derleme birkaç dakika sonra *TestFlight*'ta görünür. Önce kendi telefonunda TestFlight ile dene.
 8. **App Review Information**:
-   - Sign-in required: **No**. Notes:
+   - Sign-in required: **No** (misafir modu her şeyi açar).
+   - **Demo hesap (önerilir):** Supabase → *Authentication → Users → Add user → Create new user*, e-posta
+     `review@wglobe.app` (ya da istediğin bir adres), güçlü bir şifre, **Auto Confirm User** açık. Bilgileri
+     "Sign-in information" alanına yaz. İncelemeci bu hesabı silmeyi de deneyebilir; bir sonraki sürümde yeniden oluştur.
+   - Notes (olduğu gibi yapıştır):
      ```text
-     No login is needed: tap "Continue as guest" on the first screen. Spin the globe and tap any city dot to play
-     its live radio. Optional account (email + password) only syncs favorites between devices; it can be deleted
-     in the Settings tab (bottom bar) → Delete account.
-     Tip jar: Settings tab → Support wGlobe (consumable tips, they unlock nothing).
-     Radio streams are public broadcasts from the stations, listed via the open Radio Browser directory.
-     Background audio is used only to keep playing the station the user started.
+     Thank you for reviewing wGlobe, a live world-radio app built around an interactive 3D globe.
+
+     GETTING STARTED (no login needed)
+     Tap "Continue as guest" on the first screen. Spin the globe and tap any city to play its live radio.
+     An optional account (email + password) only syncs favorites between devices. A demo account is
+     provided above; you can also sign up with any email (a confirmation email is sent).
+
+     NATIVE FEATURES TO TRY
+     - Background audio: start a station, lock the phone. Playback continues and the Lock Screen /
+       Control Center shows the station with play, pause and next controls (also headphone buttons).
+     - Home Screen widget: long-press the Home Screen > + > wGlobe. It shows the last station and the
+       local time in that city; tapping it resumes that station.
+     - Sunrise alarm: Settings tab > Radio alarm > "Wake up where the sun is rising". A daily local notification; tapping
+       it opens the app and plays a station from a city where the sun is rising at that moment.
+       Notification permission is requested only when the alarm is turned on.
+     - Haptic feedback when spinning the globe and arriving at a city; native share sheet with a
+       generated postcard image (share button on the playing city's card).
+
+     ACCOUNT DELETION
+     Settings tab (bottom bar) > Delete account. It permanently deletes the account and all synced data
+     on the server immediately.
+
+     TIPS (IN-APP PURCHASE)
+     Settings tab > Support wGlobe. Three consumable tips via StoreKit; they unlock nothing and every
+     feature stays free. There are no external payment links.
+
+     CONTENT
+     Stations are public live broadcasts streamed directly from each station's own server, found via
+     the open Radio Browser directory. The app does not record, download or store any audio. "Saved
+     songs" stores only the song title and offers a search link in Apple Music or Spotify.
+     NSAllowsArbitraryLoadsForMedia is enabled only because some public radio stations still stream
+     over plain HTTP; all app and API traffic uses HTTPS.
      ```
    - İletişim bilgileri: adın, telefonun, `destek@wglobe.app`
 9. *Add for Review → Submit*. İnceleme genelde 24–48 saat.

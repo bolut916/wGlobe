@@ -24,6 +24,7 @@ import { configureAlarm, isAlarmResponse, setAlarm } from '@/shell/Alarm';
 import { linkParams, parseWebMessage, type HapticName, type NativeMessage, type ShareMessage } from '@/shell/bridge';
 import { ensureWidget, updateFromWeb } from '@/widgets/store';
 import { Tips } from '@/shell/Tips';
+import { deviceLang } from '@/widgets/model';
 
 const SITE_URL = 'https://wglobe.app/';
 // Yalnız bu adres ağacı uygulamanın içinde açılır ve yerel köprüye mesaj gönderebilir. Düz metin karşılaştırması
@@ -36,6 +37,10 @@ const DOC_RE = /\/(?:privacy|support|delete-account)\/?(?:[?#]|$)/;
 // Dış bağlantılar sistemde yalnız bu şemalarla açılır (intent:, file:, tel: vb. sayfa tarafından tetiklenemez)
 const EXTERNAL_RE = /^(?:https:\/\/|mailto:)/i;
 const BG = '#050B18';
+// Yerel ekranların metni cihaz diliyle (web arayüzüyle aynı kural: Türkçe değilse İngilizce)
+const TEXT = deviceLang() === 'tr'
+  ? { offTitle: 'Bağlantı yok', offBody: 'Dünyanın radyolarına ulaşmak için internet gerekiyor.', retry: 'Tekrar dene', loading: 'wGlobe yükleniyor' }
+  : { offTitle: 'No connection', offBody: 'wGlobe needs the internet to reach the world’s radio stations.', retry: 'Try again', loading: 'Loading wGlobe' };
 // react-native-webview 14 tür tanımında props `never`e çöküyor; bileşenin gerçek imzasıyla sarmalanır.
 const NativeWebView = WebView as unknown as ComponentType<WebViewProps & { ref?: Ref<WebView> }>;
 
@@ -230,14 +235,14 @@ export default function WGlobeShell() {
         <Text style={styles.logo}>w<Text style={styles.logoAccent}>Globe</Text></Text>
         {phase === 'offline' ? (
           <View style={styles.offline}>
-            <Text style={styles.offTitle}>Bağlantı yok</Text>
-            <Text style={styles.offBody}>Dünyanın radyolarına ulaşmak için internet gerekiyor.</Text>
+            <Text style={styles.offTitle} accessibilityRole="header">{TEXT.offTitle}</Text>
+            <Text style={styles.offBody}>{TEXT.offBody}</Text>
             <Pressable onPress={retry} style={({ pressed }) => [styles.retry, pressed && { opacity: 0.6 }]} accessibilityRole="button">
-              <Text style={styles.retryText}>Tekrar dene</Text>
+              <Text style={styles.retryText}>{TEXT.retry}</Text>
             </Pressable>
           </View>
         ) : (
-          <ActivityIndicator color="#CFE5FF" style={styles.spinner} />
+          <ActivityIndicator color="#CFE5FF" style={styles.spinner} accessibilityLabel={TEXT.loading} />
         )}
       </Animated.View>
     </View>

@@ -854,6 +854,8 @@ svg.i.filled { fill: currentColor; }
 .px-wrap .px-orb.o3 { left: 22px; top: auto; bottom: 6%; }
 .px-wrap .segmented { flex: none; }
 .px-wrap .segmented button { font-size: 13.5px; }
+/* (v66) Dar ekranda sekme adları birbirine yapışmasın: her ad kendi hücresinde ortalı, gerekirse küçülür */
+.px-wrap .segmented button { min-width: 0; padding: 0 2px; white-space: nowrap; overflow: hidden; text-overflow: clip; font-size: clamp(10.5px, 3.45vw, 13.5px); letter-spacing: -0.015em; }
 .px-panel { position: relative; flex: none; height: 214px; }
 .px-pane { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 10px; }
 .px-pane .label.cap { color: var(--fg-3); }
@@ -2165,6 +2167,7 @@ I18N.add({
   'Onay e-postası bu adrese şu an gönderilemiyor. Biraz sonra tekrar dene ya da başka bir adres kullan.': 'We can’t send a confirmation email to this address right now. Try again later or use another address.',
   'Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.': 'Could not connect. Check your internet and try again.',
   'E-posta şu an gönderilemedi. Biraz sonra tekrar dene.': 'The email couldn’t be sent right now. Try again in a moment.',
+  'Bir şehre dokun ya da ileri tuşuna bas; rotan burada çizilsin.': 'Tap a city or press next; your route will be drawn here.',
   'Hesap servisine şu an ulaşılamıyor. Biraz sonra tekrar dene.': 'The account service is unreachable right now. Try again shortly.',
   'Bağlantının süresi dolmuş. Yeni bir sıfırlama bağlantısı iste.': 'This link has expired. Ask for a new reset link.',
   'Bir şeyler ters gitti. Tekrar dene.': 'Something went wrong. Try again.',
@@ -5740,13 +5743,16 @@ const vizBars = () => Array.from({ length: VIZ_BARS }, (_, k) => {
   const m = [0.5, 0.25, 0.75, 0.5, 0.25, 1][k % 6], ph = -(((k * 0.37) % 1)).toFixed(3);
   return `<i style="--k:${k};--lo:${lo};--hi:${hi};--m:${m};--ph:${ph}"></i>`;
 }).join('');
-// Canlı hava durumu (Open-Meteo, anahtarsız). 30 dk önbellek (cihazda kalıcı); hata olursa örnek veri + "ÖRNEK" etiketi.
+// Canlı hava durumu (Open-Meteo, anahtarsız). 30 dk önbellek (cihazda kalıcı). Veri gelene kadar (ya da hata olursa)
+// yalnız saat görünür: uydurma sıcaklık ya da "ÖRNEK" etiketi gösterilmez (yer tutucu içerik, App Review 2.1).
 const liveWx = new Map();
 function wmoKey(c) { if (c <= 3) return c; if (c === 45 || c === 48) return 45; if (c >= 51 && c <= 67) return 61; if ((c >= 71 && c <= 77) || c === 85 || c === 86) return 71; if (c >= 80 && c <= 82) return 80; if (c >= 95) return 95; return 3; }
 function wxFor(city) { const live = liveWx.get(city.id); return live && live.ok ? { t: live.t, code: live.code, sample: false } : { t: (SAMPLE_WX[city.id] || [18, 2])[0], code: (SAMPLE_WX[city.id] || [18, 2])[1], sample: true }; }
 function wxMeta(city) {
-  const wx = wxFor(city), code = WMO[wx.code] || WMO[3], wxIcon = !isDay(city) && code[2] ? code[2] : code[1];
-  return `<span class="num" id="sheetClock">${cityTime(city.timezone)}</span><span>${utcLabel(city.timezone)}</span><span class="sep"></span>${icon(wxIcon, 16)}<span class="wxt">${Math.round(wx.t)}° ${code[0]}</span>${wx.sample ? '<span class="sample">ÖRNEK</span>' : ''}`;
+  const clock = `<span class="num" id="sheetClock">${cityTime(city.timezone)}</span><span>${utcLabel(city.timezone)}</span>`;
+  const wx = wxFor(city); if (wx.sample) return clock;
+  const code = WMO[wx.code] || WMO[3], wxIcon = !isDay(city) && code[2] ? code[2] : code[1];
+  return `${clock}<span class="sep"></span>${icon(wxIcon, 16)}<span class="wxt">${Math.round(wx.t)}° ${code[0]}</span>`;
 }
 function refreshWeather(city) {
   const cur = liveWx.get(city.id); if (cur && cur.expires > Date.now()) return;
