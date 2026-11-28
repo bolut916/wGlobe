@@ -62,7 +62,7 @@ export function parseWebMessage(raw: string): WebMessage | null {
   switch (o.type) {
     case 'audio:load':
       if (typeof o.loadId !== 'number' || typeof o.index !== 'number' || !Array.isArray(o.tracks) || !o.meta || typeof o.meta !== 'object') return null;
-      if (!o.tracks.every((t) => t && typeof t === 'object' && typeof (t as Track).url === 'string' && /^https:\/\//i.test((t as Track).url) && typeof (t as Track).title === 'string')) return null;
+      if (!o.tracks.every((t) => t && typeof t === 'object' && typeof (t as Track).url === 'string' && /^https?:\/\/[^\s]+$/i.test((t as Track).url) && (t as Track).url.length <= 2048 && typeof (t as Track).title === 'string')) return null;
       return o as unknown as AudioLoadMessage;
     case 'audio:skipTo':
       return typeof o.loadId === 'number' && typeof o.index === 'number' ? (o as unknown as AudioSkipMessage) : null;

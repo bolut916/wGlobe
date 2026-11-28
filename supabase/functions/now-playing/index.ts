@@ -4,7 +4,7 @@
 // (en fazla ~70 KB, 7 sn), şarkı adını çıkarır ve bağlantıyı keser. Ses içeriği asla döndürülmez.
 // Kimlik: uygulamanın herkese açık anahtarı (apikey) beklenir; JWT doğrulaması kapalı (anahtar yeni biçimde).
 // Dağıtım: verify_jwt = false (kimliği fonksiyon kendisi denetler).
-// Güvenlik (SSRF): yalnız https; ad, çözülen her IP adresi ve her yönlendirme adımı ayrı ayrı denetlenir —
+// Güvenlik (SSRF): yalnız http/https (uygulama http yayınları da çalar); ad, çözülen her IP adresi ve her yönlendirme adımı ayrı ayrı denetlenir —
 // fonksiyon iç ağa, bulut meta veri adresine (169.254.169.254) ya da yerel makineye asla bağlanmaz.
 // Kötüye kullanım: IP başına dakikada en fazla RATE_MAX istek (ısıl örnek başına, en iyi çaba).
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
@@ -100,10 +100,12 @@ async function resolvesPublic(host: string): Promise<boolean> {
   return ok;
 }
 
-/** Bağlanılabilir mi: https, kimlik bilgisi yok, geçerli port, herkese açık ad ve herkese açık IP. */
+/** Bağlanılabilir mi: http(s), kimlik bilgisi yok, geçerli port, herkese açık ad ve herkese açık IP. */
 async function safeTarget(u: URL): Promise<boolean> {
-  if (u.protocol !== "https:" || u.username || u.password) return false;
+  if ((u.protocol !== "https:" && u.protocol !== "http:") || u.username || u.password) return false;
   if (u.port && !/^\d{2,5}$/.test(u.port)) return false;
+  // Çıplak IPv4 adresi (http yayınlarında yaygın): yalnız herkese açık aralıktaysa; IPv6 sabiti yine reddedilir
+  if (/^\d{1,3}(\.\d{1,3}){3}$/.test(u.hostname)) return publicV4(u.hostname);
   if (badHost(u.hostname)) return false;
   return await resolvesPublic(u.hostname.toLowerCase());
 }

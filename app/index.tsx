@@ -29,6 +29,13 @@ import { Tips } from '@/shell/Tips';
 import { deviceLang } from '@/widgets/model';
 
 const SITE_URL = 'https://wglobe.app/app/';
+// Bu kabuğun yetenekleri, sayfa betiği çalışmadan önce bildirilir. Web arayüzü buna bakarak istasyon seçer:
+// httpAudio/hls yoksa (eski bir derleme) yalnız https + HLS olmayan yayınlar gönderilir, böylece hiçbir istasyon sessiz kalmaz.
+// Yalnız iOS: AVPlayer http'yi ATS medya istisnasıyla (app.json) ve HLS'yi çalar. Android varsayılan olarak açık metin
+// (http) trafiğini engeller; orada izin verilene kadar yetenek bildirilmez.
+const SHELL_CAPS = Platform.OS === 'ios'
+  ? "window.__wglobeShell = Object.freeze({ v: 2, httpAudio: true, hls: true }); true;"
+  : "window.__wglobeShell = Object.freeze({ v: 2, httpAudio: false, hls: false }); true;";
 // Yalnız bu adres ağacı uygulamanın içinde açılır ve yerel köprüye mesaj gönderebilir. Düz metin karşılaştırması
 // (startsWith) 'https://wglobe.app.kotu.com' gibi sahte adresleri de geçirirdi; kalıp ana makineyi kesin sınırlar.
 const SITE_RE = /^https:\/\/wglobe\.app(?:[/?#]|$)/;
@@ -204,6 +211,7 @@ export default function WGlobeShell() {
         style={styles.web}
         containerStyle={styles.web}
         originWhitelist={['https://*']}
+        injectedJavaScriptBeforeContentLoaded={SHELL_CAPS}
         javaScriptEnabled
         domStorageEnabled
         allowsInlineMediaPlayback

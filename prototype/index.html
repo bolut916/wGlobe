@@ -3898,11 +3898,27 @@ async function rbFetch(path) {
 }
 // Hak sahibinin isteğiyle gizlenen istasyonlar (Radio Browser stationuuid). Destek sayfasındaki kaldırma süreci buraya ekler.
 const STATION_BLOCK = new Set([]);
+/** Yerel kabuk http ve HLS yayınlarını çalabiliyor mu (iPhone uygulaması, AVPlayer). Kabuk bunu sayfa betiğinden önce
+ *  window.__wglobeShell ile bildirir; bildirmeyen eski bir derlemeye yalnız https + HLS olmayan yayınlar gider. */
+const IN_APP_AUDIO = !!(window.ReactNativeWebView && typeof window.ReactNativeWebView.postMessage === 'function'
+  && window.__wglobeShell && window.__wglobeShell.httpAudio === true && window.__wglobeShell.hls === true);
 function toStation(raw) {
-  if (!raw || STATION_BLOCK.has(raw.stationuuid)) return null;
-  if (raw.lastcheckok !== 1 || raw.ssl_error === 1 || raw.hls === 1) return null;
-  const url = [raw.url_resolved, raw.url].map(v => (v || '').trim()).find(v => v.toLowerCase().startsWith('https://'));
-  const key = (raw.codec || '').trim().toUpperCase(), codec = CODECS[key] || CODECS[key.split(/[,;/ ]+/)[0]];
+  if (!raw || STATION_BLOCK.has(raw.stationuuid) || raw.lastcheckok !== 1) return null;
+  const urls = [raw.url_resolved, raw.url].map(v => (v || '').trim()).filter(Boolean);
+  const https = urls.find(v => v.toLowerCase().startsWith('https://'));
+  const key = (raw.codec || '').trim().toUpperCase(), first = key.split(/[,;/ ]+/)[0];
+  if (/H\.?264|H\.?265|HEVC|VP\d/.test(key)) return null;   // görüntülü yayın: radyo değil
+  let url, codec = CODECS[key] || CODECS[first];
+  if (!IN_APP_AUDIO) {
+    // Web (https sayfa): tarayıcı http yayını çalamaz (karışık içerik), HLS'yi her tarayıcı çalamaz
+    if (raw.ssl_error === 1 || raw.hls === 1) return null;
+    url = https;
+  } else {
+    // Uygulama: yerel oynatıcı (AVPlayer) http'yi (ATS medya istisnası) ve HLS'yi çalar. Sertifikası bozuksa http adresi denenir.
+    const http = urls.find(v => v.toLowerCase().startsWith('http://'));
+    url = raw.ssl_error === 1 ? http : (https || http);
+    if (raw.hls === 1 && !codec && (first === 'UNKNOWN' || first === '')) codec = 'AAC';   // HLS akışı biçimini kendisi bildirir
+  }
   if (!url || !codec) return null;
   const name = (raw.name || '').replace(/\s+/g, ' ').trim() || 'İsimsiz İstasyon';
   const glat = Number(raw.geo_lat), glng = Number(raw.geo_long);
@@ -4132,6 +4148,7 @@ const Preflight = (() => {
   const dead = new Map();   // url → bu zamana kadar öne alınmaz
   const PROBE_MS = 2500, GRACE_MS = 1200, DEAD_MS = 10 * 60 * 1000, MAX = 4;
   function probe(url) {
+    if (/^http:\/\//i.test(url)) return Promise.resolve('slow');   // https sayfadan http yoklanamaz (karışık içerik): bilinmiyor, ölü sayılmaz
     const ctrl = new AbortController(); let timedOut = false, done = false;
     const timer = setTimeout(() => { timedOut = true; ctrl.abort(); }, PROBE_MS);
     return fetch(url, { mode: 'no-cors', cache: 'no-store', credentials: 'omit', signal: ctrl.signal })
@@ -4559,7 +4576,7 @@ const SatMosaic = (() => {
 })();
 
 /** Sürüm etiketi: sitede hangi sürümün açık olduğunu rozetten görmek için (önbellek kontrolü). */
-const BUILD = 'v69';   // yayında sonuna commit kısaltması eklenir (deploy-pages.yml)
+const BUILD = 'v70';   // yayında sonuna commit kısaltması eklenir (deploy-pages.yml)
 const MapGlobe = (() => {
   const host = document.getElementById('mapStage');
   const badge = document.getElementById('lodBadge');
@@ -6142,7 +6159,7 @@ const Search = (() => {
 
   // ── Son aramalar: yalnız bu cihazda (buluta gitmez), en fazla 8; okurken her alan doğrulanır ──
   const RECENT_KEY = 'wglobe-recent-v1';
-  const RAW_KEYS = ['stationuuid', 'name', 'url', 'url_resolved', 'codec', 'bitrate', 'countrycode', 'state', 'country', 'geo_lat', 'geo_long', 'lastcheckok', 'votes', 'tags'];
+  const RAW_KEYS = ['stationuuid', 'name', 'url', 'url_resolved', 'codec', 'bitrate', 'countrycode', 'state', 'country', 'geo_lat', 'geo_long', 'lastcheckok', 'votes', 'tags', 'hls', 'ssl_error'];
   const pickRaw = r => { const o = {}; RAW_KEYS.forEach(k => { const v = r && r[k]; if ((typeof v === 'string' && v.length <= 600) || (typeof v === 'number' && isFinite(v))) o[k] = v; }); return o; };
   const snap = c => ({ id: String(c.id).slice(0, 60), name: String(c.name || '').slice(0, 80), country: String(c.country || '').slice(0, 60), lat: +c.lat, lng: +c.lng, timezone: String(c.timezone || 'UTC').slice(0, 64), countryCode: String(c.countryCode || '').slice(0, 3), vibeTag: c.vibeTag });
   function readRecent() {
