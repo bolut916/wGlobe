@@ -4576,7 +4576,7 @@ const SatMosaic = (() => {
 })();
 
 /** Sürüm etiketi: sitede hangi sürümün açık olduğunu rozetten görmek için (önbellek kontrolü). */
-const BUILD = 'v71';   // yayında sonuna commit kısaltması eklenir (deploy-pages.yml)
+const BUILD = 'v72';   // yayında sonuna commit kısaltması eklenir (deploy-pages.yml)
 const MapGlobe = (() => {
   const host = document.getElementById('mapStage');
   const badge = document.getElementById('lodBadge');
@@ -8787,6 +8787,42 @@ async function drawPocketScene(g, W, H, city, L) {
   g.setLineDash([10 * W / 1080, 8 * W / 1080]); g.strokeStyle = 'rgba(169,211,255,0.38)'; g.lineWidth = 1.6 * W / 1080; g.stroke(); g.setLineDash([]);
   return top + inset;
 }
+/**
+ * Ufuk sahnesi (kilit ekranı kapağı): küre alt kenara oturur, yalnız üst yarısı görünür ve kartı kenardan kenara
+ * doldurur; üstünde yıldızlı gece. Küre, çalınan şehir kubbenin üst-orta bölgesine gelecek şekilde döner ve şehrin
+ * yeri nabız halkalı parlak bir işaretle gösterilir. L: { globeR, cy, pitch } (cy: kürenin merkezi, H = alt kenar).
+ */
+async function drawHorizonScene(g, W, H, city, L) {
+  const k = W / 1024, r = L.globeR, cx = W / 2, cy = L.cy;
+  // Gece gökyüzü: tepede daha koyu, ufka doğru hafif aydınlanan lacivert
+  const sky = g.createLinearGradient(0, 0, 0, H);
+  sky.addColorStop(0, '#040A1A'); sky.addColorStop(0.55, '#07122B'); sky.addColorStop(1, '#0B1C40');
+  g.fillStyle = sky; g.fillRect(0, 0, W, H);
+  seededStars(hashStr(city.id), Math.round(W * H / 7000), W, cy - r * 0.6).forEach(([x, y, sr, a]) => { g.beginPath(); g.arc(x, y, sr * k, 0, TAU); g.fillStyle = `rgba(220,235,255,${a})`; g.fill(); });
+  // Atmosfer: kubbenin çevresinde ince, mavi bir parıltı (küre üstüne çizilince yalnız kenarda halka kalır)
+  const atm = g.createRadialGradient(cx, cy, r * 0.94, cx, cy, r * 1.16);
+  atm.addColorStop(0, 'rgba(140,195,255,0.42)'); atm.addColorStop(0.35, 'rgba(120,180,255,0.16)'); atm.addColorStop(1, 'rgba(120,180,255,0)');
+  g.fillStyle = atm; g.fillRect(0, 0, W, H);
+  // Küre: şehir merkezden pitch kadar yukarı döner → kubbenin görünen yarısında, işaret ufkun üstünde
+  let pin = null;
+  try {
+    const url = Globe.snapshotView({ w: W, h: H, lat: city.lat, lng: city.lng, r, cy, pitch: L.pitch, theme: state.theme, transparent: true });
+    pin = Globe.snapshotView.pin ? { ...Globe.snapshotView.pin } : null;
+    if (url) { const im = new Image(); im.src = url; await im.decode().catch(() => {}); g.drawImage(im, 0, 0, W, H); }
+  } catch (e) {}
+  // Kubbenin kenarına ince ışık çizgisi (atmosferin keskin sınırı)
+  g.save(); g.beginPath(); g.arc(cx, cy, r + 1.5 * k, Math.PI, TAU); g.strokeStyle = 'rgba(190,225,255,0.38)'; g.lineWidth = 2.2 * k; g.stroke(); g.restore();
+  // Şehir işareti: yumuşak hale + iki nabız halkası + parlak çekirdek
+  if (pin) {
+    const px = pin.x * W, py = pin.y * H;
+    if (py > 0 && py < H - 12 * k && px > 0 && px < W) {
+      const halo = g.createRadialGradient(px, py, 0, px, py, 64 * k); halo.addColorStop(0, 'rgba(234,244,255,0.6)'); halo.addColorStop(1, 'rgba(234,244,255,0)');
+      g.fillStyle = halo; g.beginPath(); g.arc(px, py, 64 * k, 0, TAU); g.fill();
+      [[52, 0.26, 3], [32, 0.55, 3.4]].forEach(([rr, a, lw]) => { g.beginPath(); g.arc(px, py, rr * k, 0, TAU); g.strokeStyle = `rgba(234,244,255,${a})`; g.lineWidth = lw * k; g.stroke(); });
+      g.beginPath(); g.arc(px, py, 11 * k, 0, TAU); g.fillStyle = '#F4F9FF'; g.shadowColor = 'rgba(169,211,255,0.9)'; g.shadowBlur = 18 * k; g.fill(); g.shadowBlur = 0;
+    }
+  }
+}
 function fitText(g, text, font, maxW, startPx, minPx) {
   let px = startPx; do { g.font = font.replace('{px}', px); if (g.measureText(text).width <= maxW) break; px -= 4; } while (px > minPx); return px;
 }
@@ -8794,9 +8830,8 @@ function ellipsize(g, text, maxW) { if (g.measureText(text).width <= maxW) retur
 function localTime(city) { try { return cityTime(cityZone(city)).slice(0, 5); } catch (e) { return ''; } }
 
 /**
- * Kilit ekranı kapağı (1024²), tam ekran görünüm için: cep kenardan kenara, küre cepten iri yükselir, yazı yok
- * (şehir/istasyon adını sistem zaten gösterir). iOS'ta kapağa dokununca çalar tam ekrana açılır ve kapağın alt
- * kenarındaki cep rengini ekranın sonuna kadar uzatır → bütün ekran cep ve küre olur. Şehir/tema başına önbellekli.
+ * Kilit ekranı kapağı (1024²): ufuk sahnesi — kürenin üst yarısı alt kenardan yükselir, çalınan şehir işaretli.
+ * Yazı yok (şehir/istasyon adını sistem zaten gösterir). Şehir/tema başına önbellekli.
  */
 const artCache = new Map();
 async function cityArt(city) {
@@ -8805,7 +8840,7 @@ async function cityArt(city) {
   let url = null;
   try {
     const W = 1024, cv = document.createElement('canvas'); cv.width = cv.height = W; const g = cv.getContext('2d');
-    await drawPocketScene(g, W, W, city, { globeR: 430, lipY: 690, margin: 0, radius: 0 });
+    await drawHorizonScene(g, W, W, city, { globeR: 600, cy: W, pitch: 0.72 });
     url = cv.toDataURL('image/jpeg', 0.92);
   } catch (e) { url = null; }
   if (url) { artCache.set(key, url); if (artCache.size > 12) artCache.delete(artCache.keys().next().value); }
