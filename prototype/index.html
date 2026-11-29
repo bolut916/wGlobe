@@ -8812,6 +8812,12 @@ async function drawHorizonScene(g, W, H, city, L) {
   } catch (e) {}
   // Kubbenin kenarına ince ışık çizgisi (atmosferin keskin sınırı)
   g.save(); g.beginPath(); g.arc(cx, cy, r + 1.5 * k, Math.PI, TAU); g.strokeStyle = 'rgba(190,225,255,0.38)'; g.lineWidth = 2.2 * k; g.stroke(); g.restore();
+  // Alt karartma (widget): üstüne yazılan şehir/istasyon adı her zeminde okunsun; işaret bunun üstünde kalır
+  if (L.scrim) {
+    const sc = g.createLinearGradient(0, H * L.scrim, 0, H);
+    sc.addColorStop(0, 'rgba(4,10,26,0)'); sc.addColorStop(0.55, 'rgba(4,10,26,0.55)'); sc.addColorStop(1, 'rgba(4,10,26,0.86)');
+    g.fillStyle = sc; g.fillRect(0, H * L.scrim, W, H * (1 - L.scrim));
+  }
   // Şehir işareti: yumuşak hale + iki nabız halkası + parlak çekirdek
   if (pin) {
     const px = pin.x * W, py = pin.y * H;
@@ -8851,14 +8857,15 @@ async function cityArt(city) {
 //    gider; kabuk görseli diske yazar ve widget'ı yeniler. Hızlı istasyon atlamada widget titremesin diye
 //    1,5 sn yerleşme beklenir, yalnız sonuncusu yazılır. Kapak 512 px (≈50 KB): widget için yeterli, köprü hafif. ──
 const WidgetSync = (() => {
-  // Kilit ekranı kapağında cep %33'tür; widget'ta metin (3 satır) sığsın diye küre yukarıda, cep %44.
-  const SETTLE = 1500, SIZE = 512, WIDGET_SCENE = { globeR: 196, lipY: 288, margin: 0, radius: 0 }, artCache = new Map();
+  // Kilit ekranıyla aynı ufuk sahnesi; küçük widget'ta şehir/istasyon adı sol alta yazıldığı için küre biraz daha aşağıda,
+  // işaret üst-orta bölgede ve alt %45'e yumuşak karartma (yazı her zeminde okunur).
+  const SETTLE = 1500, SIZE = 512, WIDGET_SCENE = { globeR: 420, cy: SIZE + 48, pitch: 0.98, scrim: 0.52 }, artCache = new Map();
   let lastKey = '', timer = 0;
   async function art(city) {
     const key = `${state.theme}|${city.id}`;
     if (artCache.has(key)) return artCache.get(key);
     const cv = document.createElement('canvas'); cv.width = cv.height = SIZE; const g = cv.getContext('2d');
-    await drawPocketScene(g, SIZE, SIZE, city, WIDGET_SCENE);
+    await drawHorizonScene(g, SIZE, SIZE, city, WIDGET_SCENE);
     const url = cv.toDataURL('image/jpeg', 0.86);
     artCache.set(key, url); if (artCache.size > 6) artCache.delete(artCache.keys().next().value);
     return url;
