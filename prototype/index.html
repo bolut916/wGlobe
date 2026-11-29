@@ -40,7 +40,7 @@
   --glass-strong: rgba(12, 18, 40, 0.92);
   --fg: #F2F7FF;
   --fg-2: rgba(232,240,255, 0.64);
-  --fg-3: rgba(232,240,255, 0.42);
+  --fg-3: rgba(232,240,255, 0.52);   /* WCAG AA: koyu zeminlerde ≥4.7:1 (küçük yazı için 4.5 gerekir) */
   --fg-4: rgba(232,240,255, 0.2);
   --hair: rgba(232,240,255, 0.09);
   --hair-2: rgba(232,240,255, 0.18);
@@ -1011,7 +1011,7 @@ svg.i.filled { fill: currentColor; }
 .ex-orb img.in { opacity: 1; }
 .ex-it b { max-width: 100%; font-size: 14.5px; line-height: 18px; font-weight: 600; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .ex-it small { margin-top: -4px; font: 500 11.5px/1 var(--mono); color: var(--fg-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-.ex-badge { position: absolute; z-index: 1; top: 0; right: 0; padding: 4px 7px; border-radius: 9px; background: #2F9A4D; color: #fff; font: 700 9.5px/1 var(--mono); letter-spacing: 0.08em; box-shadow: 0 2px 8px rgba(0,0,0,0.35); }
+.ex-badge { position: absolute; z-index: 1; top: 0; right: 0; padding: 4px 7px; border-radius: 9px; background: #26803F; color: #fff; font: 700 9.5px/1 var(--mono); letter-spacing: 0.08em; box-shadow: 0 2px 8px rgba(0,0,0,0.35); }
 .ex-badge.night { background: #3B44B5; }
 .ex-it.on .ex-orb { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent); }
 .ex-scroll.anim > * { animation: exIn 520ms var(--e-spring) backwards; animation-delay: calc(60ms + min(var(--n, 0), 8) * 60ms); }
@@ -1170,7 +1170,7 @@ svg.i.filled { fill: currentColor; }
 }
 
 .screen.no-debug .lod-badge { display: none !important; }
-.map-credit { position: absolute; right: 18px; bottom: calc(var(--stack-top, 83px) + 6px); transition: bottom 260ms var(--spring, ease); z-index: 3; max-width: calc(100% - 36px); text-align: right; font: 500 9px/1.3 -apple-system, system-ui, sans-serif; letter-spacing: 0; color: rgba(232,240,255,.42); text-shadow: 0 1px 2px rgba(0,0,0,.6); pointer-events: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.map-credit { position: absolute; right: 18px; bottom: calc(var(--stack-top, 83px) + 6px); transition: bottom 260ms var(--spring, ease); z-index: 3; max-width: calc(100% - 36px); text-align: right; font: 500 9px/1.3 -apple-system, system-ui, sans-serif; letter-spacing: 0; color: rgba(232,240,255,.56); text-shadow: 0 1px 2px rgba(0,0,0,.6); pointer-events: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* Atıf, alt yığının (sekme çubuğu + mini oynatıcı) hemen üstünde durur; mini açılınca onunla birlikte kayar. */
 html.desk .map-credit { right: 14px; bottom: 10px; }
 [hidden] { display: none !important; }
@@ -1482,11 +1482,11 @@ html.desk #app.dsk-intro .dock { --y: 24px; animation: dskRise 560ms cubic-bezie
       <div class="notch"></div>
       <div class="statusbar"><span id="sbTime">14:00</span><span class="r"><span>5G</span><span class="bat"></span></span></div>
 
-      <div class="globe-stage" id="globeStage"></div>
+      <div class="globe-stage" id="globeStage" aria-hidden="true"></div>
       <div class="map-stage" id="mapStage"></div>
       <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
       <div class="lod-badge" id="lodBadge" aria-hidden="true"></div>
-      <div class="map-credit" id="mapCredit" data-noi18n translate="no">Powered by Esri<br>Esri, Maxar, Earthstar Geographics, GIS User Community · NASA</div>
+      <div class="map-credit" id="mapCredit" role="contentinfo" aria-label="Harita kaynakları" data-noi18n translate="no">Powered by Esri<br>Esri, Maxar, Earthstar Geographics, GIS User Community · NASA</div>
 
       <!-- AÇILIŞ + SEÇİM -->
       <section class="view" id="welcome" aria-label="Karşılama">
@@ -2580,7 +2580,7 @@ I18N.add({
   'Hesabı kalıcı olarak sil': 'Delete account permanently',
   'Favorilerin, damgaların ve açtığın küreler dahil tüm verilerin sunucudan ve bu cihazdan silinecek. Bu işlem geri alınamaz.': 'All your data, including favorites, stamps and unlocked globes, will be deleted from the server and this device. This cannot be undone.',
   'Hesabın ve tüm verilerin silindi': 'Your account and all your data were deleted', 'Hesabı silmek için önce yeniden giriş yap': 'Sign in again before deleting your account', 'Hesap silinemedi': 'Account could not be deleted',
-  'İstasyonu bildir': 'Report station', 'Çalmıyor': "Doesn't play", 'Ses gelmiyor ya da sürekli kesiliyor': 'No sound, or it keeps cutting out',
+  'Harita kaynakları': 'Map credits', 'İstasyonu bildir': 'Report station', 'Çalmıyor': "Doesn't play", 'Ses gelmiyor ya da sürekli kesiliyor': 'No sound, or it keeps cutting out',
   'Uygunsuz içerik': 'Inappropriate content', 'Adı ya da yayını rahatsız edici': 'Its name or broadcast is offensive',
   'Telif / hak ihlali': 'Copyright / rights issue', 'Yayının hakları bana ait ya da izinsiz yayınlanıyor': 'I own the rights, or it is broadcast without permission',
   'Bildirimin anonim gönderilir; istasyon bu cihazda hemen gizlenir.': 'Your report is sent anonymously; the station is hidden on this device right away.',
