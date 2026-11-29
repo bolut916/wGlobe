@@ -309,7 +309,9 @@ svg.i.filled { fill: currentColor; }
 .px-set.link { width: 100%; text-align: left; transition: opacity var(--d-press) var(--e-press); }
 .px-set.link:active { opacity: 0.62; }
 .px-set .val { flex: none; display: flex; align-items: center; gap: 2px; color: var(--fg-3); font-size: 15px; font-weight: 550; }
-.lang-sheet .modal-card { gap: 14px; }
+.lang-sheet .modal-card { gap: 14px; background: #0A1328; }
+/* Arkadaki kart/oynatıcı içinden seçilmesin: perde hafifçe bulanıklaşır (yalnız alttan seçim pencerelerinde) */
+.lang-sheet.open { -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 .lang-sheet h3 { text-align: center; }
 .lang-opts { display: flex; flex-direction: column; gap: 8px; }
 .lang-opt { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-height: 56px; padding: 8px 56px; border-radius: 28px; text-align: center; font-size: 16px; font-weight: 600; color: var(--fg-2); background: rgba(232,240,255,0.06); transition: background 180ms var(--e-standard), color 180ms var(--e-standard), transform var(--spring-button-d) var(--spring-button); }
@@ -319,6 +321,15 @@ svg.i.filled { fill: currentColor; }
 .lang-opt.on .ck { opacity: 1; transform: translateY(-50%) scale(1); transition: opacity 160ms var(--e-enter), transform var(--spring-button-d) var(--spring-button); }
 .lang-sheet.open .lang-opt { animation: langIn 260ms var(--e-enter) both; animation-delay: calc(90ms + var(--i, 0) * 40ms); }
 @keyframes langIn { from { opacity: 0; transform: translateY(8px); } }
+/* İstasyonu bildir: dil penceresiyle aynı alttan pencere; seçenekler solda simge, ortada başlık + açıklama */
+.report-sheet h3 { margin-bottom: -6px; }
+.rp-st { margin: 0 !important; text-align: center; font-size: 14px !important; color: var(--fg-3) !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rp-opt { padding: 10px 52px; }
+.rp-opt .ri { position: absolute; left: 20px; top: 50%; transform: translateY(-50%); display: grid; color: var(--fg-3); }
+.rp-opt:active { background: rgba(232,240,255,0.12); }
+.rp-note { margin: 0 !important; text-align: center; font-size: 12.5px !important; line-height: 17px !important; color: var(--fg-3) !important; }
+.px-hidden { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-radius: 18px; background: rgba(232,240,255,0.05); font-size: 14px; color: var(--fg-2); }
+.px-hidden .n { color: var(--fg-3); font-variant-numeric: tabular-nums; }
 @media (prefers-reduced-motion: reduce) { .lang-sheet.open .lang-opt { animation: none; } }
 /* ── Kimlik ───────────────────────────────────────────── */
 /* Hesap bildirimleri (v47): 280 ms'de 8 px aşağıdan gelir; eylem bağlantıları metnin altında. */
@@ -1745,6 +1756,14 @@ html.desk #app.dsk-intro .dock { --y: 24px; animation: dskRise 560ms cubic-bezie
           <button class="btn text press" id="langCancel"><span class="lbl">Vazgeç</span></button>
         </div>
       </div>
+      <div class="modal lang-sheet report-sheet" id="reportSheet" role="dialog" aria-modal="true" aria-labelledby="reportTitle" aria-hidden="true">
+        <div class="modal-card"><h3 id="reportTitle">İstasyonu bildir</h3>
+          <p class="rp-st" id="reportStation" data-noi18n></p>
+          <div class="lang-opts" id="reportOpts"></div>
+          <p class="rp-note">Bildirimin anonim gönderilir; istasyon bu cihazda hemen gizlenir.</p>
+          <button class="btn text press" id="reportCancel"><span class="lbl">Vazgeç</span></button>
+        </div>
+      </div>
       <div class="share" id="share" role="dialog" aria-modal="true" aria-label="Paylaş" aria-hidden="true">
         <div class="sh-card">
           <span class="sh-title">Paylaş</span>
@@ -2153,6 +2172,8 @@ const DUR = { press:100, toggle:180, card:280, sheetClose:240, page:450, themeMo
 //  İKONLAR (lucide, ISC)
 // ═════════════════════════════════════════════════════════
 const ICONS = {
+  more:'<circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/><circle cx="5" cy="12" r="1.4"/>',
+  flag:'<path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"/>',
   globe:'<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>',
   compass:'<circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z"/>',
   layers:'<path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>',
@@ -2559,6 +2580,12 @@ I18N.add({
   'Hesabı kalıcı olarak sil': 'Delete account permanently',
   'Favorilerin, damgaların ve açtığın küreler dahil tüm verilerin sunucudan ve bu cihazdan silinecek. Bu işlem geri alınamaz.': 'All your data, including favorites, stamps and unlocked globes, will be deleted from the server and this device. This cannot be undone.',
   'Hesabın ve tüm verilerin silindi': 'Your account and all your data were deleted', 'Hesabı silmek için önce yeniden giriş yap': 'Sign in again before deleting your account', 'Hesap silinemedi': 'Account could not be deleted',
+  'İstasyonu bildir': 'Report station', 'Çalmıyor': "Doesn't play", 'Ses gelmiyor ya da sürekli kesiliyor': 'No sound, or it keeps cutting out',
+  'Uygunsuz içerik': 'Inappropriate content', 'Adı ya da yayını rahatsız edici': 'Its name or broadcast is offensive',
+  'Telif / hak ihlali': 'Copyright / rights issue', 'Yayının hakları bana ait ya da izinsiz yayınlanıyor': 'I own the rights, or it is broadcast without permission',
+  'Bildirimin anonim gönderilir; istasyon bu cihazda hemen gizlenir.': 'Your report is sent anonymously; the station is hidden on this device right away.',
+  'Teşekkürler. Bu istasyon artık sana gösterilmeyecek.': "Thanks. You won't see this station again.",
+  'Gizlenen istasyonlar': 'Hidden stations', 'Tümünü göster': 'Show all', 'Gizlenen istasyonlar yeniden gösterilecek': 'Hidden stations will show again',
   'Gizlilik politikası': 'Privacy policy', 'Hesap silme': 'Delete account', 'Destek': 'Support', "wGlobe'u destekle": 'Support wGlobe', 'Yayını birlikte sürdürelim': 'Keep the broadcast going',
   "wGlobe'u tek bir geliştirici yapıyor. Beğendiysen küçük bir bahşişle destek olabilirsin.": 'wGlobe is made by a single developer. If you enjoy it, you can support it with a small tip.',
   'Bahşiş yalnızca uygulamada, App Store ve Google Play üzerinden verilebilir.': 'Tips are only available in the app, through the App Store and Google Play.',
@@ -2771,12 +2798,16 @@ if (!state.uid) state.uid = Math.random().toString(36).slice(2, 10);
 if (!Number.isFinite(state.listenMs)) state.listenMs = 0;
 if (!state.cotd || typeof state.cotd !== 'object') state.cotd = {};
 if (!Array.isArray(state.songs)) state.songs = [];
+// Bu cihazda gizlenen istasyonlar (Bildir): Radio Browser kimlikleri, en çok 500
+if (!Array.isArray(state.hidden)) state.hidden = [];
+state.hidden = state.hidden.filter(u => typeof u === 'string' && u.length <= 40).slice(-500);
+let HIDDEN = new Set(state.hidden);
 state.moment = null;
 let cloudHook = null;   // Cloud modülü kurulunca bağlanır: her kayıttan sonra buluta gönderimi planlar
 let npHook = null, npNow = null;   // Şu an çalan şarkı: NowPlaying modülü kurulunca bağlanır
 function save() {
   if (cloudHook) setTimeout(cloudHook, 0);
-  try { const { auth, email, theme, unlocked, favorites, visits, lastCityId, listenMs, joinedAt, uid, prefs, stats, cotd, songs, alarm } = state; localStorage.setItem(STORE_KEY, JSON.stringify({ auth, email, theme, unlocked, favorites, visits, lastCityId, listenMs, joinedAt, uid, prefs, stats, cotd, songs, alarm })); } catch (e) {}
+  try { const { auth, email, theme, unlocked, favorites, visits, lastCityId, listenMs, joinedAt, uid, prefs, stats, cotd, songs, alarm, hidden } = state; localStorage.setItem(STORE_KEY, JSON.stringify({ auth, email, theme, unlocked, favorites, visits, lastCityId, listenMs, joinedAt, uid, prefs, stats, cotd, songs, alarm, hidden })); } catch (e) {}
 }
 
 // ═════════════════════════════════════════════════════════
@@ -3903,7 +3934,7 @@ const STATION_BLOCK = new Set([]);
 const IN_APP_AUDIO = !!(window.ReactNativeWebView && typeof window.ReactNativeWebView.postMessage === 'function'
   && window.__wglobeShell && window.__wglobeShell.httpAudio === true && window.__wglobeShell.hls === true);
 function toStation(raw) {
-  if (!raw || STATION_BLOCK.has(raw.stationuuid) || raw.lastcheckok !== 1) return null;
+  if (!raw || STATION_BLOCK.has(raw.stationuuid) || HIDDEN.has(raw.stationuuid) || raw.lastcheckok !== 1) return null;
   const urls = [raw.url_resolved, raw.url].map(v => (v || '').trim()).filter(Boolean);
   const https = urls.find(v => v.toLowerCase().startsWith('https://'));
   const key = (raw.codec || '').trim().toUpperCase(), first = key.split(/[,;/ ]+/)[0];
@@ -5987,6 +6018,7 @@ function renderSheet() {
         <div class="s-city" role="heading" aria-level="2">${esc(city.name)}</div>
         <div class="s-meta" id="sheetMeta">${wxMeta(city)}</div>
       </div>
+      <button class="round press tight" id="sheetMore" aria-label="İstasyonu bildir" aria-haspopup="dialog" hidden>${icon('more', 20)}</button>
       <button class="round press tight" id="sheetShare" aria-label="Paylaş">${icon('share', 19)}</button>
       <button class="round press tight" id="sheetClose" aria-label="Kartı kapat">${icon('x', 20)}</button>
     </div>
@@ -5999,6 +6031,7 @@ function renderSheet() {
     </div>`;
   $('#sheetClose').addEventListener('click', () => openSheet(false));
   $('#sheetShare').addEventListener('click', () => openShare());
+  $('#sheetMore').addEventListener('click', () => openReport());
   $('#playBtn').addEventListener('click', () => { vibrate(10); toggle(); });
   $('#nextBtn').addEventListener('click', () => { vibrate(5); next(); });
   $('#favBtn').addEventListener('click', toggleFavorite);
@@ -6053,6 +6086,7 @@ function renderSheetDynamic() {
   const fav = $('#favBtn'), on = !!(st && state.favorites.some(f => f.stationUuid === st.uuid));
   fav.classList.toggle('on', on); fav.disabled = !st; fav.setAttribute('aria-label', on ? 'Favorilerden çıkar' : 'Favorilere ekle');
   fav.querySelector('svg').classList.toggle('filled', on);
+  const more = $('#sheetMore'); if (more) more.hidden = !reportable(st);
 }
 /** Durum satırı değişimi: eski satır 6 px yukarı kayıp söner (140 ms), yenisi 6 px aşağıdan gelir (220 ms). */
 function rollStatus(old, html) {
@@ -7164,6 +7198,66 @@ function alarmFire() {
   go();
 }
 
+// ── İstasyonu bildir (App Store 1.2: kullanıcı kaynaklı içerik için bildirme + gizleme) ──
+// İstasyonlar Radio Browser'a kullanıcılar tarafından eklenir. Bildirim anonimdir (istasyon kimliği, neden, şehir,
+// sürüm; hesap ya da kimlik yok) ve Supabase'de yalnız eklenebilen bir tabloya yazılır. İstasyon bu cihazda hemen
+// gizlenir; çalıyorsa sıradakine geçilir. Ayarlar → "Gizlenen istasyonlar · Tümünü göster" ile geri alınır.
+const REPORT_REASONS = [
+  ['broken', 'cloud-off', 'Çalmıyor', 'Ses gelmiyor ya da sürekli kesiliyor'],
+  ['inappropriate', 'alert', 'Uygunsuz içerik', 'Adı ya da yayını rahatsız edici'],
+  ['rights', 'lock', 'Telif / hak ihlali', 'Yayının hakları bana ait ya da izinsiz yayınlanıyor'],
+];
+const reportable = st => !!(st && !st.demo && !st.fallback && UUID_RE.test(st.uuid || ''));
+let reportTarget = null;
+function openReport() {
+  const st = currentStation(); if (!reportable(st)) return;
+  reportTarget = { st, cityId: state.activeCityId };
+  $('#reportStation').textContent = st.name;
+  $('#reportOpts').innerHTML = REPORT_REASONS.map(([k, ic, t, d], i) => `<button type="button" class="lang-opt rp-opt press" data-report="${k}" style="--i:${i}"><span class="ri" aria-hidden="true">${icon(ic, 19)}</span><span>${t}</span><small>${d}</small></button>`).join('');
+  const sh = $('#reportSheet'); sh.setAttribute('aria-hidden', 'false'); sh.classList.add('open'); vibrate(6);
+  setTimeout(() => { const f = $('#reportOpts [data-report]'); if (f) f.focus({ preventScroll: true }); }, 60);
+}
+function closeReport() {
+  const sh = $('#reportSheet'); if (!sh.classList.contains('open')) return;
+  sh.classList.remove('open'); sh.setAttribute('aria-hidden', 'true');
+  const m = $('#sheetMore'); if (m && !m.hidden) m.focus({ preventScroll: true });
+}
+function sendReport(reason, st, cityId) {
+  const body = JSON.stringify({ station_uuid: st.uuid, reason, station_name: String(st.name || '').slice(0, 120), city_id: String(cityId || '').slice(0, 60), app_version: String(BUILD).slice(0, 40) });
+  const ctrl = new AbortController(); setTimeout(() => ctrl.abort(), 8000);
+  fetch(SB_URL + '/rest/v1/station_reports', { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body, credentials: 'omit', signal: ctrl.signal }).catch(() => {});
+}
+function hideStation(uuid) {
+  if (!state.hidden.includes(uuid)) state.hidden.push(uuid);
+  if (state.hidden.length > 500) state.hidden = state.hidden.slice(-500);
+  HIDDEN = new Set(state.hidden); save();
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-report]'); if (!b || !reportTarget) return;
+  const { st, cityId } = reportTarget; reportTarget = null;
+  closeReport(); vibrate('success');
+  sendReport(b.dataset.report, st, cityId);
+  hideStation(st.uuid);
+  toast('Teşekkürler. Bu istasyon artık sana gösterilmeyecek.');
+  // Kuyruktan çıkar; çalıyorsa aynı sıradaki bir sonraki istasyona geç
+  const list = state.queue.stations, k = list ? list.indexOf(st) : -1;
+  if (k < 0 || state.activeCityId !== cityId) return;
+  list.splice(k, 1);
+  if (!list.length) { pause(); return; }
+  const was = ['playing', 'loading', 'failover'].includes(state.status);
+  state.index = Math.min(k, list.length - 1);
+  if (was) { failedAttempts = 0; startAttempt(state.index, false); } else renderSheetDynamic();
+});
+$('#reportCancel').addEventListener('click', closeReport);
+$('#reportSheet').addEventListener('click', e => { if (e.target.id === 'reportSheet') closeReport(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeReport(); });
+document.addEventListener('click', e => {
+  if (!e.target.closest('#hiddenReset')) return;
+  state.hidden = []; HIDDEN = new Set(); save(); vibrate(6);
+  const r = $('#hiddenRow'); if (r && r.parentElement) r.parentElement.remove();
+  toast('Gizlenen istasyonlar yeniden gösterilecek');
+});
+
 // Siri / Kestirmeler (yalnız uygulama): "wGlobe'u çal" → son şehir, "güneşin doğduğu yer", "rastgele şehir".
 // Uygulama kestirmeyle sıfırdan açıldıysa açılış animasyonu ve giriş ekranı bitene kadar beklenir (alarmla aynı kural).
 function runShortcut(action) {
@@ -7394,6 +7488,7 @@ function renderSettings(animate) {
     ${guest ? '' : `<div ${nx()}><div class="px-syncline" id="syncLine" hidden></div></div>`}
     <div ${nx()}><div class="px-acct"><button class="btn line press" id="signOut"><span class="lbl">${icon('log-out', 18)}${guest ? 'Misafirden çık' : 'Çıkış yap'}</span></button>${guest ? '' : `<button class="btn danger press" id="deleteAcct"><span class="lbl">${icon('trash', 18)}Hesabı sil</span></button>`}</div></div>
     ${pref('badge') ? `<div ${nx()}><div class="px-sec"><div class="px-head"><h3 class="h2">Ses günlüğü</h3><button class="auth-link press" id="alogClear">Temizle</button></div><pre class="alog">${audioLog.length ? esc(audioLog.slice().reverse().join('\n')) : 'Henüz kayıt yok'}</pre></div></div>` : ''}
+    ${state.hidden.length ? `<div ${nx()}><div class="px-hidden" id="hiddenRow"><span><span>Gizlenen istasyonlar</span><span class="n" data-noi18n> · ${state.hidden.length}</span></span><button class="auth-link press" id="hiddenReset">Tümünü göster</button></div></div>` : ''}
     <div ${nx()} class="pxs-links">${[['privacy/', 'Gizlilik politikası'], ['support/', 'Destek'], ['delete-account/', 'Hesap silme']].map(([u, t]) => `<a href="${u}${EN ? '#en' : ''}" target="_blank" rel="noopener">${t}</a>`).join('<span aria-hidden="true">·</span>')}</div>
     <div ${nx()} class="pxs-credits" data-noi18n translate="no">${EN
       ? 'Satellite imagery © Esri, Maxar, Earthstar Geographics and the GIS User Community · Globe textures NASA Blue Marble / Black Marble · Borders Natural Earth · Weather and place search <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0) · Station directory <a href="https://www.radio-browser.info/" target="_blank" rel="noopener">Radio Browser</a> · Map engine MapLibre GL JS (BSD), three.js (MIT). Station names and streams belong to their broadcasters.'

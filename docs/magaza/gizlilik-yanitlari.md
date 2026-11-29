@@ -13,6 +13,7 @@ politikası: `prototype/privacy/`). Uygulama değişirse burayı ve politikayı 
 | Çalan istasyonun yayın adresi (şarkı adını okumak için) | Bir istasyon çalarken, herkes için | Supabase Edge Function, kaydedilmez | Hayır |
 | Seçilen şehrin koordinatı (hava durumu) | Şehir açılınca | Open-Meteo | Hayır (kullanıcının konumu değil) |
 | İstasyon araması | Şehir açılınca | Radio Browser | Hayır |
+| İstasyon bildirimi (istasyon kimliği/adı, neden, şehir, sürüm) | Kullanıcı bir istasyonu bildirirse | Supabase `station_reports` (yalnız eklenebilir, anonim) | Hayır |
 | Bahşiş ödemesi | Kullanıcı isterse | Apple / Google (uygulama sunucuya bir şey göndermez) | Uygulama toplamaz |
 
 Yok olanlar: reklam, analiz/istatistik SDK'sı, çökme raporlama, konum izni, takip (tracking), reklam kimliği,
@@ -30,6 +31,10 @@ kişiler, fotoğraflar, mikrofon.
 | Identifiers → **User ID** | App Functionality | Yes | No |
 | Usage Data → **Product Interaction** (favoriler, ziyaretler, dinleme süresi) | App Functionality | Yes | No |
 | User Content → **Other User Content** (kaydedilen şarkılar, açılan küreler, tercihler) | App Functionality | Yes | No |
+| User Content → **Other User Content** (istasyon bildirimi: istasyon, neden; anonim) | App Functionality | **No** | No |
+
+Not: Apple'da aynı tür hem "Linked" hem "Not Linked" olarak işaretlenemez; Other User Content zaten "Linked" olduğu için
+formda tek satır yeterlidir. Bildirim anonim olsa da bu satır onu da kapsar (daha temkinli beyan).
 
 İşaretlenmeyecekler: Location, Purchases (bahşişi Apple işler, uygulama kaydetmez), Diagnostics, Browsing/Search
 History (aramalar sunucuda saklanmaz), Device ID, Advertising Data.
@@ -58,7 +63,7 @@ hesap silme zaten zorunlu olan kısım.
 | Personal info → **Email address** | Yes | No | Yes (misafir modu var) | Account management, App functionality |
 | Personal info → **User IDs** | Yes | No | Yes | Account management, App functionality |
 | App activity → **App interactions** (favoriler, ziyaretler, dinleme süresi) | Yes | No | Yes | App functionality |
-| App activity → **Other user-generated content** (kaydedilen şarkılar, tercihler) | Yes | No | Yes | App functionality |
+| App activity → **Other user-generated content** (kaydedilen şarkılar, tercihler, istasyon bildirimi) | Yes | No | Yes | App functionality |
 
 "Shared" hep **No**: Supabase, Resend, Open-Meteo ve Radio Browser bizim adımıza hizmet veren işleyicilerdir (service
 provider); Google'ın tanımına göre bu paylaşım sayılmaz. Bahşişte ödeme bilgisini Google Play işler; uygulama

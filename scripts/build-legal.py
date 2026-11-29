@@ -82,6 +82,7 @@ Avrupa Birliği'ndeki (Frankfurt) bir sunucuda saklanır ve hesabını sildiğin
 <tr><td>E-posta adresi ve şifre (şifre geri çözülemez biçimde, özetlenerek)</td><td>Yalnızca hesap açarsan</td><td>Giriş yapabilmen, şifre sıfırlama e-postası</td><td>Supabase (AB, Frankfurt)</td></tr>
 <tr><td>Favori istasyonlar, kaydettiğin şarkılar, ziyaret ettiğin şehirler (damgalar), açtığın küreler, tercihlerin, toplam dinleme süresi ve basit sayaçlar</td><td>Yalnızca hesap açarsan</td><td>Cihazların arasında eşitleme</td><td>Supabase (AB, Frankfurt)</td></tr>
 <tr><td>Aynı veriler ve uygulama ayarları</td><td>Her zaman</td><td>Uygulamanın çalışması</td><td>Yalnızca senin cihazında</td></tr>
+<tr><td>İstasyon bildirimi: istasyonun kimliği ve adı, seçtiğin neden (çalmıyor / uygunsuz / telif), şehir ve uygulama sürümü</td><td>Yalnızca bir istasyonu bildirirsen</td><td>Bozuk ya da uygunsuz istasyonları ayıklamak, hak sahiplerinin taleplerini işlemek</td><td>Supabase (AB, Frankfurt); hesabınla, cihazınla ya da kimliğinle ilişkilendirilmez</td></tr>
 <tr><td>IP adresi ve teknik bağlantı kayıtları</td><td>Sunuculara her bağlantıda</td><td>Hizmetin güvenliği ve kötüye kullanımın önlenmesi</td><td>İlgili hizmet sağlayıcıda, kısa süreli</td></tr>
 </tbody></table>
 <p>Konum iznini istemeyiz ve kullanmayız. Hava durumu ve istasyon araması, cihazının konumuyla değil, haritada <b>senin seçtiğin şehrin</b> koordinatlarıyla yapılır.
@@ -138,6 +139,7 @@ European Union (Frankfurt) to sync between your devices, and they are fully eras
 <tr><td>Email address and password (stored as an irreversible hash)</td><td>Only if you create an account</td><td>Signing in, password reset emails</td><td>Supabase (EU, Frankfurt)</td></tr>
 <tr><td>Favorite stations, saved songs, cities you visited (stamps), unlocked globes, your preferences, total listening time and simple counters</td><td>Only if you create an account</td><td>Syncing between your devices</td><td>Supabase (EU, Frankfurt)</td></tr>
 <tr><td>The same data and app settings</td><td>Always</td><td>Making the app work</td><td>Only on your device</td></tr>
+<tr><td>Station report: the station's ID and name, the reason you chose (doesn't play / inappropriate / rights), the city and the app version</td><td>Only if you report a station</td><td>Removing broken or inappropriate stations and handling rights holders' requests</td><td>Supabase (EU, Frankfurt); never linked to your account, device or identity</td></tr>
 <tr><td>IP address and technical connection logs</td><td>On every connection to a server</td><td>Security and abuse prevention</td><td>At the respective provider, briefly</td></tr>
 </tbody></table>
 <p>We never ask for or use location permission. Weather and station search use the coordinates of <b>the city you pick</b> on the map, not your device's location.
