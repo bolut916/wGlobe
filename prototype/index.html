@@ -2802,12 +2802,14 @@ if (!Array.isArray(state.songs)) state.songs = [];
 if (!Array.isArray(state.hidden)) state.hidden = [];
 state.hidden = state.hidden.filter(u => typeof u === 'string' && u.length <= 40).slice(-500);
 let HIDDEN = new Set(state.hidden);
+// Puan isteği sayaçları (ReviewAsk): açılış sayısı, son sorulan sürüm ve zaman
+if (!state.review || typeof state.review !== 'object') state.review = { opens: 0, askedBuild: '', askedAt: 0 };
 state.moment = null;
 let cloudHook = null;   // Cloud modülü kurulunca bağlanır: her kayıttan sonra buluta gönderimi planlar
 let npHook = null, npNow = null;   // Şu an çalan şarkı: NowPlaying modülü kurulunca bağlanır
 function save() {
   if (cloudHook) setTimeout(cloudHook, 0);
-  try { const { auth, email, theme, unlocked, favorites, visits, lastCityId, listenMs, joinedAt, uid, prefs, stats, cotd, songs, alarm, hidden } = state; localStorage.setItem(STORE_KEY, JSON.stringify({ auth, email, theme, unlocked, favorites, visits, lastCityId, listenMs, joinedAt, uid, prefs, stats, cotd, songs, alarm, hidden })); } catch (e) {}
+  try { const { auth, email, theme, unlocked, favorites, visits, lastCityId, listenMs, joinedAt, uid, prefs, stats, cotd, songs, alarm, hidden, review } = state; localStorage.setItem(STORE_KEY, JSON.stringify({ auth, email, theme, unlocked, favorites, visits, lastCityId, listenMs, joinedAt, uid, prefs, stats, cotd, songs, alarm, hidden, review })); } catch (e) {}
 }
 
 // ═════════════════════════════════════════════════════════
@@ -7257,6 +7259,35 @@ document.addEventListener('click', e => {
   const r = $('#hiddenRow'); if (r && r.parentElement) r.parentElement.remove();
   toast('Gizlenen istasyonlar yeniden gösterilecek');
 });
+
+// ── Puan isteği (yalnız uygulama, kabuk 'review' yeteneğini bildirirse) ──
+// Doğru an: en az 3. açılış, radyo 5 dakikadır kesintisiz çalıyor, uygulama ekranda, son 60 sn'de hata yok.
+// Her sürümde en çok bir kez ve iki istek arasında en az 120 gün (Apple ayrıca yılda en çok 3 kez gösterir).
+// Asla açılışta, bir hatadan sonra ya da kullanıcı bir şey yaparken (alttan pencere açıkken) sorulmaz.
+const ReviewAsk = (() => {
+  const PLAY_MS = 5 * 60000, GAP_MS = 120 * 86400000, MIN_OPENS = 3;
+  // NATIVE sabiti betikte daha aşağıda tanımlı: burada (açılışta çalışır) aynı denetim doğrudan yapılır
+  const on = () => !!(window.ReactNativeWebView && typeof window.ReactNativeWebView.postMessage === 'function' && window.__wglobeShell && window.__wglobeShell.review === true);
+  const buildId = () => String(BUILD).split(' ')[0];
+  let playSince = 0, lastTrouble = 0, done = false;
+  function eligible(now) {
+    const r = state.review;
+    return !done && on() && r.opens >= MIN_OPENS && r.askedBuild !== buildId() && now - (r.askedAt || 0) >= GAP_MS;
+  }
+  function tick() {
+    const now = Date.now();
+    if (['error', 'failover'].includes(state.status)) lastTrouble = now;
+    const busy = document.querySelector('.modal.open, .share.open, #langSheet.open, #reportSheet.open');
+    if (state.status !== 'playing' || document.hidden) { playSince = 0; return; }
+    if (!playSince) playSince = now;
+    if (now - playSince < PLAY_MS || now - lastTrouble < 60000 || busy || !eligible(now)) return;
+    done = true;
+    state.review.askedBuild = buildId(); state.review.askedAt = now; save();
+    nativePost({ type: 'review:request' });
+  }
+  if (on()) { state.review.opens = (state.review.opens || 0) + 1; save(); setTimeout(() => setInterval(tick, 5000), 0); }
+  return { tick };
+})();
 
 // Siri / Kestirmeler (yalnız uygulama): "wGlobe'u çal" → son şehir, "güneşin doğduğu yer", "rastgele şehir".
 // Uygulama kestirmeyle sıfırdan açıldıysa açılış animasyonu ve giriş ekranı bitene kadar beklenir (alarmla aynı kural).

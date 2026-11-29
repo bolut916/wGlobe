@@ -47,7 +47,7 @@ export type TipResultMessage = { type: 'tip:result'; id: string; status: 'succes
  * Şehir/istasyon kilit ekranı ve Dynamic Island'daki canlı kartta görünür.
  */
 export type SleepSetMessage = { type: 'sleep:set'; endsAt: number | null; startedAt: number; fadeMs: number; lang: 'tr' | 'en'; city: string; country: string; station: string };
-export type WebMessage = SleepSetMessage | TipLoadMessage | TipBuyMessage | WidgetUpdateMessage | AudioLoadMessage | AudioSkipMessage | AudioPauseMessage | AudioVolumeMessage | AudioArtMessage | AudioNowPlayingMessage | HapticMessage | ShareMessage | AlarmSetMessage;
+export type WebMessage = ReviewRequestMessage | SleepSetMessage | TipLoadMessage | TipBuyMessage | WidgetUpdateMessage | AudioLoadMessage | AudioSkipMessage | AudioPauseMessage | AudioVolumeMessage | AudioArtMessage | AudioNowPlayingMessage | HapticMessage | ShareMessage | AlarmSetMessage;
 
 export type AudioStateMessage = { type: 'audio:state'; loadId: number; index: number; playing: boolean; buffering: boolean; failed: boolean };
 export type LinkMessage = { type: 'link'; params: Record<string, string> };
@@ -57,6 +57,8 @@ export type RemoteMessage = { type: 'remote'; action: 'next' | 'prev' };
 export type AlarmStatusMessage = { type: 'alarm:status'; ok: boolean; enabled: boolean; hour?: number; minute?: number; reason?: 'permission' | 'error' };
 /** Alarm bildirimine dokunuldu: web, güneşin doğduğu şehrin radyosunu başlatır */
 export type AlarmFireMessage = { type: 'alarm:fire' };
+/** Puan isteği: web uygun anı seçer (bkz. ReviewAsk), yerel kabuk Apple'ın/Google'ın kendi penceresini açar */
+export type ReviewRequestMessage = { type: 'review:request' };
 /** Siri / Kestirmeler eylemi (WGlobeShortcuts.swift): son şehri çal, güneşin doğduğu yer, rastgele şehir */
 export const SHORTCUT_ACTIONS = ['resume', 'sunrise', 'random'] as const;
 export type ShortcutAction = (typeof SHORTCUT_ACTIONS)[number];
@@ -107,6 +109,8 @@ export function parseWebMessage(raw: string): WebMessage | null {
     }
     case 'share':
       return typeof o.image === 'string' && typeof o.url === 'string' && typeof o.text === 'string' ? (o as unknown as ShareMessage) : null;
+    case 'review:request':
+      return { type: 'review:request' };
     case 'tip:load':
       return { type: 'tip:load' };
     case 'tip:buy':

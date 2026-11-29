@@ -14,6 +14,7 @@ import * as Haptics from 'expo-haptics';
 import * as Linking from 'expo-linking';
 import * as Notifications from 'expo-notifications';
 import * as Sharing from 'expo-sharing';
+import * as StoreReview from 'expo-store-review';
 import * as FS from 'expo-file-system/legacy';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useRef, useState, type ComponentType, type Ref } from 'react';
@@ -39,8 +40,8 @@ const SITE_URL = 'https://wglobe.app/app/';
 // sleep: uyku zamanlayıcısı yerelde sayılır (ekran kilitliyken de radyoyu kapatır); web yalnız arayüzü gösterir.
 // shortcuts: Siri / Kestirmeler eylemleri (wglobe://?a=…) bu kabukta tanımlı.
 const SHELL_CAPS = Platform.OS === 'ios'
-  ? "window.__wglobeShell = Object.freeze({ v: 3, httpAudio: true, hls: true, sleep: true, shortcuts: true }); true;"
-  : "window.__wglobeShell = Object.freeze({ v: 3, httpAudio: false, hls: false, sleep: true, shortcuts: false }); true;";
+  ? "window.__wglobeShell = Object.freeze({ v: 4, httpAudio: true, hls: true, sleep: true, shortcuts: true, review: true }); true;"
+  : "window.__wglobeShell = Object.freeze({ v: 4, httpAudio: false, hls: false, sleep: true, shortcuts: false, review: true }); true;";
 // Yalnız bu adres ağacı uygulamanın içinde açılır ve yerel köprüye mesaj gönderebilir. Düz metin karşılaştırması
 // (startsWith) 'https://wglobe.app.kotu.com' gibi sahte adresleri de geçirirdi; kalıp ana makineyi kesin sınırlar.
 const SITE_RE = /^https:\/\/wglobe\.app(?:[/?#]|$)/;
@@ -92,6 +93,16 @@ function haptic(p: number | number[] | HapticName): void {
   if (p <= 6) void Haptics.selectionAsync().catch(ignore);
   else if (p <= 10) impact(Haptics.ImpactFeedbackStyle.Light);
   else impact(Haptics.ImpactFeedbackStyle.Medium);
+}
+
+/** Apple/Google'ın kendi puan penceresi. Sistem göstermemeye karar verebilir (yılda en çok 3 kez); hata yutulur. */
+let reviewAskedThisRun = false;
+async function requestReview(): Promise<void> {
+  if (reviewAskedThisRun) return;
+  reviewAskedThisRun = true;
+  try {
+    if (await StoreReview.isAvailableAsync() && await StoreReview.hasAction()) await StoreReview.requestReview();
+  } catch { /* pencere açılamadı: sessizce geç */ }
 }
 
 async function shareCard(m: ShareMessage): Promise<void> {
@@ -228,6 +239,7 @@ export default function WGlobeShell() {
       case 'tip:load': void tips.current?.load(); break;
       case 'tip:buy': void tips.current?.buy(m.id); break;
       case 'sleep:set': sleep.current?.set(m); break;
+      case 'review:request': void requestReview(); break;
     }
   }, [toWeb]);
 

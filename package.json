@@ -33,6 +33,7 @@
     "expo-sharing": "~58.0.23",
     "expo-splash-screen": "~58.0.14",
     "expo-status-bar": "~58.0.5",
+    "expo-store-review": "~58.0.3",
     "expo-system-ui": "~58.0.7",
     "expo-widgets": "~58.0.29",
     "lucide-react-native": "^1.76.0",
