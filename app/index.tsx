@@ -17,15 +17,18 @@ import * as Sharing from 'expo-sharing';
 import * as FS from 'expo-file-system/legacy';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useRef, useState, type ComponentType, type Ref } from 'react';
-import { ActivityIndicator, Animated, BackHandler, Easing, Platform, Pressable, Share, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Animated, AppState, BackHandler, Easing, Platform, Pressable, Share, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { WebView, type WebViewMessageEvent, type WebViewProps } from 'react-native-webview';
 
 import { NativeRadio } from '@/shell/NativeRadio';
 import { configureAlarm, isAlarmResponse, setAlarm } from '@/shell/Alarm';
-import { linkParams, parseWebMessage, type HapticName, type NativeMessage, type ShareMessage } from '@/shell/bridge';
+import { linkParams, parseWebMessage, type HapticName, type NativeMessage, type ShareMessage, type ShortcutAction } from '@/shell/bridge';
 import { ensureWidget, updateFromWeb } from '@/widgets/store';
 import { Tips } from '@/shell/Tips';
+import { SleepTimer } from '@/shell/Sleep';
+import { SleepActivity } from '@/shell/SleepActivity';
+import { takeShortcut } from '@/shell/Shortcuts';
 import { deviceLang } from '@/widgets/model';
 
 const SITE_URL = 'https://wglobe.app/app/';
@@ -33,9 +36,11 @@ const SITE_URL = 'https://wglobe.app/app/';
 // httpAudio/hls yoksa (eski bir derleme) yalnız https + HLS olmayan yayınlar gönderilir, böylece hiçbir istasyon sessiz kalmaz.
 // Yalnız iOS: AVPlayer http'yi ATS medya istisnasıyla (app.json) ve HLS'yi çalar. Android varsayılan olarak açık metin
 // (http) trafiğini engeller; orada izin verilene kadar yetenek bildirilmez.
+// sleep: uyku zamanlayıcısı yerelde sayılır (ekran kilitliyken de radyoyu kapatır); web yalnız arayüzü gösterir.
+// shortcuts: Siri / Kestirmeler eylemleri (wglobe://?a=…) bu kabukta tanımlı.
 const SHELL_CAPS = Platform.OS === 'ios'
-  ? "window.__wglobeShell = Object.freeze({ v: 2, httpAudio: true, hls: true }); true;"
-  : "window.__wglobeShell = Object.freeze({ v: 2, httpAudio: false, hls: false }); true;";
+  ? "window.__wglobeShell = Object.freeze({ v: 3, httpAudio: true, hls: true, sleep: true, shortcuts: true }); true;"
+  : "window.__wglobeShell = Object.freeze({ v: 3, httpAudio: false, hls: false, sleep: true, shortcuts: false }); true;";
 // Yalnız bu adres ağacı uygulamanın içinde açılır ve yerel köprüye mesaj gönderebilir. Düz metin karşılaştırması
 // (startsWith) 'https://wglobe.app.kotu.com' gibi sahte adresleri de geçirirdi; kalıp ana makineyi kesin sınırlar.
 const SITE_RE = /^https:\/\/wglobe\.app(?:[/?#]|$)/;
@@ -138,6 +143,23 @@ export default function WGlobeShell() {
     return () => sub.remove();
   }, [toWeb]);
 
+  // Siri / Kestirmeler: kestirme bir dosya bırakıp uygulamayı öne getirir. Açılışta ve her öne gelişte birkaç kez
+  // bakılır (kestirmenin yazması uygulamanın öne gelmesinden biraz sonra bitebilir). Sayfa hazır değilse bekletilir.
+  const pendingShortcut = useRef<ShortcutAction | null>(null);
+  useEffect(() => {
+    let timers: ReturnType<typeof setTimeout>[] = [];
+    const deliver = (action: ShortcutAction) => {
+      if (pageReady.current) toWeb({ type: 'shortcut', action }); else pendingShortcut.current = action;
+    };
+    const check = () => {
+      timers.forEach(clearTimeout);
+      timers = [0, 700, 1600].map((ms) => setTimeout(() => { void takeShortcut().then((a) => { if (a) deliver(a); }); }, ms));
+    };
+    check();
+    const sub = AppState.addEventListener('change', (st) => { if (st === 'active') check(); });
+    return () => { sub.remove(); timers.forEach(clearTimeout); };
+  }, [toWeb]);
+
   // Geliştiriciye destek (uygulama içi bahşiş): mağaza bağlantısı ancak web ilk istediğinde kurulur
   const tips = useRef<Tips | null>(null);
   useEffect(() => {
@@ -152,6 +174,15 @@ export default function WGlobeShell() {
     void NativeRadio.configure();
     radio.current = new NativeRadio(toWeb);
     return () => { radio.current?.destroy(); radio.current = null; };
+  }, [toWeb]);
+
+  // Uyku zamanlayıcısı: yerelde sayar (kilitli ekranda radyo olaylarıyla), canlı kartı yönetir. Uygulama yeniden
+  // açıldıysa önceki oturumdan kalmış bir kart (zamanlayıcısı artık yok) hemen kaldırılır.
+  const sleep = useRef<SleepTimer | null>(null);
+  useEffect(() => {
+    void SleepActivity.endAll();
+    sleep.current = new SleepTimer(() => radio.current, toWeb);
+    return () => { sleep.current?.destroy(); sleep.current = null; };
   }, [toWeb]);
 
   // Uygulama açıkken gelen paylaşım bağlantısı: o şehre git
@@ -196,6 +227,7 @@ export default function WGlobeShell() {
       case 'widget:update': void updateFromWeb(m); break;
       case 'tip:load': void tips.current?.load(); break;
       case 'tip:buy': void tips.current?.buy(m.id); break;
+      case 'sleep:set': sleep.current?.set(m); break;
     }
   }, [toWeb]);
 
@@ -228,6 +260,7 @@ export default function WGlobeShell() {
           setPhase((p) => (p === 'offline' ? p : 'ready'));
           pageReady.current = true;
           if (pendingAlarm.current) { pendingAlarm.current = false; setTimeout(() => toWeb({ type: 'alarm:fire' }), 600); }
+          const sc = pendingShortcut.current; if (sc) { pendingShortcut.current = null; setTimeout(() => toWeb({ type: 'shortcut', action: sc }), 600); }
         }}
         onError={() => setPhase('offline')}
         onHttpError={(e) => { if (e.nativeEvent.statusCode >= 500 || e.nativeEvent.url.replace(/[?#].*$/, '') === SITE_URL) setPhase('offline'); }}

@@ -2764,7 +2764,7 @@ const STORE_KEY = 'wglobe-prototype-v2';
 const state = {
   auth: null, email: null, theme: 'classic', unlocked: ['classic'], favorites: [], visits: [], lastCityId: null,
   view: 'welcome', tab: 'globe', activeCityId: null, sheetOpen: false, interacted: false,
-  status: 'idle', queue: {}, index: 0, sleep: { minutes: null, endsAt: null, fading: false }, previewTheme: 'classic',
+  status: 'idle', queue: {}, index: 0, sleep: { minutes: null, endsAt: null, startedAt: null, fading: false }, previewTheme: 'classic',
 };
 try { const saved = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); if (saved) Object.assign(state, saved); } catch (e) {}
 if (!state.uid) state.uid = Math.random().toString(36).slice(2, 10);
@@ -4576,7 +4576,7 @@ const SatMosaic = (() => {
 })();
 
 /** Sürüm etiketi: sitede hangi sürümün açık olduğunu rozetten görmek için (önbellek kontrolü). */
-const BUILD = 'v70';   // yayında sonuna commit kısaltması eklenir (deploy-pages.yml)
+const BUILD = 'v71';   // yayında sonuna commit kısaltması eklenir (deploy-pages.yml)
 const MapGlobe = (() => {
   const host = document.getElementById('mapStage');
   const badge = document.getElementById('lodBadge');
@@ -7164,6 +7164,25 @@ function alarmFire() {
   go();
 }
 
+// Siri / Kestirmeler (yalnız uygulama): "wGlobe'u çal" → son şehir, "güneşin doğduğu yer", "rastgele şehir".
+// Uygulama kestirmeyle sıfırdan açıldıysa açılış animasyonu ve giriş ekranı bitene kadar beklenir (alarmla aynı kural).
+function runShortcut(action) {
+  if (!['resume', 'sunrise', 'random'].includes(action)) return;
+  const t0 = Date.now();
+  const go = () => {
+    if (introRunning || state.view !== 'app') { if (Date.now() - t0 < 20000) setTimeout(go, 300); return; }
+    if (state.tab !== 'globe') setTab('globe');
+    if (action === 'sunrise') { vibrate('arrive'); chaseSunrise(); return; }
+    const last = action === 'resume' ? CITY[state.lastCityId] : null;
+    if (last) {
+      if (state.activeCityId === last.id && ['playing', 'loading', 'failover'].includes(state.status)) return;   // zaten çalıyor
+      MapGlobe.takeControl(); handleSelect(last); return;
+    }
+    const b = document.getElementById('shuffle'); if (b) b.click();   // rastgele (ya da henüz dinlenmiş bir yer yok)
+  };
+  go();
+}
+
 // Dil seçimi: Tercihler'deki satır alttan bir pencere açar. Arayüz açılışta çevrildiği için yeni dil sayfa
 // yenilenince uygulanır: işaret 180 ms görünür, pencere kapanır, sonra yenilenir.
 const LANG_OPTS = [['auto', 'Otomatik'], ['tr', 'Türkçe'], ['en', 'English']];
@@ -7561,13 +7580,50 @@ function renderSleep(full) {
   $('#sleepCap').textContent = active ? (s.fading ? 'sönüyor' : 'açık') : 'kapalı';
   $('#sleepNote').textContent = active ? (s.fading ? 'Ses yavaşça kısılıyor…' : 'Sonunda ses 30 sn’de söner') : 'Radyoyu bir süre sonra kapat';
 }
+// Uygulamada (kabuk 'sleep' yeteneğini bildirirse) sayma, sönüş ve durdurma YERELDE yapılır: ekran kilitlenince bu sayfa
+// askıya alınır ama radyo çalmaya devam eder. Web burada yalnız arayüzü gösterir ve şehir/istasyon değişince yerele
+// bildirir (kilit ekranı ve Dynamic Island'daki canlı kart onları gösterir). Eski kabukta eski yol çalışır.
+const nativeSleep = () => NATIVE && !!(window.__wglobeShell && window.__wglobeShell.sleep === true);
+let sleepSentKey = '';
+function sleepSync(force) {
+  if (!nativeSleep()) return;
+  const s = state.sleep;
+  if (!s.endsAt) {
+    if (force || sleepSentKey) nativePost({ type: 'sleep:set', endsAt: null, startedAt: Date.now(), fadeMs: 0, lang: EN ? 'en' : 'tr', city: '', country: '', station: '' });
+    sleepSentKey = ''; return;
+  }
+  const city = CITY[state.activeCityId], st = currentStation();
+  const msg = { type: 'sleep:set', endsAt: s.endsAt, startedAt: s.startedAt, fadeMs: DUR.sleepFade, lang: EN ? 'en' : 'tr',
+    city: city ? city.name : 'wGlobe', country: city ? tx(city.country || '') : '', station: st && !st.demo ? st.name : '' };
+  const key = JSON.stringify(msg);
+  if (!force && key === sleepSentKey) return;
+  sleepSentKey = key; nativePost(msg);
+}
+/** Süre doldu: arayüz kapanır. fromNative: radyoyu yerel zamanlayıcı zaten durdurdu. */
+function sleepFinished(fromNative) {
+  if (!state.sleep.endsAt) return;
+  clearInterval(sleepTicker); sleepSentKey = '';
+  state.sleep = { minutes: null, endsAt: null, startedAt: null, fading: false };
+  Sound.setFactor(1);
+  if (!fromNative || state.status === 'playing' || state.status === 'loading') pause();
+  renderSleep(false); toast('Uyku zamanlayıcısı radyoyu kapattı');
+}
 function setSleep(minutes) {
-  state.sleep = minutes ? { minutes, endsAt: Date.now() + minutes * 60000, fading: false } : { minutes: null, endsAt: null, fading: false };
+  const now = Date.now();
+  state.sleep = minutes ? { minutes, endsAt: now + minutes * 60000, startedAt: now, fading: false } : { minutes: null, endsAt: null, startedAt: null, fading: false };
   Sound.setFactor(1); clearInterval(sleepTicker);
+  sleepSync(true);
   if (minutes) sleepTicker = setInterval(() => {
     const remain = state.sleep.endsAt - Date.now();
-    if (remain <= 0) { clearInterval(sleepTicker); pause(); state.sleep = { minutes: null, endsAt: null, fading: false }; Sound.setFactor(1); renderSleep(false); toast('Uyku zamanlayıcısı radyoyu kapattı'); return; }
-    if (remain <= DUR.sleepFade) { const l = remain / DUR.sleepFade; Sound.setFactor(l * l); state.sleep.fading = true; }
+    if (nativeSleep()) {
+      // Yerel sayar ve 'sleep:done' gönderir; sayfa uzun süre askıdaydıysa ve mesaj gelmediyse arayüz kendisi kapanır
+      if (remain <= -5000) { sleepFinished(false); return; }
+      state.sleep.fading = remain > 0 && remain <= DUR.sleepFade;
+      sleepSync(false);
+    } else {
+      if (remain <= 0) { sleepFinished(false); return; }
+      if (remain <= DUR.sleepFade) { const l = remain / DUR.sleepFade; Sound.setFactor(l * l); state.sleep.fading = true; }
+    }
     if (state.view === 'app' && state.tab === 'profile') renderSleep(false);
   }, 250);
   renderSleep(false);
@@ -8828,6 +8884,8 @@ function onNativeMessage(raw) {
   // Uygulamanın kilit ekranı / kulaklık tuşu: sitedeki gibi ileri → dünyanın başka yeri, geri → bir önceki yer
   else if (m.type === 'alarm:status') onAlarmStatus(m);
   else if (m.type === 'alarm:fire') alarmFire();
+  else if (m.type === 'sleep:done') sleepFinished(true);
+  else if (m.type === 'shortcut' && typeof m.action === 'string') runShortcut(m.action);
   else if (m.type === 'tip:products') TipJar.onProducts(m);
   else if (m.type === 'tip:result' && typeof m.id === 'string') TipJar.onResult(m);
   else if (m.type === 'remote') { if (m.action === 'next') next(); else if (m.action === 'prev') prev(); }

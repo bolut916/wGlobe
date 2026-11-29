@@ -41,7 +41,13 @@ export type TipProductsMessage = { type: 'tip:products'; items: TipProduct[]; er
 /** Satın alma sonucu. late: uygulama kapanmışken ya da onay beklerken tamamlanmış eski bir bahşiş */
 export type TipResultMessage = { type: 'tip:result'; id: string; status: 'success' | 'cancelled' | 'pending' | 'error'; late?: boolean };
 
-export type WebMessage = TipLoadMessage | TipBuyMessage | WidgetUpdateMessage | AudioLoadMessage | AudioSkipMessage | AudioPauseMessage | AudioVolumeMessage | AudioArtMessage | AudioNowPlayingMessage | HapticMessage | ShareMessage | AlarmSetMessage;
+/**
+ * Uyku zamanlayıcısı yerelde işler (ekran kilitliyken web sayfası askıya alınır; yerel radyo çalmaya devam eder).
+ * endsAt: bitiş anı (epoch ms) ya da null (iptal). Son fadeMs içinde ses yumuşakça kısılır, sonra radyo durur.
+ * Şehir/istasyon kilit ekranı ve Dynamic Island'daki canlı kartta görünür.
+ */
+export type SleepSetMessage = { type: 'sleep:set'; endsAt: number | null; startedAt: number; fadeMs: number; lang: 'tr' | 'en'; city: string; country: string; station: string };
+export type WebMessage = SleepSetMessage | TipLoadMessage | TipBuyMessage | WidgetUpdateMessage | AudioLoadMessage | AudioSkipMessage | AudioPauseMessage | AudioVolumeMessage | AudioArtMessage | AudioNowPlayingMessage | HapticMessage | ShareMessage | AlarmSetMessage;
 
 export type AudioStateMessage = { type: 'audio:state'; loadId: number; index: number; playing: boolean; buffering: boolean; failed: boolean };
 export type LinkMessage = { type: 'link'; params: Record<string, string> };
@@ -51,7 +57,13 @@ export type RemoteMessage = { type: 'remote'; action: 'next' | 'prev' };
 export type AlarmStatusMessage = { type: 'alarm:status'; ok: boolean; enabled: boolean; hour?: number; minute?: number; reason?: 'permission' | 'error' };
 /** Alarm bildirimine dokunuldu: web, güneşin doğduğu şehrin radyosunu başlatır */
 export type AlarmFireMessage = { type: 'alarm:fire' };
-export type NativeMessage = AudioStateMessage | LinkMessage | RemoteMessage | AlarmStatusMessage | AlarmFireMessage | TipProductsMessage | TipResultMessage;
+/** Siri / Kestirmeler eylemi (WGlobeShortcuts.swift): son şehri çal, güneşin doğduğu yer, rastgele şehir */
+export const SHORTCUT_ACTIONS = ['resume', 'sunrise', 'random'] as const;
+export type ShortcutAction = (typeof SHORTCUT_ACTIONS)[number];
+export type ShortcutMessage = { type: 'shortcut'; action: ShortcutAction };
+/** Uyku zamanlayıcısı radyoyu kapattı (web arayüzünü günceller) */
+export type SleepDoneMessage = { type: 'sleep:done' };
+export type NativeMessage = ShortcutMessage | SleepDoneMessage | AudioStateMessage | LinkMessage | RemoteMessage | AlarmStatusMessage | AlarmFireMessage | TipProductsMessage | TipResultMessage;
 
 /** Gelen mesajı doğrular (WebView içeriği güvenilir olsa da yapı bozuksa sessizce yok sayılır). */
 export function parseWebMessage(raw: string): WebMessage | null {
@@ -81,6 +93,17 @@ export function parseWebMessage(raw: string): WebMessage | null {
       const okNum = (v: unknown, max: number) => typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= max;
       const okStr = (v: unknown) => typeof v === 'string' && v.length > 0 && v.length <= 200;
       return typeof o.enabled === 'boolean' && okNum(o.hour, 23) && okNum(o.minute, 59) && okStr(o.title) && okStr(o.body) ? (o as unknown as AlarmSetMessage) : null;
+    }
+    case 'sleep:set': {
+      const now = Date.now();
+      const okTime = (v: unknown) => typeof v === 'number' && Number.isFinite(v) && v > now - 86_400_000 && v < now + 86_400_000;
+      if (o.endsAt !== null && !okTime(o.endsAt)) return null;
+      if (!okTime(o.startedAt)) return null;
+      const fadeMs = typeof o.fadeMs === 'number' && Number.isFinite(o.fadeMs) ? Math.max(0, Math.min(120_000, Math.round(o.fadeMs))) : 0;
+      return {
+        type: 'sleep:set', endsAt: o.endsAt as number | null, startedAt: o.startedAt as number, fadeMs, lang: o.lang === 'en' ? 'en' : 'tr',
+        city: cleanText(o.city, 60), country: cleanText(o.country, 60), station: cleanText(o.station, 80),
+      };
     }
     case 'share':
       return typeof o.image === 'string' && typeof o.url === 'string' && typeof o.text === 'string' ? (o as unknown as ShareMessage) : null;

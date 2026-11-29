@@ -232,6 +232,7 @@
           ]
         }
       ],
+      "./plugins/with-siri-shortcuts.js",
       "./plugins/with-iphone-only.js"
     ],
     "experiments": {

@@ -37,6 +37,11 @@ export class NativeRadio {
   private finishedAt = 0;
   /** Şu an çalan şarkı (web'den): yalnız aynı parça (istasyon) çalarken kilit ekranında başlık olur */
   private now: { index: number; title: string } | null = null;
+  /** Ses: web çarpanı × uyku sönüşü */
+  private base = 1;
+  private sleepLevel = 1;
+  /** Çalarken her durum olayında (≈500 ms, ekran kilitliyken de) çağrılır: uyku zamanlayıcısının saati */
+  onTick: (() => void) | null = null;
 
   constructor(private readonly emit: (msg: NativeMessage) => void) {}
 
@@ -60,6 +65,7 @@ export class NativeRadio {
     // loop 'all': listenin başında/sonunda da ileri-geri tuşu her zaman bir parça değişimi üretir (tuş yakalanabilsin)
     const pl = createAudioPlaylist({ sources: msg.tracks.map((t) => ({ uri: t.url })), loop: 'all', updateInterval: 500 });
     this.pl = pl;
+    this.applyVolume();
     this.subs.push(
       pl.addListener('playlistStatusUpdate', (s: AudioPlaylistStatus) => this.onStatus(s)),
       pl.addListener('trackChanged', (d: { previousIndex: number; currentIndex: number }) => this.onTrack(d.previousIndex, d.currentIndex)),
@@ -103,8 +109,19 @@ export class NativeRadio {
     try { pl.updateLockScreenMetadata(this.metadata(pl.currentIndex)); } catch { /* kilit ekranı kapalı */ }
   }
 
-  /** Uyku zamanlayıcısının sönüşü */
-  setVolume(v: number): void { if (this.pl) this.pl.volume = Math.max(0, Math.min(1, v)); }
+  /** Web'in ses çarpanı (eski kabukta uyku sönüşü de buradan gelir) */
+  setVolume(v: number): void { this.base = clamp01(v); this.applyVolume(); }
+
+  /** Yerel uyku zamanlayıcısının sönüşü (0–1). Web çarpanıyla çarpılır; ikisi birbirini ezmez. */
+  setSleepLevel(level: number): void { this.sleepLevel = clamp01(level); this.applyVolume(); }
+
+  /** Uyku zamanlayıcısı süresi doldu: radyo durur, ses bir sonraki dinleyiş için eski düzeyine döner. */
+  stopForSleep(): void {
+    this.pause();
+    this.sleepLevel = 1; this.applyVolume();
+  }
+
+  private applyVolume(): void { if (this.pl) { try { this.pl.volume = this.base * this.sleepLevel; } catch { /* yok edilmiş */ } } }
 
   destroy(): void {
     this.disarm();
@@ -141,6 +158,7 @@ export class NativeRadio {
   }
 
   private onStatus(s: AudioPlaylistStatus): void {
+    try { this.onTick?.(); } catch { /* zamanlayıcı hatası radyoyu etkilemez */ }
     if (s.didJustFinish) this.finishedAt = Date.now();
     if (s.playing && !s.isBuffering) { this.disarm(); this.tried = 0; this.everPlayed = true; this.pausedAt = 0; }
     else if (!s.playing && this.everPlayed && !this.watchdog && !this.pausedAt) this.pausedAt = Date.now();   // kilit ekranından duraklatıldı
@@ -176,6 +194,7 @@ export class NativeRadio {
   private disarm(): void { if (this.watchdog) { clearTimeout(this.watchdog); this.watchdog = null; } }
 }
 
+function clamp01(v: number): number { return Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : 1; }
 function clampIndex(i: number, n: number): number { return Number.isInteger(i) && i >= 0 && i < n ? i : 0; }
 
 const ARTWORK_MAX = 1_500_000;
