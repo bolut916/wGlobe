@@ -136,6 +136,9 @@ kullanıcılar kayıt onayı alamaz.
    - Metinler: `docs/magaza/metinler.md`
    - Simge (512×512): `docs/magaza/simge-512.png`
    - Öne çıkan görsel (1024×500): `docs/magaza/ekran/tr/play-feature-1024x500.jpg` (EN: `en/`)
+   - ⚠️ Açıklamadaki "50.000'i aşkın" iOS içindir (iOS http + HLS yayınlarını da çalar). Android'de şimdilik ~31.500
+     istasyon var: Play'e çıkmadan önce `scripts/store-texts.py`'de Play açıklamasını "30.000'i aşkın" yap ya da
+     Android'de açık metin (http) yayınları aç.
    - Telefon ekran görüntüleri (1080×2160): `docs/magaza/ekran/tr/play-1…7.jpg` (EN: `en/`). Play, uzun kenarı
      kısa kenarın 2 katından fazla olan görüntüyü kabul etmez; iPhone görüntüleri bu yüzden ayrı.
 5. *Testing → Closed testing*: 12 kişinin e-postasıyla liste oluştur, katılım bağlantısını gönder, **14 gün**
@@ -153,8 +156,12 @@ kullanıcılar kayıt onayı alamaz.
    - SKU: `wglobe-ios`
 2. İngilizce yerelleştirmeyi ekle (*App Information → Localizable Information → English (U.S.)*). İki dilde
    metinler: `docs/magaza/metinler.md`
-3. **6,9" ekran görüntüleri** (1320×2868): `docs/magaza/ekran/tr/appstore-6.9-1…7.jpg` ve `en/` karşılıkları. Apple bunlardan
-   küçük ekranları kendisi üretir.
+3. **6,9" ekran görüntüleri** (1320×2868): `docs/magaza/ekran/tr/appstore-6.9-1…9.jpg` ve `en/` karşılıkları, bu sırayla.
+   Apple bunlardan küçük ekranları kendisi üretir. 1, 8 ve 9 `node scripts/store-shots.mjs` ile üretilir (8: kilit ekranı +
+   uyku kartı, 9: widget + Siri; uygulamanın kendi kapak/widget görselleriyle kurulmuş canlandırma).
+   **Önizleme videosu** (886×1920, 22 sn, sessiz ses izi): `docs/magaza/ekran/tr/appstore-onizleme.mp4` (EN: `en/`).
+   Uygulamanın kendi arayüzünden kare kare kaydedilir: `node scripts/store-preview.cjs <site> tr|en <çıktı>`.
+   Video sayfada ilk görselden önce oynar; kapak karesi olarak 6. saniyeyi (küre + şehir kartı) seç.
 4. *App Privacy*, *Age Rating*, *Content Rights*: `docs/magaza/gizlilik-yanitlari.md`
 5. Kategori: **Music** (ikincil: Travel). Fiyat: Free.
 6. Uygulama içi satın almalar: `docs/bahsis-kurulumu.md`. İlk sürümle birlikte seçilip gönderilir.
@@ -187,6 +194,11 @@ kullanıcılar kayıt onayı alamaz.
        Notification permission is requested only when the alarm is turned on.
      - Haptic feedback when spinning the globe and arriving at a city; native share sheet with a
        generated postcard image (share button on the playing city's card).
+     - Sleep timer Live Activity: Settings tab > Sleep timer > 15 min, then lock the phone. A Live
+       Activity shows the city, station and a countdown on the Lock Screen and in the Dynamic Island;
+       the sound fades out and stops at the end, even while the phone is locked.
+     - Siri and Shortcuts (App Intents): "Play wGlobe", "Play the sunrise in wGlobe",
+       "Play a random city in wGlobe". Also available in the Shortcuts app.
 
      ACCOUNT DELETION
      Settings tab (bottom bar) > Delete account. It permanently deletes the account and all synced data
@@ -200,6 +212,9 @@ kullanıcılar kayıt onayı alamaz.
      Stations are public live broadcasts streamed directly from each station's own server, found via
      the open Radio Browser directory. The app does not record, download or store any audio. "Saved
      songs" stores only the song title and offers a search link in Apple Music or Spotify.
+     Because the directory is community-maintained, every station can be reported and hidden from the
+     station card ("..." > Doesn't play / Inappropriate content / Copyright). Reports are anonymous; we
+     review them and block stations in the app. Rights holders can also write to destek@wglobe.app.
      NSAllowsArbitraryLoadsForMedia is enabled only because some public radio stations still stream
      over plain HTTP; all app and API traffic uses HTTPS.
      ```

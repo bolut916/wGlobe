@@ -12,19 +12,19 @@
 |---|---|---|
 | Ad (Name) | wGlobe – Dünya Radyosu | 22/30 |
 | Alt başlık (Subtitle) | Çevir, dokun, dünyayı dinle | 27/30 |
-| Tanıtım metni (Promotional Text) | Dünyayı bir küre gibi çevir, bir şehre dokun ve oranın canlı radyosu çalsın. Geceyi ve gündüzü kaydır, gün doğumunda başka bir şehrin radyosuyla uyan. | 150/170 |
+| Tanıtım metni (Promotional Text) | Dünyayı bir küre gibi çevir, bir şehre dokun ve 50.000 radyodan oranınki çalsın. Kilit ekranında uyku sayacı, widget ve Siri ile dünya hep yanında. | 147/170 |
 | Anahtar kelimeler (Keywords) | `canlı,fm,istasyon,küre,harita,müzik,internet,şehir,alarm,gündoğumu,seyahat,caz,haber,ülke,yabancı` | 97/100 |
 
-**Açıklama (Description)** — 1732/4000
+**Açıklama (Description)** — 2006/4000
 
 ```text
 wGlobe, dünyanın canlı radyolarını gerçek bir uydu küresinin üstüne yerleştirir. Küreyi parmağınla çevir, bir şehre dokun; birkaç saniye içinde oranın yerel istasyonu çalmaya başlar.
 
 DÜNYAYI DİNLE
-• Dünyanın dört bir yanından binlerce canlı radyo istasyonu
+• 220'den fazla ülkeden 50.000'i aşkın canlı radyo istasyonu
 • Çalan şarkının adı, şehrin yerel saati ve hava durumu
 • Arka planda çalma, kilit ekranından kontrol
-• Uyku zamanlayıcısı
+• Uyku zamanlayıcısı: kilit ekranında ve Dynamic Island'da geri sayım, sonunda ses yumuşakça kısılır
 
 KÜREYLE KEŞFET
 • Uydu görüntüsüyle gerçek dünya; yaklaştıkça şehir adları belirir
@@ -46,14 +46,15 @@ BİRİKTİR
 • Pasaport: ziyaret ettiğin ülkeler ve şehirler, dinleme süren, rotan
 • Favoriler; istersen ücretsiz hesap açıp verilerini cihazların arasında eşitle
 
-ANA EKRANDA
+ANA EKRANDA VE SİRİ'DE
 • Son istasyon widget'ı: tek dokunuşla kaldığın yerden dinle
+• Siri ve Kestirmeler: "wGlobe çal", "wGlobe ile gün doğumunu çal", "wGlobe ile rastgele bir şehir çal"
 
 Reklam yok, takip yok, konum izni istemiyoruz. Hesap açmadan misafir olarak hemen başlayabilirsin.
 
 wGlobe ücretsizdir. Beğenirsen Ayarlar'dan isteğe bağlı bir bahşişle geliştiriciye destek olabilirsin; bahşiş hiçbir özelliği açmaz.
 
-Yayınlar radyo istasyonlarının kendisine aittir. İstasyon listesi, topluluk tarafından tutulan açık Radio Browser dizininden gelir.
+Yayınlar radyo istasyonlarının kendisine aittir. İstasyon listesi, topluluk tarafından tutulan açık Radio Browser dizininden gelir; çalmayan ya da uygunsuz bir istasyonu tek dokunuşla bildirip gizleyebilirsin.
 ```
 
 ### Google Play Console
@@ -67,13 +68,15 @@ Yayınlar radyo istasyonlarının kendisine aittir. İstasyon listesi, topluluk 
 
 ### Ekran görüntüsü başlıkları
 
-1. Küreyi çevir, dünyayı dinle
+1. Küreyi çevir, 50.000 radyoyu dinle
 2. Bir şehre dokun, radyosu çalsın
 3. Geceyi ve gündüzü parmağınla kaydır
 4. Kürelerin cepte, 100 küre aç
 5. Pasaportun: ülkeler, şehirler, rotan
 6. Ruh hâline göre dünyayı sırayla dinle
 7. Ülke ülke, şehir şehir keşfet
+8. Telefon kilitli, radyo seninle
+9. Ana ekranda, Siri’de bir cümle
 
 ## İngilizce (English, U.S.)
 
@@ -83,19 +86,19 @@ Yayınlar radyo istasyonlarının kendisine aittir. İstasyon listesi, topluluk 
 |---|---|---|
 | Ad (Name) | wGlobe – World Radio | 20/30 |
 | Alt başlık (Subtitle) | Spin the globe, hear the world | 30/30 |
-| Tanıtım metni (Promotional Text) | Spin the Earth, tap a city and hear its live radio in seconds. Slide day into night, and wake up to a station in a city where the sun is rising. | 144/170 |
+| Tanıtım metni (Promotional Text) | Spin the Earth, tap a city and hear its station out of 50,000. A sleep timer on your lock screen, a widget and Siri keep the world close. | 137/170 |
 | Anahtar kelimeler (Keywords) | `live,fm,stations,globe,map,music,internet,city,alarm,sunrise,travel,jazz,news,country,abroad` | 92/100 |
 
-**Açıklama (Description)** — 1801/4000
+**Açıklama (Description)** — 2086/4000
 
 ```text
 wGlobe puts the world's live radio on a real satellite globe. Spin the Earth with your finger, tap a city, and within seconds its local station starts playing.
 
 HEAR THE WORLD
-• Thousands of live radio stations from every corner of the planet
+• More than 50,000 live radio stations from over 220 countries
 • The song that's playing, the city's local time and the weather
 • Background playback with lock screen controls
-• Sleep timer
+• Sleep timer: a countdown on the lock screen and in the Dynamic Island, then the sound fades out gently
 
 EXPLORE THE GLOBE
 • The real Earth in satellite imagery; city names appear as you zoom in
@@ -117,14 +120,15 @@ COLLECT
 • Passport: the countries and cities you've visited, your listening time, your route
 • Favorites; create a free account if you want to sync across devices
 
-ON YOUR HOME SCREEN
+ON YOUR HOME SCREEN AND WITH SIRI
 • Last station widget: pick up where you left off with one tap
+• Siri and Shortcuts: "Play wGlobe", "Play the sunrise in wGlobe", "Play a random city in wGlobe"
 
 No ads, no tracking, no location permission. Start right away as a guest, no account needed.
 
 wGlobe is free. If you enjoy it, you can support the developer with an optional tip in Settings; tips don't unlock anything.
 
-Broadcasts belong to the radio stations themselves. The station list comes from the open, community-maintained Radio Browser directory.
+Broadcasts belong to the radio stations themselves. The station list comes from the open, community-maintained Radio Browser directory; you can report and hide a station that doesn't play or is inappropriate with one tap.
 ```
 
 ### Google Play Console
@@ -138,11 +142,13 @@ Broadcasts belong to the radio stations themselves. The station list comes from 
 
 ### Ekran görüntüsü başlıkları
 
-1. Spin the globe. Hear the world.
+1. Spin the globe. Hear 50,000 stations.
 2. Tap a city. Its radio plays.
 3. Slide day into night
 4. Your globes in a pocket. Unlock 100.
 5. Your passport: countries, cities, routes
 6. Play the world by mood
 7. Explore country by country
+8. Phone locked, radio still on.
+9. On your home screen, one phrase to Siri.
 
