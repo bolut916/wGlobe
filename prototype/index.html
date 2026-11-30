@@ -787,6 +787,7 @@ svg.i.filled { fill: currentColor; }
 .dock.collapsed .dock-blob { opacity: 0 !important; transition: opacity 60ms var(--e-exit); }
 /* Cam damla (GlassLens): çubuktan taşan şeffaf mercek, içinde çubuğun MAG kat büyütülmüş kopyası, kenarında
    gökkuşağı kırılma halkası ve üstte cam yansıması. Konum transform ile (JS), şişme/inme 'scale' özelliğiyle. */
+.tabbar, .tabbar * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .tabbar { touch-action: none; scale: 1; transition: scale 440ms cubic-bezier(0.34, 1.56, 0.64, 1); }
 .tabbar.press { scale: 1.04; transition: scale 220ms cubic-bezier(0.2, 0.8, 0.2, 1); }
 .dock-blob.hide { opacity: 0 !important; transition: opacity 90ms ease-out !important; }
@@ -4653,7 +4654,7 @@ const SatMosaic = (() => {
 })();
 
 /** Sürüm etiketi: sitede hangi sürümün açık olduğunu rozetten görmek için (önbellek kontrolü). */
-const BUILD = 'v81';   // yayında sonuna commit kısaltması eklenir (deploy-pages.yml)
+const BUILD = 'v82';   // yayında sonuna commit kısaltması eklenir (deploy-pages.yml)
 const MapGlobe = (() => {
   const host = document.getElementById('mapStage');
   const badge = document.getElementById('lodBadge');
@@ -6744,108 +6745,127 @@ function placeDock(animate) {
   requestAnimationFrame(() => blob.classList.add('ready'));
 }
 addEventListener('resize', () => { dockX = null; placeDock(false); });
-// ── Cam damla (iOS 26 sekme çubuğu): parmak değince seçili hap, çubuktan taşan şeffaf bir merceğe şişer; altındaki
-//    simgeleri büyüteç gibi gösterir, sürüklenince parmağı akışkan bir gecikmeyle izler (hızla yatay esner), her yeni
-//    sekmede hafif titreşir; bırakınca en yakın sekmeye yaylı taşmayla oturup hap boyuna iner ve kaybolur.
-//    Yalnız transform/opacity (kompozitör). "Hareketi azalt" açıksa hiç devreye girmez (normal dokunma çalışır).
+// ── Cam damla (iOS 26 sekme çubuğu) ──
+//  Basınca seçili hap çubuktan taşan şeffaf bir merceğe şişer (çubuk da %4 büyür); mercek altındaki simgeleri
+//  büyütür, sürüklenince parmağı akışkan gecikmeyle izler, her yeni sekmede hafif titreşir. Bırakınca en yakın
+//  sekmeye yaylı oturur, hap boyuna iner ve kaybolur; seçim o an yapılır.
+//  Sağlamlık: parmak olayları pencere düzeyinde (yakalama evresi) dinlenir, dokunma olayları yedektir; mercek
+//  hiçbir koşulda basılı kalamaz (yeni dokunuş, arka plana geçiş, 4 sn bekçi süresi hepsini sıfırlar).
+//  Oturma animasyonu ekran kartında (WAAPI + CSS) — sekme içeriği hazırlanırken takılmaz.
 const GlassLens = (() => {
   const tb = document.querySelector('#app .tabbar'), blob = document.getElementById('dockBlob');
   if (!tb || !blob) return null;
   const lens = document.createElement('span'); lens.className = 'dock-lens'; lens.setAttribute('aria-hidden', 'true');
   lens.innerHTML = '<span class="dl-in"></span>'; tb.appendChild(lens);
   const inner = lens.firstChild;
-  const MAG = 1.22, LH = 74, TOP = -6, PILL_H = 54;
-  let downAt = 0, startY = 0, snapToken = 0, on = false, snapping = false, pid = null, x = 0, tx = 0, lw = 0, bw = 0, raf = 0, lastT = 0, startX = 0, moved = false, curIdx = -1, suppressUntil = 0;
+  const MAG = 1.22, LH = 74, TOP = -6, PILL_H = 54, MIN_POP = 170, SETTLE = 380;
+  // durum: 'idle' | 'press' (parmak çubukta) | 'settle' (oturuyor)
+  let mode = 'idle', pid = null, x = 0, tx = 0, lw = 0, bw = 0, raf = 0, lastT = 0, downAt = 0, startX = 0, startY = 0,
+      moved = false, curIdx = -1, token = 0, guard = 0, suppressUntil = 0;
   const tabs = () => [...tb.querySelectorAll(':scope > .tab')];
   const center = t => t.offsetLeft + t.offsetWidth / 2;
-  function idxAt(cx) { let best = 0, bd = Infinity; tabs().forEach((t, i) => { const d = Math.abs(center(t) - cx); if (d < bd) { bd = d; best = i; } }); return best; }
+  const idxAt = cx => { let best = 0, bd = Infinity; tabs().forEach((t, i) => { const d = Math.abs(center(t) - cx); if (d < bd) { bd = d; best = i; } }); return best; };
   const lensT = (xx, sx = 1, sy = 1) => `translateX(${xx.toFixed(2)}px) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`;
-  // büyüteç: çubuk içeriği mercek merkezine göre MAG kat (x'e doğrusal bağlı → iki uç arası ara değer de doğru)
   const innerT = xx => { const cx = lw / 2, cy = LH / 2; return `translate(${cx}px, ${cy}px) scale(${MAG}) translate(${(-cx - xx).toFixed(2)}px, ${-cy - TOP}px)`; };
-  function paint(sx, sy) { lens.style.transform = lensT(x, sx, sy); inner.style.transform = innerT(x); }
+  const paint = (sx = 1, sy = 1) => { lens.style.transform = lensT(x, sx, sy); inner.style.transform = innerT(x); };
+  const clientXOf = e => (e.touches && e.touches[0]) ? e.touches[0].clientX : (e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0].clientX : e.clientX;
+  const clientYOf = e => (e.touches && e.touches[0]) ? e.touches[0].clientY : (e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0].clientY : e.clientY;
+
   function follow(t) {
-    raf = 0; if (!on) return;
+    raf = 0; if (mode !== 'press') return;
     const dt = lastT ? Math.min(50, t - lastT) : 16.7; lastT = t;
-    const nx = x + (tx - x) * (1 - Math.pow(0.62, dt / 16.7));   // akışkan gecikme (~%38/kare)
+    const nx = x + (tx - x) * (1 - Math.pow(0.62, dt / 16.7));   // akışkan gecikme
     const v = (nx - x) / dt * 1000; x = nx;
-    const st = Math.min(0.16, Math.abs(v) / 2200);
+    const st = Math.min(0.16, Math.abs(v) / 2200);               // hızla yatay esneme
     paint(1 + st, 1 - st * 0.55);
     const i = idxAt(x + lw / 2); if (i !== curIdx) { if (curIdx >= 0) vibrate(4); curIdx = i; }
     if (Math.abs(tx - x) > 0.3 || st > 0.002) raf = requestAnimationFrame(follow);
   }
   const kick = () => { if (!raf) { lastT = 0; raf = requestAnimationFrame(follow); } };
+
+  /** Her şeyi anında dinlenme hâline döndürür (takılı kalma sigortası) */
+  function reset() {
+    token++; mode = 'idle'; pid = null; cancelAnimationFrame(raf); raf = 0; clearTimeout(guard);
+    lens.getAnimations().forEach(a => a.cancel()); inner.getAnimations().forEach(a => a.cancel());
+    lens.style.transition = 'none'; lens.style.opacity = '0'; lens.style.scale = '1';
+    tb.classList.remove('press'); blob.classList.remove('hide');
+  }
+
   function down(e) {
-    suppressUntil = 0;   // yeni dokunuş: önceki bastırma bu dokunuşun tıklamasını engellemesin
-    if (!e.isPrimary || on || reduceMotion.matches || dockX === null || tb.closest('.dock.collapsed')) return;
-    if (!e.target.closest('.tab')) return;
-    const wasVisible = parseFloat(getComputedStyle(lens).opacity) > 0.05, xPrev = x;
-    snapToken++; snapping = false;   // süren oturma yarıda bırakılır, mercek bulunduğu yerden yeniden şişer
+    suppressUntil = 0;
+    if (mode === 'press') reset();                                // önceki dokunuş bir şekilde bitmediyse
+    const t0 = e.target && e.target.closest ? e.target : null;
+    // Sekmenin kendisi ya da çubuğun kenar boşluğu (o zaman parmağa en yakın sekme)
+    const tab = t0 && (t0.closest('#app .tabbar > .tab') || (t0.closest('#app .tabbar') && tabs()[idxAt(e.clientX - tb.getBoundingClientRect().left)]));
+    if (!tab || reduceMotion.matches || dockX === null || tb.closest('.dock.collapsed')) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    const wasVisible = mode === 'settle';
+    token++; mode = 'press'; pid = e.pointerId; clearTimeout(guard);
+    guard = setTimeout(() => { if (mode === 'press') release(null, false); }, 4000);   // bekçi
     bw = tb.clientWidth; const ts = tabs(), tw = ts[0].offsetWidth; lw = Math.round(tw * 1.32);
     lens.style.width = lw + 'px'; inner.style.width = bw + 'px';
     inner.innerHTML = ts.map(t => { const c = t.cloneNode(true); c.removeAttribute('id'); c.removeAttribute('aria-label'); c.classList.remove('active'); c.tabIndex = -1; return c.outerHTML; }).join('');
     const act = ts.find(t => t.dataset.tab === state.tab) || ts[0];
     const r = tb.getBoundingClientRect();
-    x = wasVisible ? xPrev : center(act) - lw / 2;
+    if (!wasVisible) x = center(act) - lw / 2;
     tx = clamp(e.clientX - r.left - lw / 2, -6, bw - lw + 6);
-    startX = e.clientX; startY = e.clientY; moved = false; curIdx = idxAt(x + lw / 2); pid = e.pointerId; on = true;
-    try { tb.setPointerCapture(pid); } catch (err) {}
-    downAt = performance.now();
+    startX = e.clientX; startY = e.clientY; moved = false; curIdx = idxAt(x + lw / 2); downAt = performance.now();
     lens.getAnimations().forEach(a => a.cancel()); inner.getAnimations().forEach(a => a.cancel());
-    tb.classList.add('press');   // çubuk da hafifçe büyür (tek, uyumlu hareket)
-    // Şişme: hap boyundan mercek boyuna (scale özelliği, konumdan bağımsız)
-    lens.style.transition = 'none'; lens.style.scale = `${(tw / lw).toFixed(4)} ${(PILL_H / LH).toFixed(4)}`; lens.style.opacity = '1';
-    void lens.offsetWidth;
-    lens.style.transition = ''; lens.style.scale = '1';
-    blob.classList.add('hide');
-    paint(1, 1); kick();
+    if (!wasVisible) { lens.style.transition = 'none'; lens.style.scale = `${(tw / lw).toFixed(4)} ${(PILL_H / LH).toFixed(4)}`; void lens.offsetWidth; }
+    lens.style.transition = ''; lens.style.scale = '1'; lens.style.opacity = '1';   // şişme (CSS scale geçişi)
+    tb.classList.add('press'); blob.classList.add('hide');
+    paint(); kick();
   }
   function move(e) {
-    if (!on || e.pointerId !== pid) return;
-    const r = tb.getBoundingClientRect();
-    tx = clamp(e.clientX - r.left - lw / 2, -6, bw - lw + 6);
-    if (Math.abs(e.clientX - startX) > 8) moved = true;
+    if (mode !== 'press' || (e.pointerId !== undefined && e.pointerId !== pid)) return;
+    const r = tb.getBoundingClientRect(), cx = clientXOf(e);
+    tx = clamp(cx - r.left - lw / 2, -6, bw - lw + 6);
+    if (Math.abs(cx - startX) > 8) moved = true;
     kick();
   }
-  function end(e, commit) {
-    if (!on || (e && e.pointerId !== pid)) return;
-    on = false; cancelAnimationFrame(raf); raf = 0;
-    try { tb.releasePointerCapture(pid); } catch (err) {}
-    const ts = tabs(), cur = ts.findIndex(t => t.dataset.tab === state.tab);
-    // Seçim parmağın kalktığı yere göre (mercek akışkan gecikmeyle geride olabilir); çubuktan 90 px'ten fazla
-    // uzaklaşıp bırakılırsa vazgeçilmiş sayılır
-    if (commit && e && Math.abs(e.clientY - startY) > 90) commit = false;
-    const k = commit ? idxAt(tx + lw / 2) : Math.max(0, cur), tgt = ts[k];
-    // Hap bu sekmeye şimdiden yerleşir: sekme değişince ikinci bir kayma olmaz
+  function release(e, commit) {
+    if (mode !== 'press') return;
+    if (e && e.pointerId !== undefined && e.pointerId !== pid) return;
+    clearTimeout(guard); cancelAnimationFrame(raf); raf = 0; mode = 'settle';
+    const ts = tabs(), cur = Math.max(0, ts.findIndex(t => t.dataset.tab === state.tab));
+    if (commit && e && Math.abs(clientYOf(e) - startY) > 90) commit = false;   // çubuktan uzaklaşıp bıraktı: vazgeç
+    if (commit && e) { const r = tb.getBoundingClientRect(); tx = clamp(clientXOf(e) - r.left - lw / 2, -6, bw - lw + 6); }
+    const tgt = ts[commit ? idxAt(tx + lw / 2) : cur];
+    const select = commit && !(tgt.dataset.tab === state.tab && moved);
+    suppressUntil = performance.now() + 700;   // tarayıcının kendi tıklaması işlenmez; seçim aşağıda tek yoldan
+    // Hap hedef sekmeye şimdiden yerleşir (sekme değişince ikinci kayma olmaz)
     blob.getAnimations().forEach(a => a.cancel());
     blob.style.width = tgt.offsetWidth + 'px'; blob.style.transform = `translateX(${tgt.offsetLeft}px)`; dockX = tgt.offsetLeft;
     tb.classList.remove('press');
-    const isCur = tgt.dataset.tab === state.tab, select = commit && !(isCur && moved);   // sürükleyip aynı sekmede bırakmak: seçim yok
-    suppressUntil = performance.now() + 700;   // tarayıcının kendi tıklaması işlenmez; seçim aşağıda tek yoldan yapılır
-    // Oturma ekran kartında çalışan animasyonlarla (WAAPI transform + CSS scale/opacity): sekme içeriği hazırlanırken
-    // ana iş parçacığı meşgul olsa da mercek takılmaz. Kısa dokunuşta mercek en az ~170 ms şişkin görünür.
-    snapping = true; const token = ++snapToken;
+    const my = ++token;
     const settle = () => {
-      if (token !== snapToken) return;
-      const x0 = x, x1 = center(tgt) - lw / 2, D = 380, E = 'cubic-bezier(0.34, 1.45, 0.64, 1)';
-      x = x1; paint(1, 1);   // son durum satır içi: animasyon bitince orada kalır
-      lens.animate([{ transform: lensT(x0) }, { transform: lensT(x1) }], { duration: D, easing: E });
-      inner.animate([{ transform: innerT(x0) }, { transform: innerT(x1) }], { duration: D, easing: E });
+      if (my !== token) return;
+      const x0 = x, x1 = center(tgt) - lw / 2, E = 'cubic-bezier(0.34, 1.45, 0.64, 1)';
+      x = x1; paint();
+      lens.animate([{ transform: lensT(x0) }, { transform: lensT(x1) }], { duration: SETTLE, easing: E });
+      inner.animate([{ transform: innerT(x0) }, { transform: innerT(x1) }], { duration: SETTLE, easing: E });
       lens.style.transition = 'scale 300ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 160ms ease-out 230ms';
       lens.style.scale = `${(tgt.offsetWidth / lw).toFixed(4)} ${(PILL_H / LH).toFixed(4)}`; lens.style.opacity = '0';
-      setTimeout(() => { if (token === snapToken) { snapping = false; blob.classList.remove('hide'); } }, 330);
-      // Sekme değişimi animasyonlar ekran kartına geçtikten sonra (bir kare): ağır iş görünen hareketi durduramaz
-      if (select) requestAnimationFrame(() => setTimeout(() => tgt.click(), 0));
+      setTimeout(() => { if (my === token) { mode = 'idle'; blob.classList.remove('hide'); } }, 400);
+      if (select) requestAnimationFrame(() => setTimeout(() => tgt.click(), 0));   // içerik, hareket ekran kartına geçince
     };
-    const wait = Math.max(0, 170 - (performance.now() - downAt));
+    const wait = Math.max(0, MIN_POP - (performance.now() - downAt));
     if (wait) setTimeout(settle, wait); else settle();
   }
-  tb.addEventListener('pointerdown', down, { passive: true });
-  tb.addEventListener('pointermove', move, { passive: true });
-  tb.addEventListener('pointerup', e => end(e, true), { passive: true });
-  tb.addEventListener('pointercancel', e => end(e, false), { passive: true });
-  tb.addEventListener('lostpointercapture', e => { if (on) end(e, false); }, { passive: true });
+  const opt = { passive: true, capture: true };
+  addEventListener('pointerdown', down, opt);
+  addEventListener('pointermove', move, opt);
+  addEventListener('pointerup', e => release(e, true), opt);
+  addEventListener('pointercancel', e => release(e, false), opt);   // sistem dokunuşu iptal etti: sekme değişmez
+  // Yedek: bazı WebKit sürümlerinde dokunma bitişi işaretçi olayı üretmeyebilir
+  addEventListener('touchmove', move, opt);
+  addEventListener('touchend', e => { if (mode === 'press' && !e.touches.length) release(e, true); }, opt);
+  addEventListener('touchcancel', e => { if (mode === 'press' && !e.touches.length) release(e, false); }, opt);
+  addEventListener('blur', () => { if (mode === 'press') release(null, false); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) reset(); });
   tb.addEventListener('click', e => { if (e.isTrusted && performance.now() < suppressUntil) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
-  return { get active() { return on || snapping; } };
+  tb.addEventListener('contextmenu', e => e.preventDefault());
+  return { get active() { return mode !== 'idle'; }, reset };
 })();
 
 /** Sekme yönü: yeni sekme sıradaki yönünden gelir, eskisi ters yöne çekilir. */
