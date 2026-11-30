@@ -787,7 +787,8 @@ svg.i.filled { fill: currentColor; }
 .dock.collapsed .dock-blob { opacity: 0 !important; transition: opacity 60ms var(--e-exit); }
 /* Cam damla (GlassLens): çubuktan taşan şeffaf mercek, içinde çubuğun MAG kat büyütülmüş kopyası, kenarında
    gökkuşağı kırılma halkası ve üstte cam yansıması. Konum transform ile (JS), şişme/inme 'scale' özelliğiyle. */
-.tabbar { touch-action: none; }
+.tabbar { touch-action: none; scale: 1; transition: scale 440ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+.tabbar.press { scale: 1.04; transition: scale 220ms cubic-bezier(0.2, 0.8, 0.2, 1); }
 .dock-blob.hide { opacity: 0 !important; transition: opacity 90ms ease-out !important; }
 .dock-lens { position: absolute; left: 0; top: -6px; height: 74px; width: 90px; border-radius: 37px; z-index: 3; pointer-events: none; overflow: hidden; opacity: 0;
   background: radial-gradient(120% 90% at 50% 0%, rgba(255,255,255,0.14), rgba(255,255,255,0.02) 55%, rgba(255,255,255,0.05)), #17223A;   /* opak: altındaki asıl simge görünmez, yalnız büyütülmüş kopya */
@@ -4652,7 +4653,7 @@ const SatMosaic = (() => {
 })();
 
 /** Sürüm etiketi: sitede hangi sürümün açık olduğunu rozetten görmek için (önbellek kontrolü). */
-const BUILD = 'v80';   // yayında sonuna commit kısaltması eklenir (deploy-pages.yml)
+const BUILD = 'v81';   // yayında sonuna commit kısaltması eklenir (deploy-pages.yml)
 const MapGlobe = (() => {
   const host = document.getElementById('mapStage');
   const badge = document.getElementById('lodBadge');
@@ -6754,15 +6755,14 @@ const GlassLens = (() => {
   lens.innerHTML = '<span class="dl-in"></span>'; tb.appendChild(lens);
   const inner = lens.firstChild;
   const MAG = 1.22, LH = 74, TOP = -6, PILL_H = 54;
-  let startY = 0, snapToken = 0, on = false, snapping = false, pid = null, x = 0, tx = 0, lw = 0, bw = 0, raf = 0, lastT = 0, startX = 0, moved = false, curIdx = -1, suppressUntil = 0;
+  let downAt = 0, startY = 0, snapToken = 0, on = false, snapping = false, pid = null, x = 0, tx = 0, lw = 0, bw = 0, raf = 0, lastT = 0, startX = 0, moved = false, curIdx = -1, suppressUntil = 0;
   const tabs = () => [...tb.querySelectorAll(':scope > .tab')];
   const center = t => t.offsetLeft + t.offsetWidth / 2;
   function idxAt(cx) { let best = 0, bd = Infinity; tabs().forEach((t, i) => { const d = Math.abs(center(t) - cx); if (d < bd) { bd = d; best = i; } }); return best; }
-  function paint(sx, sy) {
-    lens.style.transform = `translateX(${x.toFixed(2)}px) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`;
-    const cx = lw / 2, cy = LH / 2;   // büyüteç: çubuk içeriği mercek merkezine göre MAG kat
-    inner.style.transform = `translate(${cx}px, ${cy}px) scale(${MAG}) translate(${(-cx - x).toFixed(2)}px, ${-cy - TOP}px)`;
-  }
+  const lensT = (xx, sx = 1, sy = 1) => `translateX(${xx.toFixed(2)}px) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`;
+  // büyüteç: çubuk içeriği mercek merkezine göre MAG kat (x'e doğrusal bağlı → iki uç arası ara değer de doğru)
+  const innerT = xx => { const cx = lw / 2, cy = LH / 2; return `translate(${cx}px, ${cy}px) scale(${MAG}) translate(${(-cx - xx).toFixed(2)}px, ${-cy - TOP}px)`; };
+  function paint(sx, sy) { lens.style.transform = lensT(x, sx, sy); inner.style.transform = innerT(x); }
   function follow(t) {
     raf = 0; if (!on) return;
     const dt = lastT ? Math.min(50, t - lastT) : 16.7; lastT = t;
@@ -6789,7 +6789,9 @@ const GlassLens = (() => {
     tx = clamp(e.clientX - r.left - lw / 2, -6, bw - lw + 6);
     startX = e.clientX; startY = e.clientY; moved = false; curIdx = idxAt(x + lw / 2); pid = e.pointerId; on = true;
     try { tb.setPointerCapture(pid); } catch (err) {}
-    lens.getAnimations().forEach(a => a.cancel());
+    downAt = performance.now();
+    lens.getAnimations().forEach(a => a.cancel()); inner.getAnimations().forEach(a => a.cancel());
+    tb.classList.add('press');   // çubuk da hafifçe büyür (tek, uyumlu hareket)
     // Şişme: hap boyundan mercek boyuna (scale özelliği, konumdan bağımsız)
     lens.style.transition = 'none'; lens.style.scale = `${(tw / lw).toFixed(4)} ${(PILL_H / LH).toFixed(4)}`; lens.style.opacity = '1';
     void lens.offsetWidth;
@@ -6816,23 +6818,26 @@ const GlassLens = (() => {
     // Hap bu sekmeye şimdiden yerleşir: sekme değişince ikinci bir kayma olmaz
     blob.getAnimations().forEach(a => a.cancel());
     blob.style.width = tgt.offsetWidth + 'px'; blob.style.transform = `translateX(${tgt.offsetLeft}px)`; dockX = tgt.offsetLeft;
-    // Oturma: easeOutBack ile hedef merkeze, aynı anda hap boyuna inme; sonra solma
-    const x0 = x, x1 = center(tgt) - lw / 2, t0 = performance.now(), D = 380;
-    lens.style.transition = 'scale 300ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 140ms ease-out 260ms';
-    lens.style.scale = `${(tgt.offsetWidth / lw).toFixed(4)} ${(PILL_H / LH).toFixed(4)}`; lens.style.opacity = '0';
+    tb.classList.remove('press');
+    const isCur = tgt.dataset.tab === state.tab, select = commit && !(isCur && moved);   // sürükleyip aynı sekmede bırakmak: seçim yok
+    suppressUntil = performance.now() + 700;   // tarayıcının kendi tıklaması işlenmez; seçim aşağıda tek yoldan yapılır
+    // Oturma ekran kartında çalışan animasyonlarla (WAAPI transform + CSS scale/opacity): sekme içeriği hazırlanırken
+    // ana iş parçacığı meşgul olsa da mercek takılmaz. Kısa dokunuşta mercek en az ~170 ms şişkin görünür.
     snapping = true; const token = ++snapToken;
-    const back = u => { const c1 = 1.4, c3 = c1 + 1; return 1 + c3 * Math.pow(u - 1, 3) + c1 * Math.pow(u - 1, 2); };
-    const step = now => {
+    const settle = () => {
       if (token !== snapToken) return;
-      const u = Math.min(1, (now - t0) / D); x = x0 + (x1 - x0) * back(u); paint(1, 1);
-      if (u < 1) requestAnimationFrame(step); else { snapping = false; blob.classList.remove('hide'); }
+      const x0 = x, x1 = center(tgt) - lw / 2, D = 380, E = 'cubic-bezier(0.34, 1.45, 0.64, 1)';
+      x = x1; paint(1, 1);   // son durum satır içi: animasyon bitince orada kalır
+      lens.animate([{ transform: lensT(x0) }, { transform: lensT(x1) }], { duration: D, easing: E });
+      inner.animate([{ transform: innerT(x0) }, { transform: innerT(x1) }], { duration: D, easing: E });
+      lens.style.transition = 'scale 300ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 160ms ease-out 230ms';
+      lens.style.scale = `${(tgt.offsetWidth / lw).toFixed(4)} ${(PILL_H / LH).toFixed(4)}`; lens.style.opacity = '0';
+      setTimeout(() => { if (token === snapToken) { snapping = false; blob.classList.remove('hide'); } }, 330);
+      // Sekme değişimi animasyonlar ekran kartına geçtikten sonra (bir kare): ağır iş görünen hareketi durduramaz
+      if (select) requestAnimationFrame(() => setTimeout(() => tgt.click(), 0));
     };
-    requestAnimationFrame(step);
-    if (!commit) return;
-    const isCur = tgt.dataset.tab === state.tab;
-    if (isCur && moved) return;   // sürükleyip yine aynı sekmede bırakıldı: hiçbir şey olmaz
-    tgt.click();                  // seçim (dokunuş da sürükleme de aynı yoldan)
-    suppressUntil = performance.now() + 700;   // ardından gelen tarayıcı tıklaması ikinci kez işlenmesin
+    const wait = Math.max(0, 170 - (performance.now() - downAt));
+    if (wait) setTimeout(settle, wait); else settle();
   }
   tb.addEventListener('pointerdown', down, { passive: true });
   tb.addEventListener('pointermove', move, { passive: true });
