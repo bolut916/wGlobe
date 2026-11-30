@@ -4654,7 +4654,7 @@ const SatMosaic = (() => {
 })();
 
 /** Sürüm etiketi: sitede hangi sürümün açık olduğunu rozetten görmek için (önbellek kontrolü). */
-const BUILD = 'v83';   // yayında sonuna commit kısaltması eklenir (deploy-pages.yml)
+const BUILD = 'v84';   // yayında sonuna commit kısaltması eklenir (deploy-pages.yml)
 const MapGlobe = (() => {
   const host = document.getElementById('mapStage');
   const badge = document.getElementById('lodBadge');
@@ -6752,6 +6752,8 @@ addEventListener('resize', () => { dockX = null; placeDock(false); });
 //  Sağlamlık: parmak olayları pencere düzeyinde (yakalama evresi) dinlenir, dokunma olayları yedektir; mercek
 //  hiçbir koşulda basılı kalamaz (yeni dokunuş, arka plana geçiş, 4 sn bekçi süresi hepsini sıfırlar).
 //  Oturma animasyonu ekran kartında (WAAPI + CSS) — sekme içeriği hazırlanırken takılmaz.
+// Web'de cam damla taklidi telefonda istenen kaliteye ulaşmadı; kapalı. Gerçek iOS 26 cam sekme çubuğu yerel kabukta yapılacak.
+const LENS_ENABLED = false;
 const GlassLens = (() => {
   const tb = document.querySelector('#app .tabbar'), blob = document.getElementById('dockBlob');
   if (!tb || !blob) return null;
@@ -6795,6 +6797,7 @@ const GlassLens = (() => {
 
   function down(e) {
     suppressUntil = 0;
+    if (!LENS_ENABLED) return;   // kapalı: sekme çubuğu v79'daki sade, kanıtlanmış davranışla çalışır
     if (mode === 'press') reset();                                // önceki dokunuş bir şekilde bitmediyse
     const t0 = e.target && e.target.closest ? e.target : null;
     // Sekmenin kendisi ya da çubuğun kenar boşluğu (o zaman parmağa en yakın sekme)
