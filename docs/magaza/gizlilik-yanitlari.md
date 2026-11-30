@@ -48,7 +48,7 @@ History (aramalar sunucuda saklanmaz), Device ID, Advertising Data.
 
 **Does your app collect or share any of the required user data types?** Yes
 
-**Is all of the user data collected by your app encrypted in transit?** Yes (yalnız HTTPS; `usesCleartextTraffic: false`)
+**Is all of the user data collected by your app encrypted in transit?** Yes (yalnız HTTPS; Android varsayılanı açık metni engeller)
 
 **Which of the following methods of account creation does your app support?** Username and password (e-posta + şifre)
 
