@@ -465,9 +465,11 @@ svg.i.filled { fill: currentColor; }
 .drag { display: flex; justify-content: center; padding: 10px 0 2px; touch-action: none; cursor: grab; }
 .drag i { width: 36px; height: 4px; border-radius: 2px; background: var(--hair-2); }
 .sheet-content { padding: 2px 22px 22px; display: flex; flex-direction: column; gap: 16px; --step: 45ms; --base: 60ms; }
-.s-head { display: flex; align-items: flex-start; gap: 12px; touch-action: none; }
+.s-head { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 4px 12px; touch-action: none; }
+.s-head > .s-meta { flex: 1 0 100%; }
 .s-head .t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .s-city { font-size: 36px; line-height: 38px; font-weight: 600; letter-spacing: -0.04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.s-city.two { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow-wrap: anywhere; }
 .s-head .round { margin: -2px -10px 0 0; color: var(--fg-2); }
 .s-meta { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--fg-2); white-space: nowrap; overflow: hidden; min-width: 0; }
 .s-meta .num { color: var(--fg); font-size: 14px; letter-spacing: 0.02em; }
@@ -1170,7 +1172,10 @@ svg.i.filled { fill: currentColor; }
 }
 
 .screen.no-debug .lod-badge { display: none !important; }
-.map-credit { position: absolute; right: 18px; bottom: calc(var(--stack-top, 83px) + 6px); transition: bottom 260ms var(--spring, ease); z-index: 3; max-width: calc(100% - 36px); text-align: right; font: 500 9px/1.3 -apple-system, system-ui, sans-serif; letter-spacing: 0; color: rgba(232,240,255,.56); text-shadow: 0 1px 2px rgba(0,0,0,.6); pointer-events: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.map-credit { position: absolute; right: 18px; bottom: calc(var(--stack-top, 83px) + 6px); opacity: 0; transition: opacity 200ms ease-out, bottom 260ms var(--spring, ease); z-index: 3; max-width: calc(100% - 36px); text-align: right; font: 500 9px/1.3 -apple-system, system-ui, sans-serif; letter-spacing: 0; color: rgba(232,240,255,.56); text-shadow: 0 1px 2px rgba(0,0,0,.6); pointer-events: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.screen.credit-on .map-credit { opacity: 1; transition: opacity 260ms ease-out 120ms, bottom 260ms var(--spring, ease); }
+/* Şehir kartı açıkken kaynakça kartın üstüne binmez: ekranın üstüne, düğmelerin altına geçer */
+.screen.credit-top .map-credit { bottom: auto; top: calc(var(--sat) + 72px); }
 /* Atıf, alt yığının (sekme çubuğu + mini oynatıcı) hemen üstünde durur; mini açılınca onunla birlikte kayar. */
 html.desk .map-credit { right: 14px; bottom: 10px; }
 [hidden] { display: none !important; }
@@ -4454,6 +4459,9 @@ const IntroArc = (() => {
   function seek(t) { if (raf) cancelAnimationFrame(raf); raf = 0; if (!ctx) { if (!layout()) return; cv.classList.add('on'); } anims.forEach(a => a.cancel()); anims = []; t0 = performance.now(); makeAnims(); anims.forEach(a => { a.pause(); a.currentTime = t; }); draw(t); }
   return { start, stop, seek, get running() { return !!raf; }, get t0() { return t0; } };
 })();
+/** Uygulama kabuğuna ilk kare çizildi bilgisi: kabuk yükleme örtüsünü ancak şimdi kaldırır (siyah boşluk kalmaz) */
+let bootSent = false;
+function bootReady() { if (bootSent) return; bootSent = true; if (window.ReactNativeWebView) try { window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'boot:ready' })); } catch (e) {} }
 function runIntro(after) {
   introRunning = true;
   const w = $('#welcome'); w.classList.add('intro'); w.classList.remove('choose');
@@ -4462,6 +4470,7 @@ function runIntro(after) {
   Globe.mount($('#globeStage'), { interactive: false, autoRotate: false, markers: false, theme: state.theme, layout: chooserLayout, stars: false, bg: '#000000' });
   Globe.whenReady(() => {
     if (!introRunning) return;
+    bootReady();
     const t0 = performance.now(); let slot = slotLayout();
     Globe.impulse(0.09);
     Globe.drive((now, W, H) => {
@@ -4560,9 +4569,9 @@ $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeM
 
 // ═════════════════════════════════════════════════════════
 //  MAPLIBRE KÜRE (Küre sekmesi)
-//  1) Uydu: Esri World Imagery karoları (z0–19). Karo 128 px mantıksal boyutla
-//     istenir: 256 px'lik görüntü 128 CSS px'e basılır → aynı ekranda 4× karo,
-//     bir seviye daha derin görüntü, retina'da büyütme bulanıklığı yarıya iner.
+//  1) Uydu: Esri World Imagery karoları (z0–19), 256 px görüntü = 256 CSS px.
+//     (Eski 128 px'lik yoğun ızgara 4 kat karo demekti: yakınlaştırmada kasma ve
+//     iOS'ta bellek baskısı. Akıcılık keskinlikteki küçük farktan önce gelir.)
 //  2) Vektör yedek: karo sunucusu engelliyse (ör. artifact CSP) yüzey Natural
 //     Earth 1:10m kara/kıyı verisinden GPU'da çizilir. Karar otomatik verilir.
 //  MapLibre başlatılamazsa eski three.js küreye sessizce geri dönülür.
@@ -4609,7 +4618,7 @@ const SatMosaic = (() => {
 })();
 
 /** Sürüm etiketi: sitede hangi sürümün açık olduğunu rozetten görmek için (önbellek kontrolü). */
-const BUILD = 'v73';   // yayında sonuna commit kısaltması eklenir (deploy-pages.yml)
+const BUILD = 'v74';   // yayında sonuna commit kısaltması eklenir (deploy-pages.yml)
 const MapGlobe = (() => {
   const host = document.getElementById('mapStage');
   const badge = document.getElementById('lodBadge');
@@ -4631,7 +4640,9 @@ const MapGlobe = (() => {
   const SAT_RETRY = [15000, 45000, 120000];
   const satLayerSpec = () => ({ id: 'satellite', type: 'raster', source: 'satellite', paint: Object.assign({ 'raster-opacity': 0, 'raster-opacity-transition': { duration: 400, delay: 0 }, 'raster-fade-duration': 280, 'raster-resampling': 'linear' }, RASTER[themeId] || RASTER.classic) });
   const ESRI_URL = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
-  const SAT_TILE_SIZE = 128;   // 256 px görüntü / 128 CSS px → 4× karo yoğunluğu
+  // 256 px görüntü = 256 CSS px. (128 px'lik yoğun ızgara 4 kat karo indirip çözüyor, yakınlaştırmada telefonu
+  // kasıyor ve önbellekte yüzlerce MB GPU belleği tutuyordu; iOS bu yüzden sayfayı kapatıp boş ekran bırakabiliyordu.)
+  const SAT_TILE_SIZE = 256;
   const SAT_MAX_ZOOM = 19;
   const RASTER = {
     classic:       { 'raster-saturation': 0, 'raster-contrast': 0, 'raster-brightness-min': 0, 'raster-brightness-max': 1, 'raster-hue-rotate': 0 },
@@ -5081,13 +5092,13 @@ const MapGlobe = (() => {
 
   function create() {
     try {
-      if (maplibregl.setMaxParallelImageRequests) maplibregl.setMaxParallelImageRequests(24);
+      if (maplibregl.setMaxParallelImageRequests) maplibregl.setMaxParallelImageRequests(12);
       maplibregl.setWorkerUrl(new URL('lib/maplibre-gl-csp-worker.js', document.baseURI).href);
       const c = STYLE[themeId] || STYLE.classic;
       map = new maplibregl.Map({
         container: host, attributionControl: false, pixelRatio: Math.min(window.devicePixelRatio || 1, 2),
         center: [30, 28], zoom: 1.55, minZoom: 0.8, maxZoom: SAT_MAX_ZOOM, maxPitch: 70, fadeDuration: 0,
-        maxTileCacheSize: 1500, cancelPendingTileRequestsWhileZooming: true,
+        maxTileCacheSize: 360, cancelPendingTileRequestsWhileZooming: true,
         style: {
           version: 8, projection: { type: 'globe' },
           sources: {
@@ -5256,7 +5267,7 @@ const MapGlobe = (() => {
 
   function animate(now) {
     rafId = requestAnimationFrame(animate);
-    if (!visible || now - lastFrame < 33) return;
+    if (!visible) { lastFrame = 0; return; }
     const dt = lastFrame ? Math.min((now - lastFrame) / 1000, 0.1) : 0; lastFrame = now;
 
     // Kendiliğinden dönüş: açılıştan itibaren (1,2 sn'de yumuşak hızlanma), ilk dokunuşa kadar.
@@ -5537,7 +5548,20 @@ const MapGlobe = (() => {
   function drawPoles() {
     if (!poleCells) { loadPoleImage(); buildPoles(); if (!poleCells) return false; }
     const vis = [poleVisible(1), poleVisible(-1)]; if (!vis[0] && !vis[1]) return false;
-    const cache = new Map(), P = (lng, lat) => { const k = lng + ',' + lat; if (!cache.has(k)) cache.set(k, screenPt(lng, lat)); return cache.get(k); };
+    // Kutup ızgarası ~650 köşe: her karede geri izdüşüm (unproject) pahalı. Kamera merkezine açısal uzaklık testi
+    // (ufkun 1,5° berisi) bu ince halkalar için yeterli; tam test yalnız ufka çok yakın köşelerde yapılır.
+    const cc = map.getCenter(), sca = Math.sin(cc.lat * D2R), cca = Math.cos(cc.lat * D2R);
+    const cache = new Map(), P = (lng, lat) => {
+      const k = lng + ',' + lat; let v = cache.get(k);
+      if (v === undefined) {
+        const la = lat * D2R, d = Math.sin(la) * sca + Math.cos(la) * cca * Math.cos((lng - cc.lng) * D2R);
+        if (d <= 0.02) v = null;
+        else if (d < 0.2) v = screenPt(lng, lat);
+        else { const q = map.project([lng, lat]); v = Number.isFinite(q.x) && Number.isFinite(q.y) ? q : null; }
+        cache.set(k, v);
+      }
+      return v;
+    };
     // Geçiş halkaları önce ayrı bir tuvale tam opak çizilir, sonra tek seferde saydamlaştırılır (hücre dikişi kalmaz)
     if (!poleScratch) poleScratch = document.createElement('canvas');
     if (poleScratch.width !== fxCanvas.width || poleScratch.height !== fxCanvas.height) { poleScratch.width = fxCanvas.width; poleScratch.height = fxCanvas.height; }
@@ -5882,6 +5906,7 @@ function openSheet(open) {
   const wasOpen = state.sheetOpen;
   state.sheetOpen = open;
   $('#app').classList.toggle('sheet-open', !!open);
+  updateCredit();
   Globe.resetZoom();
   updateDock();
   Globe.update({ autoRotate: !open });
@@ -6018,11 +6043,11 @@ function renderSheet() {
       <div class="t">
         ${momentLabel(city)}
         <div class="s-city" role="heading" aria-level="2">${esc(city.name)}</div>
-        <div class="s-meta" id="sheetMeta">${wxMeta(city)}</div>
       </div>
       <button class="round press tight" id="sheetMore" aria-label="İstasyonu bildir" aria-haspopup="dialog" hidden>${icon('more', 20)}</button>
       <button class="round press tight" id="sheetShare" aria-label="Paylaş">${icon('share', 19)}</button>
       <button class="round press tight" id="sheetClose" aria-label="Kartı kapat">${icon('x', 20)}</button>
+      <div class="s-meta" id="sheetMeta">${wxMeta(city)}</div>
     </div>
     <div class="viz enter" style="--i:1" id="viz" aria-hidden="true">${vizBars()}</div>
     <div class="player enter" style="--i:2">
@@ -6040,6 +6065,7 @@ function renderSheet() {
   $('#stTexts').addEventListener('click', e => { if (e.target.closest('#npSave')) toggleSong(); });
   $('#sheetHead').addEventListener('pointerdown', startSheetDrag);
   renderSheetDynamic();
+  fitCityName($('#sheetContent .s-city'));
   sheetH = $('#sheet').offsetHeight || sheetH;
   if (prevName && prevName !== city.name && !reduceMotion.matches) {
     const el = $('#sheetContent .s-city'), host = el.parentElement, g = el.cloneNode(false);
@@ -6050,6 +6076,13 @@ function renderSheet() {
     el.animate([{ transform: 'translateY(55%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420, delay: 70, easing: 'cubic-bezier(0.34,1.56,0.64,1)', fill: 'backwards' });
     refillViz();
   }
+}
+/** Uzun şehir adı kesilmesin: önce 36 → 26 px küçülür, yine sığmazsa iki satıra iner */
+function fitCityName(el) {
+  if (!el) return;
+  el.style.fontSize = ''; el.style.lineHeight = ''; el.classList.remove('two');
+  for (let px = 36; px >= 26 && el.scrollWidth > el.clientWidth + 1; px -= 2) { el.style.fontSize = px - 2 + 'px'; el.style.lineHeight = px + 'px'; }
+  if (el.scrollWidth > el.clientWidth + 1) el.classList.add('two');
 }
 function renderSheetDynamic() {
   mediaSync();
@@ -6400,6 +6433,13 @@ function updateInk() {
   // Küre sekmesinde harita açıksa kürenin çevresi her zaman koyu uzaydır: yazılar açık renk kalır
   const b = state.view === 'app' ? (state.tab === 'globe' && !MapGlobe.revealed ? state.theme : null) : null;
   $('#screen').classList.toggle('ink-dark', !!b && isLightTheme(b));
+  updateCredit();
+}
+/** Esri kaynakçası yalnız uydu haritası ekrandayken görünür (Keşfet, Koleksiyon, Ayarlar ve açılışta gizli) */
+function updateCredit() {
+  const sc = $('#screen'), on = state.view === 'app' && state.tab === 'globe' && !introRunning;
+  sc.classList.toggle('credit-on', on);
+  sc.classList.toggle('credit-top', on && !!state.sheetOpen && !DESK.on);
 }
 const isLightTheme = id => { const c = new THREE.Color(THEMES[id].p.background); return (0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b) > 0.5; };
 function orbStyle(p) { return `background: ${p.oceanDeep}; box-shadow: inset -6px -8px 14px rgba(0,0,0,0.42), inset 4px 4px 10px ${p.landHigh}66;`; }
@@ -6488,14 +6528,20 @@ function pumpSnaps() {
   if (!snapQueue.length || state.tab !== 'themes' || state.view !== 'app') { snapPumping = false; return; }
   if (picking) { snapPumping = true; setTimeout(pumpSnaps, 200); return; }
   snapPumping = true;
+  // Kullanıcı kaydırırken ya da dokunurken küre görüntüsü üretilmez (her görüntü GPU'dan okunur, o kare kasar):
+  // parmak kalkınca, tek tek ve kareler arasına nefes bırakarak devam edilir.
+  const busy = performance.now() - snapQuietAt < 260;
+  if (busy) { setTimeout(pumpSnaps, 140); return; }
   Globe.whenReady(() => {
-    const ids = snapQueue.splice(0, 2), res = Globe.snapshots(ids, SNAP_PX);
+    const ids = snapQueue.splice(0, 1), res = Globe.snapshots(ids, SNAP_PX);
     if (!res) { snapPumping = false; return; }
     if (!snaps.rot) snaps.rot = res.rot;
     ids.forEach(tid => { snaps.images[tid] = res.images[tid]; applySnap(tid); });
-    setTimeout(pumpSnaps, 40);
+    setTimeout(pumpSnaps, 60);
   });
 }
+let snapQuietAt = 0;
+['scroll', 'touchstart', 'touchmove', 'pointerdown', 'wheel'].forEach(n => document.getElementById('pane-themes').addEventListener(n, () => { snapQuietAt = performance.now(); }, { passive: true, capture: true }));
 function applySnap(tid) {
   document.querySelectorAll(`#pane-themes [data-theme-id="${tid}"] span.mb-img`).forEach(sp => {
     const img = document.createElement('img'); img.className = 'mb-img fresh'; img.src = snaps.images[tid]; img.alt = ''; img.draggable = false; sp.replaceWith(img);
@@ -9604,7 +9650,7 @@ SatMosaic.load(2, 1200)
     return c2;
   })
   .then(c2 => {
-    if (reduceMotion.matches) { afterIntro(); }
+    if (reduceMotion.matches) { afterIntro(); requestAnimationFrame(bootReady); }
     else { runIntro(afterIntro); }
     // Daha keskin z3 mozaiği: devir tesliminden sonra, açılış küresi görünmezken (Koleksiyon vb. için).
     if (c2) setTimeout(() => SatMosaic.load(3, 20000).then(c3 => { if (c3) Globe.setDayImage(c3); }), 9000);

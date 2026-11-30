@@ -132,6 +132,8 @@ export default function WGlobeShell() {
   const [phase, setPhase] = useState<'loading' | 'ready' | 'offline'>('loading');
   const [reloadKey, setReloadKey] = useState(0);
   const cover = useRef(new Animated.Value(1)).current;
+  const bootFallback = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (bootFallback.current) clearTimeout(bootFallback.current); }, []);
 
   /** Yerel → web */
   const toWeb = useCallback((msg: NativeMessage) => {
@@ -240,13 +242,17 @@ export default function WGlobeShell() {
       case 'tip:buy': void tips.current?.buy(m.id); break;
       case 'sleep:set': sleep.current?.set(m); break;
       case 'review:request': void requestReview(); break;
+      case 'boot:ready': setPhase((p) => (p === 'offline' ? p : 'ready')); break;
     }
   }, [toWeb]);
 
   const retry = () => { setPhase('loading'); cover.setValue(1); setReloadKey((k) => k + 1); };
 
   return (
-    <View style={[styles.root, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
+    // iOS: web görünümü kenardan kenara uzanır; çentik ve ana ekran çubuğu boşluklarını sayfa kendisi
+    // env(safe-area-inset-*) ile bırakır (viewport-fit=cover). Android web görünümü bu değerleri güvenilir
+    // vermediği için orada boşluk kabukta kalır.
+    <View style={[styles.root, Platform.OS === 'ios' ? null : { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
       <StatusBar style="light" />
       <NativeWebView
         key={reloadKey}
@@ -262,6 +268,8 @@ export default function WGlobeShell() {
         mediaPlaybackRequiresUserAction={false}
         allowsBackForwardNavigationGestures={false}
         bounces={false}
+        contentInsetAdjustmentBehavior="never"
+        automaticallyAdjustContentInsets={false}
         overScrollMode="never"
         pullToRefreshEnabled={false}
         setSupportMultipleWindows={false}
@@ -269,11 +277,17 @@ export default function WGlobeShell() {
         webviewDebuggingEnabled={__DEV__}
         onMessage={onMessage}
         onLoadEnd={() => {
-          setPhase((p) => (p === 'offline' ? p : 'ready'));
+          // Örtü, web açılış animasyonunu başlatınca ('boot:ready') kalkar: arada boş siyah ekran görünmez.
+          // Eski bir web sürümü bu mesajı göndermezse 3,5 sn sonra yine kalkar.
+          if (bootFallback.current) clearTimeout(bootFallback.current);
+          bootFallback.current = setTimeout(() => setPhase((p) => (p === 'offline' ? p : 'ready')), 3500);
           pageReady.current = true;
           if (pendingAlarm.current) { pendingAlarm.current = false; setTimeout(() => toWeb({ type: 'alarm:fire' }), 600); }
           const sc = pendingShortcut.current; if (sc) { pendingShortcut.current = null; setTimeout(() => toWeb({ type: 'shortcut', action: sc }), 600); }
         }}
+        // iOS bellek baskısında web içerik sürecini kapatabilir: ekran boş kalmasın, sayfa sessizce yeniden yüklenir
+        onContentProcessDidTerminate={() => { pageReady.current = false; web.current?.reload(); }}
+        onRenderProcessGone={() => { pageReady.current = false; setReloadKey((k) => k + 1); return true; }}
         onError={() => setPhase('offline')}
         onHttpError={(e) => { if (e.nativeEvent.statusCode >= 500 || e.nativeEvent.url.replace(/[?#].*$/, '') === SITE_URL) setPhase('offline'); }}
         onNavigationStateChange={(s) => { canGoBack.current = s.canGoBack; }}

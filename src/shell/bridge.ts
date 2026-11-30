@@ -47,7 +47,9 @@ export type TipResultMessage = { type: 'tip:result'; id: string; status: 'succes
  * Şehir/istasyon kilit ekranı ve Dynamic Island'daki canlı kartta görünür.
  */
 export type SleepSetMessage = { type: 'sleep:set'; endsAt: number | null; startedAt: number; fadeMs: number; lang: 'tr' | 'en'; city: string; country: string; station: string };
-export type WebMessage = ReviewRequestMessage | SleepSetMessage | TipLoadMessage | TipBuyMessage | WidgetUpdateMessage | AudioLoadMessage | AudioSkipMessage | AudioPauseMessage | AudioVolumeMessage | AudioArtMessage | AudioNowPlayingMessage | HapticMessage | ShareMessage | AlarmSetMessage;
+/** Web arayüzü ilk karesini çizdi (açılış animasyonu başladı): kabuğun yükleme örtüsü artık kalkabilir */
+export type BootReadyMessage = { type: 'boot:ready' };
+export type WebMessage = BootReadyMessage | ReviewRequestMessage | SleepSetMessage | TipLoadMessage | TipBuyMessage | WidgetUpdateMessage | AudioLoadMessage | AudioSkipMessage | AudioPauseMessage | AudioVolumeMessage | AudioArtMessage | AudioNowPlayingMessage | HapticMessage | ShareMessage | AlarmSetMessage;
 
 export type AudioStateMessage = { type: 'audio:state'; loadId: number; index: number; playing: boolean; buffering: boolean; failed: boolean };
 export type LinkMessage = { type: 'link'; params: Record<string, string> };
@@ -111,6 +113,8 @@ export function parseWebMessage(raw: string): WebMessage | null {
       return typeof o.image === 'string' && typeof o.url === 'string' && typeof o.text === 'string' ? (o as unknown as ShareMessage) : null;
     case 'review:request':
       return { type: 'review:request' };
+    case 'boot:ready':
+      return { type: 'boot:ready' };
     case 'tip:load':
       return { type: 'tip:load' };
     case 'tip:buy':
