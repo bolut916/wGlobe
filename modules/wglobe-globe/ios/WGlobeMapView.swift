@@ -146,13 +146,14 @@ public final class WGlobeMapView: ExpoView, MKMapViewDelegate, UIGestureRecogniz
     guard let type = c["type"] as? String else { return }
     switch type {
     case "preload":
+      // Görünür olsun ki (web'in opak zemininin arkasında) karolar intro sırasında insin ve izdüşüm ölçülebilsin
+      setVisible(true)
       readPad(c)
       matchView(c)
-      setVisible(true)
     case "reveal":
+      setVisible(true)
       readPad(c)
       matchView(c)
-      setVisible(true)
       waitReveal()
     case "show":
       setVisible(true)
