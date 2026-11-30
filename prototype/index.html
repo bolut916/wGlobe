@@ -3471,6 +3471,7 @@ const Globe = (() => {
         rig.updateMatrixWorld(true);
         const pv = latLngToVec3(o.lat, o.lng, 1.0).applyMatrix4(globe.matrixWorld).project(s.cam);
         snapshotView.pin = { x: (pv.x + 1) / 2, y: (1 - pv.y) / 2 };
+        if (o.canvas) return s.r2.domElement;   // çağıran doğrudan drawImage eder (PNG kodla/çöz yok)
         return o.transparent ? s.r2.domElement.toDataURL('image/png') : s.r2.domElement.toDataURL('image/jpeg', 0.88);
       });
     } catch (e) { return null; }
@@ -3566,6 +3567,7 @@ const Globe = (() => {
     zoom.z = newZ;
   }
 
+  let wasOff = false;
   function frame(time) {
     raf = null; if (!host) return;
     const now = performance.now(); frameNo++;
@@ -3655,6 +3657,10 @@ const Globe = (() => {
       } else opts.onCity(null);
     }
 
+    // Küre tamamen ekran dışındaysa (ör. Ayarlar aşağı kaydırıldı) çizim atlanır: çıktığı ilk kare bir kez temizlenir
+    const off = L.cy + R < -4 || L.cy - R > H + 4 || L.cx + R < -4 || L.cx - R > W + 4;
+    if (off && wasOff && !bg.start) { raf = requestAnimationFrame(frame); return; }
+    wasOff = off;
     if (bg.start) { const t = rm ? 1 : Math.min(1, (now - bg.start) / DUR.themeMorph); bg.cur.copy(bg.from).lerp(bg.to, easeInOutCubic(t)); if (t >= 1) bg.start = 0; }
     const b = sceneFromDisplay(bg.cur); bgScene.setRGB(b[0], b[1], b[2]);
     renderPipe(renderer, pipe, camera, bgScene, 1);
@@ -4625,7 +4631,7 @@ const SatMosaic = (() => {
 })();
 
 /** Sürüm etiketi: sitede hangi sürümün açık olduğunu rozetten görmek için (önbellek kontrolü). */
-const BUILD = 'v75';   // yayında sonuna commit kısaltması eklenir (deploy-pages.yml)
+const BUILD = 'v76';   // yayında sonuna commit kısaltması eklenir (deploy-pages.yml)
 const MapGlobe = (() => {
   const host = document.getElementById('mapStage');
   const badge = document.getElementById('lodBadge');
@@ -5323,6 +5329,16 @@ const MapGlobe = (() => {
     if (!b || kmBetween([b.lat, b.lng], [lat, lng]) > 50) return null;
     return p;
   }
+  /** Hızlı ekran konumu: kameraya bakan yarıküredeyse doğrudan izdüşüm; geri izdüşüm (pahalı) yalnız ufka çok yakın
+   *  noktalarda. Her karede yüzlerce nokta çizen katmanlar (kutup örtüsü, uçuş izi) için. */
+  function fastPt(lng, lat) {
+    const c = map.getCenter(), la = lat * D2R, ca = c.lat * D2R;
+    const d = Math.sin(la) * Math.sin(ca) + Math.cos(la) * Math.cos(ca) * Math.cos((lng - c.lng) * D2R);
+    if (d <= 0.02) return null;
+    if (d < 0.2) return screenPt(lng, lat);
+    const q = map.project([lng, lat]);
+    return Number.isFinite(q.x) && Number.isFinite(q.y) ? q : null;
+  }
   const place = (el, p) => { if (!p || p.x < -80 || p.y < -80 || p.x > fxW + 80 || p.y > fxH + 80) { el.style.visibility = 'hidden'; return false; } el.style.visibility = ''; el.style.transform = `translate3d(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px, 0)`; return true; };
   // ── Şehir etiketleri (LOD) ──
   // Kademeler: z ≥ LAB_Z[0] dünya metropolleri · z ≥ LAB_Z[1] tüm seçkin şehirler · z ≥ LAB_Z[2] görünen bölgedeki
@@ -5557,18 +5573,7 @@ const MapGlobe = (() => {
     const vis = [poleVisible(1), poleVisible(-1)]; if (!vis[0] && !vis[1]) return false;
     // Kutup ızgarası ~650 köşe: her karede geri izdüşüm (unproject) pahalı. Kamera merkezine açısal uzaklık testi
     // (ufkun 1,5° berisi) bu ince halkalar için yeterli; tam test yalnız ufka çok yakın köşelerde yapılır.
-    const cc = map.getCenter(), sca = Math.sin(cc.lat * D2R), cca = Math.cos(cc.lat * D2R);
-    const cache = new Map(), P = (lng, lat) => {
-      const k = lng + ',' + lat; let v = cache.get(k);
-      if (v === undefined) {
-        const la = lat * D2R, d = Math.sin(la) * sca + Math.cos(la) * cca * Math.cos((lng - cc.lng) * D2R);
-        if (d <= 0.02) v = null;
-        else if (d < 0.2) v = screenPt(lng, lat);
-        else { const q = map.project([lng, lat]); v = Number.isFinite(q.x) && Number.isFinite(q.y) ? q : null; }
-        cache.set(k, v);
-      }
-      return v;
-    };
+    const cache = new Map(), P = (lng, lat) => { const k = lng + ',' + lat; let v = cache.get(k); if (v === undefined) { v = fastPt(lng, lat); cache.set(k, v); } return v; };
     // Geçiş halkaları önce ayrı bir tuvale tam opak çizilir, sonra tek seferde saydamlaştırılır (hücre dikişi kalmaz)
     if (!poleScratch) poleScratch = document.createElement('canvas');
     if (poleScratch.width !== fxCanvas.width || poleScratch.height !== fxCanvas.height) { poleScratch.width = fxCanvas.width; poleScratch.height = fxCanvas.height; }
@@ -5599,7 +5604,7 @@ const MapGlobe = (() => {
     fxDirty = (ready && visible && drawPoles()) || !!busy;
     fxCtx.lineCap = 'round'; fxCtx.lineJoin = 'round';
     if (live) {
-      const path = slicePath(live.coords, live.prog), pts = path.map(c => screenPt(c[0], c[1])), head = pts[pts.length - 1];
+      const path = slicePath(live.coords, live.prog), pts = path.map(c => fastPt(c[0], c[1])), head = pts[pts.length - 1];
       strokePath(pts, 9, ink.glow, 0.28); strokePath(pts, 2.2, ink.line, 0.95);
       if (head) { fxCtx.globalAlpha = 0.3; fxCtx.fillStyle = ink.glow; fxCtx.beginPath(); fxCtx.arc(head.x, head.y, 10, 0, TAU); fxCtx.fill(); fxCtx.globalAlpha = 1; fxCtx.fillStyle = ink.line; fxCtx.beginPath(); fxCtx.arc(head.x, head.y, 4.5, 0, TAU); fxCtx.fill(); }
     } else if (headFade) {
@@ -5985,7 +5990,7 @@ function miniArt(city) {
   // Kapak, ana ekran widget'ıyla aynı önbellekten; şehir geçişi animasyonları bitince çizilir
   miniArtTimer = setTimeout(() => {
     if (miniArtFor !== key) return;
-    cityArt(city).then(url => {
+    calmArt(city).then(url => {
       if (miniArtFor !== key || !url) return;
       const im = new Image(); im.alt = ''; im.decoding = 'async';
       im.onload = () => { if (miniArtFor === key) { box.textContent = ''; box.appendChild(im); } };
@@ -6977,6 +6982,7 @@ var Explore = (() => {
   }
   function pump() {
     if (busy || state.tab !== 'explore' || state.view !== 'app') return;
+    if (touchDown) { setTimeout(pump, 200); return; }   // parmak ekrandayken (kaydırma) küre görüntüsü üretilmez
     const id = queue.shift(); if (!id) return;
     if (imgs.has(key(id))) { apply(id); pump(); return; }
     const c = CITY[id]; if (!c) { pump(); return; }
@@ -8942,9 +8948,9 @@ async function drawPocketScene(g, W, H, city, L) {
   const S = Math.round(L.globeR * 2 / 0.86), pitch = 0.5;
   let pin = null;
   try {
-    const url = Globe.snapshotView({ w: S, h: S, lat: city.lat, lng: city.lng, r: L.globeR, cy: S / 2, pitch, theme: state.theme, transparent: true });
+    const cv = Globe.snapshotView({ w: S, h: S, lat: city.lat, lng: city.lng, r: L.globeR, cy: S / 2, pitch, theme: state.theme, transparent: true, canvas: true });
     pin = Globe.snapshotView.pin ? { ...Globe.snapshotView.pin } : null;
-    if (url) { const im = new Image(); im.src = url; await im.decode().catch(() => {}); g.drawImage(im, W / 2 - S / 2, lip - S / 2, S, S); }
+    if (cv) g.drawImage(cv, W / 2 - S / 2, lip - S / 2, S, S);
   } catch (e) {}
   if (pin) {   // nabız halkaları + parlayan nokta
     const px = W / 2 - S / 2 + pin.x * S, py = lip - S / 2 + pin.y * S, k = W / 1080;
@@ -8995,9 +9001,9 @@ async function drawHorizonScene(g, W, H, city, L) {
   // Küre: şehir merkezden pitch kadar yukarı döner → kubbenin görünen yarısında, işaret ufkun üstünde
   let pin = null;
   try {
-    const url = Globe.snapshotView({ w: W, h: H, lat: city.lat, lng: city.lng, r, cy, pitch: L.pitch, theme: state.theme, transparent: true });
+    const cv = Globe.snapshotView({ w: W, h: H, lat: city.lat, lng: city.lng, r, cy, pitch: L.pitch, theme: state.theme, transparent: true, canvas: true });
     pin = Globe.snapshotView.pin ? { ...Globe.snapshotView.pin } : null;
-    if (url) { const im = new Image(); im.src = url; await im.decode().catch(() => {}); g.drawImage(im, 0, 0, W, H); }
+    if (cv) g.drawImage(cv, 0, 0, W, H);
   } catch (e) {}
   // Kubbenin kenarına ince ışık çizgisi (atmosferin keskin sınırı)
   g.save(); g.beginPath(); g.arc(cx, cy, r + 1.5 * k, Math.PI, TAU); g.strokeStyle = 'rgba(190,225,255,0.38)'; g.lineWidth = 2.2 * k; g.stroke(); g.restore();
@@ -9028,6 +9034,26 @@ function localTime(city) { try { return cityTime(cityZone(city)).slice(0, 5); } 
  * Kilit ekranı kapağı (1024²): ufuk sahnesi — kürenin üst yarısı alt kenardan yükselir, çalınan şehir işaretli.
  * Yazı yok (şehir/istasyon adını sistem zaten gösterir). Şehir/tema başına önbellekli.
  */
+/**
+ * Sakin an: küre uçarken/dönerken ya da parmak ekrandayken ağır işler (kapak çizimi, GPU'dan görüntü okuma, JPEG
+ * kodlama) yapılmaz; aksi hâlde uçuşun ortasında kare düşer. İş, hareket bitip iki ölçüm (≈400 ms) sakin geçince yapılır.
+ * Uygulama arka plandaysa beklenmez (kilit ekranı kapağı hemen gerekir).
+ */
+let touchDown = false;
+addEventListener('pointerdown', () => { touchDown = true; }, { passive: true, capture: true });
+['pointerup', 'pointercancel'].forEach(n => addEventListener(n, () => { touchDown = false; }, { passive: true, capture: true }));
+function whenCalm(fn, firstDelay = 200) {
+  let quiet = 0;
+  const tick = () => {
+    if (document.hidden) { fn(); return; }
+    const m = MapGlobe.ready ? MapGlobe.map : null;
+    const busy = touchDown || !!(m && m.isMoving());
+    quiet = busy ? 0 : quiet + 1;
+    if (quiet >= 2) fn(); else setTimeout(tick, 200);
+  };
+  setTimeout(tick, firstDelay);
+}
+const calmArt = city => new Promise(res => whenCalm(() => cityArt(city).then(res, () => res(null))));
 const artCache = new Map();
 async function cityArt(city) {
   const key = `${state.theme}|${city.id}`;
@@ -9066,6 +9092,8 @@ const WidgetSync = (() => {
     lastKey = key; clearTimeout(timer);
     timer = setTimeout(async () => {
       let params; try { params = Object.fromEntries(new URL(shareLink(city, st)).searchParams); } catch (e) { return; }
+      await new Promise(r => whenCalm(r, 0));   // widget görseli de küre durunca çizilir
+      if (lastKey !== key) return;
       let a = null; try { a = await art(city); } catch (e) { a = null; }
       if (lastKey !== key) return;   // bu arada başka istasyona geçildi
       nativePost({ type: 'widget:update', lang: EN ? 'en' : 'tr', city: city.name, country: tx(city.country || ''), station: st.name, tz: cityZone(city), params, art: a });
@@ -9087,7 +9115,7 @@ const NativeAudio = (() => {
       loadKey = key; loadId++; everPlayed = false;
       const id = loadId;
       nativePost({ type: 'audio:load', loadId: id, index: i, tracks, meta: { artist: `${city.name} · ${city.country}`, album: tx('wGlobe · canlı radyo'), artwork: null } });
-      cityArt(city).then(art => { if (art && id === loadId) nativePost({ type: 'audio:art', loadId: id, artwork: art }); });   // kapak hazır olunca
+      calmArt(city).then(art => { if (art && id === loadId) nativePost({ type: 'audio:art', loadId: id, artwork: art }); });   // kapak, uçuş bitince çizilir
     },
     pause() { if (loadKey) nativePost({ type: 'audio:pause', loadId }); },
     /** Şu an çalan şarkı kilit ekranında başlık olur (null: istasyon adına döner) */
