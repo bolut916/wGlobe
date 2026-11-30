@@ -6,6 +6,12 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
+<!-- Açılış küresinin dokuları betiklerle aynı anda inmeye başlar (betikler bitince istenseydi sıra sıra inerdi); uydu sunucusuyla bağlantı önceden kurulur -->
+<link rel="preconnect" href="https://server.arcgisonline.com" crossorigin>
+<link rel="preload" as="image" href="earth-day.webp" crossorigin="anonymous">
+<link rel="preload" as="image" href="land.webp" crossorigin="anonymous">
+<link rel="preload" as="image" href="earth-water.png" crossorigin="anonymous">
+<link rel="preload" as="image" href="earth-height.png" crossorigin="anonymous">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="wGlobe">
 <meta property="og:url" content="https://wglobe.app/">
@@ -4678,7 +4684,7 @@ const SatMosaic = (() => {
 })();
 
 /** Sürüm etiketi: sitede hangi sürümün açık olduğunu rozetten görmek için (önbellek kontrolü). */
-const BUILD = 'v85';   // yayında sonuna commit kısaltması eklenir (deploy-pages.yml)
+const BUILD = 'v86';   // yayında sonuna commit kısaltması eklenir (deploy-pages.yml)
 const MapGlobe = (() => {
   const host = document.getElementById('mapStage');
   const badge = document.getElementById('lodBadge');
