@@ -805,9 +805,11 @@ svg.i.filled { fill: currentColor; }
   .dock .mini-card { transition: opacity 150ms linear !important; }
 }
 .tab.active { color: var(--accent-ink); }
-.tab .i { transition: transform 520ms var(--e-spring); }
+.tab .i { transition: transform 420ms cubic-bezier(0.34, 1.56, 0.64, 1); }
 .tab.active .i { transform: translateY(-1px) scale(1.08); }
-.tab:active .i { transform: scale(0.82); transition-duration: 100ms; }
+/* Basılıyken simge cam mercekle birlikte büyür (iOS 26 gibi); bırakınca yaylı taşmayla yerine iner */
+.tab:active .i { transform: translateY(-1px) scale(1.2); transition: transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+@media (prefers-reduced-motion: reduce) { .tab:active .i { transform: translateY(-1px) scale(1.08); } }
 
 /* Logo */
 .app-logo { font-weight: 800; letter-spacing: -0.05em; }
@@ -4629,7 +4631,7 @@ const SatMosaic = (() => {
 })();
 
 /** Sürüm etiketi: sitede hangi sürümün açık olduğunu rozetten görmek için (önbellek kontrolü). */
-const BUILD = 'v77';   // yayında sonuna commit kısaltması eklenir (deploy-pages.yml)
+const BUILD = 'v78';   // yayında sonuna commit kısaltması eklenir (deploy-pages.yml)
 const MapGlobe = (() => {
   const host = document.getElementById('mapStage');
   const badge = document.getElementById('lodBadge');
