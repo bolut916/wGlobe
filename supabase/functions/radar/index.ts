@@ -86,8 +86,9 @@ const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SE
 type Opt = { uuid: string; url: string; name: string; country: string; cc: string; state: string; lat: number; lng: number; tier?: number };
 type Hand = { opts: Opt[] };
 
-const norm = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/ł/g, "l").replace(/ø/g, "o").replace(/ß/g, "ss")
-  .replace(/æ/g, "ae").replace(/đ/g, "d").replace(/ı/g, "i").replace(/[’']/g, "").replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+// Tüm alfabeler korunur (Arapça, Kiril, Yunan, CJK…); Latin harflerde aksan atılır
+const norm = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/ł/g, "l").replace(/ø/g, "o").replace(/ß/g, "ss")
+  .replace(/æ/g, "ae").replace(/đ/g, "d").replace(/ı/g, "i").replace(/[’']/g, "").replace(/[^\p{L}\p{N} ]+/gu, " ").replace(/\s+/g, " ").trim();
 // ── Yer adları ve konum doğrulaması: GeoNames cities1000 (CC-BY 4.0) + birinci düzey bölgeler, npm 'cities.json' paketinin
 //    sabit sürümünden (günde bir, yalnız günün yayınları seçilirken indirilir). İnemezse seçim yine yapılır (yalnız ülke adı süzgeci).
 const GEO_URL = "https://cdn.jsdelivr.net/npm/cities.json@1.1.66/";
@@ -119,20 +120,26 @@ export function plausible(geo: Geo | null, cc: string, lat: number, lng: number)
   }
   return false;
 }
-const LANGS = ["en", "fr", "es", "pt", "de", "it", "tr", "nl", "pl", "ro", "id"];
+const LANGS = ["en", "fr", "es", "pt", "de", "it", "tr", "nl", "pl", "ro", "id", "ar", "fa", "he", "ru", "uk", "el", "zh", "ja", "ko", "hi", "th", "sw", "vi"];
 const DN = LANGS.map((l) => { try { return new Intl.DisplayNames([l], { type: "region" }); } catch { return null; } }).filter(Boolean) as Intl.DisplayNames[];
-/** Ülkenin birçok dildeki adı (Liban, Lebanon, Libano…) */
-function countryNames(cc: string, country: string): string[] {
+const DN_BY = new Map<string, Intl.DisplayNames | null>();
+const dnFor = (l: string) => { if (!DN_BY.has(l)) { try { DN_BY.set(l, new Intl.DisplayNames([l], { type: "region" })); } catch { DN_BY.set(l, null); } } return DN_BY.get(l) || null; };
+/** Ülkenin birçok dildeki adı (Liban, Lebanon, Libano…) + istasyonun kendi dil(ler)indeki adı (Sverige, Deutschland…) */
+function countryNames(cc: string, country: string, langs: string[] = []): string[] {
   const out = new Set<string>([norm(country)]);
-  if (/^[A-Z]{2}$/.test(cc)) for (const d of DN) { try { const n = d.of(cc); if (n) out.add(norm(n)); } catch { /* bilinmeyen kod */ } }
-  return [...out].filter((x) => x.length >= 4);
+  const extra = langs.filter((l) => /^[a-z]{2,3}$/.test(l)).map(dnFor).filter(Boolean) as Intl.DisplayNames[];
+  if (/^[A-Z]{2}$/.test(cc)) for (const d of [...DN, ...extra]) { try { const n = d.of(cc); if (n) out.add(norm(n)); } catch { /* bilinmeyen kod */ } }
+  return [...out].filter((x) => x.length >= 4 || (x.length >= 2 && !/^[a-z0-9 ]+$/.test(x)));   // CJK ülke adları kısa olabilir (日本, 中国)
 }
 /** Adda yer adı geçiyor mu: ülke adları ve eyalet kelimeleri ÖNEK olarak (Malaysia's, Brasileira), şehir/bölge adları
  *  1–4 kelimelik tam eşleşme olarak (istasyonun kendi ülkesindeki yerleşimler ve bölgeler). */
-export function namesPlace(geo: Geo | null, name: string, cc: string, country: string, state: string): boolean {
+export function namesPlace(geo: Geo | null, name: string, cc: string, country: string, state: string, langs: string[] = []): boolean {
   const w = norm(name).split(" ").filter(Boolean);
-  const pre = [...countryNames(cc, country), ...norm(state).split(" ").filter((x) => x.length >= 4)];
-  for (const word of w) for (const p of pre) { if (word.startsWith(p) || (word.length >= 5 && p.startsWith(word) && p.length - word.length <= 2)) return true; }
+  const pre = [...countryNames(cc, country, langs), ...norm(state).split(" ").filter((x) => x.length >= 4)];
+  // Önek + çekim: 6+ harfli adlarda son harf esner (Россия → России, Canada → Canadian, Brasil → Brasileira)
+  for (const word of w) for (const p of pre) { if (word.startsWith(p) || (p.length >= 6 && word.startsWith(p.slice(0, -1))) || (word.length >= 5 && p.startsWith(word) && p.length - word.length <= 2)) return true; }
+  const joined = w.join("");
+  for (const p of pre) if (/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\p{Script=Thai}]/u.test(p) && joined.includes(p.replace(/ /g, ""))) return true;
   if (norm(state).length >= 4 && (" " + w.join(" ") + " ").includes(" " + norm(state) + " ")) return true;
   const local = geo && geo.names.get(cc);
   if (local) for (let i = 0; i < w.length; i++) for (let k = 1; k <= 4 && i + k <= w.length; k++) {
@@ -175,7 +182,7 @@ async function fetchStations(): Promise<Json[]> {
 }
 
 export function candidates(raw: Json[], used: Set<string>, geo: Geo | null): Opt[] {
-  const out: Opt[] = [], seenUrl = new Set<string>();
+  const out: Opt[] = [], seenUrl = new Set<string>(), seenName = new Set<string>();
   // Aynı koordinatı paylaşan 3+ istasyon: çoğu zaman bir internet zincirinin (ya da ülke merkezinin) yer tutucusu
   const at = new Map<string, number>();
   for (const s of raw) { const k = `${s.geo_lat},${s.geo_long}`; at.set(k, (at.get(k) || 0) + 1); }
@@ -192,11 +199,13 @@ export function candidates(raw: Json[], used: Set<string>, geo: Geo | null): Opt
     const country = String(s.country || ""), state = String(s.state || ""), cc = String(s.countrycode || "").toUpperCase();
     if (!/^[A-Z]{2}$/.test(cc) || !String(s.language || "").trim()) continue;                      // dil bilinmiyorsa ipucu da yok
     if (NO_PLACE.test(name) || NO_PLACE.test(String(s.tags || ""))) continue;
-    if (namesPlace(geo, name, cc, country, state)) continue;
+    if (namesPlace(geo, name, cc, country, state, String(s.languagecodes || "").toLowerCase().split(/[,\s]+/))) continue;
     if (!plausible(geo, cc, lat, lng)) continue;
+    const nameKey = cc + "|" + norm(name).replace(/\d+([.,]\d+)?/g, "#");   // aynı istasyonun farklı akışları tek sayılır
+    if (seenName.has(nameKey)) continue;
     const tags = String(s.tags || "");
     const tier = (BROADCAST.test(name) || /news|talk|community|public|local|regional/i.test(tags)) && !ONLINE_GENRE.test(name) ? 0 : ONLINE_GENRE.test(name) ? 2 : 1;
-    seenUrl.add(url);
+    seenUrl.add(url); seenName.add(nameKey);
     out.push({ uuid: String(s.stationuuid), url, name: name.slice(0, 80), country: country.slice(0, 80), cc, state: state.slice(0, 80), lat: Math.round(lat * 1e5) / 1e5, lng: Math.round(lng * 1e5) / 1e5, tier });
   }
   return out;
@@ -219,7 +228,10 @@ export function pickHands(cands: Opt[], day: number): Hand[] {
       .map((c, k) => ({ c, k })).sort((a, b) => ((a.c.tier ?? 1) - (b.c.tier ?? 1)) || a.k - b.k).map((x) => x.c)
       .filter((c) => { const n = (perCC.get(c.cc) || 0) + 1; perCC.set(c.cc, n); return n <= 6; }).slice(0, 60);
     const fresh = pool.filter((c) => !countries.has(c.cc));
-    const from = fresh.length >= 3 ? fresh : pool;
+    const base = fresh.length >= 3 ? fresh : pool;
+    // Asıl yayın önce yalnız gerçek yayınlardan (tier 0); yetmezse tür kanalları hariç; o da yetmezse tümü
+    const t0 = base.filter((c) => (c.tier ?? 1) === 0), t1 = base.filter((c) => (c.tier ?? 1) <= 1);
+    const from = t0.length >= 3 ? t0 : t1.length >= 3 ? t1 : base;
     const main = from[Math.floor(r() * Math.min(from.length, 25))];   // havuzun başından (gerçek yayınlar, popüler)
     taken.add(main.uuid); countries.add(main.cc);
     const same = pool.filter((c) => !taken.has(c.uuid) && c.cc === main.cc), rest = pool.filter((c) => !taken.has(c.uuid) && c.cc !== main.cc);
