@@ -49,7 +49,27 @@ export type TipResultMessage = { type: 'tip:result'; id: string; status: 'succes
 export type SleepSetMessage = { type: 'sleep:set'; endsAt: number | null; startedAt: number; fadeMs: number; lang: 'tr' | 'en'; city: string; country: string; station: string };
 /** Web arayüzü ilk karesini çizdi (açılış animasyonu başladı): kabuğun yükleme örtüsü artık kalkabilir */
 export type BootReadyMessage = { type: 'boot:ready' };
-export type WebMessage = BootReadyMessage | ReviewRequestMessage | SleepSetMessage | TipLoadMessage | TipBuyMessage | WidgetUpdateMessage | AudioLoadMessage | AudioSkipMessage | AudioPauseMessage | AudioVolumeMessage | AudioArtMessage | AudioNowPlayingMessage | HapticMessage | ShareMessage | AlarmSetMessage;
+/**
+ * Yerel küre (iOS, modules/wglobe-globe). Web kendi MapLibre küresi yerine bu komutlarla Apple uydu küresini yönetir.
+ * Sayılar CSS pikseli (= iOS noktası), derece ve MapLibre yakınlaştırma düzeyidir.
+ */
+export const GLOBE_STATUS = ['playing', 'loading', 'idle'] as const;
+export type GlobeCommand =
+  | { type: 'preload' | 'reveal'; lat: number; lng: number; cy: number; r: number; top: number; bottom: number }
+  | { type: 'show' | 'hide' | 'control' }
+  | { type: 'pad'; top: number; bottom: number; ms: number }
+  | { type: 'fly'; lat: number; lng: number; zoom: number; speed: number; top: number; bottom: number; instant: boolean }
+  | { type: 'active'; lat?: number; lng?: number }
+  | { type: 'status'; s: (typeof GLOBE_STATUS)[number] }
+  | { type: 'credit'; bottom: number }
+  | { type: 'tapAt'; x: number; y: number };
+export type GlobeCommandMessage = { type: 'globe:cmd'; cmd: GlobeCommand };
+/** Dokunuş ızgarası: bits[r*cols+c] === '1' → o hücre boş, dokunuş küreye geçer */
+export type GlobeHitMaskMessage = { type: 'globe:mask'; active: boolean; cols: number; rows: number; cell: number; bits: string };
+export type GlobeEvent = { type: 'tap'; lat: number; lng: number } | { type: 'ready' | 'user' | 'moveend' | 'flightend' };
+export type GlobeEventMessage = { type: 'globe:event'; ev: GlobeEvent };
+
+export type WebMessage = GlobeCommandMessage | GlobeHitMaskMessage | BootReadyMessage | ReviewRequestMessage | SleepSetMessage | TipLoadMessage | TipBuyMessage | WidgetUpdateMessage | AudioLoadMessage | AudioSkipMessage | AudioPauseMessage | AudioVolumeMessage | AudioArtMessage | AudioNowPlayingMessage | HapticMessage | ShareMessage | AlarmSetMessage;
 
 export type AudioStateMessage = { type: 'audio:state'; loadId: number; index: number; playing: boolean; buffering: boolean; failed: boolean };
 export type LinkMessage = { type: 'link'; params: Record<string, string> };
@@ -67,7 +87,7 @@ export type ShortcutAction = (typeof SHORTCUT_ACTIONS)[number];
 export type ShortcutMessage = { type: 'shortcut'; action: ShortcutAction };
 /** Uyku zamanlayıcısı radyoyu kapattı (web arayüzünü günceller) */
 export type SleepDoneMessage = { type: 'sleep:done' };
-export type NativeMessage = ShortcutMessage | SleepDoneMessage | AudioStateMessage | LinkMessage | RemoteMessage | AlarmStatusMessage | AlarmFireMessage | TipProductsMessage | TipResultMessage;
+export type NativeMessage = GlobeEventMessage | ShortcutMessage | SleepDoneMessage | AudioStateMessage | LinkMessage | RemoteMessage | AlarmStatusMessage | AlarmFireMessage | TipProductsMessage | TipResultMessage;
 
 /** Gelen mesajı doğrular (WebView içeriği güvenilir olsa da yapı bozuksa sessizce yok sayılır). */
 export function parseWebMessage(raw: string): WebMessage | null {
@@ -113,6 +133,16 @@ export function parseWebMessage(raw: string): WebMessage | null {
       return typeof o.image === 'string' && typeof o.url === 'string' && typeof o.text === 'string' ? (o as unknown as ShareMessage) : null;
     case 'review:request':
       return { type: 'review:request' };
+    case 'globe:cmd': {
+      const cmd = parseGlobeCommand(o.cmd);
+      return cmd ? { type: 'globe:cmd', cmd } : null;
+    }
+    case 'globe:mask': {
+      const cols = o.cols, rows = o.rows, cell = o.cell, bits = o.bits;
+      if (typeof o.active !== 'boolean' || !isInt(cols, 1, 400) || !isInt(rows, 1, 800) || typeof cell !== 'number' || !(cell >= 4 && cell <= 64)) return null;
+      if (typeof bits !== 'string' || bits.length !== cols * rows || !/^[01]*$/.test(bits)) return null;
+      return { type: 'globe:mask', active: o.active, cols, rows, cell, bits };
+    }
     case 'boot:ready':
       return { type: 'boot:ready' };
     case 'tip:load':
@@ -183,4 +213,44 @@ export function linkParams(url: string | null | undefined): Record<string, strin
     } catch { /* bozuk parça */ }
   });
   return out.c ? out : null;
+}
+
+const isInt = (v: unknown, min: number, max: number): v is number => typeof v === 'number' && Number.isInteger(v) && v >= min && v <= max;
+const fin = (v: unknown, min: number, max: number): number | null => (typeof v === 'number' && Number.isFinite(v) && v >= min && v <= max ? v : null);
+
+/** Küre komutu: her alan ayrı doğrulanır, yeni nesne kurulur (fazladan alan taşınmaz) */
+export function parseGlobeCommand(v: unknown): GlobeCommand | null {
+  if (!v || typeof v !== 'object') return null;
+  const c = v as Record<string, unknown>;
+  const lat = fin(c.lat, -90, 90), lng = fin(c.lng, -540, 540);
+  const top = fin(c.top, 0, 4000) ?? 0, bottom = fin(c.bottom, 0, 4000) ?? 0;
+  switch (c.type) {
+    case 'preload': case 'reveal': {
+      const cy = fin(c.cy, -4000, 8000), r = fin(c.r, 1, 8000);
+      return lat !== null && lng !== null && cy !== null && r !== null ? { type: c.type, lat, lng, cy, r, top, bottom } : null;
+    }
+    case 'show': case 'hide': case 'control':
+      return { type: c.type };
+    case 'pad':
+      return { type: 'pad', top, bottom, ms: fin(c.ms, 0, 3000) ?? 600 };
+    case 'fly': {
+      const zoom = fin(c.zoom, 0, 22);
+      if (lat === null || lng === null || zoom === null) return null;
+      return { type: 'fly', lat, lng, zoom, speed: fin(c.speed, 0.05, 10) ?? 1.1, top, bottom, instant: c.instant === true };
+    }
+    case 'active':
+      return lat !== null && lng !== null ? { type: 'active', lat, lng } : { type: 'active' };
+    case 'status':
+      return typeof c.s === 'string' && (GLOBE_STATUS as readonly string[]).includes(c.s) ? { type: 'status', s: c.s as (typeof GLOBE_STATUS)[number] } : null;
+    case 'credit': {
+      const b = fin(c.bottom, 0, 400);
+      return b !== null ? { type: 'credit', bottom: b } : null;
+    }
+    case 'tapAt': {
+      const x = fin(c.x, 0, 4000), y = fin(c.y, 0, 8000);
+      return x !== null && y !== null ? { type: 'tapAt', x, y } : null;
+    }
+    default:
+      return null;
+  }
 }

@@ -141,6 +141,11 @@ svg.i.filled { fill: currentColor; }
 /* MapLibre vektör küre (Küre sekmesi). 400 ms ease-out ile belirir/kaybolur. */
 .map-stage { position: absolute; inset: 0; z-index: 1; opacity: 0; visibility: hidden; transition: opacity 400ms cubic-bezier(.2,.8,.2,1), visibility 0s linear 400ms; background: #050B18; }
 .map-stage.on { opacity: 1; visibility: visible; transition: opacity 400ms cubic-bezier(.2,.8,.2,1), visibility 0s; }
+/* Yerel küre (iOS kabuğu) arkada çizilirken sayfa zemini şeffaf; Apple kendi kaynakça etiketini gösterir */
+html.nglobe, html.nglobe body, html.nglobe .stage, html.nglobe .phone, html.nglobe .screen { background: transparent !important; }
+html.nglobe .phone { box-shadow: none !important; }
+html.nglobe .map-credit { display: none !important; }
+html.nglobe-ready #globeStage { opacity: 0 !important; visibility: hidden !important; }
 .map-stage .maplibregl-map { position: absolute; inset: 0; overflow: hidden; }
 .map-stage .maplibregl-canvas-container, .map-stage .maplibregl-canvas { position: absolute; left: 0; top: 0; }
 .map-stage .maplibregl-canvas { outline: none; touch-action: none; }
@@ -1834,7 +1839,7 @@ html.desk #app.dsk-intro .dock { --y: 24px; animation: dskRise 560ms cubic-bezie
 </div>
 
 <script src="lib/three.min.js"></script>
-<script src="lib/maplibre-gl-csp.js"></script>
+<script src="lib/maplibre-loader.js"></script>
 <script src="lib/topojson-client.min.js"></script>
 <script>
 (() => {
@@ -4646,7 +4651,220 @@ const SatMosaic = (() => {
 
 /** Sürüm etiketi: sitede hangi sürümün açık olduğunu rozetten görmek için (önbellek kontrolü). */
 const BUILD = 'v79';   // yayında sonuna commit kısaltması eklenir (deploy-pages.yml)
-const MapGlobe = (() => {
+/**
+ * YEREL KÜRE (iOS uygulaması, kabuk `nativeGlobe: true` bildirirse). Küre sekmesi web'in ARKASINDA Apple uydu küresiyle
+ * çizilir (modules/wglobe-globe); bu nesne MapLibre küresiyle aynı arayüzü taşır ve komutları köprüyle iletir. Web bu
+ * sırada hiçbir küre karesi çizmez: sayfa şeffaflaşır, boş alana düşen dokunuş doğrudan yerel küreye geçer (dokunuş ızgarası).
+ * Eski kabuklarda bu yol hiç açılmaz; MapLibre küresi aynen çalışır.
+ */
+const NATIVE_GLOBE = !!(window.ReactNativeWebView && typeof window.ReactNativeWebView.postMessage === 'function'
+  && window.__wglobeShell && window.__wglobeShell.nativeGlobe === true);
+function makeNativeGlobe() {
+  const root = document.documentElement, host = document.getElementById('mapStage');
+  const post = cmd => { try { window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'globe:cmd', cmd })); } catch (e) {} };
+  let revealed = false, revealStarted = false, visible = false, onSelect = null, userMoveCb = null;
+  let moving = false, activeKey = '', statusSent = '', hideTimer = 0, pendingDone = null, readyTimer = 0;
+  let basePad = { top: 0, bottom: 0 }, topPad = 0, bottomPad = 0;
+  const H = () => host.clientHeight || innerHeight;
+  const pads = () => ({ top: Math.round(topPad), bottom: Math.round(bottomPad) });
+  const place = id => (id && (CITY[id] || PLACES[id])) || null;
+  function fly(lng, lat, zoom, speed) { moving = true; post(Object.assign({ type: 'fly', lat, lng, zoom, speed }, pads())); }
+  /** Açılış küresinin görünümü: merkez yukarıdaysa alttan boşluk (MapLibre matchView ile aynı kural) */
+  function viewCmd(type, v) {
+    const shift = H() - 2 * v.cy;
+    basePad = { top: Math.max(0, -shift), bottom: Math.max(0, shift) };
+    topPad = basePad.top; bottomPad = basePad.bottom;
+    return Object.assign({ type, lat: v.lat, lng: v.lng, cy: v.cy, r: v.r }, pads());
+  }
+  function sendActive() {
+    const c = place(state.activeCityId);
+    const key = c ? `${c.lat.toFixed(5)},${c.lng.toFixed(5)}` : '';
+    if (key === activeKey) return; activeKey = key;
+    post(c ? { type: 'active', lat: c.lat, lng: c.lng } : { type: 'active' });
+  }
+  function sendStatus() {
+    const s = state.status === 'playing' ? 'playing' : (state.status === 'loading' || state.status === 'busy') ? 'loading' : 'idle';
+    if (s === statusSent) return; statusSent = s; post({ type: 'status', s });
+  }
+  function surface(on) {
+    clearTimeout(hideTimer);
+    if (on) { root.classList.add('nglobe', 'nglobe-ready'); post({ type: 'show' }); Touch.schedule(0); return; }
+    // Sekme değişirken panolar 260 ms'de yer değiştirir: küre o süre boyunca altta kalır, sonra durur
+    Touch.off();
+    hideTimer = setTimeout(() => { if (!visible) { root.classList.remove('nglobe', 'nglobe-ready'); post({ type: 'hide' }); } }, 260);
+  }
+
+  /**
+   * Dokunuş ızgarası: ekran 12 px hücrelere bölünür; hücre ortasındaki en üst öğe arka plansa (küre görünüyor) "1".
+   * Arayüz kenarına komşu hücreler "0" kalır (bir hücre aşındırma): düğme kenarına yapılan dokunuş asla küreye kaçmaz.
+   * Arayüz değişince (sınıf/stil/öğe, geçiş sonu) en çok 5 kez/sn yeniden ölçülür; değişmediyse köprüye bir şey gitmez.
+   */
+  const Touch = (() => {
+    const CELL = 12, bg = new Set();
+    let timer = 0, lastRun = 0, lastBits = '', lastCredit = -1, mo = null;
+    const isBg = el => {
+      if (!el) return true;
+      if (bg.has(el)) return true;
+      return !!(el.closest && el.closest('#globeStage, #mapStage'));
+    };
+    function collect() {
+      bg.clear();
+      for (let el = document.getElementById('pane-globe'); el; el = el.parentElement) bg.add(el);
+      ['globeStage', 'mapStage', 'screen'].forEach(id => { const el = document.getElementById(id); if (el) bg.add(el); });
+      bg.add(document.body); bg.add(root);
+    }
+    function measure() {
+      timer = 0; lastRun = performance.now();
+      if (!visible || !revealed || document.hidden) return;
+      collect();
+      const W = innerWidth, Hh = innerHeight, cols = Math.ceil(W / CELL), rows = Math.ceil(Hh / CELL);
+      const raw = new Uint8Array(cols * rows);
+      for (let r = 0; r < rows; r++) {
+        const y = Math.min(Hh - 1, r * CELL + CELL / 2);
+        for (let c = 0; c < cols; c++) raw[r * cols + c] = isBg(document.elementFromPoint(Math.min(W - 1, c * CELL + CELL / 2), y)) ? 1 : 0;
+      }
+      let bits = '';
+      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+        const i = r * cols + c;
+        const ok = raw[i] && (c === 0 || raw[i - 1]) && (c === cols - 1 || raw[i + 1]) && (r === 0 || raw[i - cols]) && (r === rows - 1 || raw[i + cols]);
+        bits += ok ? '1' : '0';
+      }
+      const key = cols + 'x' + rows + ':' + bits;
+      if (key !== lastBits) { lastBits = key; try { window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'globe:mask', active: true, cols, rows, cell: CELL, bits })); } catch (e) {} }
+      // Apple'ın "Yasal" bağlantısı, Esri kaynakçasının durduğu yerde (sekme çubuğunun / kartın hemen üstünde) kalır
+      const cr = document.getElementById('mapCredit');
+      const stack = cr ? parseFloat(getComputedStyle(cr).getPropertyValue('--stack-top')) : NaN;
+      const cb = Math.round(Number.isFinite(stack) ? stack + 4 : 92);
+      if (cb !== lastCredit) { lastCredit = cb; post({ type: 'credit', bottom: Math.min(400, Math.max(0, cb)) }); }
+    }
+    let settleTimer = 0;
+    function schedule(delay = 200, settle = true) {
+      if (!visible || !revealed) return;
+      // Geçişler (≈400 ms) bitince son hâli bir kez daha ölç
+      if (settle) { clearTimeout(settleTimer); settleTimer = setTimeout(() => schedule(0, false), 460); }
+      if (timer) return;
+      const wait = Math.max(delay, 200 - (performance.now() - lastRun));
+      timer = setTimeout(measure, wait);
+    }
+    function off() {
+      clearTimeout(timer); timer = 0; clearTimeout(settleTimer);
+      if (lastBits === 'off') return; lastBits = 'off';
+      try { window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'globe:mask', active: false, cols: 1, rows: 1, cell: 12, bits: '0' })); } catch (e) {}
+    }
+    function watch() {
+      if (mo) return;
+      const scr = document.getElementById('screen') || document.body;
+      mo = new MutationObserver(() => schedule());
+      mo.observe(scr, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'hidden', 'style', 'open'] });
+      ['transitionend', 'animationend'].forEach(n => addEventListener(n, () => schedule(), { passive: true, capture: true }));
+      addEventListener('resize', () => schedule(0), { passive: true });
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) schedule(0); });
+      // Izgaranın aşındırılmış kenarına düşen dokunuş web'e gelir: o noktayı yerel küreye "dokunuş" olarak ilet
+      document.addEventListener('click', e => {
+        if (!visible || !revealed || !isBg(e.target)) return;
+        post({ type: 'tapAt', x: Math.round(e.clientX), y: Math.round(e.clientY) });
+      });
+    }
+    return { schedule, off, watch };
+  })();
+
+  function onEvent(ev) {
+    if (!ev || typeof ev.type !== 'string') return;
+    switch (ev.type) {
+      case 'ready': finishReveal(); break;
+      case 'user':
+        // Kullanıcı küreyi tuttu: otomatik dönüş ve uçuşlar durur, ipucu ve şehir etiketi çekilir
+        Hud.calm(); if (userMoveCb) userMoveCb();
+        moving = true; state.interacted = true; $('#hint').classList.add('gone'); hideCityTag();
+        break;
+      case 'moveend': moving = false; Hud.settle(); break;
+      case 'flightend': moving = false; break;
+      case 'tap': {
+        if (!Number.isFinite(ev.lat) || !Number.isFinite(ev.lng)) return;
+        if (userMoveCb) userMoveCb();
+        const city = spotPlace(ev.lat, ev.lng);
+        if (city && state.activeCityId && city.id !== state.activeCityId) travelBack.push(state.activeCityId);
+        if (city && onSelect) onSelect(city);
+        break;
+      }
+    }
+  }
+
+  /** Devir teslim: yerel küre aynı açıda hazır → açılış küresi 420 ms'de söner, altından Apple küresi görünür */
+  function finishReveal() {
+    clearTimeout(readyTimer);
+    const done = pendingDone; if (!done) return; pendingDone = null;
+    revealed = true;
+    Touch.watch();
+    const onGlobe = state.view === 'app' && state.tab === 'globe';
+    visible = onGlobe;
+    if (!onGlobe) { post({ type: 'hide' }); done(); return; }
+    root.classList.add('nglobe'); sendActive(); sendStatus();
+    const st = document.getElementById('globeStage');
+    st.style.transition = reduceMotion.matches ? 'none' : 'opacity 420ms cubic-bezier(.2,.8,.2,1)';
+    st.style.opacity = '0';
+    // Açılış küresi durunca tuvalinde son karesi kalır: yerel küre görünürken sahnesi tamamen gizli tutulur
+    setTimeout(() => { done(); if (visible) root.classList.add('nglobe-ready'); st.style.transition = ''; st.style.opacity = ''; Touch.schedule(0); }, reduceMotion.matches ? 0 : 440);
+  }
+
+  return {
+    native: true,
+    available: () => true,
+    get revealed() { return revealed; },
+    prepare() { return Promise.resolve(); },
+    preload(theme, view) { if (view) post(viewCmd('preload', view())); },
+    reveal(opts, done) {
+      onSelect = opts.onSelect || null;
+      if (revealStarted) return true;
+      revealStarted = true;
+      const go = () => {
+        if (Globe.driving || !Globe.settled) { setTimeout(go, 50); return; }   // açılış küresi yerine tam otursun
+        Globe.update({ autoRotate: false }); Globe.setRotation({ x: Globe._debug.rot.x, y: Globe._debug.rot.y });
+        pendingDone = done;
+        post(viewCmd('reveal', Globe.view));
+        readyTimer = setTimeout(finishReveal, 4000);   // yerel küre yanıt vermezse yine de geç
+      };
+      go();
+      return true;
+    },
+    show(opts) {
+      onSelect = opts.onSelect || null;
+      if (!revealed) return false;
+      visible = true; surface(true); sendActive(); sendStatus();
+      return true;
+    },
+    hide() { if (!visible) return; visible = false; surface(false); },
+    setTheme() {}, setNight() {}, timePrepare() {}, timeTravel() {},
+    get timeOffset() { return 0; },
+    cruise(city) { if (!revealed || !visible || !city) return false; post({ type: 'control' }); fly(city.lng, city.lat, 2.35, 0.42); return true; },
+    onUserMove(fn) { userMoveCb = fn; },
+    setActive(id) { if (revealed) sendActive(); },
+    takeControl() { post({ type: 'control' }); },
+    focus(city, open, sheetHeight) {
+      if (!revealed || !visible) return;
+      bottomPad = open ? Math.round(sheetHeight + 84) : basePad.bottom;
+      topPad = open ? 0 : basePad.top;
+      if (!open) { post(Object.assign({ type: 'pad', ms: 600 }, pads())); return; }
+      if (!city) return;
+      fly(city.lng, city.lat, 10, 1.1);
+    },
+    get ready() { return revealed; },
+    map: { isMoving: () => moving },
+    dawn() { return false; },
+    pulse(items) { return !items; },
+    get pulsing() { return false; },
+    overview(lng, lat, zoom = 1.35) { if (!revealed || !visible) return; post({ type: 'control' }); topPad = basePad.top; bottomPad = basePad.bottom; fly(lng, lat, zoom, 0.9); },
+    showcase(city, bottom) { if (!revealed || !visible || !city) return; post({ type: 'control' }); bottomPad = Math.round(bottom); topPad = 0; fly(city.lng, city.lat, 3.1, 0.9); },
+    restorePad() {
+      if (!state.sheetOpen) { bottomPad = basePad.bottom; topPad = basePad.top; }
+      if (revealed && visible) post(Object.assign({ type: 'pad', ms: 600 }, pads()));
+    },
+    _trail() { return { legs: 0, live: false }; },
+    syncStatus() { if (revealed) sendStatus(); },
+    onEvent,
+  };
+}
+const MapGlobe = NATIVE_GLOBE ? makeNativeGlobe() : (() => {
   const host = document.getElementById('mapStage');
   const badge = document.getElementById('lodBadge');
   let map = null, ready = false, failed = false, visible = false, onSelect = null, themeId = 'classic';
@@ -7007,7 +7225,7 @@ var Explore = (() => {
   }
   function moments() {
     const t = sunriseTarget(); $('#exDawnSub').textContent = t ? 'şimdi: ' + (CITY[t.id] || t).name : 'güneşi kovala';
-    $('#pane-explore [data-act="pulse"]').hidden = !MapGlobe.available();
+    $('#pane-explore [data-act="pulse"]').hidden = !MapGlobe.available() || !!MapGlobe.native;
   }
   function put(o, url, fade = true) {
     if (o.querySelector('img')) return;
@@ -8755,7 +8973,7 @@ const TimeScrub = (() => {
   $('#tsClose').addEventListener('click', () => { vibrate(4); close(false); });
   btn.addEventListener('click', () => open ? close(false) : show());
   function show() {
-    if (open || !MapGlobe.available() || !MapGlobe.revealed) return;
+    if (open || !MapGlobe.available() || !MapGlobe.revealed || MapGlobe.native) return;
     if (state.sheetOpen) openSheet(false);
     open = true; clearTimeout(hideTimer); h = 0; vel = 0; anim = null; sent = null; lastTickH = 0;
     MapGlobe.timePrepare();
@@ -8773,7 +8991,7 @@ const TimeScrub = (() => {
     anim = { from: h, to: 0, ms: 700, t0: performance.now(), ease: easeInOutCubic, done: finish }; loop();
   }
   /** Küre hazır olunca düğme görünür (yalnız uydu haritası açıkken anlamlı) */
-  function sync() { btn.hidden = !(MapGlobe.available() && MapGlobe.revealed); }
+  function sync() { btn.hidden = !(MapGlobe.available() && MapGlobe.revealed) || !!MapGlobe.native; }
   setInterval(sync, 2000); sync();
   addEventListener('resize', () => { if (open) draw(); });
   /** Test kancası: bırakma hızıyla (sa/ms) kaymayı başlat */
@@ -9182,6 +9400,7 @@ function onNativeMessage(raw) {
   else if (m.type === 'tip:products') TipJar.onProducts(m);
   else if (m.type === 'tip:result' && typeof m.id === 'string') TipJar.onResult(m);
   else if (m.type === 'remote') { if (m.action === 'next') next(); else if (m.action === 'prev') prev(); }
+  else if (m.type === 'globe:event' && MapGlobe.native) MapGlobe.onEvent(m.ev);
 }
 window.wglobeNative = onNativeMessage;   // yerel taraf injectJavaScript ile çağırır
 
@@ -9589,7 +9808,7 @@ function pulseBanner(title, sub, loading) {
 async function startPulse() {
   if (state.tab !== 'globe') setTab('globe');
   if (cotdUI.open) closeCotd(false); if (flight.on) stopFlight(false);
-  if (!MapGlobe.ready || !MapGlobe.revealed) { toast('Canlı nabız için küre haritası gerekiyor'); return; }
+  if (!MapGlobe.ready || !MapGlobe.revealed || MapGlobe.native) { toast('Canlı nabız için küre haritası gerekiyor'); return; }
   Search.reset();
   const my = ++pulseUI.seq; pulseUI.on = true;
   if (state.sheetOpen) openSheet(false);

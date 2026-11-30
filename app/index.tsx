@@ -24,13 +24,14 @@ import { WebView, type WebViewMessageEvent, type WebViewProps } from 'react-nati
 
 import { NativeRadio } from '@/shell/NativeRadio';
 import { configureAlarm, isAlarmResponse, setAlarm } from '@/shell/Alarm';
-import { linkParams, parseWebMessage, type HapticName, type NativeMessage, type ShareMessage, type ShortcutAction } from '@/shell/bridge';
+import { linkParams, parseWebMessage, type GlobeEvent, type HapticName, type NativeMessage, type ShareMessage, type ShortcutAction } from '@/shell/bridge';
 import { ensureWidget, updateFromWeb } from '@/widgets/store';
 import { Tips } from '@/shell/Tips';
 import { SleepTimer } from '@/shell/Sleep';
 import { SleepActivity } from '@/shell/SleepActivity';
 import { takeShortcut } from '@/shell/Shortcuts';
 import { deviceLang } from '@/widgets/model';
+import { GlobeLayer, TouchHost, nativeGlobeAvailable, sendGlobeCommand, setGlobeHitMask } from '@/shell/NativeGlobe';
 
 const SITE_URL = 'https://wglobe.app/app/';
 // Bu kabuğun yetenekleri, sayfa betiği çalışmadan önce bildirilir. Web arayüzü buna bakarak istasyon seçer:
@@ -39,8 +40,10 @@ const SITE_URL = 'https://wglobe.app/app/';
 // (http) trafiğini engeller; orada izin verilene kadar yetenek bildirilmez.
 // sleep: uyku zamanlayıcısı yerelde sayılır (ekran kilitliyken de radyoyu kapatır); web yalnız arayüzü gösterir.
 // shortcuts: Siri / Kestirmeler eylemleri (wglobe://?a=…) bu kabukta tanımlı.
+// nativeGlobe: küre sekmesi Apple uydu küresiyle web'in ARKASINDA yerelde çizilir (src/shell/NativeGlobe.tsx);
+// web bunu görünce MapLibre'yi hiç yüklemez. Bildirmeyen eski kabuklarda web küresi aynen çalışır.
 const SHELL_CAPS = Platform.OS === 'ios'
-  ? "window.__wglobeShell = Object.freeze({ v: 4, httpAudio: true, hls: true, sleep: true, shortcuts: true, review: true }); true;"
+  ? `window.__wglobeShell = Object.freeze({ v: 5, httpAudio: true, hls: true, sleep: true, shortcuts: true, review: true, nativeGlobe: ${nativeGlobeAvailable} }); true;`
   : "window.__wglobeShell = Object.freeze({ v: 4, httpAudio: false, hls: false, sleep: true, shortcuts: false, review: true }); true;";
 // Yalnız bu adres ağacı uygulamanın içinde açılır ve yerel köprüye mesaj gönderebilir. Düz metin karşılaştırması
 // (startsWith) 'https://wglobe.app.kotu.com' gibi sahte adresleri de geçirirdi; kalıp ana makineyi kesin sınırlar.
@@ -243,10 +246,20 @@ export default function WGlobeShell() {
       case 'sleep:set': sleep.current?.set(m); break;
       case 'review:request': void requestReview(); break;
       case 'boot:ready': setPhase((p) => (p === 'offline' ? p : 'ready')); break;
+      case 'globe:cmd': sendGlobeCommand(m.cmd); break;
+      case 'globe:mask': setGlobeHitMask(m); break;
     }
   }, [toWeb]);
 
-  const retry = () => { setPhase('loading'); cover.setValue(1); setReloadKey((k) => k + 1); };
+  // Sayfa yeniden yüklenirken yerel küre gizlenir ve dokunuş ızgarası silinir: yeni sayfa küreyi kendisi yeniden kurar
+  const resetGlobe = useCallback(() => {
+    if (!nativeGlobeAvailable) return;
+    sendGlobeCommand({ type: 'hide' });
+    setGlobeHitMask({ type: 'globe:mask', active: false, cols: 1, rows: 1, cell: 16, bits: '0' });
+  }, []);
+  const onGlobeEvent = useCallback((ev: GlobeEvent) => toWeb({ type: 'globe:event', ev }), [toWeb]);
+
+  const retry = () => { resetGlobe(); setPhase('loading'); cover.setValue(1); setReloadKey((k) => k + 1); };
 
   return (
     // iOS: web görünümü kenardan kenara uzanır; çentik ve ana ekran çubuğu boşluklarını sayfa kendisi
@@ -254,12 +267,14 @@ export default function WGlobeShell() {
     // vermediği için orada boşluk kabukta kalır.
     <View style={[styles.root, Platform.OS === 'ios' ? null : { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
       <StatusBar style="light" />
+      <GlobeLayer onEvent={onGlobeEvent} />
+      <TouchHost style={styles.host}>
       <NativeWebView
         key={reloadKey}
         ref={web}
         source={{ uri }}
-        style={styles.web}
-        containerStyle={styles.web}
+        style={nativeGlobeAvailable ? styles.webClear : styles.web}
+        containerStyle={nativeGlobeAvailable ? styles.webClear : styles.web}
         originWhitelist={['https://*']}
         injectedJavaScriptBeforeContentLoaded={SHELL_CAPS}
         javaScriptEnabled
@@ -276,6 +291,7 @@ export default function WGlobeShell() {
         textZoom={100}
         webviewDebuggingEnabled={__DEV__}
         onMessage={onMessage}
+        onLoadStart={resetGlobe}
         onLoadEnd={() => {
           // Örtü, web açılış animasyonunu başlatınca ('boot:ready') kalkar: arada boş siyah ekran görünmez.
           // Eski bir web sürümü bu mesajı göndermezse 3,5 sn sonra yine kalkar.
@@ -286,8 +302,8 @@ export default function WGlobeShell() {
           const sc = pendingShortcut.current; if (sc) { pendingShortcut.current = null; setTimeout(() => toWeb({ type: 'shortcut', action: sc }), 600); }
         }}
         // iOS bellek baskısında web içerik sürecini kapatabilir: ekran boş kalmasın, sayfa sessizce yeniden yüklenir
-        onContentProcessDidTerminate={() => { pageReady.current = false; web.current?.reload(); }}
-        onRenderProcessGone={() => { pageReady.current = false; setReloadKey((k) => k + 1); return true; }}
+        onContentProcessDidTerminate={() => { pageReady.current = false; resetGlobe(); web.current?.reload(); }}
+        onRenderProcessGone={() => { pageReady.current = false; resetGlobe(); setReloadKey((k) => k + 1); return true; }}
         onError={() => setPhase('offline')}
         onHttpError={(e) => { if (e.nativeEvent.statusCode >= 500 || e.nativeEvent.url.replace(/[?#].*$/, '') === SITE_URL) setPhase('offline'); }}
         onNavigationStateChange={(s) => { canGoBack.current = s.canGoBack; }}
@@ -300,6 +316,7 @@ export default function WGlobeShell() {
           return false;
         }}
       />
+      </TouchHost>
       <Animated.View pointerEvents={phase === 'ready' ? 'none' : 'auto'} style={[StyleSheet.absoluteFill, styles.cover, { opacity: cover }]}>
         <Text style={styles.logo}>w<Text style={styles.logoAccent}>Globe</Text></Text>
         {phase === 'offline' ? (
@@ -321,6 +338,9 @@ export default function WGlobeShell() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: BG },
   web: { flex: 1, backgroundColor: BG },
+  // Yerel küre arkada: web görünümü şeffaf (sayfa küre dışındaki ekranlarda kendi zeminini çizer)
+  webClear: { flex: 1, backgroundColor: 'transparent' },
+  host: { flex: 1 },
   cover: { backgroundColor: BG, alignItems: 'center', justifyContent: 'center' },
   logo: { color: '#F2F7FF', fontSize: 34, fontWeight: '800', letterSpacing: -1.5 },
   logoAccent: { color: '#A9D3FF' },
