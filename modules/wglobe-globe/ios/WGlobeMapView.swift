@@ -22,7 +22,7 @@ public final class WGlobeMapView: ExpoView, MKMapViewDelegate, UIGestureRecogniz
   let onGlobeEvent = EventDispatcher()
 
   private static let R = 6_371_008.8              // dünya yarıçapı (m)
-  private static let maxAltitude = 42_000_000.0   // en uzak kamera (m)
+  private static let maxAltitude = 100_000_000.0  // en uzak kamera (m); MapKit kendi sınırında durdurur
   private static let minAltitude = 300.0
 
   private let map = MKMapView(frame: .zero)
