@@ -33,7 +33,9 @@ import { takeShortcut } from '@/shell/Shortcuts';
 import { deviceLang } from '@/widgets/model';
 import { GlobeLayer, TouchHost, nativeGlobeAvailable, sendGlobeCommand, setGlobeHitMask } from '@/shell/NativeGlobe';
 
-const SITE_URL = 'https://wglobe.app/app/';
+// DENEME DERLEMESİ: arayüz deneme kanalından (/beta/, beta-channel.txt) gelir; yerel küreyi bilen web orada.
+// Yayına alırken app-channel.txt aynı commit'e ilerletilir ve burası yeniden '/app/' yapılır.
+const SITE_URL = 'https://wglobe.app/beta/';
 // Bu kabuğun yetenekleri, sayfa betiği çalışmadan önce bildirilir. Web arayüzü buna bakarak istasyon seçer:
 // httpAudio/hls yoksa (eski bir derleme) yalnız https + HLS olmayan yayınlar gönderilir, böylece hiçbir istasyon sessiz kalmaz.
 // Yalnız iOS: AVPlayer http'yi ATS medya istisnasıyla (app.json) ve HLS'yi çalar. Android varsayılan olarak açık metin
