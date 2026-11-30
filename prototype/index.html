@@ -808,6 +808,11 @@ svg.i.filled { fill: currentColor; }
 .dock-lens .dl-in { position: absolute; left: 0; top: 0; height: 62px; display: grid; grid-template-columns: repeat(5, 1fr); padding: 4px; transform-origin: 0 0; }
 .dock-lens .tab { color: var(--fg); pointer-events: none; }
 .dock-lens .tab .dot { display: none; }
+/* (Radar) Arama artık bir sekme değil, Keşfet'in alt sayfası. Simgesi çubuğun beşinci sütununun üstünde, görünmez durur;
+   dok küçülünce sağ dairede belirir (yalnız opaklık; konumu her iki hâlde de daireninki, kayma yok). */
+#app .tabbar .tab-search { position: absolute; right: 4px; top: 4px; height: 54px; width: calc((100% - 8px) / 5); opacity: 0; pointer-events: none;
+  transform: translate(var(--dx, 0px), var(--dy, 7.5px)); transition: opacity 60ms var(--e-exit); }
+#app .dock.collapsed .tabbar .tab-search { opacity: 1; pointer-events: auto; transition: opacity 170ms var(--e-enter) 50ms; }
 .dock.collapsed .tb-sbg { opacity: 1; transform: none; transition: opacity 170ms var(--e-enter) 50ms, transform 200ms var(--spring) 50ms; }
 .dock.collapsed .mini { transform: translateY(63px); transition: transform 260ms var(--spring) 40ms; }
 .dock.collapsed .mini-bg .pc { transition: transform 260ms var(--spring); }
@@ -995,7 +1000,7 @@ svg.i.filled { fill: currentColor; }
 :root { --tint: 22, 44, 168; }
 .st-top b { font-size: 17px; line-height: 22px; font-weight: 650; letter-spacing: -0.01em; opacity: 0; transform: translateY(5px); transition: opacity 180ms var(--e-exit), transform 220ms var(--e-exit); }
 .st-scrolled .st-top b { opacity: 1; transform: none; transition: opacity 180ms var(--e-enter), transform 260ms var(--e-enter); }
-#app[data-tab="profile"] .app-logo, #app[data-tab="search"] .app-logo, #app[data-tab="themes"] .app-logo, #app[data-tab="explore"] .app-logo { opacity: 0; }
+#app[data-tab="profile"] .app-logo, #app[data-tab="search"] .app-logo, #app[data-tab="themes"] .app-logo, #app[data-tab="explore"] .app-logo, #app[data-tab="play"] .app-logo { opacity: 0; }
 /* (v63) Alt perde kaldırıldı: içerik saydam dokun arkasından bulanık görünür */
 /* Profil kartı: kaydırılan sayfada sabit yükseklikler (küre arkada, yarı saydam cam) */
 .st-profile.px-wrap { position: relative; top: auto; bottom: auto; left: auto; right: auto; padding: 18px 16px 16px; gap: 14px; overflow: visible; border-radius: 32px;
@@ -1105,7 +1110,7 @@ svg.i.filled { fill: currentColor; }
   .ls-grid.anim .ls-card { animation: none !important; }
 }
 /* ── Ara sekmesi (v61): büyük başlık · arama alanı · son aramalar / sonuçlar (tam liste, sayfa kayar) ── */
-#pane-search { background: var(--bg); }
+#pane-search, #pane-play { background: var(--bg); }
 #pane-search .search { position: relative; top: auto; left: auto; right: auto; z-index: 2; }
 #pane-search .search-field { height: 52px; border-radius: 18px; padding: 0 8px 0 16px; background: rgba(12,22,44,0.72); border: 1px solid rgba(232,240,255,0.12); }
 #pane-search .search-field input { font-size: 17px; }
@@ -1449,7 +1454,7 @@ html.desk .dsk-side { pointer-events: auto; display: flex; position: absolute; l
 .dsk-nav:hover { background: rgba(232,240,255,0.06); color: var(--fg); }
 .dsk-nav:focus-visible, .dsk-city:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 #app[data-tab="globe"] .dsk-nav[data-dtab="globe"], #app[data-tab="explore"] .dsk-nav[data-dtab="explore"], #app[data-tab="themes"] .dsk-nav[data-dtab="themes"],
-#app[data-tab="profile"] .dsk-nav[data-dtab="profile"], #app[data-tab="search"] .dsk-nav[data-dtab="search"] { background: rgba(232,240,255,0.1); color: var(--fg); font-weight: 600; }
+#app[data-tab="profile"] .dsk-nav[data-dtab="profile"], #app[data-tab="search"] .dsk-nav[data-dtab="explore"], #app[data-tab="play"] .dsk-nav[data-dtab="play"] { background: rgba(232,240,255,0.1); color: var(--fg); font-weight: 600; }
 .dsk-nav kbd { margin-left: auto; font: 500 11px var(--mono); color: var(--fg-3); background: rgba(232,240,255,0.07); border-radius: 6px; padding: 3px 7px; }
 .dsk-cap { font: 500 10.5px/1 var(--mono); letter-spacing: 0.14em; color: var(--fg-3); text-transform: uppercase; padding: 24px 12px 8px; }
 .dsk-cities { display: flex; flex-direction: column; gap: 2px; }
@@ -1740,10 +1745,19 @@ html.desk #app.dsk-intro .dock { --y: 24px; animation: dskRise 560ms cubic-bezie
             <div class="st-set" id="stSettings"><div class="pxs-body" id="pxsBody"></div></div>
           </div>
         </div>
+        <div class="pane" id="pane-play">
+          <div class="st-glow" aria-hidden="true"></div>
+          <div class="st-top" aria-hidden="true"><b>Oyna</b></div>
+          <div class="st-scroll" id="rdScroll">
+            <h1 class="st-title">Oyna</h1>
+            <div class="rd-home" id="rdHome"></div>
+          </div>
+        </div>
         <div class="pane" id="pane-search">
           <div class="st-glow" aria-hidden="true"></div>
           <div class="st-top" aria-hidden="true"><b>Ara</b></div>
           <div class="st-scroll" id="srScroll">
+            <button type="button" class="ls-back press" id="srHome"><span data-icon="chevron-left" data-size="20"></span><span>Keşfet</span></button>
             <h1 class="st-title">Ara</h1>
             <div class="search" id="search">
               <div class="search-field"><span data-icon="search" data-size="18"></span><input id="searchInput" type="search" placeholder="Şehir, ülke veya istasyon ara" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Şehir, ülke veya istasyon ara" aria-controls="searchResults"><button class="s-clear" id="searchClear" aria-label="Aramayı temizle" hidden>×</button></div>
@@ -1755,10 +1769,10 @@ html.desk #app.dsk-intro .dock { --y: 24px; animation: dskRise 560ms cubic-bezie
         <nav class="dsk-side" id="dskSide" aria-label="Gezinme">
           <div class="dsk-logo" role="img" aria-label="wGlobe">w<span>Globe</span></div>
           <button type="button" class="dsk-nav" data-dtab="globe" style="--i:0"><span data-icon="globe" data-size="20"></span><span>Küre</span></button>
-          <button type="button" class="dsk-nav" data-dtab="explore" style="--i:1"><span data-icon="compass" data-size="20"></span><span>Keşfet</span></button>
-          <button type="button" class="dsk-nav" data-dtab="themes" style="--i:2"><span data-icon="layers" data-size="20"></span><span>Koleksiyon</span></button>
-          <button type="button" class="dsk-nav" data-dtab="profile" style="--i:3"><span data-icon="settings" data-size="20"></span><span>Ayarlar</span></button>
-          <button type="button" class="dsk-nav" data-dtab="search" style="--i:4"><span data-icon="search" data-size="20"></span><span>Ara</span><kbd>/</kbd></button>
+          <button type="button" class="dsk-nav" data-dtab="explore" style="--i:1"><span data-icon="compass" data-size="20"></span><span>Keşfet</span><kbd aria-hidden="true">/</kbd></button>
+          <button type="button" class="dsk-nav" data-dtab="play" style="--i:2"><span data-icon="radar" data-size="20"></span><span>Oyna</span></button>
+          <button type="button" class="dsk-nav" data-dtab="themes" style="--i:3"><span data-icon="layers" data-size="20"></span><span>Koleksiyon</span></button>
+          <button type="button" class="dsk-nav" data-dtab="profile" style="--i:4"><span data-icon="settings" data-size="20"></span><span>Ayarlar</span></button>
           <div class="dsk-cap">Öne çıkan şehirler</div>
           <div class="dsk-cities" id="dskCities"></div>
           <div class="dsk-foot"><b>iPhone uygulaması</b><span>Yakında App Store'da</span></div>
@@ -1778,9 +1792,10 @@ html.desk #app.dsk-intro .dock { --y: 24px; animation: dskRise 560ms cubic-bezie
             <span class="dock-blob" id="dockBlob" aria-hidden="true"></span>
             <button class="tab" data-tab="globe"><span data-icon="globe" data-size="24"></span><span class="tl">Küre</span><span class="dot"></span></button>
             <button class="tab" data-tab="explore"><span data-icon="compass" data-size="24"></span><span class="tl">Keşfet</span><span class="dot"></span></button>
+            <button class="tab" data-tab="play"><span data-icon="radar" data-size="24"></span><span class="tl">Oyna</span><span class="dot"></span></button>
             <button class="tab" data-tab="themes"><span data-icon="layers" data-size="24"></span><span class="tl">Koleksiyon</span><span class="dot"></span></button>
             <button class="tab" data-tab="profile"><span data-icon="settings" data-size="24"></span><span class="tl">Ayarlar</span><span class="dot"></span></button>
-            <button class="tab tab-search" id="tabSearch" data-tab="search" aria-label="Ara"><span data-icon="search" data-size="24"></span><span class="tl">Ara</span></button>
+            <button class="tab tab-search" id="tabSearch" data-tab="search" aria-label="Ara" tabindex="-1"><span data-icon="search" data-size="24"></span><span class="tl">Ara</span></button>
           </nav>
         </div>
       </section>
@@ -2237,6 +2252,10 @@ const DUR = { press:100, toggle:180, card:280, sheetClose:240, page:450, themeMo
 //  İKONLAR (lucide, ISC)
 // ═════════════════════════════════════════════════════════
 const ICONS = {
+  radar:'<path d="M19.07 4.93A10 10 0 0 0 6.99 3.34"/><path d="M4 6h.01"/><path d="M2.29 9.62A10 10 0 1 0 21.31 8.35"/><path d="M16.24 7.76A6 6 0 1 0 8.23 16.67"/><path d="M12 18h.01"/><path d="M17.99 11.66A6 6 0 0 1 15.77 16.67"/><circle cx="12" cy="12" r="2"/><path d="m13.41 10.59 5.66-5.66"/>',
+  flame:'<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
+  'map-pin':'<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
+  trophy:'<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>',
   more:'<circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/><circle cx="5" cy="12" r="1.4"/>',
   flag:'<path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"/>',
   globe:'<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>',
@@ -4594,8 +4613,8 @@ function setTab(tab) {
   if (tab !== 'globe') { stopPulse(); if (cotdUI.open) closeCotd(false); }
   const prevTab = state.tab; paneDirection(prevTab, tab);
   state.tab = tab;
-  document.querySelectorAll('.tab[data-tab]').forEach(t => { const on = t.dataset.tab === tab; t.classList.toggle('active', on); t.setAttribute('aria-current', on ? 'page' : 'false'); });
-  if (Dock) { if (tab !== 'search') Dock.lastMain = tab; Dock.expand(); }
+  document.querySelectorAll('.tab[data-tab]').forEach(t => { const on = t.dataset.tab === navTab(tab) && !t.classList.contains('tab-search'); t.classList.toggle('active', on); t.setAttribute('aria-current', on ? 'page' : 'false'); });
+  if (Dock) { Dock.lastMain = navTab(tab); Dock.expand(); }
   updateDock();
   $('#app').dataset.tab = tab;
   document.querySelectorAll('.pane').forEach(p => p.classList.toggle('active', p.id === 'pane-' + tab));
@@ -6721,7 +6740,11 @@ $('#themeAction').addEventListener('click', themeAction);
 // ═════════════════════════════════════════════════════════
 //  AURORA HAREKET MOTORU — dok damlası, sekme yönü, süzülme, anahtarlar
 // ═════════════════════════════════════════════════════════
-const TAB_ORDER = ['globe', 'explore', 'themes', 'profile', 'search'];
+const TAB_ORDER = ['globe', 'explore', 'search', 'play', 'themes', 'profile'];
+/** Arama (Ara) artık bir sekme değil, Keşfet'in alt sayfası: çubukta Keşfet seçili görünür. */
+const navTab = t => t === 'search' ? 'explore' : t;
+/** Arama sayfasını açar ve alanı odaklar (Keşfet'teki arama kutusu, / kısayolu, küçük dokun arama dairesi). */
+function openSearch() { if (state.view !== 'app') return; if (Dock) Dock.expand(); if (state.tab !== 'search') setTab('search'); setTimeout(() => { const i = $('#searchInput'); if (i) i.focus(); }, 60); }
 const PREF_DEFAULTS = { haptics: true, autoplay: true, badge: false, aurora: true, night: true, lang: 'auto' };
 function pref(k) { const p = state.prefs || {}; return k in p ? p[k] : PREF_DEFAULTS[k]; }
 function setPref(k, v) { state.prefs = Object.assign({}, PREF_DEFAULTS, state.prefs, { [k]: v }); save(); applyPrefs(); }
@@ -6754,7 +6777,7 @@ function seedFly(root = document) {
 /** Dok damlası: etkin sekmeye akar. Yolda esner (scaleX ≤ 1.6, scaleY 0.84), varışta hafifçe taşar ve oturur. 560 ms. */
 let dockX = null;
 function placeDock(animate) {
-  const blob = $('#dockBlob'), bar = blob && blob.parentElement, tab = bar && bar.querySelector(`.tab[data-tab="${state.tab}"]`);
+  const blob = $('#dockBlob'), bar = blob && blob.parentElement, tab = bar && bar.querySelector(`.tab[data-tab="${navTab(state.tab)}"]:not(.tab-search)`);
   if (!tab || !bar.offsetWidth) return;
   const w = tab.offsetWidth, x = tab.offsetLeft;
   blob.style.width = w + 'px';
@@ -7187,7 +7210,8 @@ var Explore = (() => {
     document.querySelectorAll('#pane-explore .ex-it').forEach(b => b.classList.toggle('on', !!on && b.dataset.city === on));
   }
   const goGlobe = run => { if (state.tab !== 'globe') { setTab('globe'); setTimeout(run, reduceMotion.matches ? 0 : 320); } else run(); };
-  $('#exSearch').addEventListener('click', () => { vibrate(4); setTab('search'); setTimeout(() => { const i = document.querySelector('#search input'); if (i) i.focus(); }, 60); });
+  $('#exSearch').addEventListener('click', () => { vibrate(4); openSearch(); });
+  $('#srHome').addEventListener('click', () => { vibrate(4); const i = $('#searchInput'); if (i) i.blur(); setTab('explore'); });
   $('#exHero').addEventListener('click', () => { vibrate(6); goGlobe(() => openCotd(false)); });
   $('#pane-explore .ex-acts').addEventListener('click', e => {
     const b = e.target.closest('[data-act]'); if (!b) return; vibrate(6);
@@ -7241,7 +7265,7 @@ var Dock = (() => {
   function geom() {
     const d = el(), bar = d && d.querySelector('.tabbar'); if (!bar || !bar.offsetWidth) return;
     const bw = bar.offsetWidth, cL = 51.7 - 21, cR = bw - cL;
-    const lead = state.tab === 'search' ? lastMain : state.tab;
+    const lead = navTab(state.tab);
     d.style.setProperty('--cl', (cL - 24).toFixed(1) + 'px');
     d.style.setProperty('--clx', (cL - 31).toFixed(1) + 'px');
     d.style.setProperty('--crx', (cL - (bw - 31)).toFixed(1) + 'px');
@@ -9786,9 +9810,10 @@ $('#btnGuest').addEventListener('click', async () => { const b = $('#btnGuest');
 document.querySelectorAll('.tab[data-tab]').forEach(t => t.addEventListener('click', () => {
   vibrate(4);
   if (Dock && Dock.collapsed) {
-    if (t.classList.contains('tab-search')) { Dock.expand(); if (state.tab !== 'search') setTab('search'); return; }
+    if (t.classList.contains('tab-search')) { openSearch(); return; }
     Dock.expand(); return;   // küçük hâlde sol daire: açar
   }
+  if (t.classList.contains('tab-search')) { openSearch(); return; }
   if (t.dataset.tab === state.tab) { pageTop(); return; }
   setTab(t.dataset.tab);
 }));
@@ -9849,7 +9874,7 @@ setInterval(() => { if (DESK.on) renderDeskCities(); }, 30000);
 document.addEventListener('keydown', e => {
   if (!DESK.on || state.view !== 'app' || e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return;
   const t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
-  e.preventDefault(); const tab = document.querySelector('.tab[data-tab="search"]'); if (tab) tab.click();
+  e.preventDefault(); openSearch();
 });
 DESK.changed = () => { dispatchEvent(new Event('resize')); if (state.view === 'app' || state.view === 'welcome') mountGlobe(); renderDeskCities(); };
 renderDeskCities();
