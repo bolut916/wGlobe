@@ -19,7 +19,7 @@ import * as FS from 'expo-file-system/legacy';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useRef, useState, type ComponentType, type Ref } from 'react';
 import { ActivityIndicator, Animated, AppState, BackHandler, Easing, Platform, Pressable, Share, StyleSheet, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { initialWindowMetrics, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { WebView, type WebViewMessageEvent, type WebViewProps } from 'react-native-webview';
 
 import { NativeRadio } from '@/shell/NativeRadio';
@@ -124,6 +124,12 @@ async function shareCard(m: ShareMessage): Promise<void> {
 
 export default function WGlobeShell() {
   const insets = useSafeAreaInsets();
+  // Gerçek güvenli alan değerleri sayfaya ilk karede verilir (WKWebView env(safe-area-inset-*) 0 verebiliyor)
+  const [bootJs] = useState(() => {
+    const m = initialWindowMetrics?.insets;
+    const top = Math.round(m?.top ?? insets.top), bottom = Math.round(m?.bottom ?? insets.bottom);
+    return `window.__wglobeInsets = Object.freeze({ top: ${top}, bottom: ${bottom} }); ${SHELL_CAPS}`;
+  });
   const web = useRef<WebView>(null);
   const radio = useRef<NativeRadio | null>(null);
   const canGoBack = useRef(false);
@@ -261,7 +267,7 @@ export default function WGlobeShell() {
         style={styles.web}
         containerStyle={styles.web}
         originWhitelist={['https://*']}
-        injectedJavaScriptBeforeContentLoaded={SHELL_CAPS}
+        injectedJavaScriptBeforeContentLoaded={bootJs}
         javaScriptEnabled
         domStorageEnabled
         allowsInlineMediaPlayback

@@ -1848,6 +1848,30 @@ html.desk #app.dsk-intro .dock { --y: 24px; animation: dskRise 560ms cubic-bezie
 <script>
 (() => {
 'use strict';
+// ── Güvenli alan (çentik / Dynamic Island / ana ekran çubuğu) ──
+// Telefon görünümü (.screen, ≤520 px) web sitesi için boşlukları 0 sayar: Safari'nin kendi çubukları o alanı kaplar.
+// Uygulama kabuğu ise sayfayı kenardan kenara açar; orada gerçek boşluklar .screen'e satır içi verilir. Sıra:
+// 1) kabuğun bildirdiği değerler (window.__wglobeInsets), 2) env(safe-area-inset-*), 3) iPhone ekran boyutu tablosu.
+(() => {
+  if (!window.ReactNativeWebView) return;
+  const sc = document.getElementById('screen'); if (!sc) return;
+  const set = (t, b) => { sc.style.setProperty('--sat', Math.max(0, t) + 'px'); sc.style.setProperty('--sab', Math.max(0, b) + 'px'); };
+  const ins = window.__wglobeInsets;
+  if (ins && Number.isFinite(ins.top) && Number.isFinite(ins.bottom)) { set(ins.top, ins.bottom); return; }
+  const probe = document.createElement('div');
+  probe.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:env(safe-area-inset-top,0px);visibility:hidden;pointer-events:none';
+  document.body.appendChild(probe); const envTop = probe.offsetHeight;
+  probe.style.height = 'env(safe-area-inset-bottom,0px)'; const envBot = probe.offsetHeight; probe.remove();
+  if (envTop > 0) { set(envTop, envBot); return; }
+  if (!/iPhone|iPod/.test(navigator.userAgent)) return;
+  const w = Math.min(screen.width, screen.height), h = Math.max(screen.width, screen.height);
+  if (Math.max(innerWidth, innerHeight) < h - 40) return;   // eski kabuk boşlukları zaten kendisi bırakıyor (sayfa tam ekran değil)
+  // [genişlik, yükseklik, üst, alt] — dikey, CSS noktası
+  const T = [[440, 956, 62, 34], [402, 874, 62, 34], [420, 912, 62, 34], [430, 932, 59, 34], [393, 852, 59, 34], [428, 926, 47, 34], [390, 844, 47, 34],
+             [414, 896, 48, 34], [375, 812, 47, 34], [414, 736, 20, 0], [375, 667, 20, 0], [320, 568, 20, 0]];
+  const m = T.find(r => r[0] === w && r[1] === h);
+  if (m) set(m[2], m[3]); else if (h >= 800) set(59, 34); else set(20, 0);
+})();
 // ── Başka bir sayfanın içine gömülmeyi reddet (clickjacking: görünmez düğmelere tıklatma). Yalnız yayındaki sitede;
 //    artifact önizlemesi kendi çerçevesinde çalışır. ──
 if ((location.hostname === 'wglobe.app' || location.hostname === 'www.wglobe.app') && window.top !== window.self) {
@@ -4654,7 +4678,7 @@ const SatMosaic = (() => {
 })();
 
 /** Sürüm etiketi: sitede hangi sürümün açık olduğunu rozetten görmek için (önbellek kontrolü). */
-const BUILD = 'v84';   // yayında sonuna commit kısaltması eklenir (deploy-pages.yml)
+const BUILD = 'v85';   // yayında sonuna commit kısaltması eklenir (deploy-pages.yml)
 const MapGlobe = (() => {
   const host = document.getElementById('mapStage');
   const badge = document.getElementById('lodBadge');
