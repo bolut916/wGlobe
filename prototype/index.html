@@ -925,6 +925,20 @@ svg.i.filled { fill: currentColor; }
 .px-pane .px-star b { font-size: 17px; }
 .px-pane .px-star:nth-child(even) { transform: translateY(16px); }
 .px-pane .px-empty { flex: 1; }
+/* Kıtalar: 2×3 kart; ad + sayı + o kıtanın payını gösteren ince çizgi. Kartlar 45 ms arayla belirir, çizgiler ardından dolar. */
+.px-conts { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(0, 1fr); gap: 8px; align-content: center; }
+.px-cont { position: relative; min-width: 0; display: flex; align-items: center; gap: 6px; padding: 0 12px 4px; border-radius: 16px;
+  background: rgba(232,240,255,0.035); box-shadow: inset 0 0 0 1px rgba(232,240,255,0.07); animation: pxContIn 320ms cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--j) * 45ms) backwards; }
+.px-cont .nm { flex: 1; min-width: 0; font-size: 12.5px; line-height: 16px; font-weight: 600; color: var(--fg-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.px-cont b { flex: none; font-family: var(--display); font-size: 18px; line-height: 1; font-weight: 750; letter-spacing: -0.03em; color: var(--fg-4); font-variant-numeric: tabular-nums; }
+.px-cont .bar { position: absolute; left: 12px; right: 12px; bottom: 7px; height: 3px; border-radius: 2px; background: rgba(232,240,255,0.08); overflow: hidden; }
+.px-cont .bar i { position: absolute; inset: 0; border-radius: inherit; background: var(--grad); transform-origin: 0 50%; transform: scaleX(var(--f)); animation: pxBar 620ms cubic-bezier(0.22, 1, 0.36, 1) calc(140ms + var(--j) * 45ms) backwards; }
+.px-cont.on { background: rgba(232,240,255,0.07); box-shadow: inset 0 0 0 1px rgba(169,211,255,0.22); }
+.px-cont.on .nm { color: var(--fg-2); }
+.px-cont.on b { color: var(--fg); }
+@keyframes pxContIn { from { opacity: 0; transform: translateY(6px); } }
+@keyframes pxBar { from { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) { .px-cont, .px-cont .bar i { animation: none; } }
 .px-gear-old { position: absolute; top: calc(var(--sat) + 8px); right: 16px; z-index: 6; width: 48px; height: 48px; border-radius: 24px; }
 .px-gear .gi { display: grid; transition: transform 560ms var(--e-spring); }
 .px-gear[aria-expanded="true"] .gi { transform: rotate(90deg); }
@@ -4631,7 +4645,7 @@ const SatMosaic = (() => {
 })();
 
 /** Sürüm etiketi: sitede hangi sürümün açık olduğunu rozetten görmek için (önbellek kontrolü). */
-const BUILD = 'v78';   // yayında sonuna commit kısaltması eklenir (deploy-pages.yml)
+const BUILD = 'v79';   // yayında sonuna commit kısaltması eklenir (deploy-pages.yml)
 const MapGlobe = (() => {
   const host = document.getElementById('mapStage');
   const badge = document.getElementById('lodBadge');
@@ -7562,7 +7576,7 @@ function pxPaneHTML(tab) {
   }
   const sc = profileStats();
   return `<span class="label cap">KITALAR · ${sc.conts.size === 6 ? 'DÜNYA TURU TAMAM' : `${sc.conts.size} / 6`}</span>
-    <div class="px-stars">${CONTINENTS.map(([k, n]) => `<div class="px-star ${sc.conts.has(k) ? 'on' : ''}"><b>${sc.conts.get(k) || 0}</b>${n}</div>`).join('')}</div>`;
+    <div class="px-conts">${(() => { const max = Math.max(1, ...CONTINENTS.map(([k]) => sc.conts.get(k) || 0)); return CONTINENTS.map(([k, n], j) => { const v = sc.conts.get(k) || 0; return `<div class="px-cont${v ? ' on' : ''}" style="--j:${j};--f:${(v / max).toFixed(3)}"><span class="nm">${n}</span><b>${v}</b><i class="bar" aria-hidden="true"><i></i></i></div>`; }).join(''); })()}</div>`;
 }
 /** Pano sekmesi: eski içerik yön tarafına 160 ms'de kayıp söner, yenisi karşı yandan yaylanarak gelir (360 ms) */
 function setPxTab(tab) {
