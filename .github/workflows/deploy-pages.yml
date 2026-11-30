@@ -4,6 +4,9 @@
 #   https://wglobe.app/       → web prototype
 #   https://wglobe.app/app/   → the iPhone app's channel: the same interface, pinned
 #                               to the commit named in app-channel.txt
+#   https://wglobe.app/beta/  → test channel for TestFlight builds only, pinned to the
+#                               commit named in beta-channel.txt (optional; nobody else
+#                               loads it, search engines are kept out)
 #
 # Two channels: the website (root) follows main on every push; the app channel
 # changes only when app-channel.txt is moved to a newer commit ("promote"), so a
@@ -65,6 +68,17 @@ jobs:
           # Sürüm etiketi (Ayarlar'ın altı, teknik rozet): sürüm + yayınlanan commit, ör. "v67 · a8c9287"
           sed -i "s/^const BUILD = '\(v[0-9]*\)';/const BUILD = '\1 · ${GITHUB_SHA::7}';/" dist/index.html
           sed -i "s/^const BUILD = '\(v[0-9]*\)';/const BUILD = '\1 · ${REF::7}';/" dist/app/index.html
+          # Deneme kanalı (yalnız TestFlight deneme derlemeleri yükler): beta-channel.txt'deki commit'in arayüzü
+          if [ -f beta-channel.txt ]; then
+            BREF=$(tr -d '[:space:]' < beta-channel.txt)
+            git cat-file -e "$BREF^{commit}"
+            mkdir -p "$RUNNER_TEMP/betach" dist/beta
+            git archive "$BREF" prototype | tar -x -C "$RUNNER_TEMP/betach"
+            cp -r "$RUNNER_TEMP/betach/prototype/." dist/beta/
+            sed -i "s/^const BUILD = '\(v[0-9]*\)';/const BUILD = '\1 · beta ${BREF::7}';/" dist/beta/index.html
+            sed -i 's#<meta charset="utf-8">#<meta charset="utf-8"><meta name="robots" content="noindex">#' dist/beta/index.html
+            echo "beta channel: $BREF"
+          fi
           grep -q "^const BUILD = 'v[0-9]* · " dist/index.html
           touch dist/.nojekyll
           echo wglobe.app > dist/CNAME
@@ -75,6 +89,7 @@ jobs:
         run: |
           node scripts/csp.mjs dist/index.html https://wglobe.app/
           node scripts/csp.mjs dist/app/index.html https://wglobe.app/app/
+          if [ -f dist/beta/index.html ]; then node scripts/csp.mjs dist/beta/index.html https://wglobe.app/beta/; fi
 
       - name: Publish to gh-pages
         uses: peaceiris/actions-gh-pages@v4
