@@ -4,7 +4,8 @@
 //   today  → günün numarası, bir sonraki yayına kalan süre, sıralamanın ilk 5'i, oyuncunun durumu ve serisi
 //   start  → günün oyununu açar (oyuncu başına günde bir; varsa kaldığı yerden döner)
 //   hand   → i. eli başlatır: yalnız o elin 3 yayın adresi (asıl + 2 yedek) döner; ad, ülke, koordinat ASLA dönmez
-//   guess  → i. elin tahmini: puanı sunucu hesaplar, cevap ancak şimdi döner
+//   play   → i. elde ses başladı: 45 sn bu andan ölçülür (en geç el başlangıcı + 40 sn; bağlantı yavaşsa süre kaybolmaz)
+//   guess  → i. elin tahmini: mesafe WGS84 elipsoidinde (geo.ts), puan iki ondalıklı; cevap ancak şimdi döner
 //
 // Hile koruması: günün yayınları ve cevapları yalnız sunucuda (radar_days; istemcinin tabloya erişimi yok).
 // Bir el iki kez başlatılamaz / tahmin edilemez (atomik SQL); sıra atlanamaz; süre sunucu saatiyle ölçülür
@@ -15,6 +16,7 @@
 // Dağıtım: verify_jwt = false (kimliği fonksiyon kendisi denetler).
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { geodesicMeters, handPoints, sphereMeters } from "./geo.ts";
 
 const KEYS = new Set([
   "sb_publishable_C4Tm9rFGLt-y9I1WIig4Kg_gEdXloFn",
@@ -30,28 +32,16 @@ const CORS: Record<string, string> = {
 // ── Oyun kuralları ──
 export const HANDS = 5;
 export const HAND_MS = 45_000;          // istemcideki geri sayım
-const GRACE_MS = 25_000;                // bağlanma (yayının açılması) + ağ payı; bundan geç gelen tahmin 0 puan
+const GRACE_MS = 10_000;                // ağ payı: sesin başlamasından 45 + 10 sn sonra gelen tahmin 0 puan
+const CONNECT_MAX_MS = 40_000;          // ses en geç bu kadar sonra başlamış sayılır (play hiç gelmese de)
 const EPOCH_DAY = 20787;                // 2026-11-30 (UTC) → "Günün Yayını #1"
 const DAY_MS = 86_400_000;
 const GUEST_PLAYS_PER_IP = 15;          // aynı ağdan günde en çok bu kadar yeni misafir oyunu (betik koruması)
 const RATE_MAX = 90, RATE_WINDOW = 60_000;
 
-/** El puanı (0–20). 0–50 km tam puan; sonra üstel düşüş, 6.000 km'de sıfıra yumuşakça iner.
- *  ≈500 km → 15 · ≈1.500 km → 9 · ≈3.000 km → 4 · ≥6.000 km → 0 */
-export function handPoints(km: number): number {
-  if (!Number.isFinite(km) || km < 0) return 0;
-  if (km <= 50) return 20;
-  if (km >= 6000) return 0;
-  const x = (km - 50) / 5950;
-  return Math.round(20 * Math.exp(-(km - 50) / 1750) * (1 - Math.pow(x, 6)));
-}
-
-export function kmBetween(aLat: number, aLng: number, bLat: number, bLng: number): number {
-  const R = 6371, r = Math.PI / 180;
-  const dLat = (bLat - aLat) * r, dLng = (bLng - aLng) * r;
-  const h = Math.sin(dLat / 2) ** 2 + Math.cos(aLat * r) * Math.cos(bLat * r) * Math.sin(dLng / 2) ** 2;
-  return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
-}
+/** Kaba mesafe (km, küre): yalnız konum doğrulaması gibi hassasiyet gerektirmeyen işler için */
+export const kmBetween = (aLat: number, aLng: number, bLat: number, bLng: number) => sphereMeters(aLat, aLng, bLat, bLng) / 1000;
+export { geodesicMeters, handPoints };
 
 // ── Yardımcılar ──
 type Json = Record<string, unknown>;
@@ -286,8 +276,9 @@ async function claimGuest(who: Who) {
   }
 }
 
-type Play = { id: string; day: number; player_key: string; device_hash: string; kind: string; tag: number; hand_at: string[]; n_done: number; guesses: Json[]; score: number; km_total: number; finished_at: string | null };
-const PLAY_COLS = "id, day, player_key, device_hash, kind, tag, hand_at, n_done, guesses, score, km_total, finished_at";
+type Play = { id: string; day: number; player_key: string; device_hash: string; kind: string; tag: number; hand_at: string[]; play_at: (string | null)[]; n_done: number; guesses: Json[]; score: number | string; dist_m: number | string; finished_at: string | null };
+const PLAY_COLS = "id, day, player_key, device_hash, kind, tag, hand_at, play_at, n_done, guesses, score, dist_m, finished_at";
+const num = (v: unknown) => Math.round(Number(v) * 100) / 100;   // numeric sütunlar metin olarak gelebilir
 
 async function findPlay(who: Who, day: number): Promise<Play | null> {
   const { data } = await db.from("radar_plays").select(PLAY_COLS).eq("day", day).eq("player_key", who.key).maybeSingle();
@@ -304,7 +295,7 @@ const owns = (who: Who, p: Play) => p.player_key === who.key || (!who.userId && 
 async function rankOf(p: Play): Promise<{ rank: number; players: number }> {
   const [{ count: better }, { count: players }] = await Promise.all([
     db.from("radar_plays").select("id", { count: "exact", head: true }).eq("day", p.day).not("finished_at", "is", null)
-      .or(`score.gt.${p.score},and(score.eq.${p.score},km_total.lt.${p.km_total}),and(score.eq.${p.score},km_total.eq.${p.km_total},finished_at.lt."${p.finished_at}")`),
+      .or(`score.gt.${num(p.score)},and(score.eq.${num(p.score)},dist_m.lt.${Number(p.dist_m)}),and(score.eq.${num(p.score)},dist_m.eq.${Number(p.dist_m)},finished_at.lt."${p.finished_at}")`),
     db.from("radar_plays").select("id", { count: "exact", head: true }).eq("day", p.day).not("finished_at", "is", null),
   ]);
   return { rank: (better || 0) + 1, players: players || 0 };
@@ -320,18 +311,18 @@ async function streakOf(key: string, today: number): Promise<number> {
 }
 
 async function board(day: number, me: Play | null) {
-  const { data } = await db.from("radar_plays").select("id, kind, tag, score, km_total").eq("day", day).not("finished_at", "is", null)
-    .order("score", { ascending: false }).order("km_total", { ascending: true }).order("finished_at", { ascending: true }).limit(5);
-  return (data || []).map((r: { id: string; kind: string; tag: number; score: number }, i: number) => ({ rank: i + 1, kind: r.kind, tag: r.tag, score: r.score, me: !!me && r.id === me.id }));
+  const { data } = await db.from("radar_plays").select("id, kind, tag, score, dist_m").eq("day", day).not("finished_at", "is", null)
+    .order("score", { ascending: false }).order("dist_m", { ascending: true }).order("finished_at", { ascending: true }).limit(5);
+  return (data || []).map((r: { id: string; kind: string; tag: number; score: number | string }, i: number) => ({ rank: i + 1, kind: r.kind, tag: r.tag, score: num(r.score), me: !!me && r.id === me.id }));
 }
 
 const answerOf = (o: Opt) => ({ name: o.name, country: o.country, cc: o.cc, state: o.state, lat: o.lat, lng: o.lng });
 /** Oynanmış ellerin özeti (cevaplar dahil — tahmin zaten gönderilmiş) */
 function doneHands(p: Play, hands: Hand[]) {
-  return p.guesses.map((g, i) => { const o = hands[i].opts[Number(g.opt) || 0] || hands[i].opts[0]; return { pts: g.pts, km: g.km, late: !!g.late, lat: g.lat, lng: g.lng, answer: answerOf(o) }; });
+  return p.guesses.map((g, i) => { const o = hands[i].opts[Number(g.opt) || 0] || hands[i].opts[0]; return { pts: num(g.pts), km: g.km == null ? null : Number(g.km), late: !!g.late, lat: g.lat, lng: g.lng, answer: answerOf(o) }; });
 }
 async function playView(p: Play, hands: Hand[], who: Who) {
-  const v: Json = { play: p.id, n: p.n_done, score: p.score, km: p.km_total, done: !!p.finished_at, hands: doneHands(p, hands), mine: p.player_key === who.key };
+  const v: Json = { play: p.id, n: p.n_done, score: num(p.score), km: Number(p.dist_m) / 1000, done: !!p.finished_at, hands: doneHands(p, hands), mine: p.player_key === who.key };
   if (p.finished_at) Object.assign(v, await rankOf(p));
   return v;
 }
@@ -387,7 +378,19 @@ async function hand(req: Request, body: Json) {
   if (i !== p.n_done) return fail("order", 409);
   const { data: at, error } = await db.rpc("radar_hand_start", { p_play: p.id, p_i: i });
   if (error || !at) return fail("order", 409);
-  return reply({ i, urls: hands[i].opts.map((x) => x.url), startedAt: Date.parse(String(at)), now: Date.now(), handMs: HAND_MS });
+  const pa = p.play_at && p.play_at[i] ? Date.parse(String(p.play_at[i])) : null;
+  return reply({ i, urls: hands[i].opts.map((x) => x.url), startedAt: Date.parse(String(at)), playAt: pa, now: Date.now(), handMs: HAND_MS, connectMs: CONNECT_MAX_MS });
+}
+
+/** Ses başladı (ya da hiçbir yayın açılmadı ve istemci süreyi başlattı): 45 sn bu andan ölçülür */
+async function play(req: Request, body: Json) {
+  const o = await loadOwned(req, body); if (o instanceof Response) return o;
+  const { p } = o, i = Number(body.i);
+  if (!Number.isInteger(i) || i < 0 || i >= HANDS) return fail("index");
+  if (p.finished_at || i !== p.n_done || !p.hand_at || p.hand_at.length !== i + 1) return fail("order", 409);
+  const { data: at, error } = await db.rpc("radar_hand_play", { p_play: p.id, p_i: i });
+  if (error || !at) return fail("order", 409);
+  return reply({ i, playAt: Date.parse(String(at)), now: Date.now(), handMs: HAND_MS });
 }
 
 async function guess(req: Request, body: Json) {
@@ -401,15 +404,18 @@ async function guess(req: Request, body: Json) {
   const has = body.lat !== null && body.lat !== undefined;
   const lat = Number(body.lat), lng = Number(body.lng);
   if (has && (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180)) return fail("coords");
-  const late = Date.now() - Date.parse(p.hand_at[i]) > HAND_MS + GRACE_MS;
+  // Süre sesin başladığı andan; ses anı hiç bildirilmediyse el başlangıcı + 40 sn
+  const begin = p.play_at && p.play_at[i] ? Date.parse(String(p.play_at[i])) : Date.parse(p.hand_at[i]) + CONNECT_MAX_MS;
+  const late = Date.now() - begin > HAND_MS + GRACE_MS;
   const ans = hands[i].opts[opt];
-  const km = has ? Math.round(kmBetween(lat, lng, ans.lat, ans.lng)) : null;
-  const pts = has && !late ? handPoints(km!) : 0;
-  const g = { lat: has ? Math.round(lat * 1e4) / 1e4 : null, lng: has ? Math.round(lng * 1e4) / 1e4 : null, opt, km, pts, late };
-  const { data, error } = await db.rpc("radar_guess_commit", { p_play: p.id, p_i: i, p_guess: g, p_pts: pts, p_km: km ?? 20000 });
+  const m = has ? Math.round(geodesicMeters(lat, lng, ans.lat, ans.lng) * 1000) / 1000 : null;   // metre, mm hassasiyet
+  const km = m == null ? null : Math.round(m) / 1000;
+  const pts = has && !late ? handPoints(m!) : 0;
+  const g = { lat: has ? Math.round(lat * 1e6) / 1e6 : null, lng: has ? Math.round(lng * 1e6) / 1e6 : null, opt, m, km, pts, late };
+  const { data, error } = await db.rpc("radar_guess_commit", { p_play: p.id, p_i: i, p_guess: g, p_pts: pts, p_dist: m == null ? 20_000_000 : Math.round(m) });
   if (error || !data || !(data as Play[]).length) return fail("order", 409);
   const np = (data as Play[])[0];
-  const out: Json = { i, pts, km, late, answer: answerOf(ans), score: np.score, n: np.n_done, done: !!np.finished_at };
+  const out: Json = { i, pts, km, m, late, answer: answerOf(ans), score: num(np.score), n: np.n_done, done: !!np.finished_at };
   if (np.finished_at) {
     const [r, streak, top] = await Promise.all([rankOf(np), streakOf(np.player_key, np.day), board(np.day, np)]);
     Object.assign(out, r, { streak, top, hands: doneHands(np, hands) });
@@ -432,6 +438,7 @@ Deno.serve(async (req: Request) => {
       case "today": return await today(req, body);
       case "start": return await start(req, body, ip);
       case "hand": return await hand(req, body);
+      case "play": return await play(req, body);
       case "guess": return await guess(req, body);
       default: return fail("action");
     }

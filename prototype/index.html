@@ -1540,13 +1540,14 @@ html.desk #app.dsk-intro .dock { --y: 24px; animation: dskRise 560ms cubic-bezie
 /* Oyun açıkken: kürenin kendi arayüzü, dok, logo ve kenar çubuğu çekilir; kaynakça üste taşınır */
 #app.radar-on #pane-globe, #app.radar-on .dock, #app.radar-on .app-logo, #app.radar-on .dsk-side { opacity: 0 !important; visibility: hidden; transition: opacity 200ms var(--e-exit), visibility 0s linear 200ms; }
 #app.radar-on #pane-globe *, #app.radar-on .dock * { pointer-events: none !important; }
-.screen.radar-on .map-credit { bottom: auto; top: calc(var(--sat) + 66px); z-index: 50; }
+.screen.radar-on .map-credit { top: auto; bottom: calc(var(--sab) + 6px); left: 18px; right: 18px; text-align: center; z-index: 50; }
+.screen.radar-on .lod-badge { display: none !important; }   /* teknik rozet oyunda görünmez */
 
 .rd-game { position: absolute; inset: 0; z-index: 35; pointer-events: none; }
 .rd-top { position: absolute; left: 16px; right: 16px; top: calc(var(--sat) + 8px); display: flex; align-items: center; justify-content: space-between; gap: 10px; pointer-events: none; }
 .rd-top > * { pointer-events: auto; }
 .rd-top > .round { flex: none; }   /* dar ekranda çıkış düğmesi daire kalır; esneyen ortadaki kapsül */
-@media (max-width: 380px) { .rd-prog { padding: 0 12px; gap: 9px; min-width: 0; } .rd-dots { gap: 5px; } .rd-meta { gap: 7px; } }
+@media (max-width: 380px) { .rd-prog { padding: 0 12px; gap: 9px; min-width: 0; } .rd-dots { gap: 5px; } .rd-meta { gap: 7px; } .rd-scorebox > span { display: none; } }
 .rd-prog { display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 16px; border-radius: 22px; background: rgba(10,18,36,0.82); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: inset 0 0 0 1px rgba(232,240,255,0.12), 0 10px 28px rgba(2,6,16,0.35); }
 .rd-dots { display: flex; gap: 6px; }
 .rd-dots i { width: 9px; height: 9px; border-radius: 50%; background: rgba(232,240,255,0.18); }
@@ -1571,7 +1572,7 @@ html.desk #app.dsk-intro .dock { --y: 24px; animation: dskRise 560ms cubic-bezie
 .rd-ring.idle .rr-in b { color: var(--fg-2); }
 @keyframes rdBeat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.14); } }
 
-.rd-card { position: absolute; left: 12px; right: 12px; bottom: calc(var(--sab) + 12px); max-width: 440px; margin: 0 auto; padding: 16px 16px 16px; border-radius: 26px; pointer-events: auto;
+.rd-card { position: absolute; left: 12px; right: 12px; bottom: calc(var(--sab) + 36px); max-width: 440px; margin: 0 auto; padding: 16px 16px 16px; border-radius: 26px; pointer-events: auto;
   background: rgba(10,18,36,0.88); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); box-shadow: inset 0 0 0 1px rgba(232,240,255,0.12), 0 18px 44px rgba(2,6,16,0.5); }
 .rd-body > * + * { margin-top: 12px; }
 .rd-l1 { display: flex; align-items: center; gap: 12px; }
@@ -1608,15 +1609,15 @@ html.desk #app.dsk-intro .dock { --y: 24px; animation: dskRise 560ms cubic-bezie
 .rd-sum { position: absolute; inset: 0; z-index: 40; pointer-events: auto; }   /* #app varsayılanı dokunmaya kapalı: özet her şeyi örter */
 .rd-sum-scrim { position: absolute; inset: 0; background: rgba(3,7,16,0.62); opacity: 0; transition: opacity 240ms var(--e-exit); }
 .rd-sum.in .rd-sum-scrim { opacity: 1; transition: opacity 320ms var(--e-enter); }
-.rd-sum-card { position: absolute; left: 12px; right: 12px; bottom: calc(var(--sab) + 12px); max-width: 440px; margin: 0 auto; max-height: calc(100% - var(--sat) - var(--sab) - 104px); display: flex; flex-direction: column; overflow: hidden;
+.rd-sum-card { position: absolute; left: 12px; right: 12px; bottom: calc(var(--sab) + 36px); max-width: 440px; margin: 0 auto; max-height: calc(100% - var(--sat) - var(--sab) - 110px); display: flex; flex-direction: column; overflow: hidden;
   border-radius: 28px; background: #0E1730; box-shadow: inset 0 0 0 1px rgba(232,240,255,0.1), 0 24px 60px rgba(2,6,16,0.6); text-align: center; }
 .rd-sum-in { flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: none; overscroll-behavior: contain; padding: 20px 18px 6px; }
 .rd-sum-in::-webkit-scrollbar { display: none; }
 .rd-sum-card > .rd-acts { flex: none; grid-template-columns: 1fr 1fr; padding: 12px 18px 18px; box-shadow: 0 -1px 0 rgba(232,240,255,0.07); }
 .rd-big { display: flex; justify-content: center; margin: 14px 0 10px; }
 .rd-pie { width: 132px; height: 132px; --pie-base: #1D2A47; --pie-sweep: #FFC861; --pie-hole: #0E1730; }
-.rd-pie .rr-in { left: 10px; right: 10px; top: 10px !important; bottom: 10px; height: auto !important; border-radius: 50%; background: var(--pie-hole); display: flex; align-items: baseline; justify-content: center; padding-top: 34px; gap: 2px; }
-.rd-pie .rr-in b { font-family: var(--display); font-size: 40px; line-height: 1; font-weight: 750; letter-spacing: -0.04em; }
+.rd-pie .rr-in { left: 10px; right: 10px; top: 10px !important; bottom: 10px; height: auto !important; border-radius: 50%; background: var(--pie-hole); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+.rd-pie .rr-in b { font-family: var(--display); font-size: 31px; line-height: 1; font-weight: 750; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
 .rd-pie .rr-in span { font-size: 14px; color: var(--fg-2); }
 .rd-sq { display: flex; justify-content: center; gap: 6px; font-size: 24px; line-height: 1; }
 .rd-sq span { display: inline-block; will-change: transform, opacity; }
@@ -1627,7 +1628,7 @@ html.desk #app.dsk-intro .dock { --y: 24px; animation: dskRise 560ms cubic-bezie
 .rd-stats small { font-size: 12px; color: var(--fg-3); min-height: 14px; }
 .rd-stats small .i { color: #FF9F5A; }
 .rd-hands { list-style: none; margin: 0 0 12px; padding: 0; text-align: left; border-radius: 18px; background: #13203C; }
-.rd-hands li { display: grid; grid-template-columns: 26px 1fr auto 26px; align-items: center; gap: 8px; min-height: 52px; padding: 8px 12px; }
+.rd-hands li { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto 46px; align-items: center; gap: 8px; min-height: 52px; padding: 8px 12px; }
 .rd-hands li + li { box-shadow: inset 0 1px 0 rgba(232,240,255,0.07); }
 .rd-hands .tx { display: flex; flex-direction: column; min-width: 0; }
 .rd-hands .tx b { font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -4885,7 +4886,7 @@ const SatMosaic = (() => {
 })();
 
 /** Sürüm etiketi: sitede hangi sürümün açık olduğunu rozetten görmek için (önbellek kontrolü). */
-const BUILD = 'v87';   // yayında sonuna commit kısaltması eklenir (deploy-pages.yml)
+const BUILD = 'v88';   // yayında sonuna commit kısaltması eklenir (deploy-pages.yml)
 const MapGlobe = (() => {
   const host = document.getElementById('mapStage');
   const badge = document.getElementById('lodBadge');
@@ -10103,6 +10104,7 @@ if (EN) I18N.add({
   "Ses için dokun": "Tap for sound",
   "wGlobe · Gizemli yayın": "wGlobe · Mystery broadcast",
   "Tamponda…": "Buffering…",
+  "Bağlanıyor… süre ses gelince başlar": "Connecting… the clock starts with the sound",
   "Canlı çalıyor": "Playing live",
   "Bu yayın açılmadı": "This broadcast didn’t open",
   "Ses gelmedi; yine de tahmin edebilirsin.": "No sound came through; you can still guess.",
@@ -10137,7 +10139,7 @@ if (EN) I18N.add({
  */
 var Radar = (() => {
   const FN = SB_URL + '/functions/v1/radar';
-  const HANDS = 5, HAND_MS = 45000, SERVER_GRACE = 20000, CLOCK_FALLBACK = 8000;
+  const HANDS = 5, HAND_MS = 45000, CONNECT_MAX = 40000;   // süre sesle başlar; ses en geç el başından 40 sn sonra gelmiş sayılır (sunucuyla aynı)
   const SHARE_URL = 'https://wglobe.app/?radar';
   const RM = () => reduceMotion.matches;
   const wait = ms => new Promise(r => setTimeout(r, RM() ? Math.min(ms, 150) : ms));
@@ -10170,10 +10172,14 @@ var Radar = (() => {
   const errText = e => e && e.code === 'limit' ? 'Bu ağdan bugün çok oyun açıldı' : e && e.code === 'rate' ? 'Çok hızlı oldu, birkaç saniye bekle'
     : e && e.code === 'network' ? 'Bağlantı yok gibi görünüyor' : 'Radar şu an açılamadı, birazdan tekrar dene';
   const who = (kind, tag) => `${tx(kind === 'm' ? 'Gezgin' : 'Misafir')} · ${tag}`;
-  const tier = h => !h || h.late || h.pts == null ? 0 : h.pts >= 20 ? 4 : h.pts >= 14 ? 3 : h.pts >= 7 ? 2 : h.pts >= 1 ? 1 : 0;
+  const tier = h => !h || h.late || h.pts == null ? 0 : h.pts >= 19.5 ? 4 : h.pts >= 14 ? 3 : h.pts >= 7 ? 2 : h.pts > 0 ? 1 : 0;
   const SQ = ['⬜', '🟧', '🟨', '🟩', '🎯'];
   const squares = hands => Array.from({ length: HANDS }, (_, i) => SQ[tier(hands[i])]).join('');
-  const fmtKm = km => km == null ? '—' : (km < 10 ? km.toLocaleString(LOC) : Math.round(km).toLocaleString(LOC));
+  // Puan iki ondalıklı (19,51); mesafe: 1 km altı metre, 100 km altı iki, 1.000 km altı bir ondalık, üstü tam km
+  const nf = (v, d) => Number(v || 0).toLocaleString(LOC, { minimumFractionDigits: d, maximumFractionDigits: d });
+  const fmtPts = v => nf(v, 2);
+  const distParts = km => km == null ? ['—', ''] : km < 1 ? [nf(km * 1000, 0), 'm'] : km < 100 ? [nf(km, 2), 'km'] : km < 1000 ? [nf(km, 1), 'km'] : [nf(km, 0), 'km'];
+  const fmtKm = km => distParts(km).join(' ').trim();
   const hms = ms => { ms = Math.max(0, ms); const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
   /** Gerçek yerin adı: atlasın en yakın yeri (80 km içindeyse), yoksa bölge; ve ülke */
   function placeOf(ans) {
@@ -10205,7 +10211,7 @@ var Radar = (() => {
   function boardHTML(d) {
     if (!d.top || !d.top.length) return `<div class="rd-empty"><span>${icon('trophy', 18)}</span><span>İlk oynayan sen ol: sıralama bugün henüz boş.</span></div>`;
     const p = d.play, mine = p && p.done && p.mine !== false, inTop = d.top.some(r => r.me);
-    const row = (rank, kind, tag, score, me) => `<li class="rd-row${me ? ' me' : ''}"><span class="rk num">${rank}</span><span class="nm" data-noi18n>${esc(who(kind, tag))}</span>${me ? '<span class="you">Sen</span>' : ''}<span class="sc num">${score}</span></li>`;
+    const row = (rank, kind, tag, score, me) => `<li class="rd-row${me ? ' me' : ''}"><span class="rk num">${rank}</span><span class="nm" data-noi18n>${esc(who(kind, tag))}</span>${me ? '<span class="you">Sen</span>' : ''}<span class="sc num">${fmtPts(score)}</span></li>`;
     let h = d.top.map(r => row(r.rank, r.kind, r.tag, r.score, r.me)).join('');
     if (mine && !inTop && p.rank) h += `<li class="rd-gap" aria-hidden="true">···</li>` + row(p.rank, d.me.kind, d.me.tag, p.score, true);
     return `<ol class="rd-board">${h}</ol>`;
@@ -10216,7 +10222,7 @@ var Radar = (() => {
       <span class="rd-eb"><span class="rd-live" aria-hidden="true"></span>Radar</span>
       <h2 class="rd-h"><span>Günün Yayını</span> <span class="num">#${d.num}</span></h2>`;
     if (done) return `<section class="rd-hero done">${head}
-      <div class="rd-res"><b class="num">${p.score}</b><span class="of num">/100</span><span class="sq" aria-label="${esc(squares(p.hands))}">${squares(p.hands)}</span></div>
+      <div class="rd-res"><b class="num">${fmtPts(p.score)}</b><span class="of num">/100</span><span class="sq" aria-label="${esc(squares(p.hands))}">${squares(p.hands)}</span></div>
       <p class="rd-sub">${p.rank ? `<span>Dünya sıralamasında</span> <b class="num">${p.rank}.</b> <span class="num">/ ${p.players}</span>` : '<span>Bugünkü oyununu bitirdin.</span>'}</p>
       <div class="rd-acts"><button type="button" class="btn solid press" id="rdShareHome"><span class="lbl">${icon('share', 18)}<span>Paylaş</span></span></button><button type="button" class="btn line press" id="rdSeeSum"><span class="lbl">Sonuçları gör</span></button></div>
     </section>`;
@@ -10291,7 +10297,7 @@ var Radar = (() => {
     updateDock();
     MapGlobe.game({ onTap });
     const G = el('rdGame'); G.hidden = false;
-    renderDots(); el('rdScore').textContent = String(g.score);
+    renderDots(); el('rdScore').textContent = fmtPts(g.score);
     resetRing(); setCard(listenHTML(), 'listen', false);   // kart içi dolu yükselir (harita hazırlanırken boş kart görünmez)
     if (!RM()) {
       el('rdTop').animate([{ transform: 'translateY(-12px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 320, easing: EASE_OUT });
@@ -10339,7 +10345,7 @@ var Radar = (() => {
     [...body.children].forEach((ch, k) => ch.animate([{ transform: 'translateY(16px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 320, delay: k * 40, easing: EASE_OUT, fill: 'backwards' }));
   }
   const listenHTML = () => `
-    <div class="rd-l1"><span class="rd-eq" id="rdEq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="rd-l1t"><b>Gizemli yayın</b><span id="rdStat">Bağlanıyor…</span></span></div>
+    <div class="rd-l1"><span class="rd-eq" id="rdEq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="rd-l1t"><b>Gizemli yayın</b><span id="rdStat">Bağlanıyor… süre ses gelince başlar</span></span></div>
     <p class="rd-hint" id="rdHint">Küreye dokun, iğneni bırak.</p>
     <div class="rd-cta"><button type="button" class="btn solid press" id="rdGuess" disabled><span class="lbl">${icon('map-pin', 18)}<span>Tahmin et</span></span><span class="spin"></span></button></div>`;
   async function nextHand() {
@@ -10356,14 +10362,15 @@ var Radar = (() => {
     g.urls = h.urls; g.startedAt = h.startedAt - skew;   // yerel saate çevrilmiş sunucu başlangıcı
     g.phase = 'listen';
     playHand(my);
-    // Geri sayım sesle başlar; ses gelmezse en geç 8 sn sonra
-    const late = Date.now() - g.startedAt;
-    if (late > CLOCK_FALLBACK) startClock(); else g.fallback = setTimeout(() => { if (g && my === g.token && !g.clockAt) startClock(); }, CLOCK_FALLBACK - late);
+    // Geri sayım YALNIZ ses çalınca başlar (yavaş bağlantı süre kaybettirmez). Kaldığı yerden dönüşte ses anı sunucuda
+    // varsa süre oradan sürer. Ses hiç gelmezse sunucu gibi el başı + 40 sn'de başlar (hiçbir yayın açılmazsa hemen).
+    if (h.playAt) startClock(h.playAt - skew, true);
+    else { const wait = g.startedAt + CONNECT_MAX - Date.now(); g.fallback = setTimeout(() => { if (g && my === g.token && !g.clockAt) startClock(); }, Math.max(0, wait)); }
   }
   function handFail(e) {
     if (!g) return;
     if (e && e.status === 409) { // sunucuyla sıra kaymış (başka cihazda/sekmede ilerlemiş): durumu yeniden al
-      api('start').then(r => { if (!g) return; if (r.done) { exit(); return; } g.i = r.n; g.score = r.score; g.hands = r.hands.slice(); el('rdScore').textContent = String(g.score); nextHand(); }).catch(() => handFail(null));
+      api('start').then(r => { if (!g) return; if (r.done) { exit(); return; } g.i = r.n; g.score = r.score; g.hands = r.hands.slice(); el('rdScore').textContent = fmtPts(g.score); nextHand(); }).catch(() => handFail(null));
       return;
     }
     setCard(`<p class="rd-hint">${esc(tx(errText(e)))}</p><div class="rd-cta"><button type="button" class="btn solid press" id="rdAgain"><span class="lbl">Tekrar dene</span></button></div>`, 'err');
@@ -10376,7 +10383,7 @@ var Radar = (() => {
     const eq = el('rdEq'); if (eq) { eq.classList.toggle('live', !!live); eq.classList.toggle('dead', live === null); }
   }
   function playHand(my) {
-    setStat('Bağlanıyor…', false);
+    setStat('Bağlanıyor… süre ses gelince başlar', false);
     if (NATIVE) { nativeTry(0, my); return; }
     Radio.race(g.urls.slice(0, 3), 9000).then(k => {
       if (!g || my !== g.token) { Radio.fadeOut(0); return; }
@@ -10420,12 +10427,14 @@ var Radar = (() => {
   }
 
   // ── Geri sayım: halka iki yarım diskin dönüşüyle (transform) azalır ──
-  function startClock() {
+  /** Geri sayımı başlatır. at: sesin başladığı an (yerel saat); known: sunucu bu anı zaten biliyor (bildirilmez). */
+  function startClock(at, known) {
     if (!g || g.clockAt) return;
     clearTimeout(g.fallback);
-    const now = Date.now();
-    g.clockAt = now;
-    g.deadline = Math.min(now + HAND_MS, g.startedAt + HAND_MS + SERVER_GRACE);
+    const now = Date.now(), begin = Math.min(at || now, g.startedAt + CONNECT_MAX);   // sunucunun kabul ettiği en geç başlangıç
+    g.clockAt = begin;
+    g.deadline = begin + HAND_MS;
+    if (!known) { const my = g.token, i = g.i; api('play', { play: g.play, i }).catch(() => { if (g && my === g.token) api('play', { play: g.play, i }).catch(() => {}); }); }
     const total = HAND_MS, elapsed = clamp(total - (g.deadline - now), 0, total);
     const R = el('rdRing'); R.classList.remove('warn', 'idle');
     ringAnims(R, total, elapsed);
@@ -10503,7 +10512,7 @@ var Radar = (() => {
     g.hands[g.i] = { pts: res.pts, km: res.km, late: res.late, lat: pin && pin.lat, lng: pin && pin.lng, answer: ans };
     // Kart açılış hâline geçer (sonuç satırları şimdiden yerinde, değerler 0'dan sayacak)
     setCard(`
-      <div class="rd-r1"><span class="rd-km"><b class="num" id="rdKm">0</b><span>km</span></span><span class="rd-pts" id="rdPtsBox"><b class="num" id="rdPts">+0</b><span>puan</span></span></div>
+      <div class="rd-r1"><span class="rd-km"><b class="num" id="rdKm">0</b><span id="rdKmU">${distParts(res.km)[1]}</span></span><span class="rd-pts" id="rdPtsBox"><b class="num" id="rdPts">+${fmtPts(0)}</b><span>puan</span></span></div>
       <div class="rd-ans" id="rdAns"><b data-noi18n>${esc(ans.name)}</b><span data-noi18n>${esc(placeOf(ans))}</span></div>
       <div class="rd-cta"><button type="button" class="btn solid press" id="rdNext"><span class="lbl"><span>${last ? 'Sonucu gör' : 'Sonraki el'}</span>${icon('arrow-right', 18)}</span></button></div>`, 'reveal');
     const ansEl = el('rdAns'), nextBtn = el('rdNext');
@@ -10523,9 +10532,9 @@ var Radar = (() => {
     if (pin) MapGlobe.gameArc(pin, ans, 600);
     await at(tKm); if (!g || my !== g.token) return;
     // 3) Mesafe 500 ms, ardından puan 400 ms sayar
-    if (hasKm) countUp(el('rdKm'), res.km, 500, v => fmtKm(Math.round(v)));
+    if (hasKm) { const f = res.km; countUp(el('rdKm'), f, 500, v => f < 1 ? nf(v * 1000, 0) : nf(v, f < 100 ? 2 : f < 1000 ? 1 : 0)); }   // birim sayarken değişmez
     await at(tPts); if (!g || my !== g.token) return;
-    countUp(el('rdPts'), res.pts, 400, v => '+' + Math.round(v));
+    countUp(el('rdPts'), res.pts, 400, v => '+' + fmtPts(v));
     await at(tFly); if (!g || my !== g.token) return;
     // 4) Puan skora uçar; 5) istasyon ve şehir açılır
     flyPoints(res.pts, res.score);
@@ -10539,10 +10548,10 @@ var Radar = (() => {
   }
   function flyPoints(pts, total) {
     const from = el('rdPts'), to = el('rdScore'), fly = el('rdFly');
-    const set = () => { to.textContent = String(total); };
+    const set = () => { to.textContent = fmtPts(total); };
     if (RM() || !from || !to) { set(); return; }
     const a = from.getBoundingClientRect(), b = to.getBoundingClientRect(), host = el('rdGame').getBoundingClientRect();
-    fly.textContent = '+' + pts; fly.hidden = false;
+    fly.textContent = '+' + fmtPts(pts); fly.hidden = false;
     const x0 = a.left - host.left, y0 = a.top - host.top, x1 = b.left - host.left, y1 = b.top - host.top;
     fly.style.transform = `translate(${x0}px, ${y0}px)`;
     const anim = fly.animate([
@@ -10568,7 +10577,7 @@ var Radar = (() => {
   }
   function openSummary(r, fromHome) {
     const S = el('rdSum'), hands = r.hands || [];
-    const rows = hands.map((h, k) => `<li><span class="sqi">${SQ[tier(h)]}</span><span class="tx"><b data-noi18n>${esc(h.answer ? h.answer.name : '—')}</b><span data-noi18n>${h.answer ? esc(placeOf(h.answer)) : ''}</span></span><span class="km num">${h.km != null && !h.late ? fmtKm(h.km) + ' km' : '—'}</span><span class="pt num">${h.pts || 0}</span></li>`).join('');
+    const rows = hands.map((h, k) => `<li><span class="sqi">${SQ[tier(h)]}</span><span class="tx"><b data-noi18n>${esc(h.answer ? h.answer.name : '—')}</b><span data-noi18n>${h.answer ? esc(placeOf(h.answer)) : ''}</span></span><span class="km num">${h.km != null && !h.late ? fmtKm(h.km) : '—'}</span><span class="pt num">${fmtPts(h.pts)}</span></li>`).join('');
     S.innerHTML = `<div class="rd-sum-scrim"></div><div class="rd-sum-card" role="document"><div class="rd-sum-in">
       <span class="rd-eb"><span class="rd-live" aria-hidden="true"></span><span>Radar</span> · <span>Günün Yayını</span> <span class="num">#${r.num}</span></span>
       <div class="rd-big"><span class="rd-pie" id="rdPie"><span class="rr-base"></span><span class="rr-fi"></span><span class="rr-sp"></span><span class="rr-ma"></span><span class="rr-in"><b class="num" id="rdTotal">0</b><span class="num">/100</span></span></span></div>
@@ -10585,7 +10594,7 @@ var Radar = (() => {
     const card = S.querySelector('.rd-sum-card');
     if (!RM()) card.animate([{ transform: 'translateY(24px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 320, easing: EASE_OUT, fill: 'backwards' });
     // Puan halkası 800 ms ease-out dolar, sayı birlikte sayar; ardından kareler 60 ms arayla
-    setTimeout(() => { pieTo(el('rdPie'), (r.score || 0) / 100, 800); countUp(el('rdTotal'), r.score || 0, 800, v => String(Math.round(v))); }, RM() ? 0 : 200);
+    setTimeout(() => { pieTo(el('rdPie'), (r.score || 0) / 100, 800); countUp(el('rdTotal'), r.score || 0, 800, v => fmtPts(v)); }, RM() ? 0 : 200);
     if (!RM()) [...el('rdSq').children].forEach((sq, k) => sq.animate([{ transform: 'scale(0.4)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 220, delay: 1000 + k * 60, easing: SPRING(), fill: 'backwards' }));
     if (!fromHome && (r.score || 0) >= 60) setTimeout(() => vibrate('success'), RM() ? 0 : 1000);
   }
@@ -10597,7 +10606,7 @@ var Radar = (() => {
   }
   async function share(num, score, hands) {
     vibrate(4);
-    const text = `Radar · ${tx('Günün Yayını')} #${num} · ${score}/100\n${squares(hands || [])}`;
+    const text = `Radar · ${tx('Günün Yayını')} #${num} · ${fmtPts(score)}/100\n${squares(hands || [])}`;
     if (NATIVE) { nativePost({ type: 'share', image: '', url: SHARE_URL, text, title: 'wGlobe' }); return; }
     try { if (navigator.share) { await navigator.share({ title: 'wGlobe', text, url: SHARE_URL }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
     try { await navigator.clipboard.writeText(text + '\n' + SHARE_URL); toast('Sonuç kopyalandı'); }
