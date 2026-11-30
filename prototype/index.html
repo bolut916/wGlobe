@@ -785,13 +785,11 @@ svg.i.filled { fill: currentColor; }
 .dock.collapsed .tab.lead, .dock.collapsed .tab-search { transform: translate(var(--dx, 0px), var(--dy, 7.5px)); pointer-events: auto; transition: transform 240ms var(--spring); }
 .dock.collapsed .tab .tl { opacity: 0; transition: opacity 40ms var(--e-exit); }
 .dock.collapsed .dock-blob { opacity: 0 !important; transition: opacity 60ms var(--e-exit); }
-/* Dokunma merceği (iOS 26 cam sekme çubuğu gibi): parmak değince çubuk hafifçe büyür, seçili hap parlayıp şişer;
-   bırakınca yaylı taşmayla oturur. Yalnız 'scale' (kompozitör) — yerleşim ve transform animasyonlarına dokunmaz. */
-.tabbar { scale: 1; transition: scale 460ms cubic-bezier(0.34, 1.56, 0.64, 1); }
-.tabbar.press { scale: 1.035; transition: scale 180ms cubic-bezier(0.2, 0.8, 0.2, 1); }
-.dock:not(.collapsed) .dock-blob.ready { scale: 1; transition: opacity 150ms var(--e-enter) 90ms, scale 460ms cubic-bezier(0.34, 1.56, 0.64, 1), background-color 300ms ease-out; }
-.dock:not(.collapsed) .tabbar.press .dock-blob.ready { scale: 1.1 1.14; background-color: rgba(232,240,255,0.2); transition: opacity 150ms var(--e-enter) 90ms, scale 180ms cubic-bezier(0.2, 0.8, 0.2, 1), background-color 140ms ease-out; }
-@media (prefers-reduced-motion: reduce) { .tabbar.press, .dock:not(.collapsed) .tabbar.press .dock-blob.ready { scale: 1; } }
+/* Cam mercek (iOS 26 sekme çubuğu gibi): parmak değince seçili hap tek hareketle parmağın altına kayar ve büyüyüp
+   parlar; bırakınca orada yaylı taşmayla hap boyuna iner. Büyüme 'scale' özelliğiyle (kayma transform'dan ayrı). */
+.dock:not(.collapsed) .dock-blob.ready { scale: 1; transition: opacity 150ms var(--e-enter) 90ms, scale 420ms cubic-bezier(0.34, 1.56, 0.64, 1), background-color 320ms ease-out, box-shadow 320ms ease-out; }
+.dock:not(.collapsed) .dock-blob.ready.lens { scale: 1.12 1.18; background-color: rgba(232,240,255,0.22); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.16), 0 8px 22px rgba(2,6,16,0.35); transition: opacity 150ms var(--e-enter) 90ms, scale 200ms cubic-bezier(0.2, 0.8, 0.2, 1), background-color 160ms ease-out, box-shadow 200ms ease-out; }
+@media (prefers-reduced-motion: reduce) { .dock:not(.collapsed) .dock-blob.ready.lens { scale: 1; } }
 .dock.collapsed .tb-sbg { opacity: 1; transform: none; transition: opacity 170ms var(--e-enter) 50ms, transform 200ms var(--spring) 50ms; }
 .dock.collapsed .mini { transform: translateY(63px); transition: transform 260ms var(--spring) 40ms; }
 .dock.collapsed .mini-bg .pc { transition: transform 260ms var(--spring); }
@@ -4631,7 +4629,7 @@ const SatMosaic = (() => {
 })();
 
 /** Sürüm etiketi: sitede hangi sürümün açık olduğunu rozetten görmek için (önbellek kontrolü). */
-const BUILD = 'v76';   // yayında sonuna commit kısaltması eklenir (deploy-pages.yml)
+const BUILD = 'v77';   // yayında sonuna commit kısaltması eklenir (deploy-pages.yml)
 const MapGlobe = (() => {
   const host = document.getElementById('mapStage');
   const badge = document.getElementById('lodBadge');
@@ -6705,6 +6703,8 @@ function placeDock(animate) {
   if (!tab || !bar.offsetWidth) return;
   const w = tab.offsetWidth, x = tab.offsetLeft;
   blob.style.width = w + 'px';
+  // Mercek dokunuşta zaten bu sekmeye kaydıysa ikinci bir kayma yapılmaz (süren kayma yarıda kesilmez)
+  if (animate && dockX !== null && Math.abs(dockX - x) <= 1) { requestAnimationFrame(() => blob.classList.add('ready')); return; }
   blob.getAnimations().forEach(a => a.cancel());
   const to = `translateX(${x}px)`;
   if (animate && dockX !== null && Math.abs(dockX - x) > 1 && !reduceMotion.matches) {
@@ -6720,14 +6720,32 @@ function placeDock(animate) {
   requestAnimationFrame(() => blob.classList.add('ready'));
 }
 addEventListener('resize', () => { dockX = null; placeDock(false); });
-// Dokunma merceği: basılıyken .press (parmak kalkınca, iptal olunca ya da sekme dışına kayınca biter)
+// Cam mercek: dokunulan sekmeye hemen kayar ve büyür; bırakınca küçülür. Dokunuş tıklamaya dönüşmezse
+// (parmak kaydı, iptal) mercek 120 ms sonra gerçek sekmeye geri süzülür.
 {
-  const tb = document.querySelector('#app .tabbar');
-  if (tb) {
-    const off = () => tb.classList.remove('press');
-    tb.addEventListener('pointerdown', e => { if (e.isPrimary && e.target.closest('.tab')) tb.classList.add('press'); }, { passive: true });
-    ['pointerup', 'pointercancel', 'blur'].forEach(n => addEventListener(n, off, { passive: true }));
-    tb.addEventListener('pointerleave', off, { passive: true });
+  const tb = document.querySelector('#app .tabbar'), blob = document.getElementById('dockBlob');
+  let pressing = false, revertT = 0;
+  if (tb && blob) {
+    tb.addEventListener('pointerdown', e => {
+      const tab = e.isPrimary && e.target.closest('.tab');
+      if (!tab || tb.closest('.dock.collapsed') || dockX === null) return;
+      clearTimeout(revertT); pressing = true;
+      const x = tab.offsetLeft;
+      blob.classList.add('lens');
+      if (Math.abs(dockX - x) > 1) {
+        const cur = new DOMMatrixReadOnly(getComputedStyle(blob).transform).m41;   // süren bir kaymanın o anki yeri
+        blob.getAnimations().forEach(a => a.cancel());
+        blob.style.width = tab.offsetWidth + 'px';
+        if (!reduceMotion.matches) {
+          const mid = cur + (x - cur) * 0.6;
+          blob.animate([{ transform: `translateX(${cur}px)` }, { transform: `translateX(${mid}px) scale(1.08, 0.95)`, offset: 0.5 }, { transform: `translateX(${x}px)` }],
+            { duration: 320, easing: 'cubic-bezier(0.3, 1.25, 0.5, 1)' });
+        }
+        blob.style.transform = `translateX(${x}px)`; dockX = x;
+      }
+    }, { passive: true });
+    const release = () => { if (!pressing) return; pressing = false; blob.classList.remove('lens'); clearTimeout(revertT); revertT = setTimeout(() => placeDock(true), 120); };
+    ['pointerup', 'pointercancel', 'blur'].forEach(n => addEventListener(n, release, { passive: true }));
   }
 }
 
