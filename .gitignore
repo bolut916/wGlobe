@@ -13,3 +13,4 @@ android/
 .env
 .env.local
 .DS_Store
+store.config.json
