@@ -5074,7 +5074,7 @@ const SatMosaic = (() => {
 })();
 
 /** Sürüm etiketi: sitede hangi sürümün açık olduğunu rozetten görmek için (önbellek kontrolü). */
-const BUILD = 'v94';   // yayında sonuna commit kısaltması eklenir (deploy-pages.yml)
+const BUILD = 'v95';   // yayında sonuna commit kısaltması eklenir (deploy-pages.yml)
 const MapGlobe = (() => {
   const host = document.getElementById('mapStage');
   const badge = document.getElementById('lodBadge');
@@ -7825,7 +7825,15 @@ const TipJar = (() => {
     return intro + thanks + `<div class="tip-grid${busy ? ' busy' : ''}" role="group" aria-label="Bahşiş seç">${tiles}</div>
       <div class="tip-note">Bahşişler isteğe bağlıdır ve hiçbir özelliği açmaz; wGlobe herkes için aynıdır. Ödeme uygulama mağazası üzerinden alınır.</div>`;
   }
-  function render() { const c = document.getElementById('tipCard'); if (!c) return; c.innerHTML = html(); if (EN) I18N.walk(c); }
+  function render() {
+    const c = document.getElementById('tipCard'); if (!c) return; c.innerHTML = html(); if (EN) I18N.walk(c);
+    // Mağazada bahşiş ürünü yoksa (henüz onaylanmamış / tanımlı değil) bölüm hiç görünmez: yarım kalmış bir özellik gösterilmez.
+    // Kayboluş 200 ms solma; hareketi azalt açıksa anında.
+    const sec = c.closest('.px-sec') && c.closest('.px-sec').parentElement; if (!sec) return;
+    const hide = TipJar.off;
+    if (hide && !sec.hidden) { const done = () => { sec.hidden = true; }; if (reduceMotion.matches || !sec.animate) done(); else { sec.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards' }); setTimeout(done, 210); } }
+    else if (!hide && sec.hidden) { sec.getAnimations().forEach(x => x.cancel()); sec.hidden = false; }
+  }
   function celebrate(id) {
     const tile = document.querySelector(`.tip[data-tip="${CSS.escape(id)}"]`), fx = tile && tile.querySelector('.fx');
     if (!tile || !fx || reduceMotion.matches) return;
@@ -7879,7 +7887,7 @@ const TipJar = (() => {
     if (b && NATIVE && products && !busy) { busy = b.dataset.tip; vibrate(6); render(); nativePost({ type: 'tip:buy', id: busy }); return; }
     if (e.target.closest('#tipRetry')) { vibrate(6); products = null; failed = false; render(); request(true); }
   });
-  return { request, render, html, onProducts, onResult, get busy() { return busy; } };
+  return { request, render, html, onProducts, onResult, get busy() { return busy; }, get off() { return NATIVE && failed && !read().n; } };
 })();
 function alarmRender() { const c = document.getElementById('alarmCard'); if (c) { c.innerHTML = alarmHTML(); if (EN) I18N.walk(c); } }
 document.addEventListener('click', e => {
@@ -8229,7 +8237,7 @@ function renderSettings(animate) {
     </div></div></div>
     <div ${nx()}><div class="px-sec"><div class="px-head"><h3 class="h2">Radyolu alarm</h3></div><div class="px-card" id="alarmCard">${alarmHTML()}</div></div></div>
     <div ${nx()}><div class="px-card"><div class="px-sleep" id="sleepCard"></div></div></div>
-    <div ${nx()}><div class="px-sec"><div class="px-head"><h3 class="h2">wGlobe'u destekle</h3></div><div class="px-card" id="tipCard">${TipJar.html()}</div></div></div>
+    <div ${nx()}${TipJar.off ? ' hidden' : ''}><div class="px-sec"><div class="px-head"><h3 class="h2">wGlobe'u destekle</h3></div><div class="px-card" id="tipCard">${TipJar.html()}</div></div></div>
     ${guest ? '' : `<div ${nx()}><div class="px-syncline" id="syncLine" hidden></div></div>`}
     <div ${nx()}><div class="px-acct"><button class="btn line press" id="signOut"><span class="lbl">${icon('log-out', 18)}${guest ? 'Misafirden çık' : 'Çıkış yap'}</span></button>${guest ? '' : `<button class="btn danger press" id="deleteAcct"><span class="lbl">${icon('trash', 18)}Hesabı sil</span></button>`}</div></div>
     ${pref('badge') ? `<div ${nx()}><div class="px-sec"><div class="px-head"><h3 class="h2">Ses günlüğü</h3><button class="auth-link press" id="alogClear">Temizle</button></div><pre class="alog">${audioLog.length ? esc(audioLog.slice().reverse().join('\n')) : 'Henüz kayıt yok'}</pre></div></div>` : ''}
