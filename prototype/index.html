@@ -3045,7 +3045,7 @@ I18N.add({
   'Desteğin için teşekkürler': 'Thank you for your support', 'Bekleyen bahşişin tamamlandı': 'Your pending tip went through', 'teşekkürler ♥': 'thank you ♥',
   'Ödeme onay bekliyor': 'Payment awaiting approval', 'onaylanınca teşekkürümüz seni bulacak': 'our thanks will find you once it goes through',
   'Bahşiş tamamlanamadı': "The tip didn't go through", 'daha sonra tekrar dene': 'please try again later', "desteğin wGlobe'u yayında tutuyor ♥": 'your support keeps wGlobe on air ♥',
-  'Çıkış yapıldı': 'Signed out', 'Ses günlüğü': 'Audio log', 'Temizle': 'Clear', 'Henüz kayıt yok': 'Nothing logged yet', 'Radyolu alarm': 'Radio alarm', 'Güneşin doğduğu yerden uyan': 'Wake up where the sun is rising',
+  'Çıkış yapıldı': 'Signed out', 'Geliştirici modu açık': 'Developer mode on', 'Geliştirici modu kapalı': 'Developer mode off', 'Ses günlüğü': 'Audio log', 'Temizle': 'Clear', 'Henüz kayıt yok': 'Nothing logged yet', 'Radyolu alarm': 'Radio alarm', 'Güneşin doğduğu yerden uyan': 'Wake up where the sun is rising',
   'Her sabah seçtiğin saatte bildirim gelir; dokununca o an güneşin doğduğu şehrin radyosu çalar.': 'Every morning at your chosen time you get a notification; tap it and the radio of a city seeing sunrise right then starts playing.',
   'Alarm bildirim gerektirdiği için yalnızca uygulamada çalışır.': 'The alarm needs notifications, so it works only in the app.',
   'Günaydın ☀️': 'Good morning ☀️', 'Güneşin şu an doğduğu şehrin radyosu seni bekliyor. Dokun, başlasın.': 'A city is seeing sunrise right now and its radio is waiting for you. Tap to start.',
@@ -5074,7 +5074,7 @@ const SatMosaic = (() => {
 })();
 
 /** Sürüm etiketi: sitede hangi sürümün açık olduğunu rozetten görmek için (önbellek kontrolü). */
-const BUILD = 'v95';   // yayında sonuna commit kısaltması eklenir (deploy-pages.yml)
+const BUILD = 'v96';   // yayında sonuna commit kısaltması eklenir (deploy-pages.yml)
 const MapGlobe = (() => {
   const host = document.getElementById('mapStage');
   const badge = document.getElementById('lodBadge');
@@ -8232,7 +8232,7 @@ function renderSettings(animate) {
       ${toggleHTML('haptics', pref('haptics'), 'Titreşim', 'Dokunuşlarda hafif geri bildirim', 'sparkles')}
       ${toggleHTML('aurora', pref('aurora'), 'Kutup ışığı', 'Arka planda süzülen renkler', 'moon')}
       ${toggleHTML('night', pref('night'), 'Gece ve gündüz', 'Ana kürede güneşin gerçek konumu ve şehir ışıkları', 'moon')}
-      ${toggleHTML('badge', pref('badge'), 'Teknik rozet', 'Küre ekranında görüntü ayrıntıları', 'eye')}
+      ${pref('badge') ? toggleHTML('badge', true, 'Teknik rozet', 'Küre ekranında görüntü ayrıntıları', 'eye') : ''}
       ${langRowHTML()}
     </div></div></div>
     <div ${nx()}><div class="px-sec"><div class="px-head"><h3 class="h2">Radyolu alarm</h3></div><div class="px-card" id="alarmCard">${alarmHTML()}</div></div></div>
@@ -8246,11 +8246,13 @@ function renderSettings(animate) {
     <div ${nx()} class="pxs-credits" data-noi18n translate="no">${EN
       ? 'Satellite imagery © Esri, Maxar, Earthstar Geographics and the GIS User Community · Globe textures NASA Blue Marble / Black Marble · Borders Natural Earth · Weather and place search <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0) · Station directory <a href="https://www.radio-browser.info/" target="_blank" rel="noopener">Radio Browser</a> · Map engine MapLibre GL JS (BSD), three.js (MIT). Station names and streams belong to their broadcasters.'
       : 'Uydu görüntüsü © Esri, Maxar, Earthstar Geographics ve GIS User Community · Küre dokuları NASA Blue Marble / Black Marble · Sınırlar Natural Earth · Hava durumu ve yer arama <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0) · İstasyon dizini <a href="https://www.radio-browser.info/" target="_blank" rel="noopener">Radio Browser</a> · Harita motoru MapLibre GL JS (BSD), three.js (MIT). İstasyon adları ve yayınlar sahiplerine aittir.'}</div>
-    <div ${nx()} class="pxs-ver">wGlobe · ${BUILD}</div>`;
+    <div ${nx()} class="pxs-ver" id="pxsVer">wGlobe · ${String(BUILD).split(' ')[0]}</div>`;
   body.classList.remove('anim'); if (animate && !reduceMotion.matches) { void body.offsetWidth; body.classList.add('anim'); }
   renderSleep(true);
   Cloud.renderLine();
   TipJar.request(false);
+  // Geliştirici modu: sürüm satırına 1,5 sn içinde 7 dokunuş teknik rozeti ve ses günlüğünü açar/kapatır (kullanıcıya görünmez)
+  const ver = $('#pxsVer'); if (ver) { let taps = 0, tt = 0; ver.addEventListener('click', () => { clearTimeout(tt); tt = setTimeout(() => { taps = 0; }, 1500); if (++taps < 7) return; taps = 0; const on = !pref('badge'); setPref('badge', on); toast(on ? 'Geliştirici modu açık' : 'Geliştirici modu kapalı'); renderSettings(false); }); }
   const ac = $('#alogClear'); if (ac) ac.addEventListener('click', () => { audioLog = []; try { localStorage.removeItem(AUDIO_LOG_KEY); } catch (e) {} renderSettings(false); });
   $('#signOut').addEventListener('click', async () => {
     if (guest) {
