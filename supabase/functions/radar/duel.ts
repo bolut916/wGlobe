@@ -1,10 +1,10 @@
 // wGlobe · radar — canlı düello (1'e 1). Sunucu otoriterdir: zaman, puan, hasar, kazanan burada hesaplanır.
 //
-// Akış: eşleşme (rastgele kuyruk ya da davet kodu) → maç: eller → biri canı bitince ya da 15 el sonunda biter.
+// Akış: eşleşme (rastgele kuyruk ya da davet kodu) → maç: eller → biri canı bitince ya da 5 el sonunda biter (canı çok kalan kazanır).
 // Bir el: startAt'te iki istemci de yayını SESSİZ yükler ve "hazır" bildirir (d_play). İkisi de hazır olunca (ya da
 // startAt + 20 sn'de) clockAt belirlenir; iki telefon da sesi clockAt'te açar, 45 sn o an başlar. Biri tahmin edince
 // diğerinin süresi en fazla 15 sn'ye iner. İkisi de tahmin edince ya da süre (+2 sn ağ payı) dolunca el çözülür:
-// puanlar (geo.ts, mm hassasiyet) hesaplanır; İKİ oyuncu da kendi hatası kadar can kaybeder: (20 − puan) × 0,5 × çarpan.
+// puanlar (geo.ts, mm hassasiyet) hesaplanır; İKİ oyuncu da kendi hatası kadar can kaybeder: (20 − puan) × 0,75 × çarpan.
 // Yakın bilen az, uzak bilen çok yıpranır. İkisi aynı elde biterse canı daha az eksiye düşen kazanır. Sonraki el REVEAL_MS sonra.
 // Gizlilik: rakibin tahmini ve elin cevabı el çözülene kadar gönderilmez; yayın adresleri ancak el başladığında.
 // Kopma: 25 sn haber alınamayan oyuncu hükmen kaybeder. Kuyrukta 15 sn haber vermeyen bekleyen düşer.
@@ -19,7 +19,7 @@ export const D = {
   AFTER_FIRST: 15000,    // biri tahmin edince diğerine kalan en fazla süre
   GRACE: 2000,           // ağ payı
   REVEAL: 10000,         // el sonucu gösterimi; sonraki el bundan sonra başlar
-  MAX_ROUNDS: 15,
+  MAX_ROUNDS: 5,         // maç en fazla bu kadar el; sonunda canı çok kalan kazanır
   LEFT: 25000,           // bu kadar sessiz kalan oyuncu hükmen kaybeder
   QUEUE_STALE: 15000,    // kuyrukta bekleyenin canlılık süresi
   BOT_AFTER: 20000,      // rastgele kuyrukta bu kadar kimse gelmezse rakip Radar botu olur (davetlerde bot yok)
@@ -27,7 +27,7 @@ export const D = {
 };
 export const MULT = (n: number) => n < 2 ? 1 : 1 + 0.5 * (n - 1);   // 1 · 1 · 1,5 · 2 · 2,5 · 3 …
 const r2 = (x: number) => Math.round(x * 100) / 100;
-export const HIT = 0.5;   // hasar katsayısı: (20 − puan) × HIT × çarpan
+export const HIT = 0.75;   // hasar katsayısı: (20 − puan) × HIT × çarpan
 export const handDamage = (pts: number, mult: number) => r2(Math.max(0, 20 - pts) * HIT * mult);
 
 export type Station = { uuid: string; url: string; name: string; country: string; cc: string; state: string; lat: number; lng: number; tier?: number };
@@ -142,7 +142,7 @@ export function view(d: Duel, i: number, now: number) {
     guesses: last.g.map((g) => g ? { lat: g.lat, lng: g.lng } : null),
   } : null;
   const history = d.rounds.filter((x) => x.res).map((x) => ({ n: x.n, pts: x.res!.pts, m: x.res!.m, dmg: x.res!.dmg, dmgs: x.res!.dmgs || null, loser: x.res!.loser, name: (x.opts[x.opt[i]] || x.opts[0]).name }));
-  return { id: d.id, code: d.code, mode: d.mode, status: d.status, me: i + 1, players, round, result, history, winner: d.winner, reason: d.reason, now, revealMs: D.REVEAL, handMs: D.HAND };
+  return { id: d.id, code: d.code, mode: d.mode, status: d.status, me: i + 1, players, round, result, history, winner: d.winner, reason: d.reason, now, revealMs: D.REVEAL, handMs: D.HAND, maxRounds: D.MAX_ROUNDS };
 }
 
 /** Bu elin istasyonları: havuzdan, düelloda kullanılmamış ve önceki ellerden farklı bir kıtadan; asıl + 2 yedek */

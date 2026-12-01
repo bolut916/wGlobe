@@ -5074,7 +5074,7 @@ const SatMosaic = (() => {
 })();
 
 /** Sürüm etiketi: sitede hangi sürümün açık olduğunu rozetten görmek için (önbellek kontrolü). */
-const BUILD = 'v92';   // yayında sonuna commit kısaltması eklenir (deploy-pages.yml)
+const BUILD = 'v93';   // yayında sonuna commit kısaltması eklenir (deploy-pages.yml)
 const MapGlobe = (() => {
   const host = document.getElementById('mapStage');
   const badge = document.getElementById('lodBadge');
@@ -10361,6 +10361,7 @@ if (EN) I18N.add({
   "Rakibin canı bitti": "Your rival ran out of health",
   "Canın bitti": "You ran out of health",
   "15 el tamamlandı": "All 15 rounds played",
+  "5 el tamamlandı": "All 5 rounds played",
   "Rakibin bağlantısı koptu": "Your rival disconnected",
   "Bağlantın koptu": "You disconnected",
   "Rakip düellodan çıktı": "Your rival left the duel",
@@ -11127,7 +11128,8 @@ var Radar = (() => {
   function hud(v) {
     const r = v.round; if (!r) return;
     const n = el('dzRound'), m = el('dzMult');
-    if (n.textContent !== String(r.n + 1)) n.textContent = String(r.n + 1);
+    const nt = v.maxRounds ? `${r.n + 1}/${v.maxRounds}` : String(r.n + 1);   // v92+ sunucu el sınırını bildirir
+    if (n.textContent !== nt) n.textContent = nt;
     const mt = multTxt(r.mult); if (m.textContent !== mt) { m.textContent = mt; m.parentElement.classList.toggle('hot', r.mult > 1); if (r.mult > 1 && !RM()) m.animate([{ transform: 'scale(1.5)' }, { transform: 'scale(1)' }], { duration: 300, easing: SPRING() }); }
   }
   function dzSync(v) {
@@ -11399,7 +11401,7 @@ var Radar = (() => {
     const R = el('rdRing'); (R._anims || []).forEach(a => a.pause()); R.classList.add('idle');
     const me = my.me, op = 1 - me, kind = v.winner === 0 || v.winner == null ? 'draw' : v.winner === me + 1 ? 'win' : 'lose';
     const title = kind === 'win' ? 'Kazandın' : kind === 'lose' ? 'Kaybettin' : 'Berabere';
-    const why = { ko: kind === 'win' ? 'Rakibin canı bitti' : 'Canın bitti', rounds: '15 el tamamlandı', left: kind === 'win' ? 'Rakibin bağlantısı koptu' : 'Bağlantın koptu', quit: kind === 'win' ? 'Rakip düellodan çıktı' : 'Düellodan çıktın' }[v.reason] || '';
+    const why = { ko: kind === 'win' ? 'Rakibin canı bitti' : 'Canın bitti', rounds: `${v.maxRounds || 15} el tamamlandı`, left: kind === 'win' ? 'Rakibin bağlantısı koptu' : 'Bağlantın koptu', quit: kind === 'win' ? 'Rakip düellodan çıktı' : 'Düellodan çıktın' }[v.reason] || '';
     const hp = [v.players[me].hp, v.players[op] ? v.players[op].hp : 100], opP = v.players[op] || { kind: 'g', tag: 0 };
     const bar = (k, cls, name) => { const f = clamp(hp[k] / 100, 0, 1); return `<div class="dz-side ${cls}${hp[k] <= 30 ? ' low' : ''}"><span class="dz-nm">${name}<b class="num">${fmtHp(hp[k])}</b></span><span class="dz-track"><i class="gh" style="transform:scaleX(${f})"></i><i class="fl" style="transform:scaleX(${f})"></i></span></div>`; };
     const rows = (v.history || []).map(h => {
