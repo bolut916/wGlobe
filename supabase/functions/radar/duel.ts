@@ -4,7 +4,8 @@
 // Bir el: startAt'te iki istemci de yayını SESSİZ yükler ve "hazır" bildirir (d_play). İkisi de hazır olunca (ya da
 // startAt + 20 sn'de) clockAt belirlenir; iki telefon da sesi clockAt'te açar, 45 sn o an başlar. Biri tahmin edince
 // diğerinin süresi en fazla 15 sn'ye iner. İkisi de tahmin edince ya da süre (+2 sn ağ payı) dolunca el çözülür:
-// puanlar (geo.ts, mm hassasiyet) karşılaştırılır, kaybeden (fark × 2,5 × çarpan) can kaybeder. Sonraki el REVEAL_MS sonra.
+// puanlar (geo.ts, mm hassasiyet) hesaplanır; İKİ oyuncu da kendi hatası kadar can kaybeder: (20 − puan) × 0,5 × çarpan.
+// Yakın bilen az, uzak bilen çok yıpranır. İkisi aynı elde biterse canı daha az eksiye düşen kazanır. Sonraki el REVEAL_MS sonra.
 // Gizlilik: rakibin tahmini ve elin cevabı el çözülene kadar gönderilmez; yayın adresleri ancak el başladığında.
 // Kopma: 25 sn haber alınamayan oyuncu hükmen kaybeder. Kuyrukta 15 sn haber vermeyen bekleyen düşer.
 
@@ -26,13 +27,15 @@ export const D = {
 };
 export const MULT = (n: number) => n < 2 ? 1 : 1 + 0.5 * (n - 1);   // 1 · 1 · 1,5 · 2 · 2,5 · 3 …
 const r2 = (x: number) => Math.round(x * 100) / 100;
+export const HIT = 0.5;   // hasar katsayısı: (20 − puan) × HIT × çarpan
+export const handDamage = (pts: number, mult: number) => r2(Math.max(0, 20 - pts) * HIT * mult);
 
 export type Station = { uuid: string; url: string; name: string; country: string; cc: string; state: string; lat: number; lng: number; tier?: number };
 export type Guess = { lat: number; lng: number; m: number; pts: number; at: number };
 export type Round = {
   n: number; startAt: number; opts: Station[];
   ready: (number | null)[]; opt: number[]; clockAt: number | null; deadline: number | null;
-  g: (Guess | null)[]; bot?: { at: number; react: number; lat: number; lng: number } | null; res: null | { pts: number[]; m: (number | null)[]; dmg: number; loser: number; mult: number }; resolvedAt: number | null;
+  g: (Guess | null)[]; bot?: { at: number; react: number; lat: number; lng: number } | null; res: null | { pts: number[]; m: (number | null)[]; dmg: number; loser: number; mult: number; dmgs?: number[] }; resolvedAt: number | null;
 };
 export type Player = { key: string; kind: string; tag: number; dh: string; skill?: number; bots?: boolean };   // kind 'b': Radar botu · skill: botun tipik hatası (km) · bots: istemci botu tanıyor (v90+)
 export type Duel = {
@@ -46,20 +49,21 @@ export function newRound(n: number, startAt: number, opts: Station[]): Round {
   return { n, startAt, opts, ready: [null, null], opt: [0, 0], clockAt: null, deadline: null, g: [null, null], res: null, resolvedAt: null };
 }
 
-/** Elin çözümü: puanlar ve hasar. Eşit puanda hasar yok. */
+/**
+ * Elin çözümü: puanlar ve hasar. İki oyuncu da kendi hatası kadar can kaybeder (dmgs).
+ * loser: daha az puan alan (eşitse 0) · dmg: en büyük hasar (dmgs'i tanımayan eski istemciler için).
+ */
 export function resolveRound(d: Duel, r: Round, now: number) {
   const pts = [0, 1].map((i) => r.g[i] ? r.g[i]!.pts : 0);
   const m = [0, 1].map((i) => r.g[i] ? r.g[i]!.m : null);
   const mult = MULT(r.n);
-  const diff = Math.abs(pts[0] - pts[1]);
   const loser = pts[0] === pts[1] ? 0 : pts[0] < pts[1] ? 1 : 2;
-  const dmg = loser ? r2(diff * 2.5 * mult) : 0;
-  r.res = { pts, m, dmg, loser, mult }; r.resolvedAt = now;
-  if (loser === 1) d.hp1 = Math.max(0, r2(Number(d.hp1) - dmg));
-  if (loser === 2) d.hp2 = Math.max(0, r2(Number(d.hp2) - dmg));
-  const h1 = Number(d.hp1), h2 = Number(d.hp2);
-  if (h1 <= 0 || h2 <= 0) { d.status = "done"; d.winner = h1 <= 0 ? 2 : 1; d.reason = "ko"; }
-  else if (r.n + 1 >= D.MAX_ROUNDS) { d.status = "done"; d.winner = h1 === h2 ? 0 : h1 > h2 ? 1 : 2; d.reason = "rounds"; }
+  const dmgs = pts.map((p) => handDamage(p, mult));
+  r.res = { pts, m, dmg: Math.max(dmgs[0], dmgs[1]), loser, mult, dmgs }; r.resolvedAt = now;
+  const raw1 = r2(Number(d.hp1) - dmgs[0]), raw2 = r2(Number(d.hp2) - dmgs[1]);
+  d.hp1 = Math.max(0, raw1); d.hp2 = Math.max(0, raw2);
+  if (raw1 <= 0 || raw2 <= 0) { d.status = "done"; d.winner = raw1 === raw2 ? 0 : raw1 > raw2 ? 1 : 2; d.reason = "ko"; }
+  else if (r.n + 1 >= D.MAX_ROUNDS) { d.status = "done"; d.winner = raw1 === raw2 ? 0 : raw1 > raw2 ? 1 : 2; d.reason = "rounds"; }
 }
 
 /**
@@ -133,11 +137,11 @@ export function view(d: Duel, i: number, now: number) {
   // Son çözülmüş el (gösterim için): bu el ya da bir önceki
   const last = [...d.rounds].reverse().find((x) => x.res);
   const result = last ? {
-    n: last.n, dmg: last.res!.dmg, loser: last.res!.loser, mult: last.res!.mult, pts: last.res!.pts, m: last.res!.m, resolvedAt: last.resolvedAt,
+    n: last.n, dmg: last.res!.dmg, dmgs: last.res!.dmgs || null, loser: last.res!.loser, mult: last.res!.mult, pts: last.res!.pts, m: last.res!.m, resolvedAt: last.resolvedAt,
     answers: [0, 1].map((k) => ans(last.opts[last.opt[k]] || last.opts[0])),
     guesses: last.g.map((g) => g ? { lat: g.lat, lng: g.lng } : null),
   } : null;
-  const history = d.rounds.filter((x) => x.res).map((x) => ({ n: x.n, pts: x.res!.pts, m: x.res!.m, dmg: x.res!.dmg, loser: x.res!.loser, name: (x.opts[x.opt[i]] || x.opts[0]).name }));
+  const history = d.rounds.filter((x) => x.res).map((x) => ({ n: x.n, pts: x.res!.pts, m: x.res!.m, dmg: x.res!.dmg, dmgs: x.res!.dmgs || null, loser: x.res!.loser, name: (x.opts[x.opt[i]] || x.opts[0]).name }));
   return { id: d.id, code: d.code, mode: d.mode, status: d.status, me: i + 1, players, round, result, history, winner: d.winner, reason: d.reason, now, revealMs: D.REVEAL, handMs: D.HAND };
 }
 
@@ -166,11 +170,14 @@ export function inviteCode(rnd = Math.random): string { let s = ""; for (let k =
 
 // ═══ Radar botu ═══
 // Rastgele kuyrukta 20 sn kimse gelmezse ikinci koltuğa oturur. Her zaman "Radar botu" olarak görünür (kind 'b').
-// Yeteneği maç başına seçilir: tipik hatası 350–1.500 km (log-düzgün); her elde hata log-normal dağılır.
-// Yayını hep hazır sayılır; tahminini saat başladıktan 7–30 sn sonra yapar, insan önce tahmin ederse 3–11 sn içinde.
+// Oyuncuya uyum sağlar: her elde hedef hatası, oyuncunun son 3 tahmininin ortanca hatasıdır (henüz yoksa 2.500 km).
+// Böylece eller yaklaşık yarı yarıya paylaşılır. Can farkı küçük bir denge katsayısıyla yumuşatılır: bot öndeyse biraz
+// açılır, gerideyse biraz toparlanır. Her elde hata bu hedefin çevresinde log-normal dağılır. Oyuncunun o elki
+// tahminine asla bakmaz. Yayını hep hazır sayılır; tahminini saat başladıktan 7–30 sn sonra yapar, insan önce tahmin
+// ederse 3–11 sn içinde.
 export const isBot = (d: Duel) => !!d.p2 && d.p2.kind === "b";
-export function attachBot(d: Duel, now: number, rnd: () => number = Math.random) {
-  d.p2 = { key: "bot:" + d.id, kind: "b", tag: 0, dh: "", skill: Math.round(350 * Math.pow(1500 / 350, rnd())) };
+export function attachBot(d: Duel, now: number, _rnd: () => number = Math.random) {
+  d.p2 = { key: "bot:" + d.id, kind: "b", tag: 0, dh: "" };
   d.seen2 = new Date(now).toISOString(); d.status = "active";
 }
 function botReady(r: Round, rnd: () => number) { r.ready[1] = r.startAt + 300 + Math.round(rnd() * 1200); r.opt[1] = 0; }
@@ -182,12 +189,20 @@ export function destination(lat: number, lng: number, km: number, bearingDeg: nu
   const l2 = l1 + Math.atan2(Math.sin(b) * Math.sin(d) * Math.cos(p1), Math.cos(d) - Math.sin(p1) * Math.sin(p2));
   return { lat: Math.round(p2 / R * 1e6) / 1e6, lng: Math.round(((l2 / R + 540) % 360 - 180) * 1e6) / 1e6 };
 }
+/** Botun bu elki hedef hatası (km): oyuncunun son 3 tahmininin ortancası × can farkı dengesi */
+export function botTarget(d: Duel): number {
+  const ms = d.rounds.filter((x) => x.res && x.g[0]).map((x) => x.g[0]!.m / 1000).slice(-3).sort((a, b) => a - b);
+  const typical = ms.length ? (ms.length % 2 ? ms[(ms.length - 1) / 2] : (ms[ms.length / 2 - 1] + ms[ms.length / 2]) / 2) : 2500;
+  const lead = Number(d.hp2) - Number(d.hp1);   // + : bot önde
+  const balance = Math.exp(Math.max(-0.4, Math.min(0.4, lead / 50)));
+  return Math.max(250, Math.min(9000, typical * balance));
+}
 function botStep(d: Duel, r: Round, now: number, rnd: () => number): boolean {
   if (!r.clockAt) return false;
   let changed = false;
   if (!r.bot) {
-    const st = r.opts[r.opt[1]] || r.opts[0], skill = (d.p2 && d.p2.skill) || 800;
-    const km = Math.min(12000, skill * Math.exp(0.9 * gauss(rnd)));
+    const st = r.opts[r.opt[1]] || r.opts[0];
+    const km = Math.min(12000, Math.max(150, botTarget(d) * Math.exp(0.55 * gauss(rnd))));
     const at = destination(st.lat, st.lng, km, rnd() * 360);
     r.bot = { at: r.clockAt + 7000 + Math.round(rnd() * 23000), react: 3000 + Math.round(rnd() * 8000), lat: at.lat, lng: at.lng };
     if (r.g[0]) r.bot.at = Math.min(r.bot.at, (r.g[0].at || now) + r.bot.react);

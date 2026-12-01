@@ -5074,7 +5074,7 @@ const SatMosaic = (() => {
 })();
 
 /** Sürüm etiketi: sitede hangi sürümün açık olduğunu rozetten görmek için (önbellek kontrolü). */
-const BUILD = 'v91';   // yayında sonuna commit kısaltması eklenir (deploy-pages.yml)
+const BUILD = 'v92';   // yayında sonuna commit kısaltması eklenir (deploy-pages.yml)
 const MapGlobe = (() => {
   const host = document.getElementById('mapStage');
   const badge = document.getElementById('lodBadge');
@@ -10924,7 +10924,8 @@ var Radar = (() => {
 
   // ═══ Canlı düello (1'e 1) ═══
   /*
-   * Niyet: "aynı anda, aynı ses". İki kişi aynı yayını aynı saniyede duyar; daha yakın tahmin eden rakibin canını götürür.
+   * Niyet: "aynı anda, aynı ses". İki kişi aynı yayını aynı saniyede duyar; ikisi de kendi hatası kadar can kaybeder,
+   * yakın bilen az, uzak bilen çok.
    * Duygu sırası: bekleyiş (lobide dönen radar, nabız) → karşılaşma (iki oyuncu iki yandan gelir, 3·2·1) → odak (dinleme;
    * rakip tahmin edince lila işaret + halka sıkışır: baskı) → yüzleşme (iki iğne, iki yay) → bedel (hasar can barına uçar,
    * bar sarsılır ve iki katmanda erir) → hüküm (Kazandın / Kaybettin).
@@ -10934,7 +10935,8 @@ var Radar = (() => {
    *   Eşleşme              ben soldan / rakip sağdan 24 px, 360 ms yay; "VS" 0,6→1 200 ms (120 ms gecikme); 3·2·1 her biri 1,4→1 280 ms
    *   Rakip tahmin etti    işaret 0,8→1 240 ms yay; süre halkası 1→1,12→1 300 ms (sıkışma) + hafif titreşim
    *   El sonucu            kadraj 900 ms → iğneler + yaylar 600 ms (rakip 120 ms sonra) → mesafe 500 ms → puan 400 ms
-   *                        → hasar uçar 450 ms → bar 500 ms erir, açık katman 350 ms gecikmeyle 500 ms; bar 300 ms sarsılır
+   *                        → hasarlar uçar 450 ms (büyük olan önce, küçük olan 140 ms sonra) → bar 500 ms erir, açık katman
+   *                          350 ms gecikmeyle 500 ms; bar 300 ms sarsılır
    *   Maç sonu             kart 320 ms; başlık 0,9→1 360 ms yay; el satırları 40 ms arayla
    */
   const DZ_POLL = 1000, DZ_LOBBY_POLL = 1500, DZ_LINK = 'https://wglobe.app/?duel=';
@@ -11295,8 +11297,10 @@ var Radar = (() => {
 
   // ── El sonucu ──
   function flyTo(fromEl, toEl, text, cls, done) {
-    const fly = el('rdFly');
     if (RM() || !fromEl || !toEl) { done(); return; }
+    // Aynı anda iki uçuş (düelloda iki hasar): asıl öğe meşgulse geçici bir kopya uçar
+    const base = el('rdFly'), extra = base.dataset.busy === '1', fly = extra ? base.parentNode.appendChild(base.cloneNode(false)) : base;
+    if (extra) fly.removeAttribute('id'); else base.dataset.busy = '1';
     const a = fromEl.getBoundingClientRect(), b = toEl.getBoundingClientRect(), host = el('rdGame').getBoundingClientRect();
     fly.textContent = text; fly.className = 'rd-fly num ' + (cls || ''); fly.hidden = false;
     const x0 = a.left - host.left, y0 = a.top - host.top, x1 = b.left + b.width / 2 - host.left - 20, y1 = b.top - host.top;
@@ -11305,7 +11309,7 @@ var Radar = (() => {
       { transform: `translate(${x0}px, ${y0}px) scale(1)`, opacity: 1 },
       { transform: `translate(${(x0 + x1) / 2}px, ${Math.min(y0, y1) + (y0 - y1) * 0.35}px) scale(0.92)`, opacity: 1, offset: 0.55 },
       { transform: `translate(${x1}px, ${y1}px) scale(0.6)`, opacity: 0.2 },
-    ], { duration: 450, easing: FLY }).onfinish = () => { fly.hidden = true; fly.className = 'rd-fly num'; done(); };
+    ], { duration: 450, easing: FLY }).onfinish = () => { if (extra) fly.remove(); else { fly.hidden = true; fly.className = 'rd-fly num'; delete base.dataset.busy; } done(); };
   }
   function setHp(side, hp, anim) {
     const my = dz, S = el('dzSide' + side); if (!S) return;
@@ -11330,7 +11334,9 @@ var Radar = (() => {
     const km = k => res.m[k] == null ? null : res.m[k] / 1000;
     const col = (k, cls, name) => { const d = km(k); return `<div class="dz-col ${cls}" id="dzCol${cls}"><span>${name}</span><b class="num"><span id="dzKm${cls}">${d == null ? '—' : '0'}</span><small>${d == null ? '' : distParts(d)[1]}</small></b><span class="pt num" id="dzPt${cls}">+${fmtPts(0)}</span></div>`; };
     const loserSide = res.loser === 0 ? -1 : res.loser - 1 === me ? 0 : 1;
-    const dmgTxt = loserSide < 0 ? '<span>Berabere el · hasar yok</span>' : `<span>${loserSide === 0 ? 'Can kaybın' : 'Rakibe hasar'}</span> <b class="num">−${fmtHp(res.dmg)}</b>${res.mult > 1 ? ` <span class="dz-n">· ${multTxt(res.mult)}</span>` : ''}`;
+    const both = Array.isArray(res.dmgs), dm = both ? [res.dmgs[me], res.dmgs[op]] : null;   // [ben, rakip]; eski sunucuda yok
+    const opName = v.players[op] && v.players[op].kind === 'b' ? 'Bot' : 'Rakip';
+    const dmgTxt = both ? `<span>Sen</span> <b class="num">−${fmtHp(dm[0])}</b> <span class="dz-n">·</span> <span>${opName}</span> <b class="num">−${fmtHp(dm[1])}</b>` : loserSide < 0 ? '<span>Berabere el · hasar yok</span>' : `<span>${loserSide === 0 ? 'Can kaybın' : 'Rakibe hasar'}</span> <b class="num">−${fmtHp(res.dmg)}</b>${res.mult > 1 ? ` <span class="dz-n">· ${multTxt(res.mult)}</span>` : ''}`;
     setCard(`
       <div class="dz-res">${col(me, 'me', '<span>Sen</span>')}${col(op, 'op', `<span>${v.players[op] && v.players[op].kind === 'b' ? 'Bot' : 'Rakip'}</span>`)}</div>
       <div class="rd-ans" id="rdAns"><b data-noi18n>${esc(ans.name)}</b><span data-noi18n>${esc(placeOf(ans))}</span></div>
@@ -11359,7 +11365,13 @@ var Radar = (() => {
     dmgEl.style.opacity = ''; if (!RM()) dmgEl.animate([{ transform: 'translateY(6px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 200, easing: EASE_OUT });
     // 4) Hasar uçar → can barı erir
     const hpNow = [v.players[me].hp, v.players[op].hp];
-    if (loserSide >= 0) {
+    if (both) {
+      // İki darbe: büyük olan önce, küçük olan 140 ms sonra (tek an gibi okunur, ama üst üste patlamaz)
+      const order = dm[0] >= dm[1] ? [0, 1] : [1, 0];
+      await Promise.all(order.map((side, k) => dm[side] > 0 ? new Promise(r => later(my, () => flyTo(el('dzPt' + (side === 0 ? 'me' : 'op')), el('dzSide' + side), '−' + fmtHp(dm[side]), 'dmg', () => { if (alive()) setHp(side, hpNow[side], true); r(); }), RM() ? 0 : k * 140)) : null));
+      if (!alive()) return;
+      vibrate(dm[0] > dm[1] ? 'warning' : dm[0] < dm[1] ? 'success' : 6);
+    } else if (loserSide >= 0) {
       await new Promise(r => flyTo(el('dzPt' + (loserSide === 0 ? 'me' : 'op')), el('dzSide' + loserSide), '−' + fmtHp(res.dmg), 'dmg', r));
       if (!alive()) return;
       setHp(loserSide, hpNow[loserSide], true);
@@ -11391,7 +11403,7 @@ var Radar = (() => {
     const hp = [v.players[me].hp, v.players[op] ? v.players[op].hp : 100], opP = v.players[op] || { kind: 'g', tag: 0 };
     const bar = (k, cls, name) => { const f = clamp(hp[k] / 100, 0, 1); return `<div class="dz-side ${cls}${hp[k] <= 30 ? ' low' : ''}"><span class="dz-nm">${name}<b class="num">${fmtHp(hp[k])}</b></span><span class="dz-track"><i class="gh" style="transform:scaleX(${f})"></i><i class="fl" style="transform:scaleX(${f})"></i></span></div>`; };
     const rows = (v.history || []).map(h => {
-      const a = h.pts[me], b = h.pts[op], ls = h.loser === 0 ? '' : `<span>Hasar</span> <span class="dz-n ${h.loser - 1 === me ? 'lost' : 'dealt'}">−${fmtHp(h.dmg)}</span>`;
+      const a = h.pts[me], b = h.pts[op], ls = Array.isArray(h.dmgs) ? `<span>Hasar</span> <span class="dz-n lost">−${fmtHp(h.dmgs[me])}</span> <span class="dz-n">·</span> <span class="dz-n dealt">−${fmtHp(h.dmgs[op])}</span>` : h.loser === 0 ? '' : `<span>Hasar</span> <span class="dz-n ${h.loser - 1 === me ? 'lost' : 'dealt'}">−${fmtHp(h.dmg)}</span>`;
       return `<li><span class="n num">${h.n + 1}</span><span class="tx"><b data-noi18n>${esc(h.name)}</b><span>${ls || '<span>Berabere el</span>'}</span></span><span class="sc num"><span class="${a > b ? 'w' : ''}">${fmtPts(a)}</span> – <span class="${b > a ? 'w' : ''}">${fmtPts(b)}</span></span></li>`;
     }).join('');
     const S = el('rdSum');
