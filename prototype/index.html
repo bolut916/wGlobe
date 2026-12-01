@@ -1524,6 +1524,7 @@ html.desk #app.dsk-intro .dock { --y: 24px; animation: dskRise 560ms cubic-bezie
 /* Haritadaki iğneler: tahmin (buz mavisi) ve gerçek nokta (amber). Uç, noktanın tam üstünde. */
 .mfx-pin { --pin: #EAF4FF; z-index: 3; }
 .mfx-pin.a { --pin: #FFC861; z-index: 4; }
+.mfx-pin.o { --pin: #C9A8FF; }   /* düello rakibi: lila */
 .mfx-pin i { position: absolute; left: -11px; top: -22px; width: 22px; height: 24px; will-change: transform, opacity; }
 .mfx-pin i::before { content: ''; position: absolute; left: 2px; top: 0; width: 18px; height: 18px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: var(--pin);
   box-shadow: 0 0 0 2px rgba(6,12,28,0.9), 0 6px 14px rgba(0,0,0,0.45); }
@@ -1691,6 +1692,97 @@ html.desk #app.dsk-intro .dock { --y: 24px; animation: dskRise 560ms cubic-bezie
   .rd-sweep i, .rd-live, .rd-eq i, .rd-ring.warn .rr-in b, .rd-skel .rd-sub span { animation: none !important; }
   .rd-eq.live i { transform: scaleY(0.6); }
 }
+/* ═══ Canlı düello (1'e 1). Ben: buz mavisi · rakip: lila · gerçek nokta: amber. Yalnız transform/opacity. ═══ */
+.rd-game.duel .rd-prog { display: none; }
+.dz-hp { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 12px; border-radius: 22px; background: rgba(10,18,36,0.82);
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: inset 0 0 0 1px rgba(232,240,255,0.12), 0 10px 28px rgba(2,6,16,0.35); }
+.dz-hp[hidden] { display: none; }
+.dz-side { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 5px; will-change: transform; }
+.dz-nm { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; font-size: 11px; line-height: 12px; color: var(--fg-2); white-space: nowrap; }
+.dz-nm b { font-family: var(--font); font-variant-numeric: tabular-nums; font-size: 13px; font-weight: 650; color: var(--fg); }
+.dz-track { position: relative; height: 6px; border-radius: 3px; overflow: hidden; background: rgba(232,240,255,0.12); }
+.dz-track i { position: absolute; inset: 0; border-radius: 3px; transform-origin: 0 50%; will-change: transform; }
+.dz-side.op .dz-track i { transform-origin: 100% 50%; }
+.dz-track .gh { background: #FFF4DC; opacity: 0.85; }
+.dz-side.me .fl { background: #9CCBFF; } .dz-side.op .fl { background: #C9A8FF; }
+.dz-side.low .fl { background: #FF8A7A; }
+.dz-mid { flex: none; display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 30px; }
+.dz-mid b { font-family: var(--font); font-variant-numeric: tabular-nums; font-size: 13px; font-weight: 650; line-height: 15px; }
+.dz-mid span { font: 600 10px/12px var(--mono); letter-spacing: 0.06em; color: var(--fg-3); }
+.dz-mid.hot span { color: #FFC861; }
+.dz-opp { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0 10px; border-radius: 14px; font-size: 12px; color: var(--fg-2); background: rgba(201,168,255,0.1); white-space: nowrap; will-change: transform, opacity; }
+.dz-opp i { width: 7px; height: 7px; border-radius: 50%; background: #C9A8FF; opacity: 0.5; }
+.dz-opp.on { color: #E4D4FF; background: rgba(201,168,255,0.2); } .dz-opp.on i { opacity: 1; box-shadow: 0 0 8px rgba(201,168,255,0.8); }
+.dz-opp.off { color: var(--fg-3); background: rgba(232,240,255,0.06); } .dz-opp.off i { background: var(--fg-3); }
+.rd-card.duel .rd-l1 { flex-wrap: wrap; }
+.rd-card.duel .rd-l1t { flex: 1 1 auto; }
+.dz-res { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.dz-col { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 18px; background: #13203C; will-change: transform; }
+.dz-col.me { box-shadow: inset 3px 0 0 #9CCBFF; } .dz-col.op { box-shadow: inset 3px 0 0 #C9A8FF; }
+.dz-col.win { background: #172A4A; }
+.dz-col > span:first-child { font-size: 12px; color: var(--fg-2); }
+.dz-col b { font-family: var(--display); font-size: 24px; line-height: 28px; font-weight: 750; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dz-col b small { font-family: var(--font); font-size: 13px; font-weight: 500; color: var(--fg-2); letter-spacing: 0; margin-left: 3px; }
+.dz-col .pt { font-family: var(--font); font-variant-numeric: tabular-nums; font-size: 14px; font-weight: 650; color: #FFD58A; }
+.dz-dmg { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 22px; font-size: 13px; color: var(--fg-2); }
+.dz-dmg b { font-family: var(--font); font-variant-numeric: tabular-nums; font-weight: 650; color: #FF8A7A; }
+.dz-dmg .nx { margin-left: auto; color: var(--fg-3); white-space: nowrap; }
+.rd-fly.dmg { background: #FF6B5A; color: #fff; }
+@keyframes dzShake { 0%, 100% { transform: none; } 20% { transform: translateX(-4px); } 40% { transform: translateX(4px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(2px); } }
+.dz-side.hit { animation: dzShake 300ms cubic-bezier(0.36, 0.07, 0.19, 0.97); }
+/* Oyna sayfası: düello kartı */
+.dz-card { padding: 18px 18px 16px; border-radius: 24px; background: #0F1830; box-shadow: inset 0 0 0 1px rgba(232,240,255,0.07); }
+.dz-card .rd-sub { margin-top: 0; }
+.dz-card .rd-acts { margin-top: 14px; grid-template-columns: 1fr 1fr; }
+.dz-code-row { display: flex; gap: 8px; margin-top: 10px; }
+.dz-code-row input { flex: 1 1 auto; min-width: 0; height: 46px; padding: 0 14px; border-radius: 16px; border: 0; outline: 0; background: #13203C; color: var(--fg); box-shadow: inset 0 0 0 1px rgba(232,240,255,0.1);
+  font: 650 17px/1 var(--mono); letter-spacing: 0.24em; text-transform: uppercase; }
+.dz-code-row input:focus { box-shadow: inset 0 0 0 2px var(--accent); }
+.dz-code-row input::placeholder { letter-spacing: 0.04em; font-family: var(--font); font-weight: 500; font-size: 15px; color: var(--fg-3); text-transform: none; }
+.dz-code-row .btn { width: auto; min-height: 46px; padding: 0 18px; flex: none; }
+.dz-link { display: inline-flex; margin-top: 12px; padding: 6px 2px; border: 0; background: none; color: var(--accent); font: 600 14px/1 var(--font); cursor: pointer; }
+/* Lobi */
+.dz-lobby .rd-sum-in { padding: 22px 18px 8px; }
+.dz-radar { position: relative; width: 168px; height: 168px; margin: 18px auto 14px; border-radius: 50%; }
+.dz-radar b { position: absolute; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(156,203,255,0.2); }
+.dz-radar b:nth-of-type(1) { inset: 0; } .dz-radar b:nth-of-type(2) { inset: 28px; } .dz-radar b:nth-of-type(3) { inset: 56px; }
+.dz-radar i { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, rgba(156,203,255,0) 0deg, rgba(156,203,255,0) 260deg, rgba(156,203,255,0.32) 358deg, rgba(156,203,255,0) 360deg);
+  animation: rdSweep 2400ms linear infinite; will-change: transform; }
+.dz-radar u { position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 0 2px rgba(156,203,255,0.5); opacity: 0; animation: dzPing 1600ms cubic-bezier(0.33, 1, 0.68, 1) infinite; will-change: transform, opacity; }
+.dz-radar em { position: absolute; left: 50%; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: #9CCBFF; box-shadow: 0 0 14px rgba(156,203,255,0.8); }
+@keyframes dzPing { from { transform: scale(0.35); opacity: 0.7; } to { transform: scale(1.1); opacity: 0; } }
+.dz-radar.found i, .dz-radar.found u { animation: none; opacity: 0; transition: opacity 200ms var(--e-exit); }
+.dz-lt { margin: 0; font-family: var(--display); font-size: 26px; line-height: 30px; font-weight: 750; letter-spacing: -0.035em; }
+.dz-ls { margin: 6px 0 0; font-size: 14px; color: var(--fg-2); min-height: 20px; }
+.dz-code { display: flex; justify-content: center; gap: 6px; margin: 20px 0 6px; }
+.dz-code span { width: 40px; height: 52px; display: grid; place-items: center; border-radius: 14px; background: #13203C; box-shadow: inset 0 0 0 1px rgba(156,203,255,0.18); font: 700 24px/1 var(--mono); color: var(--fg); will-change: transform, opacity; }
+.dz-vs { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 22px 0 6px; }
+.dz-vs > span { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; flex: 1 1 0; will-change: transform, opacity; }
+.dz-vs .av { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: #13203C; box-shadow: inset 0 0 0 2px #9CCBFF; color: #9CCBFF; }
+.dz-vs .op .av { box-shadow: inset 0 0 0 2px #C9A8FF; color: #C9A8FF; }
+.dz-vs .nm { font-size: 13px; color: var(--fg-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.dz-vs > b { font: 700 15px/1 var(--mono); letter-spacing: 0.12em; color: var(--fg-3); will-change: transform, opacity; }
+.dz-count { height: 64px; display: grid; place-items: center; font-family: var(--display); font-size: 52px; font-weight: 750; color: var(--accent); }
+.dz-count b { will-change: transform, opacity; }
+.dz-lobby .rd-acts { grid-template-columns: 1fr; }
+.dz-lobby .rd-acts.two { grid-template-columns: 1fr 1fr; }
+/* Maç sonu */
+.dz-end h2 { margin: 6px 0 0; font-family: var(--display); font-size: 40px; line-height: 44px; font-weight: 780; letter-spacing: -0.045em; will-change: transform, opacity; }
+.dz-end.win h2 { color: #FFC861; } .dz-end.lose h2 { color: #C9D3E6; }
+.dz-end .rd-hands li { grid-template-columns: 34px minmax(0, 1fr) auto; }
+.dz-end .rd-hands .sc { font-family: var(--font); font-variant-numeric: tabular-nums; font-size: 13px; text-align: right; white-space: nowrap; }
+.dz-end .rd-hands .sc .w { color: #FFD58A; font-weight: 650; }
+.dz-end .rd-hands .n { font: 600 11px/1 var(--mono); color: var(--fg-3); }
+.dz-n { font-family: var(--font); font-variant-numeric: tabular-nums; }
+.rd-hands .tx .dz-n.lost { color: #FF8A7A; } .rd-hands .tx .dz-n.dealt { color: #C9A8FF; }
+#dzFind .lbl, #dzInvite .lbl, #dzAgain .lbl { white-space: nowrap; }
+@media (max-width: 380px) { #dzFind .lbl > svg, #dzInvite .lbl > svg, #dzAgain .lbl > svg { display: none; } }
+@media (max-width: 380px) { .dz-hp { padding: 0 10px; gap: 6px; } .dz-hp .dz-nm > span { display: none; } .dz-hp .dz-side.op .dz-nm { justify-content: flex-end; } }
+.dz-nm > span { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.dz-final { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 16px 0 12px; }
+.dz-final > div { display: flex; flex-direction: column; gap: 6px; padding: 12px; border-radius: 18px; background: #13203C; text-align: left; }
+.dz-final .dz-nm { font-size: 12px; }
+@media (prefers-reduced-motion: reduce) { .dz-radar i, .dz-radar u, .dz-side.hit { animation: none !important; } }
 </style>
 
 <div class="stage">
@@ -1953,12 +2045,18 @@ html.desk #app.dsk-intro .dock { --y: 24px; animation: dskRise 560ms cubic-bezie
           <div class="rd-top" id="rdTop">
             <button type="button" class="round glass press tight" id="rdQuit" aria-label="Oyundan çık"><span data-icon="x" data-size="20"></span></button>
             <div class="rd-prog"><span class="rd-dots" id="rdDots" aria-hidden="true"></span><span class="rd-meta"><span class="num" id="rdHand">1/5</span><span class="rd-scorebox"><b class="num" id="rdScore">0</b><span>puan</span></span></span></div>
+            <div class="dz-hp" id="dzHp" hidden>
+              <div class="dz-side me" id="dzSide0"><span class="dz-nm"><span>Sen</span><b class="num" id="dzHpN0">100</b></span><span class="dz-track"><i class="gh"></i><i class="fl"></i></span></div>
+              <div class="dz-mid"><b class="num" id="dzRound">1</b><span class="num" id="dzMult">×1</span></div>
+              <div class="dz-side op" id="dzSide1"><span class="dz-nm"><b class="num" id="dzHpN1">100</b><span>Rakip</span></span><span class="dz-track"><i class="gh"></i><i class="fl"></i></span></div>
+            </div>
             <div class="rd-ring idle" id="rdRing" role="timer" aria-label="Kalan süre"><span class="rr-base"></span><span class="rr-fi"></span><span class="rr-sp"></span><span class="rr-ma"></span><span class="rr-in"><b class="num" id="rdSec">45</b></span></div>
           </div>
           <div class="rd-card" id="rdCard" aria-live="polite"><div class="rd-body" id="rdBody"></div></div>
           <span class="rd-fly num" id="rdFly" hidden></span>
         </div>
         <div class="rd-sum" id="rdSum" hidden role="dialog" aria-modal="true" aria-label="Radar sonucu"></div>
+        <div class="rd-sum dz-lobby" id="dzLobby" hidden role="dialog" aria-modal="true" aria-label="Canlı düello"></div>
         <div class="dock" id="dock">
           <div class="mini off" id="mini">
             <div class="mini-card">
@@ -2437,6 +2535,8 @@ const ICONS = {
   flame:'<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
   'map-pin':'<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
   trophy:'<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>',
+  swords:'<polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" x2="19" y1="19" y2="13"/><line x1="16" x2="20" y1="16" y2="20"/><line x1="19" x2="21" y1="21" y2="19"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><line x1="5" x2="9" y1="14" y2="18"/><line x1="7" x2="4" y1="17" y2="20"/><line x1="3" x2="5" y1="19" y2="21"/>',
+  copy:'<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
   more:'<circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/><circle cx="5" cy="12" r="1.4"/>',
   flag:'<path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"/>',
   globe:'<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>',
@@ -4336,7 +4436,7 @@ const Radio = (() => {
     /** Ekran yeniden açıldı: çalıyor görünüp sessizse sürdür */
     resumeIfSilent() { if (live && cur && cur.paused) { const p = cur.play(); if (p && p.catch) p.then(() => alog('ekran açılınca sürdürüldü')).catch(() => { if (api.onBlocked) api.onBlocked(); }); } },
     /** En fazla 3 URL'yi aynı anda dener; ilk 'playing' olanın sırasını döndürür. */
-    race(urls, timeoutMs) {
+    race(urls, timeoutMs, hold) {   // hold: kazanan sessiz kalır (düello: iki telefon sesi aynı anda açar)
       if (cancelRace) cancelRace(new Error('superseded'));
       halt();
       return new Promise((resolve, reject) => {
@@ -4346,7 +4446,7 @@ const Radio = (() => {
         const finish = fn => { if (done) return; done = true; clearTimeout(timer); clearTimeout(graceTimer); offs.forEach(off => off()); cancelRace = null; fn(); };
         const win = k => finish(() => {
           const a = pool[k]; pool.forEach((o, j) => { if (j !== k) stopEl(o); });
-          cur = a; live = true; a.muted = false; setVol(a, 0); rec = { n: 0, t: 0 }; guard(a, urls[k]); resolve(k);
+          cur = a; live = true; a.muted = !!hold; setVol(a, 0); rec = { n: 0, t: 0 }; guard(a, urls[k]); resolve(k);
         });
         const decide = force => {
           if (done) return;
@@ -4370,6 +4470,8 @@ const Radio = (() => {
       });
     },
     fadeIn(ms) { fadeTo(level(), ms); },
+    /** Düello: önceden sessiz yüklenen yayının sesi açılır/kapanır */
+    setMuted(m) { if (cur) cur.muted = !!m; },
     fadeOut(ms = DUR.audioOut) { if (cancelRace) { cancelRace(new Error('stopped')); return; } if (!live) { halt(); return; } fadeTo(0, ms, halt); },
     setFactor(v) { factor = v; if (live && cur) setVol(cur, level()); },
     setTune(v) { tune = clamp(v, 0, 1); if (live && cur) setVol(cur, level()); },
@@ -4886,7 +4988,7 @@ const SatMosaic = (() => {
 })();
 
 /** Sürüm etiketi: sitede hangi sürümün açık olduğunu rozetten görmek için (önbellek kontrolü). */
-const BUILD = 'v88';   // yayında sonuna commit kısaltması eklenir (deploy-pages.yml)
+const BUILD = 'v89';   // yayında sonuna commit kısaltması eklenir (deploy-pages.yml)
 const MapGlobe = (() => {
   const host = document.getElementById('mapStage');
   const badge = document.getElementById('lodBadge');
@@ -5566,11 +5668,11 @@ const MapGlobe = (() => {
   // ═══ Üst katman (DOM + tuval): harita her karede yeniden stillenmez; halkalar ve nabız CSS ile kompozitörde döner,
   //     uçuş izi tuvale çizilir. Konumlar yalnızca harita bir kare çizdiğinde ('render') güncellenir. ═══
   const fx = document.createElement('div'); fx.className = 'map-fx'; fx.setAttribute('aria-hidden', 'true');
-  fx.innerHTML = '<canvas class="mfx-trail"></canvas><div class="mfx-labels" data-noi18n></div><span class="mfx-pt mfx-wave"><i></i><i></i><i></i></span><span class="mfx-pt mfx-tap"><i></i></span><div class="mfx-pulses"></div><span class="mfx-pt mfx-pin g" hidden><b></b><i></i></span><span class="mfx-pt mfx-pin a" hidden><b></b><s></s><i></i></span>';
+  fx.innerHTML = '<canvas class="mfx-trail"></canvas><div class="mfx-labels" data-noi18n></div><span class="mfx-pt mfx-wave"><i></i><i></i><i></i></span><span class="mfx-pt mfx-tap"><i></i></span><div class="mfx-pulses"></div><span class="mfx-pt mfx-pin g" hidden><b></b><i></i></span><span class="mfx-pt mfx-pin a" hidden><b></b><s></s><i></i></span><span class="mfx-pt mfx-pin o" hidden><b></b><i></i></span>';
   const fxCanvas = fx.querySelector('canvas'), fxCtx = fxCanvas.getContext('2d'), waveEl = fx.querySelector('.mfx-wave'), tapEl = fx.querySelector('.mfx-tap'), pulsesEl = fx.querySelector('.mfx-pulses');
   let fxW = 0, fxH = 0, fxDpr = 1, tapAt = null;
   // Radar oyunu: tahmin iğnesi (g), gerçek nokta (a), aradaki ışık yayı. Yalnız oyun açıkken.
-  const pinG = fx.querySelector('.mfx-pin.g'), pinA = fx.querySelector('.mfx-pin.a');
+  const pinG = fx.querySelector('.mfx-pin.g'), pinA = fx.querySelector('.mfx-pin.a'), pinO = fx.querySelector('.mfx-pin.o');
   let game = null;
   function fxResize() {
     fxDpr = Math.min(2, window.devicePixelRatio || 1); fxW = host.clientWidth; fxH = host.clientHeight;
@@ -5679,7 +5781,7 @@ const MapGlobe = (() => {
     place(waveEl, c ? screenPt(c.lng, c.lat) : null);
     if (tapAt) place(tapEl, screenPt(tapAt[0], tapAt[1]));
     if (pulse) pulse.items.forEach(it => { it.p = screenPt(it.lng, it.lat); place(it.el, it.p); });
-    if (game) { if (game.g) place(pinG, screenPt(game.g[0], game.g[1])); if (game.a) place(pinA, screenPt(game.a[0], game.a[1])); }
+    if (game) { if (game.g) place(pinG, screenPt(game.g[0], game.g[1])); if (game.a) place(pinA, screenPt(game.a[0], game.a[1])); if (game.o) place(pinO, screenPt(game.o[0], game.o[1])); }
   }
 
   // ── Radyo dalgaları: çalarken istasyona özgü tempoda halkalar; bağlanırken nefes; duraklayınca 200 ms'de sönüş ──
@@ -5859,7 +5961,7 @@ const MapGlobe = (() => {
   function drawTrail(now) {
     if (!fxW) fxResize();
     fxCtx.setTransform(fxDpr, 0, 0, fxDpr, 0, 0);
-    const busy = live || headFade || (game && game.arc);
+    const busy = live || headFade || (game && (game.arc || game.arc2));
     if (fxDirty || busy) fxCtx.clearRect(0, 0, fxW, fxH);
     fxDirty = (ready && visible && drawPoles()) || !!busy;
     fxCtx.lineCap = 'round'; fxCtx.lineJoin = 'round';
@@ -5872,12 +5974,13 @@ const MapGlobe = (() => {
       if (t >= 1) headFade = null;
       else if (p) { const k = 1 - easeOutCubic(t); fxCtx.globalAlpha = 0.3 * k; fxCtx.fillStyle = ink.glow; fxCtx.beginPath(); fxCtx.arc(p.x, p.y, 10, 0, TAU); fxCtx.fill(); fxCtx.globalAlpha = k; fxCtx.fillStyle = ink.line; fxCtx.beginPath(); fxCtx.arc(p.x, p.y, 4.5, 0, TAU); fxCtx.fill(); }
     }
-    if (game && game.arc && ready && visible) {
-      // Işık yayı: iğneden gerçek noktaya, ease-out; ucunda parlak bir baş. Bittikten sonra yerinde kalır.
-      const A = game.arc, k = A.dur ? easeOutCubic(clamp((performance.now() - A.t0) / A.dur, 0, 1)) : 1;
-      const pts = slicePath(A.coords, k).map(c => fastPt(c[0], c[1])), head = pts[pts.length - 1];
-      strokePath(pts, 8, '#FFD58A', 0.22); strokePath(pts, 2.4, '#FFE7B8', 0.95);
-      if (head && k < 1) { fxCtx.globalAlpha = 0.35; fxCtx.fillStyle = '#FFD58A'; fxCtx.beginPath(); fxCtx.arc(head.x, head.y, 9, 0, TAU); fxCtx.fill(); fxCtx.globalAlpha = 1; fxCtx.fillStyle = '#FFF4DC'; fxCtx.beginPath(); fxCtx.arc(head.x, head.y, 3.6, 0, TAU); fxCtx.fill(); }
+    if (game && ready && visible) for (const A of [game.arc2, game.arc]) {
+      // Işık yayı: iğneden gerçek noktaya, ease-out; ucunda parlak bir baş. Bittikten sonra yerinde kalır. arc2: düello rakibi (lila)
+      if (!A) continue;
+      const k = A.dur ? easeOutCubic(clamp((performance.now() - A.t0) / A.dur, 0, 1)) : 1, c = A.ink || ['#FFD58A', '#FFE7B8', '#FFF4DC'];
+      const pts = slicePath(A.coords, k).map(p => fastPt(p[0], p[1])), head = pts[pts.length - 1];
+      strokePath(pts, 8, c[0], 0.22); strokePath(pts, 2.4, c[1], 0.95);
+      if (head && k < 1) { fxCtx.globalAlpha = 0.35; fxCtx.fillStyle = c[0]; fxCtx.beginPath(); fxCtx.arc(head.x, head.y, 9, 0, TAU); fxCtx.fill(); fxCtx.globalAlpha = 1; fxCtx.fillStyle = c[2]; fxCtx.beginPath(); fxCtx.arc(head.x, head.y, 3.6, 0, TAU); fxCtx.fill(); }
     }
     fxCtx.globalAlpha = 1;
   }
@@ -5888,7 +5991,8 @@ const MapGlobe = (() => {
     trailProgress(now);
     if (!visible) { if (live) finishLive(); headFade = null; return; }
     if (!map.isMoving()) drawTrail(now);
-    if (live || headFade || (game && game.arc && performance.now() < game.arc.t0 + game.arc.dur + 40)) fxRaf = requestAnimationFrame(fxTick); else drawTrail(now);
+    const arcOn = A => A && performance.now() < A.t0 + A.dur + 40;
+    if (live || headFade || (game && (arcOn(game.arc) || arcOn(game.arc2)))) fxRaf = requestAnimationFrame(fxTick); else drawTrail(now);
   }
 
   // ── Gün doğumu çizgisi: terminatörün sabah yarısı; harita geçişiyle 500 ms'de yanar, bekler, 900 ms'de söner ──
@@ -6179,7 +6283,7 @@ const MapGlobe = (() => {
         game.onTap = opts.onTap || null; return true;
       }
       if (!game) return false;
-      const prev = game.prev; game = null; pinG.hidden = true; pinA.hidden = true; fxDirty = true;
+      const prev = game.prev; game = null; pinG.hidden = true; pinA.hidden = true; pinO.hidden = true; fxDirty = true;
       activeId = prev; applyActive(); if (ready) drawTrail(performance.now());
       bottomPad = basePad.bottom; topPad = basePad.top; leftPad = basePad.left; rightPad = basePad.right;
       return true;
@@ -6187,19 +6291,19 @@ const MapGlobe = (() => {
     /** İğne: kind 'g' (tahmin) ya da 'a' (gerçek nokta); drop: yaylı düşüş + yer halkası */
     gamePin(kind, lng, lat, drop) {
       if (!game) return;
-      const el = kind === 'a' ? pinA : pinG;
+      const el = kind === 'a' ? pinA : kind === 'o' ? pinO : pinG;
       game[kind] = [lng, lat]; el.hidden = false;
       el.classList.remove('drop', 'hit'); if (drop && !reduceMotion.matches) { void el.offsetWidth; el.classList.add('drop'); }
       fxPosition();
     },
     /** Tam isabet: gerçek noktada parıltı halkası (700 ms) */
     gameHit() { if (!game || reduceMotion.matches) return; pinA.classList.remove('hit'); void pinA.offsetWidth; pinA.classList.add('hit'); },
-    gameClear() { if (!game) return; game.g = game.a = null; game.arc = null; pinG.hidden = true; pinA.hidden = true; fxDirty = true; if (ready) drawTrail(performance.now()); },
-    /** Işık yayı a → b (büyük daire), dur ms'de çizilir */
-    gameArc(a, b, dur) {
+    gameClear() { if (!game) return; game.g = game.a = game.o = null; game.arc = game.arc2 = null; pinG.hidden = true; pinA.hidden = true; pinO.hidden = true; fxDirty = true; if (ready) drawTrail(performance.now()); },
+    /** Işık yayı a → b (büyük daire), dur ms'de çizilir. rival: düello rakibinin yayı (lila) */
+    gameArc(a, b, dur, rival) {
       if (!game || !ready) return;
       const d = kmBetween([a.lat, a.lng], [b.lat, b.lng]);
-      game.arc = { coords: gcLine(a, b, clamp(Math.round(d / 120), 12, 90)), t0: performance.now(), dur: reduceMotion.matches ? 0 : dur };
+      game[rival ? 'arc2' : 'arc'] = { coords: gcLine(a, b, clamp(Math.round(d / 120), 12, 90)), t0: performance.now(), dur: reduceMotion.matches ? 0 : dur, ink: rival ? ['#C9A8FF', '#E4D4FF', '#F4EEFF'] : null };
       kickFx(); drawTrail(performance.now());
     },
     /** Kamera: iki noktayı (ya da tek noktayı) dolgu içinde kadraja alır. pad = { top, bottom, left, right } */
@@ -9584,6 +9688,8 @@ const NativeAudio = (() => {
     /** Şu an çalan şarkı kilit ekranında başlık olur (null: istasyon adına döner) */
     nowPlaying(index, title) { if (loadKey && Number.isInteger(index)) nativePost({ type: 'audio:nowplaying', loadId, index, title: title ? String(title).slice(0, 300) : null }); },
     volume(v) { v = Math.round(clamp(v, 0, 1) * 100) / 100; if (v !== lastVol) { lastVol = v; nativePost({ type: 'audio:volume', v }); } },
+    /** Düello: ses geçici olarak kısılır/açılır; kullanıcının düzeyi (lastVol) değişmez */
+    hold(k) { nativePost({ type: 'audio:volume', v: Math.round(clamp(k, 0, 1) * lastVol * 100) / 100 }); },
     /** Yerelden gelen durum: çalıyor / tamponda / sıra değişti (kilit ekranından sonraki) / hepsi düştü */
     onState(m) {
       if (m.loadId !== loadId || state.activeCityId !== cityId) return;
@@ -9602,7 +9708,7 @@ function onNativeMessage(raw) {
   let m = raw; try { if (typeof raw === 'string') m = JSON.parse(raw); } catch (e) { return; }
   if (!m || typeof m !== 'object') return;
   if (m.type === 'audio:state') { if (Radar.on) Radar.onNative(m); NativeAudio.onState(m); }
-  else if (m.type === 'link' && m.params) openSharedLink(m.params);
+  else if (m.type === 'link' && m.params) { if (m.params.duel) { if (state.view !== 'app') { if (!state.auth) { state.auth = 'guest'; save(); } enterApp(); } setTimeout(() => Radar.joinCode(m.params.duel), 600); } else openSharedLink(m.params); }
   // Uygulamanın kilit ekranı / kulaklık tuşu: sitedeki gibi ileri → dünyanın başka yeri, geri → bir önceki yer
   else if (m.type === 'alarm:status') onAlarmStatus(m);
   else if (m.type === 'alarm:fire') alarmFire();
@@ -10118,6 +10224,66 @@ if (EN) I18N.add({
   "Sonuç kopyalandı": "Result copied",
   "Kalan süre": "Time left",
   "Radar sonucu": "Radar result",
+  "Canlı düello": "Live duel",
+  "1'e 1": "1 vs 1",
+  "Aynı yayını aynı anda dinleyin; daha yakın tahmin eden rakibin canından götürür.": "Hear the same broadcast at the same moment; the closer guess takes health from the other.",
+  "Rakip bul": "Find rival",
+  "Davet et": "Invite",
+  "Davet kodun mu var?": "Got an invite code?",
+  "Kodu yaz": "Enter code",
+  "Davet kodu": "Invite code",
+  "Katıl": "Join",
+  "Vazgeç": "Cancel",
+  "Rakip aranıyor": "Finding a rival",
+  "Dünyanın bir yerinden biri": "Someone, somewhere in the world",
+  "Davet": "Invite",
+  "Arkadaşın bu kodu girince ya da bağlantıya dokununca maç başlar.": "The match starts when your friend enters this code or taps the link.",
+  "wGlobe Radar · Canlı düello": "wGlobe Radar · Live duel",
+  "Davet bağlantısı kopyalandı": "Invite link copied",
+  "Rakip bulundu": "Rival found",
+  "Rakip": "Rival",
+  "Bu kodla bir düello bulunamadı": "No duel found with this code",
+  "Bu davet artık geçerli değil": "This invite is no longer valid",
+  "Kod 6 harf ve rakamdan oluşur": "The code is 6 letters and digits",
+  "Davetin süresi doldu": "Your invite expired",
+  "Eşleşme iptal edildi": "Matchmaking was cancelled",
+  "Düello bulunamadı": "Duel not found",
+  "Bağlantı zayıf, yeniden deneniyor": "Weak connection, retrying",
+  "El": "Round",
+  "Başlıyor": "Starting",
+  "Yayın hazırlanıyor…": "Preparing the broadcast…",
+  "Rakip bağlanıyor": "Rival connecting",
+  "Rakip dinliyor": "Rival listening",
+  "Rakip tahmin etti · acele et": "Rival guessed · hurry",
+  "Rakip de tahmin etti": "Rival guessed too",
+  "Rakip yanıt vermiyor": "Rival not responding",
+  "İkiniz aynı anda duyacaksınız. Küreye dokun, iğneni bırak.": "You’ll both hear it at the same moment. Tap the globe to drop your pin.",
+  "Hazır · rakip bekleniyor": "Ready · waiting for rival",
+  "Bağlanıyor…": "Connecting…",
+  "Gönderildi": "Sent",
+  "Tahminin gönderildi · rakip bekleniyor": "Guess sent · waiting for rival",
+  "Tahminin gönderildi": "Guess sent",
+  "Süre doldu": "Time’s up",
+  "Süre doldu; bu el tahminsiz geçti.": "Time’s up; no guess this round.",
+  "Berabere el · hasar yok": "Tied round · no damage",
+  "Berabere el": "Tied round",
+  "Can kaybın": "You lost",
+  "Rakibe hasar": "Damage dealt",
+  "Kazandın": "You won",
+  "Kaybettin": "You lost",
+  "Berabere": "Draw",
+  "Rakibin canı bitti": "Your rival ran out of health",
+  "Canın bitti": "You ran out of health",
+  "15 el tamamlandı": "All 15 rounds played",
+  "Rakibin bağlantısı koptu": "Your rival disconnected",
+  "Bağlantın koptu": "You disconnected",
+  "Rakip düellodan çıktı": "Your rival left the duel",
+  "Düellodan çıktın": "You left the duel",
+  "Yeni rakip": "New rival",
+  "Düellodan çıkılsın mı?": "Leave the duel?",
+  "Maçı rakibin kazanır.": "Your rival wins the match.",
+  "Önce açık oyunu bitir": "Finish the open game first",
+  "Hasar": "Damage",
 });
 // ═════════════════════════════════════════════════════════
 //  RADAR · GÜNÜN YAYINI
@@ -10156,15 +10322,23 @@ var Radar = (() => {
   let g = null, on = false, nativeSeq = 900000;
 
   // ── Sunucu ──
+  /** Sunucu saati farkı (NTP gibi): son 12 ölçümden gidiş-dönüşü en kısa olanı. Telefon meşgulken gelen cevap
+   *  (uzun gidiş-dönüş) farkı bozamaz; iki telefon düelloda sesi aynı anda açabilsin. */
+  const clockS = [];
+  function clockSample(server, t0, t1) {
+    clockS.push({ rtt: t1 - t0, off: server - (t0 + t1) / 2, at: t1 });
+    while (clockS.length > 12 || (clockS.length > 1 && t1 - clockS[0].at > 600000)) clockS.shift();
+    skew = clockS.reduce((b, x) => x.rtt < b.rtt ? x : b).off;
+  }
   async function api(a, body = {}, ms = 25000) {
     const headers = { apikey: SB_KEY, 'Content-Type': 'application/json' };
     try { const t = await Cloud.token(); if (t) headers.Authorization = 'Bearer ' + t; } catch (e) {}
-    const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), ms);
+    const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), ms), t0 = Date.now();
     try {
       const r = await fetch(FN, { method: 'POST', headers, body: JSON.stringify(Object.assign({ a, device }, body)), signal: ctrl.signal, credentials: 'omit', cache: 'no-store' });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw Object.assign(new Error(j.error || 'http ' + r.status), { code: j.error || 'http', status: r.status });
-      if (typeof j.now === 'number') skew = j.now - Date.now();
+      if (typeof j.now === 'number') clockSample(j.now, t0, Date.now());
       return j;
     } catch (e) { if (!e.code) e.code = 'network'; throw e; }
     finally { clearTimeout(timer); }
@@ -10243,6 +10417,7 @@ var Radar = (() => {
       html = `${heroHTML(d)}
       <div class="rd-chips"><span class="rd-chip">${icon('timer', 16)}<span>Yeni yayına</span><b class="num" id="rdLeft">${hms(d.next - (Date.now() + skew))}</b></span>
         <span class="rd-chip${streak ? ' hot' : ''}">${icon('flame', 16)}${streak ? `<b class="num">${streak}</b><span>${streak === 1 ? 'günlük seri' : 'gün seri'}</span>` : '<span>Seriyi bugün başlat</span>'}</span></div>
+      ${duelCardHTML()}
       <div class="rd-sec"><h3>Bugünün sıralaması</h3><span class="label num">${d.players || 0} <span>oyuncu</span></span></div>
       ${boardHTML(d)}
       <div class="rd-sec"><h3>Nasıl oynanır</h3></div>
@@ -10261,6 +10436,7 @@ var Radar = (() => {
     if (b('rdRetry')) b('rdRetry').addEventListener('click', () => { homeErr = null; renderHome(); loadToday(true).then(j => { if (j) j.fetchedAt = Date.now(); renderHome(); }); });
     if (b('rdShareHome')) b('rdShareHome').addEventListener('click', () => share(today.num, today.play.score, today.play.hands));
     if (b('rdSeeSum')) b('rdSeeSum').addEventListener('click', () => openSummary(Object.assign({ num: today.num, streak: today.streak }, today.play), true));
+    bindDuelCard();
   }
 
   // ═══ Oyun ═══
@@ -10284,7 +10460,8 @@ var Radar = (() => {
     vibrate(6);
     enter();
   }
-  function enter() {
+  /** Oyun sahnesi: kürenin kendi arayüzü çekilir, radyo susar, haritaya dokunmak oyuna gider (günün yayını ve düello) */
+  function mount() {
     on = true;
     if (flight.on) stopFlight(false);
     if (TimeScrub.isOpen) TimeScrub.close(true);
@@ -10296,6 +10473,9 @@ var Radar = (() => {
     el('app').classList.add('radar-on'); el('screen').classList.add('radar-on');
     updateDock();
     MapGlobe.game({ onTap });
+  }
+  function enter() {
+    mount();
     const G = el('rdGame'); G.hidden = false;
     renderDots(); el('rdScore').textContent = fmtPts(g.score);
     resetRing(); setCard(listenHTML(), 'listen', false);   // kart içi dolu yükselir (harita hazırlanırken boş kart görünmez)
@@ -10310,11 +10490,12 @@ var Radar = (() => {
   }
   function exit() {
     if (!on) return;
+    stopClock();
     on = false; const was = g; g = null;
-    stopClock(); stopAudio(was);
+    if (dz) dzTeardown(dz); else stopAudio(was);
     MapGlobe.game(null);
     const G = el('rdGame'), S = el('rdSum');
-    const done = () => { G.hidden = true; S.hidden = true; S.classList.remove('in'); };
+    const done = () => { G.hidden = true; G.classList.remove('duel'); el('dzHp').hidden = true; S.hidden = true; S.classList.remove('in'); };
     if (RM()) done(); else { G.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, easing: 'cubic-bezier(0.3, 0, 0.8, 0.15)' }).onfinish = done; }
     el('app').classList.remove('radar-on'); el('screen').classList.remove('radar-on');
     msKey = ''; mediaSync();
@@ -10322,6 +10503,7 @@ var Radar = (() => {
     loadToday(true).then(j => { if (j) j.fetchedAt = Date.now(); if (state.tab === 'play') renderHome(); });
   }
   async function quit() {
+    if (dz) return dzQuit(false);
     if (!g) return exit();
     if (g.phase === 'done') return exit();
     const ok = await confirmDialog(tx('Oyundan çıkılsın mı?'), tx('Kaldığın yerden devam edebilirsin; açık eldeki süre işlemeye devam eder.'), tx('Çık'));
@@ -10403,6 +10585,7 @@ var Radar = (() => {
   }
   /** Yerelden: bu elin yayını çalıyor / düştü (yerel bekçi 9 sn'de çalmazsa 'failed' der → sıradaki yedek) */
   function onNative(m) {
+    if (dz && m.loadId === dz.loadId) { dzOnNative(m); return; }
     if (!g || m.loadId !== g.loadId) return;
     const my = g.token;
     if (m.failed) nativeTry(g.opt + 1, my);
@@ -10473,6 +10656,7 @@ var Radar = (() => {
 
   // ── İğne ──
   function onTap(lng, lat) {
+    if (dz) { dzTap(lng, lat); return; }
     if (!g || g.phase !== 'listen') return;
     lng = ((lng + 540) % 360) - 180;
     const first = !g.pin;
@@ -10613,17 +10797,532 @@ var Radar = (() => {
     catch (e) { toast(text); }
   }
 
+  // ═══ Canlı düello (1'e 1) ═══
+  /*
+   * Niyet: "aynı anda, aynı ses". İki kişi aynı yayını aynı saniyede duyar; daha yakın tahmin eden rakibin canını götürür.
+   * Duygu sırası: bekleyiş (lobide dönen radar, nabız) → karşılaşma (iki oyuncu iki yandan gelir, 3·2·1) → odak (dinleme;
+   * rakip tahmin edince lila işaret + halka sıkışır: baskı) → yüzleşme (iki iğne, iki yay) → bedel (hasar can barına uçar,
+   * bar sarsılır ve iki katmanda erir) → hüküm (Kazandın / Kaybettin).
+   * Hareket tablosu (yalnız transform/opacity; "hareketi azalt"ta anında):
+   *   Lobi kartı           +24 px'ten 320 ms ease-out; radar 2,4 sn doğrusal tur, nabız halkası 1,6 sn ease-out
+   *   Davet kodu           harfler 10 px alttan 240 ms, 40 ms arayla
+   *   Eşleşme              ben soldan / rakip sağdan 24 px, 360 ms yay; "VS" 0,6→1 200 ms (120 ms gecikme); 3·2·1 her biri 1,4→1 280 ms
+   *   Rakip tahmin etti    işaret 0,8→1 240 ms yay; süre halkası 1→1,12→1 300 ms (sıkışma) + hafif titreşim
+   *   El sonucu            kadraj 900 ms → iğneler + yaylar 600 ms (rakip 120 ms sonra) → mesafe 500 ms → puan 400 ms
+   *                        → hasar uçar 450 ms → bar 500 ms erir, açık katman 350 ms gecikmeyle 500 ms; bar 300 ms sarsılır
+   *   Maç sonu             kart 320 ms; başlık 0,9→1 360 ms yay; el satırları 40 ms arayla
+   */
+  const DZ_POLL = 1000, DZ_LOBBY_POLL = 1500, DZ_LINK = 'https://wglobe.app/?duel=';
+  let dz = null;
+  const fmtHp = v => nf(v, Math.abs(v - Math.round(v)) < 0.005 ? 0 : 2);
+  const multTxt = m => '×' + nf(m, m % 1 ? 1 : 0);
+  const dzErr = e => e && e.status === 404 ? 'Bu kodla bir düello bulunamadı' : e && e.status === 410 ? 'Bu davet artık geçerli değil' : e && e.code === 'code' ? 'Kod 6 harf ve rakamdan oluşur' : errText(e);
+  const later = (my, fn, ms) => { const t = setTimeout(() => { if (dz === my) fn(); }, Math.max(0, ms)); my.timers.push(t); return t; };
+
+  function duelCardHTML() {
+    return `<div class="rd-sec"><h3>Canlı düello</h3><span class="label">1'e 1</span></div>
+      <section class="dz-card">
+        <p class="rd-sub"><span>Aynı yayını aynı anda dinleyin; daha yakın tahmin eden rakibin canından götürür.</span></p>
+        <div class="rd-acts"><button type="button" class="btn solid press" id="dzFind"><span class="lbl">${icon('swords', 18)}<span>Rakip bul</span></span></button><button type="button" class="btn line press" id="dzInvite"><span class="lbl">${icon('link', 18)}<span>Davet et</span></span></button></div>
+        <button type="button" class="dz-link press" id="dzHave"><span>Davet kodun mu var?</span></button>
+        <div class="dz-code-row" id="dzCodeRow" hidden><input id="dzCodeIn" type="text" inputmode="text" maxlength="8" placeholder="Kodu yaz" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="Davet kodu"><button type="button" class="btn solid press" id="dzJoin"><span class="lbl">Katıl</span><span class="spin"></span></button></div>
+      </section>`;
+  }
+  function bindDuelCard() {
+    const b = id => document.getElementById(id);
+    if (!b('dzFind')) return;
+    b('dzFind').addEventListener('click', () => duelStart('find'));
+    b('dzInvite').addEventListener('click', () => duelStart('invite'));
+    b('dzHave').addEventListener('click', () => {
+      const row = b('dzCodeRow'); row.hidden = false; b('dzHave').hidden = true;
+      if (!RM()) row.animate([{ transform: 'translateY(8px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 240, easing: EASE_OUT });
+      b('dzCodeIn').focus();
+    });
+    const go = () => { const v = b('dzCodeIn').value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (!/^[A-Z2-9]{6}$/.test(v)) { toast('Kod 6 harf ve rakamdan oluşur'); return; } b('dzCodeIn').blur(); duelStart('join', v); };
+    b('dzJoin').addEventListener('click', go);
+    b('dzCodeIn').addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+  }
+
+  // ── Lobi ──
+  function lobbyShell(inner, acts, cls) {
+    const S = el('dzLobby'), fresh = S.hidden;
+    if (fresh) { S.innerHTML = `<div class="rd-sum-scrim"></div><div class="rd-sum-card" role="document"><div class="rd-sum-in" id="dzLIn"></div><div class="rd-acts" id="dzLActs"></div></div>`; S.hidden = false; void S.offsetWidth; S.classList.add('in'); }
+    const box = el('dzLIn'), a = el('dzLActs');
+    box.className = 'rd-sum-in ' + (cls || ''); box.innerHTML = inner; a.innerHTML = acts; a.className = 'rd-acts' + (/<button[\s\S]*<button/.test(acts) ? ' two' : ''); a.hidden = !acts;
+    const card = S.querySelector('.rd-sum-card');
+    if (RM()) return;
+    if (fresh) card.animate([{ transform: 'translateY(24px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 320, easing: EASE_OUT });
+    else box.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: EASE_OUT });
+  }
+  function closeLobby() {
+    const S = el('dzLobby'); if (S.hidden) return;
+    S.classList.remove('in');
+    const card = S.querySelector('.rd-sum-card');
+    if (RM() || !card) { S.hidden = true; S.innerHTML = ''; return; }
+    card.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(16px)', opacity: 0 }], { duration: 200, easing: 'cubic-bezier(0.3, 0, 0.8, 0.15)', fill: 'forwards' }).onfinish = () => { if (!S.classList.contains('in')) { S.hidden = true; S.innerHTML = ''; } };
+  }
+  const cancelBtn = (lbl = 'Vazgeç') => `<button type="button" class="btn line press" id="dzCancel"><span class="lbl">${lbl}</span></button>`;
+  function lobbySearch() {
+    lobbyShell(`<div class="dz-radar" id="dzRadar" aria-hidden="true"><b></b><b></b><b></b><i></i><u></u><em></em></div>
+      <h2 class="dz-lt">Rakip aranıyor</h2><p class="dz-ls"><span>Dünyanın bir yerinden biri</span> · <span class="num" id="dzWait">0:00</span></p>`, cancelBtn());
+    el('dzCancel').addEventListener('click', dzCancel);
+    const my = dz, t0 = Date.now();
+    clearInterval(my.waitTick);
+    my.waitTick = setInterval(() => { const w = el('dzWait'); if (!w || dz !== my) { clearInterval(my.waitTick); return; } const s = Math.floor((Date.now() - t0) / 1000); w.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }, 1000);
+  }
+  function lobbyInvite() {
+    lobbyShell(`<span class="rd-eb"><span>Canlı düello</span> · <span>Davet</span></span>
+      <div class="dz-code" id="dzCode" aria-label="Davet kodu" data-noi18n>${'<span>·</span>'.repeat(6)}</div>
+      <p class="dz-ls"><span>Arkadaşın bu kodu girince ya da bağlantıya dokununca maç başlar.</span></p>`,
+      `<button type="button" class="btn solid press" id="dzShare" disabled><span class="lbl">${icon('share', 18)}<span>Paylaş</span></span></button>${cancelBtn()}`);
+    el('dzCancel').addEventListener('click', dzCancel);
+    el('dzShare').addEventListener('click', () => { if (dz && dz.code) shareInvite(dz.code); });
+  }
+  function lobbyCode(code) {
+    const box = el('dzCode'); if (!box || box.dataset.code === code) return;
+    box.dataset.code = code; box.setAttribute('aria-label', tx('Davet kodu') + ' ' + code.split('').join(' '));
+    box.innerHTML = code.split('').map(c => `<span>${esc(c)}</span>`).join('');
+    const s = el('dzShare'); if (s) s.disabled = false;
+    if (!RM()) [...box.children].forEach((ch, k) => ch.animate([{ transform: 'translateY(10px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 240, delay: k * 40, easing: EASE_OUT, fill: 'backwards' }));
+    vibrate(6);
+  }
+  async function shareInvite(code) {
+    vibrate(4);
+    const url = DZ_LINK + code, text = `${tx('wGlobe Radar · Canlı düello')}\n${tx('Davet kodu')}: ${code}`;
+    if (NATIVE) { nativePost({ type: 'share', image: '', url, text, title: 'wGlobe' }); return; }
+    try { if (navigator.share) { await navigator.share({ title: 'wGlobe', text, url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(text + '\n' + url); toast('Davet bağlantısı kopyalandı'); } catch (e) { toast(code); }
+  }
+  function lobbyMatch(v) {
+    const me = dz.me, op = v.players[1 - me] || { kind: 'g', tag: 0 };
+    lobbyShell(`<span class="rd-eb"><span class="rd-live" aria-hidden="true"></span><span>Rakip bulundu</span></span>
+      <div class="dz-vs" id="dzVs"><span class="me"><span class="av">${icon('user', 24)}</span><span class="nm">Sen</span></span><b>VS</b><span class="op"><span class="av">${icon('user', 24)}</span><span class="nm" data-noi18n>${esc(who(op.kind, op.tag))}</span></span></div>
+      <div class="dz-count" aria-live="polite"><b class="num" id="dzCount"></b></div>`, '');
+    if (!RM()) {
+      const vs = el('dzVs').children;
+      vs[0].animate([{ transform: 'translateX(-24px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 360, easing: SPRING(), fill: 'backwards' });
+      vs[2].animate([{ transform: 'translateX(24px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 360, easing: SPRING(), fill: 'backwards' });
+      vs[1].animate([{ transform: 'scale(0.6)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 200, delay: 120, easing: EASE_OUT, fill: 'backwards' });
+    }
+  }
+
+  // ── Akış ──
+  async function duelStart(kind, code) {
+    if (dz || busy || on) return;
+    if (!MapGlobe.available()) { toast('Radar için küre haritası gerekiyor'); return; }
+    Ambient.unlock();   // iOS: düellonun sesleri bu dokunuşla açılmış öğelerden çalar
+    const my = dz = { kind, id: null, me: 0, v: null, phase: 'lobby', n: -1, shown: -1, token: 0, timers: [], hpShown: [100, 100], lastNow: 0 };
+    vibrate(6);
+    const jb = el('dzJoin');
+    if (kind === 'find') lobbySearch(); else if (kind === 'invite') lobbyInvite(); else if (jb) setLoading(jb, true);
+    let v = null;
+    try { v = await api(kind === 'find' ? 'd_find' : kind === 'invite' ? 'd_invite' : 'd_join', kind === 'join' ? { code } : {}, 30000); }
+    catch (e) { if (jb && jb.isConnected) setLoading(jb, false); if (dz === my) { dz = null; clearInterval(my.waitTick); closeLobby(); toast(dzErr(e)); } return; }
+    if (jb && jb.isConnected) setLoading(jb, false);
+    if (dz !== my) { if (v && v.id && (v.status === 'waiting' || v.status === 'active')) api('d_leave', { duel: v.id }).catch(() => {}); return; }   // beklerken vazgeçildi
+    if (kind === 'join' && v.status === 'waiting') lobbyInvite();   // kendi davet koduna döndü
+    dzView(v);
+    dzPoll(my, my.v && my.v.status === 'waiting' ? DZ_LOBBY_POLL : DZ_POLL);
+  }
+  /** Yoklama: tek istek uçuşta; ms sonra bir sonraki. kick(ms): bekleyeni öne çeker (el başlangıcı, süre sonu). */
+  function dzPoll(my, ms) {
+    clearTimeout(my.pollT);
+    my.nextAt = Date.now() + Math.max(0, ms);
+    my.pollT = setTimeout(async () => {
+      if (dz !== my || my.ended) return;
+      if (!my.inflight) {
+        my.inflight = true;
+        try { const v = await api('d_poll', { duel: my.id }, 9000); my.fails = 0; dzView(v); }
+        catch (e) { if (!e.code || e.code === 'network' && !/abort|fetch|network/i.test(e.message)) console.error('düello:', e && e.stack || e); my.fails = (my.fails || 0) + 1; if (e.status === 403 || e.status === 404) { dzLost('Düello bulunamadı'); return; } if (my.fails === 5) toast('Bağlantı zayıf, yeniden deneniyor'); }
+        finally { my.inflight = false; }
+      }
+      if (dz === my && !my.ended) {
+        const base = my.v && my.v.status === 'waiting' ? DZ_LOBBY_POLL : DZ_POLL, k = my.kickAt ? my.kickAt - Date.now() : Infinity;
+        my.kickAt = 0; dzPoll(my, Math.min(base, k));
+      }
+    }, Math.max(0, ms));
+  }
+  /** Bir sonraki yoklamayı 'at' anına öne çeker (el başlangıcı, süre sonu); daha geç bir ana ertelemez */
+  const kick = (my, at) => {
+    if (dz !== my || my.ended) return;
+    if (my.inflight) { my.kickAt = my.kickAt ? Math.min(my.kickAt, at) : at; return; }
+    if (at < my.nextAt) dzPoll(my, at - Date.now());
+  };
+  function dzView(v) {
+    const my = dz;
+    if (!my || !v || !v.id || (my.id && v.id !== my.id) || v.now < my.lastNow) return;
+    my.lastNow = v.now; my.id = v.id; my.me = v.me - 1; my.v = v; if (v.code) my.code = v.code;
+    if (my.phase === 'lobby') {
+      if (v.status === 'waiting') { if (v.mode === 'invite') lobbyCode(v.code); return; }
+      clearInterval(my.waitTick);
+      if (v.status !== 'active') { dzLost(v.reason === 'stale' && v.mode === 'invite' ? 'Davetin süresi doldu' : 'Eşleşme iptal edildi'); return; }
+      my.phase = 'match'; dzMatched(v); return;
+    }
+    if (my.phase === 'game') dzSync(v);
+  }
+  function dzLost(msg) { const my = dz; if (!my) return; if (on) { my.ended = true; exit(); } else { dzTeardown(my); closeLobby(); } toast(msg); }
+  function dzCancel() {
+    const my = dz; if (!my || my.phase !== 'lobby') return;
+    vibrate(4); dzTeardown(my); closeLobby();
+  }
+  function dzMatched(v) {
+    const my = dz;
+    lobbyMatch(v); vibrate('success');
+    const r = v.round, start = r ? r.startAt - skew : Date.now();
+    // 3 · 2 · 1 el başlangıcına göre; maç zaten sürüyorsa (geri dönüş) kısa karşılaşma ve doğrudan oyun
+    const goAt = Math.max(Date.now() + 1100, start - 350);
+    if (r && r.n === 0 && !r.urls) [3, 2, 1].forEach(k => later(my, () => {
+      const c = el('dzCount'); if (!c) return; c.textContent = String(k); vibrate(4);
+      if (!RM()) c.animate([{ transform: 'scale(1.4)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 280, easing: EASE_OUT });
+    }, start - k * 1000 - Date.now()));
+    later(my, () => { closeLobby(); dzEnter(); }, goAt - Date.now());
+  }
+  function dzEnter() {
+    const my = dz; if (!my) return;
+    my.phase = 'game';
+    mount();
+    const G = el('rdGame'); G.hidden = false; G.classList.add('duel'); el('dzHp').hidden = false;
+    const v = my.v; my.hpShown = [100, 100];
+    setHp(0, v.players[my.me].hp, false); setHp(1, v.players[1 - my.me].hp, false);
+    hud(v);
+    resetRing(); setCard(waitHTML(v.round ? v.round.n : 0), 'listen duel', false);
+    if (!RM()) {
+      el('rdTop').animate([{ transform: 'translateY(-12px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 320, easing: EASE_OUT });
+      el('rdCard').animate([{ transform: 'translateY(24px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 320, delay: 40, easing: EASE_OUT, fill: 'backwards' });
+    }
+    const t0 = Date.now();
+    const go = () => { if (dz !== my) return; if (MapGlobe.ready && MapGlobe.revealed) { MapGlobe.gameOverview(pads(), 700); dzSync(my.v); } else if (Date.now() - t0 < 9000) later(my, go, 150); else { toast('Radar için küre haritası gerekiyor'); dzQuit(true); } };
+    go();
+  }
+  function hud(v) {
+    const r = v.round; if (!r) return;
+    const n = el('dzRound'), m = el('dzMult');
+    if (n.textContent !== String(r.n + 1)) n.textContent = String(r.n + 1);
+    const mt = multTxt(r.mult); if (m.textContent !== mt) { m.textContent = mt; m.parentElement.classList.toggle('hot', r.mult > 1); if (r.mult > 1 && !RM()) m.animate([{ transform: 'scale(1.5)' }, { transform: 'scale(1)' }], { duration: 300, easing: SPRING() }); }
+  }
+  function dzSync(v) {
+    const my = dz; if (!my || my.phase !== 'game' || my.ended) return;
+    const res = v.result, unseen = res && res.n > my.shown;
+    if (my.revealing || Date.now() < (my.holdUntil || 0)) return;
+    if (unseen) { my.shown = res.n; dzReveal(res, v); return; }
+    hud(v);
+    [0, 1].forEach(k => { const hp = v.players[k === 0 ? my.me : 1 - my.me].hp; if (Math.abs(hp - my.hpShown[k]) > 0.001) setHp(k, hp, false); });
+    if (v.status !== 'active') { dzEnd(v); return; }
+    const r = v.round; if (!r) return;
+    if (r.n > my.n) { if (r.urls) dzRound(r); else dzPending(r); return; }
+    if (r.n === my.n) dzRoundSync(r, v);
+  }
+
+  // ── Bir el ──
+  const waitHTML = n => `<div class="rd-l1"><span class="rd-eq" id="rdEq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="rd-l1t"><b><span>El</span> <span class="num">${n + 1}</span></b><span><span>Başlıyor</span> · <span class="num" id="dzNx"></span></span></span></div>`;
+  function dzPending(r) {
+    const my = dz, at = r.startAt - skew;
+    if (!el('dzNx')) setCard(waitHTML(r.n), 'listen duel', true);
+    clearInterval(my.nxTick);
+    const t = () => { const n = el('dzNx'); if (n) n.textContent = String(Math.max(0, Math.ceil((at - Date.now()) / 1000))); };
+    t(); my.nxTick = setInterval(t, 250);
+    kick(my, at + 60);
+  }
+  const listenDuelHTML = n => `
+    <div class="rd-l1"><span class="rd-eq" id="rdEq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="rd-l1t"><b><span>El</span> <span class="num">${n + 1}</span></b><span id="rdStat">Yayın hazırlanıyor…</span></span><span class="dz-opp off" id="dzOpp"><i></i><span id="dzOppT">Rakip bağlanıyor</span></span></div>
+    <p class="rd-hint" id="rdHint">İkiniz aynı anda duyacaksınız. Küreye dokun, iğneni bırak.</p>
+    <div class="rd-cta"><button type="button" class="btn solid press" id="rdGuess" disabled><span class="lbl">${icon('map-pin', 18)}<span>Tahmin et</span></span><span class="spin"></span></button></div>`;
+  function dzRound(r) {
+    const my = dz, tok = ++my.token;
+    clearInterval(my.nxTick); clearInterval(my.tick);
+    Object.assign(my, { n: r.n, pin: null, clockAt: 0, deadline: 0, started: false, sent: false, ready: false, opp: '', urls: r.urls, opt: 0, silent: false });
+    MapGlobe.gameClear(); resetRing();
+    setCard(listenDuelHTML(r.n), 'listen duel', true);
+    el('rdGuess').addEventListener('click', () => dzSubmit(false));
+    MapGlobe.gameOverview(pads(), 700);
+    hud(my.v);
+    dzAudio(tok);
+    later(my, () => { if (my.token === tok && !my.ready) dzReady(tok, true); }, 15000);   // hiçbir yayın açılmazsa da sıra ilerlesin
+    dzRoundSync(r, my.v);
+  }
+  function dzAudio(tok) {
+    const my = dz;
+    if (NATIVE) { NativeAudio.hold(0); dzNative(0, tok); return; }
+    Radio.race(my.urls.slice(0, 3), 9000, true).then(k => {
+      if (dz !== my || my.token !== tok) { Radio.fadeOut(0); return; }
+      my.opt = k; dzReady(tok, false);
+      if (my.started) dzUnmute();
+    }).catch(err => {
+      if (dz !== my || my.token !== tok) return;
+      if (err && err.name === 'NotAllowedError') { setStat('Ses için dokun', null); const eq = el('rdEq'); if (eq) eq.onclick = () => { eq.onclick = null; dzAudio(tok); }; if (!my.ready) dzReady(tok, true, true); return; }
+      dzReady(tok, true);
+    });
+  }
+  function dzNative(k, tok) {
+    const my = dz; if (!my || my.token !== tok) return;
+    if (k >= my.urls.length) { dzReady(tok, true); return; }
+    my.opt = k; my.loadId = ++nativeSeq;
+    nativePost({ type: 'audio:load', loadId: my.loadId, index: 0, tracks: [{ url: my.urls[k], title: tx('wGlobe · Gizemli yayın') }], meta: { artist: `Radar · ${tx('Canlı düello')}`, album: 'wGlobe', artwork: null } });
+  }
+  function dzOnNative(m) {
+    const my = dz, tok = my.token;
+    if (m.failed) dzNative(my.opt + 1, tok);
+    else if (m.playing) { if (!my.ready || my.silent) dzReady(tok, false); else if (my.started) setStat('Canlı çalıyor', true); }
+    else if (m.buffering && my.started) setStat('Tamponda…', false);
+  }
+  /** Yayın sessizce çalıyor (ya da hiçbiri açılmadı): sunucuya hazır bildirilir; ikimiz de hazır olunca saat kurulur */
+  function dzReady(tok, silent, keep) {
+    const my = dz; if (!my || my.token !== tok) return;
+    const first = !my.ready;
+    my.ready = true; my.silent = !!silent;
+    if (!keep) setStat(silent ? 'Bu yayın açılmadı' : my.started ? 'Canlı çalıyor' : 'Hazır · rakip bekleniyor', silent ? null : my.started ? true : false);
+    if (silent && !keep) { const h = el('rdHint'); if (h) h.textContent = tx('Ses gelmedi; yine de tahmin edebilirsin.'); }
+    if (!first || my.started) return;
+    const n = my.n, send = k => api('d_play', { duel: my.id, n, opt: my.opt || 0 }, 9000).then(dzView).catch(e => { if (k < 2 && dz === my && my.n === n && e.status !== 409) later(my, () => send(k + 1), 800); });
+    send(0);
+  }
+  function dzRoundSync(r, v) {
+    const my = dz, tok = my.token, op = 1 - my.me;
+    if (r.clockAt && !my.clockAt) {
+      my.clockAt = r.clockAt - skew; my.deadline = r.deadline - skew;
+      later(my, () => { if (my.token === tok) dzGo(tok); }, my.clockAt - Date.now());
+    } else if (my.clockAt && r.deadline) {
+      const d = r.deadline - skew;
+      if (Math.abs(d - my.deadline) > 400) { const shrink = d < my.deadline; my.deadline = d; if (my.started) dzRing(shrink); kick(my, d + 2100); }
+    }
+    const online = v.players[op] && v.players[op].online;
+    const st = r.guessed[op] ? 'guessed' : !online ? 'gone' : r.ready[op] ? 'listen' : 'wait';
+    if (st !== my.opp) {
+      const was = my.opp; my.opp = st;
+      const chip = el('dzOpp'), t = el('dzOppT'); if (!chip) return;
+      chip.className = 'dz-opp' + (st === 'guessed' ? ' on' : st === 'listen' ? '' : ' off');
+      t.textContent = tx(st === 'guessed' ? (my.sent ? 'Rakip de tahmin etti' : 'Rakip tahmin etti · acele et') : st === 'gone' ? 'Rakip yanıt vermiyor' : st === 'listen' ? 'Rakip dinliyor' : 'Rakip bağlanıyor');
+      if (st === 'guessed' && was !== 'guessed') {
+        if (!my.sent) vibrate(6);
+        if (!RM()) chip.animate([{ transform: 'scale(0.8)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 240, easing: SPRING() });
+      }
+    }
+  }
+  /** Saat: ikimizde de aynı anda ses açılır, 45 sn başlar */
+  function dzGo(tok) {
+    const my = dz; if (!my || my.token !== tok || my.started) return;
+    my.started = true;
+    if (my.ready && !my.silent) { dzUnmute(); setStat('Canlı çalıyor', true); }
+    else if (!my.ready) setStat('Bağlanıyor…', false);
+    const b = el('rdGuess'); if (b && my.pin) b.disabled = false;
+    const R = el('rdRing'); R.classList.remove('warn', 'idle');
+    dzRing(false);
+    vibrate(6);
+    clearInterval(my.tick);
+    const tick = () => {
+      if (dz !== my || my.token !== tok) { clearInterval(my.tick); return; }
+      const left = Math.max(0, my.deadline - Date.now()), s = Math.ceil(left / 1000);
+      const n = el('rdSec'); if (n && n.textContent !== String(s)) n.textContent = String(s);
+      if (left <= 10000 && !R.classList.contains('warn')) { R.classList.add('warn'); if (!my.sent) vibrate(6); }
+      if (left <= 0) { clearInterval(my.tick); dzTimeUp(); }
+    };
+    tick(); my.tick = setInterval(tick, 200);
+    kick(my, my.deadline + 2100);
+  }
+  function dzUnmute() {
+    if (NATIVE) { [0.25, 0.5, 0.75, 1].forEach((k, i) => setTimeout(() => { if (dz && dz.started) NativeAudio.hold(k); }, RM() ? 0 : i * 80)); return; }
+    Radio.setMuted(false); Radio.fadeIn(RM() ? 0 : 300);
+  }
+  function dzRing(squeeze) {
+    const my = dz, R = el('rdRing');
+    ringAnims(R, HAND_MS, clamp(HAND_MS - (my.deadline - Date.now()), 0, HAND_MS));
+    if (squeeze && !RM()) R.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.12)' }, { transform: 'scale(1)' }], { duration: 300, easing: EASE_IO });
+  }
+  function dzTap(lng, lat) {
+    const my = dz; if (!my || my.phase !== 'game' || my.sent || my.revealing || my.n < 0 || my.shown >= my.n) return;
+    lng = ((lng + 540) % 360) - 180;
+    const first = !my.pin; my.pin = { lng, lat };
+    MapGlobe.gamePin('g', lng, lat, true); vibrate(6);
+    const b = el('rdGuess'); if (b && my.started) b.disabled = false;
+    if (first) { const h = el('rdHint'); if (h && !my.silent) h.textContent = tx('Fikrin değişirse başka bir yere dokun.'); }
+  }
+  async function dzSubmit(auto) {
+    const my = dz; if (!my || my.sent || !my.pin || !my.started) return;
+    const n = my.n, pin = my.pin; my.sent = true;
+    const b = el('rdGuess'); if (b) setLoading(b, true);
+    if (!auto) vibrate(8);
+    for (let k = 0; k < 3; k++) {
+      try {
+        const v = await api('d_guess', { duel: my.id, n, lat: pin.lat, lng: pin.lng }, 9000);
+        if (dz !== my || my.n !== n) return;
+        if (b && b.isConnected) { setLoading(b, false); b.disabled = true; b.querySelector('.lbl').innerHTML = `${icon('check', 18)}<span>${esc(tx('Gönderildi'))}</span>`; }
+        const h = el('rdHint'); if (h) h.textContent = tx(v.round && v.round.n === n && !v.round.guessed[1 - my.me] ? 'Tahminin gönderildi · rakip bekleniyor' : 'Tahminin gönderildi');
+        dzView(v); return;
+      } catch (e) {
+        if (dz !== my || my.n !== n) return;
+        if (e.code === 'early') { await wait(500); continue; }
+        if (e.status === 409) { if (b && b.isConnected) setLoading(b, false); if (e.code === 'late') toast('Süre doldu'); kick(my, Date.now()); return; }
+        if (k === 2) { if (b && b.isConnected) setLoading(b, false); my.sent = false; toast(errText(e)); return; }
+        await wait(600 * (k + 1));
+      }
+    }
+  }
+  function dzTimeUp() {
+    const my = dz; if (!my || my.sent) return;
+    if (my.pin) { vibrate('warning'); dzSubmit(true); return; }
+    my.sent = true;
+    const b = el('rdGuess'); if (b) b.disabled = true;
+    const h = el('rdHint'); if (h) h.textContent = tx('Süre doldu; bu el tahminsiz geçti.');
+  }
+
+  // ── El sonucu ──
+  function flyTo(fromEl, toEl, text, cls, done) {
+    const fly = el('rdFly');
+    if (RM() || !fromEl || !toEl) { done(); return; }
+    const a = fromEl.getBoundingClientRect(), b = toEl.getBoundingClientRect(), host = el('rdGame').getBoundingClientRect();
+    fly.textContent = text; fly.className = 'rd-fly num ' + (cls || ''); fly.hidden = false;
+    const x0 = a.left - host.left, y0 = a.top - host.top, x1 = b.left + b.width / 2 - host.left - 20, y1 = b.top - host.top;
+    fly.style.transform = `translate(${x0}px, ${y0}px)`;
+    fly.animate([
+      { transform: `translate(${x0}px, ${y0}px) scale(1)`, opacity: 1 },
+      { transform: `translate(${(x0 + x1) / 2}px, ${Math.min(y0, y1) + (y0 - y1) * 0.35}px) scale(0.92)`, opacity: 1, offset: 0.55 },
+      { transform: `translate(${x1}px, ${y1}px) scale(0.6)`, opacity: 0.2 },
+    ], { duration: 450, easing: FLY }).onfinish = () => { fly.hidden = true; fly.className = 'rd-fly num'; done(); };
+  }
+  function setHp(side, hp, anim) {
+    const my = dz, S = el('dzSide' + side); if (!S) return;
+    const fl = S.querySelector('.fl'), gh = S.querySelector('.gh'), n = el('dzHpN' + side);
+    const from = my ? my.hpShown[side] : 100, f = clamp(hp / 100, 0, 1), f0 = clamp(from / 100, 0, 1);
+    if (my) my.hpShown[side] = hp;
+    S.classList.toggle('low', hp <= 30);
+    fl.style.transform = gh.style.transform = `scaleX(${f})`;
+    if (!anim || RM()) { n.textContent = fmtHp(hp); return; }
+    fl.animate([{ transform: `scaleX(${f0})` }, { transform: `scaleX(${f})` }], { duration: 500, easing: 'cubic-bezier(0.33, 1, 0.68, 1)' });
+    gh.animate([{ transform: `scaleX(${f0})` }, { transform: `scaleX(${f})` }], { duration: 500, delay: 350, easing: EASE_IO, fill: 'backwards' });
+    countUp(n, 1, 500, k => fmtHp(from + (hp - from) * k));
+    S.classList.remove('hit'); void S.offsetWidth; S.classList.add('hit');
+  }
+  async function dzReveal(res, v) {
+    const my = dz, tok = ++my.token, me = my.me, op = 1 - me;
+    my.revealing = true;
+    clearInterval(my.tick); clearInterval(my.nxTick);
+    const R = el('rdRing'); (R._anims || []).forEach(a => a.pause()); R.classList.remove('warn'); R.classList.add('idle');
+    if (!my.started && !my.silent) dzUnmute();   // saat hiç başlamadıysa (kopma) ses en azından şimdi duyulsun
+    const ans = res.answers[me], mine = res.guesses[me], his = res.guesses[op];
+    const km = k => res.m[k] == null ? null : res.m[k] / 1000;
+    const col = (k, cls, name) => { const d = km(k); return `<div class="dz-col ${cls}" id="dzCol${cls}"><span>${name}</span><b class="num"><span id="dzKm${cls}">${d == null ? '—' : '0'}</span><small>${d == null ? '' : distParts(d)[1]}</small></b><span class="pt num" id="dzPt${cls}">+${fmtPts(0)}</span></div>`; };
+    const loserSide = res.loser === 0 ? -1 : res.loser - 1 === me ? 0 : 1;
+    const dmgTxt = loserSide < 0 ? '<span>Berabere el · hasar yok</span>' : `<span>${loserSide === 0 ? 'Can kaybın' : 'Rakibe hasar'}</span> <b class="num">−${fmtHp(res.dmg)}</b>${res.mult > 1 ? ` <span class="dz-n">· ${multTxt(res.mult)}</span>` : ''}`;
+    setCard(`
+      <div class="dz-res">${col(me, 'me', '<span>Sen</span>')}${col(op, 'op', '<span>Rakip</span>')}</div>
+      <div class="rd-ans" id="rdAns"><b data-noi18n>${esc(ans.name)}</b><span data-noi18n>${esc(placeOf(ans))}</span></div>
+      <div class="dz-dmg" id="dzDmg"><span id="dzDmgT">${dmgTxt}</span><span class="nx" id="dzNxBox"></span></div>`, 'reveal duel');
+    const ansEl = el('rdAns'), dmgEl = el('dzDmgT');
+    ansEl.style.opacity = '0'; dmgEl.style.opacity = '0';
+    const T0 = performance.now(), alive = () => dz === my && my.token === tok;
+    const at = ms => new Promise(r => setTimeout(r, Math.max(0, T0 + (RM() ? Math.min(ms, 150) : ms) - performance.now())));
+    // 1) Kadraj: üç noktadan birbirine en uzak ikisi
+    const pts = [mine, his, ans].filter(Boolean); let A = pts[0], B = pts[1] || null, best = -1;
+    for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) { const d = kmBetween([pts[i].lat, pts[i].lng], [pts[j].lat, pts[j].lng]); if (d > best) { best = d; A = pts[i]; B = pts[j]; } }
+    MapGlobe.gameFrame(A, B, pads(), 900);
+    await at(900); if (!alive()) return;
+    // 2) Gerçek nokta + iki iğne, iki yay (rakip 120 ms sonra)
+    MapGlobe.gamePin('a', ans.lng, ans.lat, true);
+    if (mine) { MapGlobe.gamePin('g', mine.lng, mine.lat, false); MapGlobe.gameArc(mine, ans, 600); }
+    await at(1020); if (!alive()) return;
+    if (his) { const oa = res.answers[op]; MapGlobe.gamePin('o', his.lng, his.lat, true); MapGlobe.gameArc(his, { lat: oa.lat, lng: oa.lng }, 600, true); }
+    await at(1500); if (!alive()) return;
+    // 3) Mesafeler 500 ms, puanlar 400 ms
+    [[me, 'me'], [op, 'op']].forEach(([k, c]) => { const d = km(k); if (d != null) countUp(el('dzKm' + c), d, 500, x => d < 1 ? nf(x * 1000, 0) : nf(x, d < 100 ? 2 : d < 1000 ? 1 : 0)); });
+    await at(2000); if (!alive()) return;
+    [[me, 'me'], [op, 'op']].forEach(([k, c]) => countUp(el('dzPt' + c), res.pts[k], 400, x => '+' + fmtPts(x)));
+    await at(2400); if (!alive()) return;
+    if (loserSide >= 0) el('dzCol' + (loserSide === 0 ? 'op' : 'me')).classList.add('win');
+    dmgEl.style.opacity = ''; if (!RM()) dmgEl.animate([{ transform: 'translateY(6px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 200, easing: EASE_OUT });
+    // 4) Hasar uçar → can barı erir
+    const hpNow = [v.players[me].hp, v.players[op].hp];
+    if (loserSide >= 0) {
+      await new Promise(r => flyTo(el('dzPt' + (loserSide === 0 ? 'me' : 'op')), el('dzSide' + loserSide), '−' + fmtHp(res.dmg), 'dmg', r));
+      if (!alive()) return;
+      setHp(loserSide, hpNow[loserSide], true);
+      vibrate(loserSide === 0 ? 'warning' : 'success');
+    } else vibrate(6);
+    [0, 1].forEach(k => { if (k !== loserSide && Math.abs(hpNow[k] - my.hpShown[k]) > 0.001) setHp(k, hpNow[k], false); });
+    await at(3350); if (!alive()) return;
+    // 5) İstasyon ve yer
+    ansEl.style.opacity = '';
+    if (!RM()) [...ansEl.children].forEach((ch, k) => ch.animate([{ transform: 'translateY(8px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 240, delay: k * 40, easing: EASE_OUT, fill: 'backwards' }));
+    my.revealing = false;
+    const cur = my.v;
+    if (cur.status !== 'active') { my.holdUntil = Date.now() + 2600; later(my, () => dzSync(my.v), 2650); return; }
+    const nr = cur.round, box = el('dzNxBox');
+    if (nr && nr.n > res.n && box) { box.innerHTML = `<span>Sonraki el</span> <b class="num" id="dzNx"></b>`; if (!RM()) box.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: EASE_OUT }); }
+    dzSync(cur);
+  }
+
+  // ── Maç sonu ──
+  function dzEnd(v) {
+    const my = dz; if (!my || my.ended) return;
+    my.ended = true; my.phase = 'over';
+    clearTimeout(my.pollT); clearInterval(my.tick); clearInterval(my.nxTick);
+    stopAudio(my); if (NATIVE) setTimeout(() => NativeAudio.hold(1), 450);
+    const R = el('rdRing'); (R._anims || []).forEach(a => a.pause()); R.classList.add('idle');
+    const me = my.me, op = 1 - me, kind = v.winner === 0 || v.winner == null ? 'draw' : v.winner === me + 1 ? 'win' : 'lose';
+    const title = kind === 'win' ? 'Kazandın' : kind === 'lose' ? 'Kaybettin' : 'Berabere';
+    const why = { ko: kind === 'win' ? 'Rakibin canı bitti' : 'Canın bitti', rounds: '15 el tamamlandı', left: kind === 'win' ? 'Rakibin bağlantısı koptu' : 'Bağlantın koptu', quit: kind === 'win' ? 'Rakip düellodan çıktı' : 'Düellodan çıktın' }[v.reason] || '';
+    const hp = [v.players[me].hp, v.players[op] ? v.players[op].hp : 100], opP = v.players[op] || { kind: 'g', tag: 0 };
+    const bar = (k, cls, name) => { const f = clamp(hp[k] / 100, 0, 1); return `<div class="dz-side ${cls}${hp[k] <= 30 ? ' low' : ''}"><span class="dz-nm">${name}<b class="num">${fmtHp(hp[k])}</b></span><span class="dz-track"><i class="gh" style="transform:scaleX(${f})"></i><i class="fl" style="transform:scaleX(${f})"></i></span></div>`; };
+    const rows = (v.history || []).map(h => {
+      const a = h.pts[me], b = h.pts[op], ls = h.loser === 0 ? '' : `<span>Hasar</span> <span class="dz-n ${h.loser - 1 === me ? 'lost' : 'dealt'}">−${fmtHp(h.dmg)}</span>`;
+      return `<li><span class="n num">${h.n + 1}</span><span class="tx"><b data-noi18n>${esc(h.name)}</b><span>${ls || '<span>Berabere el</span>'}</span></span><span class="sc num"><span class="${a > b ? 'w' : ''}">${fmtPts(a)}</span> – <span class="${b > a ? 'w' : ''}">${fmtPts(b)}</span></span></li>`;
+    }).join('');
+    const S = el('rdSum');
+    S.innerHTML = `<div class="rd-sum-scrim"></div><div class="rd-sum-card" role="document"><div class="rd-sum-in dz-end ${kind}">
+      <span class="rd-eb"><span>Radar</span> · <span>Canlı düello</span></span>
+      <h2 id="dzTitle">${title}</h2><p class="dz-ls">${why ? `<span>${why}</span>` : ''}</p>
+      <div class="dz-final">${bar(0, 'me', '<span>Sen</span>')}${bar(1, 'op', `<span data-noi18n>${esc(who(opP.kind, opP.tag))}</span>`)}</div>
+      ${rows ? `<ol class="rd-hands" id="dzRows">${rows}</ol>` : ''}</div>
+      <div class="rd-acts"><button type="button" class="btn solid press" id="dzAgain"><span class="lbl">${icon('swords', 18)}<span>Yeni rakip</span></span></button><button type="button" class="btn line press" id="rdDone"><span class="lbl">Bitti</span></button></div>
+    </div>`;
+    S.hidden = false; void S.offsetWidth; S.classList.add('in'); delete S.dataset.home;
+    el('rdDone').addEventListener('click', () => { vibrate(4); exit(); });
+    el('dzAgain').addEventListener('click', () => { vibrate(4); exit(); setTimeout(() => duelStart('find'), RM() ? 0 : 420); });
+    if (!RM()) {
+      S.querySelector('.rd-sum-card').animate([{ transform: 'translateY(24px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 320, easing: EASE_OUT, fill: 'backwards' });
+      el('dzTitle').animate([{ transform: 'scale(0.9)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 360, delay: 80, easing: SPRING(), fill: 'backwards' });
+      const rl = el('dzRows'); if (rl) [...rl.children].forEach((li, k) => li.animate([{ transform: 'translateY(8px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 240, delay: 260 + Math.min(k, 10) * 40, easing: EASE_OUT, fill: 'backwards' }));
+    }
+    vibrate(kind === 'win' ? 'success' : kind === 'lose' ? 'warning' : 6);
+  }
+  async function dzQuit(force) {
+    const my = dz; if (!my) return;
+    if (!force && !my.ended) {
+      const ok = await confirmDialog(tx('Düellodan çıkılsın mı?'), tx('Maçı rakibin kazanır.'), tx('Çık'));
+      if (!ok || dz !== my) return;
+    }
+    if (!my.ended && my.id) { my.ended = true; api('d_leave', { duel: my.id }).catch(() => {}); }
+    exit();
+  }
+  /** Düellonun zamanlayıcıları, sesi ve (bitmediyse) sunucudaki yeri bırakılır */
+  function dzTeardown(my) {
+    if (dz === my) dz = null;
+    clearTimeout(my.pollT); clearInterval(my.tick); clearInterval(my.nxTick); clearInterval(my.waitTick); my.timers.forEach(clearTimeout);
+    if (my.phase === 'game' || my.phase === 'over') { stopAudio(my); if (NATIVE) setTimeout(() => NativeAudio.hold(1), 450); }
+    if (!my.ended && my.id && my.v && (my.v.status === 'waiting' || my.v.status === 'active')) { my.ended = true; api('d_leave', { duel: my.id }).catch(() => {}); }
+  }
+  /** Paylaşılan davet bağlantısı (?duel=KOD) ya da elle girilen kod */
+  function joinCode(code) {
+    code = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (!/^[A-Z2-9]{6}$/.test(code)) { toast('Kod 6 harf ve rakamdan oluşur'); return; }
+    if (on || dz) { toast('Önce açık oyunu bitir'); return; }
+    if (state.tab !== 'play') setTab('play');
+    duelStart('join', code);
+  }
+
   // ── Bağlantılar ──
   el('rdQuit').addEventListener('click', quit);
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && on && el('rdSum').hidden) quit(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && on && el('rdSum').hidden) quit(); else if (e.key === 'Escape' && dz && dz.phase === 'lobby') dzCancel(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && dz && !dz.ended) kick(dz, Date.now()); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && state.tab === 'play' && today && Date.now() + skew >= today.next) loadToday(true).then(() => renderHome()); });
   return {
-    enterTab, leaveTab, onNative, exit,
+    enterTab, leaveTab, onNative, exit, joinCode,
     get on() { return on; },
+    _dz: () => dz && { id: dz.id, me: dz.me, phase: dz.phase, n: dz.n, shown: dz.shown, started: dz.started, ready: dz.ready, sent: dz.sent, pin: dz.pin, opp: dz.opp, hp: dz.hpShown.slice(), deadline: dz.deadline, clockAt: dz.clockAt, revealing: !!dz.revealing, ended: !!dz.ended, v: dz.v },
     _state: () => ({ on, g: g && { i: g.i, phase: g.phase, opt: g.opt, score: g.score, pin: g.pin, clockAt: g.clockAt, deadline: g.deadline }, today }),
   };
 })();
 
+if (navigator.webdriver) window.__radar = Radar;   // yalnız otomatik testlerde (tarayıcı otomasyonu) durum okunabilsin
 // ═════════════════════════════════════════════════════════
 //  BAŞLAT
 // ═════════════════════════════════════════════════════════
@@ -10668,6 +11367,9 @@ renderLive(); $('#hint').classList.add('show'); tickClock();
 if (state.activeCityId) renderSheet();
 
 function afterIntro() {
+  // Düello daveti (?duel=KOD): misafir olarak da doğrudan Oyna'ya ve maça
+  const dm = /[?&]duel=([A-Za-z0-9]{6})(?:&|$)/.exec(location.search);
+  if (dm) { try { window.history.replaceState(null, '', location.pathname + location.hash); } catch (e) {} if (!state.auth) { state.auth = 'guest'; save(); } enterApp(); setTimeout(() => { if (state.view === 'app') Radar.joinCode(dm[1]); }, 700); return; }
   // Paylaşılan bağlantıyla gelindiyse doğrudan o şehre (gerekirse misafir olarak)
   if (pendingLink) { const p = pendingLink; pendingLink = null; try { window.history.replaceState(null, '', location.pathname + location.hash); } catch (e) {} if (!state.auth) { state.auth = 'guest'; save(); } enterApp(); setTimeout(() => openSharedLink(p), 900); return; }
   // Hesabı (veya misafir oturumu) olan doğrudan ana sayfaya; yeni kullanıcı karşılama ekranına (Giriş / Üye ol / Misafir).

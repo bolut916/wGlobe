@@ -6,6 +6,7 @@
 //   hand   → i. eli başlatır: yalnız o elin 3 yayın adresi (asıl + 2 yedek) döner; ad, ülke, koordinat ASLA dönmez
 //   play   → i. elde ses başladı: 45 sn bu andan ölçülür (en geç el başlangıcı + 40 sn; bağlantı yavaşsa süre kaybolmaz)
 //   guess  → i. elin tahmini: mesafe WGS84 elipsoidinde (geo.ts), puan iki ondalıklı; cevap ancak şimdi döner
+//   d_*    → canlı düello (duel.ts): d_find (rakip bul) · d_invite / d_join (davet kodu) · d_poll · d_play · d_guess · d_leave
 //
 // Hile koruması: günün yayınları ve cevapları yalnız sunucuda (radar_days; istemcinin tabloya erişimi yok).
 // Bir el iki kez başlatılamaz / tahmin edilemez (atomik SQL); sıra atlanamaz; süre sunucu saatiyle ölçülür
@@ -17,6 +18,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { geodesicMeters, handPoints, sphereMeters } from "./geo.ts";
+import { advance, D, type Duel, inviteCode, markGuess, markReady, pickFromPool, type Player, type Station, view as duelView } from "./duel.ts";
 
 const KEYS = new Set([
   "sb_publishable_C4Tm9rFGLt-y9I1WIig4Kg_gEdXloFn",
@@ -58,12 +60,13 @@ async function sha256(s: string): Promise<string> {
 const tagOf = (hex: string) => 1000 + (parseInt(hex.slice(0, 8), 16) % 9000);
 
 const hits = new Map<string, number[]>();
-function limited(ip: string): boolean {
+function limited(ip: string, max = RATE_MAX): boolean {
   const now = Date.now(), arr = (hits.get(ip) || []).filter((t) => now - t < RATE_WINDOW);
   arr.push(now); hits.set(ip, arr);
   if (hits.size > 5000) { const first = hits.keys().next().value; if (first !== undefined) hits.delete(first); }
-  return arr.length > RATE_MAX;
+  return arr.length > max;
 }
+const DUEL_RATE_MAX = 400;   // düelloda istemci saniyede 1–2 kez yoklar; aynı ağda iki oyuncu da sığsın
 
 function rng(seed: number) {
   let a = seed >>> 0;
@@ -423,16 +426,156 @@ async function guess(req: Request, body: Json) {
   return reply(out);
 }
 
+// ═══ Canlı düello ═══
+/** Düello havuzu: günün istasyonları (Günün Yayını'nın 15 istasyonu hariç), gerçek yayınlar önce. Günde bir kurulur. */
+let poolCache: { day: number; items: Station[] } | null = null;
+async function ensurePool(day: number): Promise<Station[]> {
+  if (poolCache && poolCache.day === day) return poolCache.items;
+  const { data } = await db.from("radar_pool").select("items").eq("day", day).maybeSingle();
+  if (data) { poolCache = { day, items: (data as { items: Station[] }).items }; return poolCache.items; }
+  const daily = await ensureDay(day), used = new Set<string>();
+  daily.hands.forEach((h) => h.opts.forEach((o) => used.add(o.uuid)));
+  const [raw, geo] = await Promise.all([fetchStations(), loadGeo()]);
+  const items = candidates(raw, used, geo).map((c, k) => ({ c, k })).sort((a, b) => ((a.c.tier ?? 1) - (b.c.tier ?? 1)) || a.k - b.k).map((x) => x.c).slice(0, 400);
+  if (items.length < 30) throw new Error("pool too small");
+  await db.from("radar_pool").upsert({ day, items }, { onConflict: "day", ignoreDuplicates: true });
+  const { data: again } = await db.from("radar_pool").select("items").eq("day", day).single();
+  poolCache = { day, items: (again as { items: Station[] }).items };
+  return poolCache.items;
+}
+const DUEL_COLS = "id, code, mode, status, v, p1, p2, seen1, seen2, hp1, hp2, round, rounds, winner, reason, created_at";
+const playerOf = (who: Who): Player => ({ key: who.key, kind: who.kind, tag: who.tag, dh: who.deviceHash.slice(0, 16) });
+const seatOf = (who: Who, d: Duel) => d.p1.key === who.key ? 0 : d.p2 && d.p2.key === who.key ? 1 : -1;
+async function loadDuel(id: unknown): Promise<Duel | null> {
+  if (typeof id !== "string" || !/^[0-9a-f-]{36}$/i.test(id)) return null;
+  const { data } = await db.from("radar_duels").select(DUEL_COLS).eq("id", id).maybeSingle();
+  return data as Duel | null;
+}
+/** Oku → değiştir → sürüm koşuluyla yaz; araya başka bir yazma girdiyse baştan (en çok 5 kez). */
+async function mutate(id: string, fn: (d: Duel, now: number) => { save: boolean; out: string }): Promise<{ d: Duel; out: string } | null> {
+  for (let k = 0; k < 5; k++) {
+    const d = await loadDuel(id); if (!d) return null;
+    const now = Date.now(), v0 = d.v, res = fn(d, now);
+    if (!res.save) return { d, out: res.out };
+    const { data } = await db.from("radar_duels").update({ status: d.status, p2: d.p2, seen1: d.seen1, seen2: d.seen2, hp1: d.hp1, hp2: d.hp2, round: d.round, rounds: d.rounds,
+      winner: d.winner, reason: d.reason, v: v0 + 1, updated_at: new Date(now).toISOString() }).eq("id", id).eq("v", v0).select("id");
+    if (data && data.length) { d.v = v0 + 1; return { d, out: res.out }; }
+  }
+  throw new Error("duel busy");
+}
+/** Bir oyuncu çağrısı: görülme anı + zamana bağlı ilerleme (+ isteğe bağlı eylem). Her çağrı yazılır (görülme anı). */
+async function stepDuel(id: string, seat: number, act?: (d: Duel, now: number) => string) {
+  const pool = await ensurePool(Math.floor(Date.now() / DAY_MS));
+  const pick = (_n: number, d: Duel) => pickFromPool(pool, d, zone);
+  return await mutate(id, (d, now) => {
+    if (d.status === "done" || d.status === "abandoned") return { save: false, out: "over" };
+    if (seat === 0) d.seen1 = new Date(now).toISOString(); else d.seen2 = new Date(now).toISOString();
+    advance(d, now, pick);
+    let out = "ok";
+    if (act) { out = act(d, now); advance(d, now, pick); }
+    return { save: true, out };
+  });
+}
+async function duelFind(req: Request, body: Json) {
+  const who = await identify(req, body.device); if (who instanceof Response) return who;
+  const now = Date.now(), since = new Date(now - 3600_000).toISOString();
+  // Açık maçım varsa ona dön (süren maç ya da rastgele kuyrukta bekleyişim; kendi davetim değil)
+  for (const col of ["p1->>key", "p2->>key"]) {
+    const { data } = await db.from("radar_duels").select("id").eq(col, who.key).in("status", ["waiting", "active"]).gte("created_at", since).order("created_at", { ascending: false }).limit(3);
+    for (const row of (data || []) as { id: string }[]) {
+      const d = await loadDuel(row.id);
+      if (!d || !(d.status === "active" || d.mode === "random")) continue;
+      const seat = seatOf(who, d), st = await stepDuel(d.id, seat);
+      if (st && (st.d.status === "active" || st.d.status === "waiting")) return reply(duelView(st.d, seat, Date.now()));
+    }
+  }
+  await ensurePool(Math.floor(now / DAY_MS));
+  const { data: q } = await db.from("radar_duels").select("id, v").eq("status", "waiting").eq("mode", "random").gte("seen1", new Date(now - D.QUEUE_STALE).toISOString()).neq("p1->>key", who.key).order("created_at", { ascending: true }).limit(5);
+  for (const c of (q || []) as { id: string; v: number }[]) {
+    const { data: got } = await db.from("radar_duels").update({ p2: playerOf(who), seen2: new Date(now).toISOString(), status: "active", v: c.v + 1, updated_at: new Date(now).toISOString() }).eq("id", c.id).eq("v", c.v).eq("status", "waiting").select("id");
+    if (got && got.length) { const s = await stepDuel(c.id, 1); return reply(duelView(s!.d, 1, Date.now())); }
+  }
+  const { data: made, error } = await db.from("radar_duels").insert({ mode: "random", status: "waiting", p1: playerOf(who) }).select(DUEL_COLS).single();
+  if (error || !made) throw new Error("duel insert: " + (error && error.message));
+  return reply(duelView(made as Duel, 0, Date.now()));
+}
+async function duelInvite(req: Request, body: Json) {
+  const who = await identify(req, body.device); if (who instanceof Response) return who;
+  await ensurePool(Math.floor(Date.now() / DAY_MS));
+  for (let k = 0; k < 5; k++) {
+    const { data, error } = await db.from("radar_duels").insert({ mode: "invite", status: "waiting", code: inviteCode(), p1: playerOf(who) }).select(DUEL_COLS).single();
+    if (data) return reply(duelView(data as Duel, 0, Date.now()));
+    if (error && error.code !== "23505") throw new Error("invite: " + error.message);
+  }
+  throw new Error("invite code");
+}
+async function duelJoin(req: Request, body: Json) {
+  const who = await identify(req, body.device); if (who instanceof Response) return who;
+  const code = String(body.code || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if (!/^[A-Z2-9]{6}$/.test(code)) return fail("code");
+  const { data } = await db.from("radar_duels").select(DUEL_COLS).eq("code", code).maybeSingle();
+  const d = data as Duel | null;
+  if (!d) return fail("code", 404);
+  const seat = seatOf(who, d);
+  if (seat >= 0) { const s = await stepDuel(d.id, seat); return reply(duelView(s!.d, seat, Date.now())); }
+  if (d.status !== "waiting" || Date.now() - Date.parse(d.created_at) > D.INVITE_TTL) return fail("gone", 410);
+  const now = Date.now();
+  const { data: got } = await db.from("radar_duels").update({ p2: playerOf(who), seen2: new Date(now).toISOString(), status: "active", v: d.v + 1, updated_at: new Date(now).toISOString() }).eq("id", d.id).eq("v", d.v).eq("status", "waiting").select("id");
+  if (!got || !got.length) return fail("gone", 410);
+  const s = await stepDuel(d.id, 1); return reply(duelView(s!.d, 1, Date.now()));
+}
+async function duelOwned(req: Request, body: Json): Promise<{ who: Who; d: Duel; seat: number } | Response> {
+  const who = await identify(req, body.device); if (who instanceof Response) return who;
+  const d = await loadDuel(body.duel); if (!d) return fail("duel", 404);
+  const seat = seatOf(who, d); if (seat < 0) return fail("owner", 403);
+  return { who, d, seat };
+}
+async function duelPoll(req: Request, body: Json) {
+  const o = await duelOwned(req, body); if (o instanceof Response) return o;
+  if (o.d.status === "done" || o.d.status === "abandoned") return reply(duelView(o.d, o.seat, Date.now()));
+  const s = await stepDuel(o.d.id, o.seat); return reply(duelView(s!.d, o.seat, Date.now()));
+}
+async function duelPlay(req: Request, body: Json) {
+  const o = await duelOwned(req, body); if (o instanceof Response) return o;
+  const n = Number(body.n), opt = Number(body.opt);
+  if (!Number.isInteger(n) || !Number.isInteger(opt) || opt < 0 || opt > 2) return fail("args");
+  const s = await stepDuel(o.d.id, o.seat, (d, now) => markReady(d, o.seat, n, opt, now) ? "ok" : "order");
+  return reply(duelView(s!.d, o.seat, Date.now()));
+}
+async function duelGuess(req: Request, body: Json) {
+  const o = await duelOwned(req, body); if (o instanceof Response) return o;
+  const n = Number(body.n), lat = Number(body.lat), lng = Number(body.lng);
+  if (!Number.isInteger(n) || !Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) return fail("args");
+  const s = await stepDuel(o.d.id, o.seat, (d, now) => {
+    const r = d.rounds[d.round]; if (!r || r.n !== n) return "order";
+    const st = r.opts[r.opt[o.seat]] || r.opts[0];
+    const m = Math.round(geodesicMeters(lat, lng, st.lat, st.lng) * 1000) / 1000;
+    return markGuess(d, o.seat, n, { lat: Math.round(lat * 1e6) / 1e6, lng: Math.round(lng * 1e6) / 1e6, m, pts: handPoints(m), at: now }, now);
+  });
+  if (s && s.out !== "ok") return fail(s.out, 409);
+  return reply(duelView(s!.d, o.seat, Date.now()));
+}
+async function duelLeave(req: Request, body: Json) {
+  const o = await duelOwned(req, body); if (o instanceof Response) return o;
+  const s = await mutate(o.d.id, (d) => {
+    if (d.status === "waiting") { d.status = "abandoned"; d.reason = "cancel"; return { save: true, out: "ok" }; }
+    if (d.status === "active") { d.status = "done"; d.winner = o.seat === 0 ? 2 : 1; d.reason = "quit"; return { save: true, out: "ok" }; }
+    return { save: false, out: "over" };
+  });
+  return reply(duelView(s!.d, o.seat, Date.now()));
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
   if (req.method !== "POST") return fail("method", 405);
   const key = req.headers.get("apikey") || "";
   if (!KEYS.has(key)) return fail("key", 401);
   const ip = (req.headers.get("x-forwarded-for") || "").split(",")[0].trim() || "?";
-  if (limited(ip)) return fail("rate", 429);
   let body: Json;
   try { const t = await req.text(); if (t.length > 2000) return fail("size", 413); body = JSON.parse(t); } catch { return fail("json"); }
   if (!body || typeof body !== "object") return fail("json");
+  const isDuel = typeof body.a === "string" && body.a.startsWith("d_");
+  if (limited((isDuel ? "d|" : "") + ip, isDuel ? DUEL_RATE_MAX : RATE_MAX)) return fail("rate", 429);
   try {
     switch (body.a) {
       case "today": return await today(req, body);
@@ -440,6 +583,13 @@ Deno.serve(async (req: Request) => {
       case "hand": return await hand(req, body);
       case "play": return await play(req, body);
       case "guess": return await guess(req, body);
+      case "d_find": return await duelFind(req, body);
+      case "d_invite": return await duelInvite(req, body);
+      case "d_join": return await duelJoin(req, body);
+      case "d_poll": return await duelPoll(req, body);
+      case "d_play": return await duelPlay(req, body);
+      case "d_guess": return await duelGuess(req, body);
+      case "d_leave": return await duelLeave(req, body);
       default: return fail("action");
     }
   } catch (e) {
