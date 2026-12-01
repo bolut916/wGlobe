@@ -1784,6 +1784,91 @@ html.desk #app.dsk-intro .dock { --y: 24px; animation: dskRise 560ms cubic-bezie
 .dz-final > div { display: flex; flex-direction: column; gap: 6px; padding: 12px; border-radius: 18px; background: #13203C; text-align: left; }
 .dz-final .dz-nm { font-size: 12px; }
 @media (prefers-reduced-motion: reduce) { .dz-radar i, .dz-radar u, .dz-side.hit { animation: none !important; } }
+/* ═══ Oyna sayfası (v91). Sade ve modern: ince çerçeveli kartlar, tek vurgu rengi (buz mavisi), süs yok.
+   Hareket: sayfa açılışında kartlar 60 ms arayla 12 px'ten süzülür (exIn, 520 ms yay); radarın tarama ışığı 4,8 sn
+   doğrusal tur; gün çizgisi saniyede bir güncellenir (transform: scaleX). Hareketi azalt: hepsi durağan. ═══ */
+.pl-hero, .pl-duel, .pl-stats, .pl-board, .pl-how, .pl-empty { border-radius: 24px; background: #0F1830; box-shadow: inset 0 0 0 1px rgba(232,240,255,0.08); }
+.pl-hero { position: relative; padding: 18px 18px 16px; background: linear-gradient(180deg, #13203F 0%, #0F1830 100%); }
+.pl-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.pl-eb { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--accent); }
+.pl-main { display: flex; align-items: center; gap: 14px; margin-top: 10px; }
+.pl-txt { flex: 1 1 auto; min-width: 0; }
+.pl-h { margin: 0; font-family: var(--display); font-size: 27px; line-height: 31px; font-weight: 720; letter-spacing: -0.035em; }
+.pl-sub { margin: 8px 0 0; font-size: 15px; line-height: 21px; color: var(--fg-2); }
+.pl-sub b { color: var(--fg); }
+.pl-sub .num { font-family: var(--font); font-variant-numeric: tabular-nums; }
+.pl-score { display: flex; align-items: baseline; gap: 6px; }
+.pl-score b { font-family: var(--display); font-size: 48px; line-height: 1; font-weight: 760; letter-spacing: -0.045em; }
+.pl-score span { font-size: 16px; color: var(--fg-2); font-family: var(--font); }
+.pl-sq { display: inline-block; margin-top: 10px; font-size: 19px; letter-spacing: 2px; }
+.pl-go { margin-top: 16px; min-height: 52px; }
+.pl-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
+.pl-acts .btn { min-height: 50px; }
+.pl-acts .btn .lbl, .pl-go .lbl { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.pl-day { margin-top: 14px; }
+.pl-day-t { display: flex; justify-content: space-between; font-size: 12px; color: var(--fg-3); }
+.pl-day-t b { font-family: var(--font); font-variant-numeric: tabular-nums; font-weight: 600; color: var(--fg-2); }
+.pl-bar { display: block; height: 3px; margin-top: 6px; border-radius: 2px; background: rgba(232,240,255,0.08); overflow: hidden; }
+.pl-bar i { display: block; height: 100%; border-radius: inherit; background: var(--accent); opacity: 0.7; transform-origin: 0 50%; will-change: transform; }
+/* Radar: 3 ince halka, yavaş tarama, 5 nokta = 5 yayın */
+.pl-scope { position: relative; flex: none; width: 104px; height: 104px; border-radius: 50%; background: radial-gradient(circle, rgba(156,203,255,0.07) 0%, rgba(156,203,255,0) 70%); }
+.pl-scope b { position: absolute; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(156,203,255,0.16); }
+.pl-scope b:nth-of-type(1) { inset: 0; } .pl-scope b:nth-of-type(2) { inset: 18px; } .pl-scope b:nth-of-type(3) { inset: 36px; }
+.pl-scope u { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, rgba(156,203,255,0) 0deg, rgba(156,203,255,0) 290deg, rgba(156,203,255,0.22) 359deg, rgba(156,203,255,0) 360deg); animation: rdSweep 4800ms linear infinite; will-change: transform; }
+.pl-scope i { position: absolute; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: rgba(232,240,255,0.16); }
+.pl-scope i.cur { background: transparent; box-shadow: inset 0 0 0 2px var(--accent); }
+.pl-scope i.t4 { background: #FFC861; } .pl-scope i.t3 { background: #5BD58A; } .pl-scope i.t2 { background: #F2D34E; } .pl-scope i.t1 { background: #F59A4A; } .pl-scope i.t0 { background: rgba(232,240,255,0.32); }
+.pl-skel .pl-sub span { animation: rdLive 1100ms var(--e-inout, ease-in-out) infinite alternate; }
+/* Durum şeridi */
+.pl-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 10px; padding: 4px 0; }
+.pl-stats > div { display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; min-width: 0; }
+.pl-stats .v { display: flex; align-items: center; gap: 7px; }
+.pl-stats > div + div { box-shadow: inset 1px 0 0 rgba(232,240,255,0.07); }
+.pl-stats .ic { color: var(--fg-3); display: grid; flex: none; }
+.pl-stats .hot .ic { color: #FF9F5A; }
+.pl-stats b { font-family: var(--font); font-variant-numeric: tabular-nums; font-size: 19px; line-height: 22px; font-weight: 650; white-space: nowrap; }
+.pl-stats b i { font-style: normal; color: var(--fg-3); margin: 0 1px; }
+.pl-stats .l { font-size: 12px; line-height: 15px; color: var(--fg-3); }
+/* Düello */
+.pl-duel { margin-top: 10px; padding: 18px; }
+.pl-duel-hd { display: flex; align-items: center; gap: 12px; }
+.pl-vs { display: flex; flex: none; }
+.pl-vs i { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: #13203C; }
+.pl-vs i.me { color: #9CCBFF; box-shadow: inset 0 0 0 1.5px #9CCBFF; }
+.pl-vs i.op { color: #C9A8FF; box-shadow: inset 0 0 0 1.5px #C9A8FF, 0 0 0 3px #0F1830; margin-left: -8px; }
+.pl-duel-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pl-duel-t b { font-size: 17px; font-weight: 650; letter-spacing: -0.01em; }
+.pl-duel-t span { font-size: 13px; color: var(--fg-3); }
+.pl-duel .pl-sub { margin-top: 12px; font-size: 14px; line-height: 20px; }
+.pl-duel .dz-link { margin-top: 10px; }
+/* Sıralama */
+.pl-sec { display: flex; align-items: baseline; justify-content: space-between; margin: 26px 4px 10px; }
+.pl-sec h3 { margin: 0; font-family: var(--display); font-size: 20px; line-height: 24px; font-weight: 700; letter-spacing: -0.03em; }
+.pl-board { list-style: none; margin: 0; padding: 4px 0; overflow: hidden; }
+.pl-row { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto auto; align-items: center; gap: 10px; min-height: 48px; padding: 0 16px; font-size: 15px; }
+.pl-row + .pl-row, .pl-gap + .pl-row { box-shadow: inset 0 1px 0 rgba(232,240,255,0.06); }
+.pl-row .rk { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 600; color: var(--fg-3); }
+.pl-row.r1 .rk { background: rgba(255,200,97,0.16); color: #FFD58A; }
+.pl-row.r2 .rk { background: rgba(205,218,236,0.14); color: #DCE6F4; }
+.pl-row.r3 .rk { background: rgba(230,154,98,0.16); color: #F0B489; }
+.pl-row .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pl-row .sc { font-family: var(--font); font-variant-numeric: tabular-nums; font-weight: 650; text-align: right; }
+.pl-row .you { font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 8px; color: var(--accent-ink); background: var(--accent); }
+.pl-row:not(.me) .you { display: none; }
+.pl-row.me { background: rgba(156,203,255,0.07); }
+.pl-gap { text-align: center; color: var(--fg-3); line-height: 20px; letter-spacing: 0.3em; }
+.pl-empty { display: flex; align-items: center; gap: 12px; padding: 16px; font-size: 14px; color: var(--fg-2); }
+.pl-empty .ic { color: var(--accent); display: grid; }
+/* Nasıl oynanır: yan yana 3 adım */
+.pl-how { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.pl-how li { display: flex; flex-direction: column; gap: 4px; padding: 16px 12px; min-width: 0; }
+.pl-how li + li { box-shadow: inset 1px 0 0 rgba(232,240,255,0.06); }
+.pl-how .ic { width: 32px; height: 32px; margin-bottom: 6px; border-radius: 10px; display: grid; place-items: center; background: #13203C; color: var(--accent); }
+.pl-how b { font-size: 14px; font-weight: 600; }
+.pl-how span:not(.ic) { font-size: 12px; line-height: 16px; color: var(--fg-3); }
+.pl-note { margin: 14px 4px 0; font-size: 12px; line-height: 17px; color: var(--fg-3); }
+@media (max-width: 360px) { .pl-scope { width: 84px; height: 84px; } .pl-scope b:nth-of-type(2) { inset: 14px; } .pl-scope b:nth-of-type(3) { inset: 28px; } .pl-h { font-size: 24px; line-height: 28px; } .pl-stats > div { padding: 10px; } }
+@media (prefers-reduced-motion: reduce) { .pl-scope u, .pl-skel .pl-sub span { animation: none !important; } }
 </style>
 
 <div class="stage">
@@ -4989,7 +5074,7 @@ const SatMosaic = (() => {
 })();
 
 /** Sürüm etiketi: sitede hangi sürümün açık olduğunu rozetten görmek için (önbellek kontrolü). */
-const BUILD = 'v90';   // yayında sonuna commit kısaltması eklenir (deploy-pages.yml)
+const BUILD = 'v91';   // yayında sonuna commit kısaltması eklenir (deploy-pages.yml)
 const MapGlobe = (() => {
   const host = document.getElementById('mapStage');
   const badge = document.getElementById('lodBadge');
@@ -10288,6 +10373,18 @@ if (EN) I18N.add({
   "Bot": "Bot",
   "20 sn içinde kimse gelmezse Radar botu rakibin olur.": "If no one joins within 20 s, the Radar bot takes the other seat.",
   "Kimse gelmedi · Radar botu": "No one came · Radar bot",
+  "Kulağın seni nereye götürür?": "Where will your ears take you?",
+  "Yeni yayın": "Next broadcast",
+  "el oynandı": "rounds played",
+  "oyuncu": "players",
+  "Kaldığın yerden": "Pick up where you left off",
+  "düello": "duels",
+  "1'e 1 · aynı yayın, aynı anda": "1 vs 1 · same broadcast, same moment",
+  "Daha yakın tahmin eden, rakibinin canından götürür. Kimse yoksa 20 sn sonra Radar botu karşına çıkar.": "The closer guess takes health from the other. If no one's around, the Radar bot steps in after 20 s.",
+  "Dinle": "Listen",
+  "Gizemli bir yayın canlı çalar": "A mystery broadcast plays live",
+  "Küreye dokunarak tahmin et": "Tap the globe to guess",
+  "Ne kadar yakın, o kadar puan": "The closer, the more points",
   "Hasar": "Damage",
 });
 // ═════════════════════════════════════════════════════════
@@ -10385,53 +10482,76 @@ var Radar = (() => {
     const el = document.getElementById('rdLeft'); if (!el || !today) return;
     const left = today.next - (Date.now() + skew);
     el.textContent = hms(left);
+    const bar = document.getElementById('plDay'); if (bar) bar.style.transform = `scaleX(${clamp(1 - left / 864e5, 0, 1).toFixed(4)})`;
     if (left <= 0 && !homeLoading) loadToday(true).then(j => { if (j) j.fetchedAt = Date.now(); renderHome(); });
   }
   function boardHTML(d) {
-    if (!d.top || !d.top.length) return `<div class="rd-empty"><span>${icon('trophy', 18)}</span><span>İlk oynayan sen ol: sıralama bugün henüz boş.</span></div>`;
+    if (!d.top || !d.top.length) return `<div class="pl-empty"><span class="ic">${icon('trophy', 18)}</span><span>İlk oynayan sen ol: sıralama bugün henüz boş.</span></div>`;
     const p = d.play, mine = p && p.done && p.mine !== false, inTop = d.top.some(r => r.me);
-    const row = (rank, kind, tag, score, me) => `<li class="rd-row${me ? ' me' : ''}"><span class="rk num">${rank}</span><span class="nm" data-noi18n>${esc(who(kind, tag))}</span>${me ? '<span class="you">Sen</span>' : ''}<span class="sc num">${fmtPts(score)}</span></li>`;
+    const row = (rank, kind, tag, score, me) => `<li class="pl-row${me ? ' me' : ''}${rank <= 3 ? ' r' + rank : ''}"><span class="rk num">${rank}</span><span class="nm" data-noi18n>${esc(who(kind, tag))}</span>${me ? '<span class="you">Sen</span>' : ''}<span class="sc num">${fmtPts(score)}</span></li>`;
     let h = d.top.map(r => row(r.rank, r.kind, r.tag, r.score, r.me)).join('');
-    if (mine && !inTop && p.rank) h += `<li class="rd-gap" aria-hidden="true">···</li>` + row(p.rank, d.me.kind, d.me.tag, p.score, true);
-    return `<ol class="rd-board">${h}</ol>`;
+    if (mine && !inTop && p.rank) h += `<li class="pl-gap" aria-hidden="true">···</li>` + row(p.rank, d.me.kind, d.me.tag, p.score, true);
+    return `<ol class="pl-board">${h}</ol>`;
+  }
+  /** Küçük radar: 5 nokta = bugünün 5 yayını; oynanan el puanına göre renklenir (süs değil, ilerleme) */
+  function scopeHTML(hands, n) {
+    const pos = [[50, 22], [77, 42], [67, 74], [33, 74], [23, 42]];
+    const dots = pos.map(([x, y], k) => { const h = hands[k], cls = h ? 't' + tier(h) : k === n ? 'cur' : ''; return `<i class="${cls}" style="left:${x}%;top:${y}%"></i>`; }).join('');
+    return `<span class="pl-scope" aria-hidden="true"><b></b><b></b><b></b><u></u>${dots}</span>`;
   }
   function heroHTML(d) {
-    const p = d.play, done = p && p.done, mid = p && !p.done && p.n > 0;
-    const head = `<span class="rd-sweep" aria-hidden="true"><i></i><b></b><b></b><b></b></span>
-      <span class="rd-eb"><span class="rd-live" aria-hidden="true"></span>Radar</span>
-      <h2 class="rd-h"><span>Günün Yayını</span> <span class="num">#${d.num}</span></h2>`;
-    if (done) return `<section class="rd-hero done">${head}
-      <div class="rd-res"><b class="num">${fmtPts(p.score)}</b><span class="of num">/100</span><span class="sq" aria-label="${esc(squares(p.hands))}">${squares(p.hands)}</span></div>
-      <p class="rd-sub">${p.rank ? `<span>Dünya sıralamasında</span> <b class="num">${p.rank}.</b> <span class="num">/ ${p.players}</span>` : '<span>Bugünkü oyununu bitirdin.</span>'}</p>
-      <div class="rd-acts"><button type="button" class="btn solid press" id="rdShareHome"><span class="lbl">${icon('share', 18)}<span>Paylaş</span></span></button><button type="button" class="btn line press" id="rdSeeSum"><span class="lbl">Sonuçları gör</span></button></div>
-    </section>`;
-    return `<section class="rd-hero">${head}
-      <p class="rd-sub">${mid ? `<span>Kaldığın yerden devam et</span> · <span class="num">${p.n}/${HANDS}</span>` : '<span>5 gizemli yayın · her biri 45 saniye</span>'}</p>
-      <button type="button" class="btn solid press rd-go" id="rdStart"><span class="lbl">${icon('play', 18, 'filled')}<span>${mid ? 'Devam et' : 'Başla'}</span></span><span class="spin"></span></button>
-    </section>`;
+    const p = d.play, done = p && p.done, mid = p && !p.done && p.n > 0, hands = (p && p.hands) || [];
+    const top = `<div class="pl-top"><span class="pl-eb"><span class="rd-live" aria-hidden="true"></span><span>Günün Yayını</span> <span class="num">#${d.num}</span></span></div>`;
+    const day = `<div class="pl-day"><span class="pl-day-t"><span>Yeni yayın</span> <b class="num" id="rdLeft">${hms(d.next - (Date.now() + skew))}</b></span><span class="pl-bar"><i id="plDay" style="transform:scaleX(${clamp(1 - (d.next - (Date.now() + skew)) / 864e5, 0, 1).toFixed(4)})"></i></span></div>`;
+    if (done) return `<section class="pl-hero done">${top}
+      <div class="pl-main"><div class="pl-txt">
+        <div class="pl-score"><b class="num">${fmtPts(p.score)}</b><span class="num">/100</span></div>
+        <p class="pl-sub">${p.rank ? `<span>Dünya sıralamasında</span> <b class="num">${p.rank}.</b> <span class="num">/ ${p.players}</span>` : '<span>Bugünkü oyununu bitirdin.</span>'}</p>
+        <span class="pl-sq" aria-label="${esc(squares(p.hands))}">${squares(p.hands)}</span>
+      </div>${scopeHTML(hands, -1)}</div>
+      <div class="pl-acts"><button type="button" class="btn solid press" id="rdShareHome"><span class="lbl">${icon('share', 18)}<span>Paylaş</span></span></button><button type="button" class="btn line press" id="rdSeeSum"><span class="lbl">Sonuçları gör</span></button></div>
+      ${day}</section>`;
+    return `<section class="pl-hero">${top}
+      <div class="pl-main"><div class="pl-txt">
+        <h2 class="pl-h">${mid ? '<span>Kaldığın yerden</span>' : '<span>Kulağın seni nereye götürür?</span>'}</h2>
+        <p class="pl-sub">${mid ? `<span class="num">${p.n}/${HANDS}</span> <span>el oynandı</span>` : '<span>5 gizemli yayın · her biri 45 saniye</span>'}</p>
+      </div>${scopeHTML(hands, mid ? p.n : 0)}</div>
+      <button type="button" class="btn solid press pl-go" id="rdStart"><span class="lbl">${icon('play', 18, 'filled')}<span>${mid ? 'Devam et' : 'Başla'}</span></span><span class="spin"></span></button>
+      ${day}</section>`;
+  }
+  /** Düello karnesi: bu cihazda (yerel; yalnız gösterim) */
+  const REC_KEY = 'wglobe-duel-rec';
+  const duelRec = () => { try { const r = JSON.parse(localStorage.getItem(REC_KEY) || 'null'); if (r && [r.w, r.l, r.d].every(Number.isInteger)) return r; } catch (e) {} return { w: 0, l: 0, d: 0 }; };
+  function saveRec(kind) { try { const r = duelRec(); r[kind === 'win' ? 'w' : kind === 'lose' ? 'l' : 'd']++; localStorage.setItem(REC_KEY, JSON.stringify(r)); } catch (e) {} }
+  function statsHTML(d) {
+    const streak = d.streak || 0, rec = duelRec();
+    return `<div class="pl-stats">
+      <div class="${streak ? 'hot' : ''}"><span class="v"><span class="ic">${icon('flame', 15)}</span><b class="num">${streak}</b></span><span class="l">gün seri</span></div>
+      <div><span class="v"><span class="ic">${icon('user', 15)}</span><b class="num">${d.players || 0}</b></span><span class="l">oyuncu</span></div>
+      <div><span class="v"><span class="ic">${icon('swords', 15)}</span><b class="num">${rec.w}<i>–</i>${rec.l}</b></span><span class="l">düello</span></div>
+    </div>`;
   }
   function renderHome() {
     const box = document.getElementById('rdHome'); if (!box) return;
     const d = today;
     let html;
-    if (!d && homeErr) html = `<section class="rd-hero"><span class="rd-eb">Radar</span><h2 class="rd-h"><span>Günün Yayını</span></h2><p class="rd-sub">${esc(tx(errText(homeErr)))}</p>
-      <button type="button" class="btn line press" id="rdRetry"><span class="lbl">Tekrar dene</span></button></section>`;
-    else if (!d) html = `<section class="rd-hero rd-skel" aria-busy="true"><span class="rd-sweep" aria-hidden="true"><i></i><b></b><b></b><b></b></span><span class="rd-eb">Radar</span><h2 class="rd-h"><span>Günün Yayını</span></h2><p class="rd-sub"><span>Bugünün yayınları hazırlanıyor…</span></p></section>`;
+    if (!d && homeErr) html = `<section class="pl-hero"><div class="pl-top"><span class="pl-eb"><span>Günün Yayını</span></span></div><p class="pl-sub">${esc(tx(errText(homeErr)))}</p>
+      <button type="button" class="btn line press pl-go" id="rdRetry"><span class="lbl">Tekrar dene</span></button></section>${duelCardHTML()}`;
+    else if (!d) html = `<section class="pl-hero pl-skel" aria-busy="true"><div class="pl-top"><span class="pl-eb"><span class="rd-live" aria-hidden="true"></span><span>Günün Yayını</span></span></div>
+      <div class="pl-main"><div class="pl-txt"><h2 class="pl-h"><span>Kulağın seni nereye götürür?</span></h2><p class="pl-sub"><span>Bugünün yayınları hazırlanıyor…</span></p></div>${scopeHTML([], -1)}</div></section>`;
     else {
-      const streak = d.streak || 0;
       html = `${heroHTML(d)}
-      <div class="rd-chips"><span class="rd-chip">${icon('timer', 16)}<span>Yeni yayına</span><b class="num" id="rdLeft">${hms(d.next - (Date.now() + skew))}</b></span>
-        <span class="rd-chip${streak ? ' hot' : ''}">${icon('flame', 16)}${streak ? `<b class="num">${streak}</b><span>${streak === 1 ? 'günlük seri' : 'gün seri'}</span>` : '<span>Seriyi bugün başlat</span>'}</span></div>
+      ${statsHTML(d)}
       ${duelCardHTML()}
-      <div class="rd-sec"><h3>Bugünün sıralaması</h3><span class="label num">${d.players || 0} <span>oyuncu</span></span></div>
+      <div class="pl-sec"><h3>Bugünün sıralaması</h3></div>
       ${boardHTML(d)}
-      <div class="rd-sec"><h3>Nasıl oynanır</h3></div>
-      <ol class="rd-how">
-        <li><span class="ic">${icon('radio', 18)}</span><span class="tx"><b>Kulak ver</b><span>Gizemli bir istasyon canlı çalar; adı ve şehri gizli.</span></span></li>
-        <li><span class="ic">${icon('map-pin', 18)}</span><span class="tx"><b>İğneni bırak</b><span>Küreye dokun; fikrin değişirse başka yere dokun.</span></span></li>
-        <li><span class="ic">${icon('trophy', 18)}</span><span class="tx"><b>Puanı topla</b><span>50 km içi tam 20 puan; uzaklaştıkça azalır. 5 el, toplam 100.</span></span></li>
+      <div class="pl-sec"><h3>Nasıl oynanır</h3></div>
+      <ol class="pl-how">
+        <li><span class="ic">${icon('radio', 18)}</span><b>Dinle</b><span>Gizemli bir yayın canlı çalar</span></li>
+        <li><span class="ic">${icon('map-pin', 18)}</span><b>İğneni bırak</b><span>Küreye dokunarak tahmin et</span></li>
+        <li><span class="ic">${icon('trophy', 18)}</span><b>Puanı topla</b><span>Ne kadar yakın, o kadar puan</span></li>
       </ol>
-      <p class="rd-note"><span>Herkes aynı 5 yayını dinler; yeni yayınlar her gün gece yarısı (UTC) gelir.</span>${state.auth !== 'member' ? ' <span>Misafir olarak oynuyorsun; üye olursan puanların hesabına taşınır.</span>' : ''}</p>`;
+      <p class="pl-note"><span>Herkes aynı 5 yayını dinler; yeni yayınlar her gün gece yarısı (UTC) gelir.</span>${state.auth !== 'member' ? ' <span>Misafir olarak oynuyorsun; üye olursan puanların hesabına taşınır.</span>' : ''}</p>`;
     }
     box.innerHTML = html;
     [...box.children].forEach((el, k) => el.style.setProperty('--n', k));
@@ -10825,10 +10945,11 @@ var Radar = (() => {
   const later = (my, fn, ms) => { const t = setTimeout(() => { if (dz === my) fn(); }, Math.max(0, ms)); my.timers.push(t); return t; };
 
   function duelCardHTML() {
-    return `<div class="rd-sec"><h3>Canlı düello</h3><span class="label">1'e 1</span></div>
-      <section class="dz-card">
-        <p class="rd-sub"><span>Aynı yayını aynı anda dinleyin; daha yakın tahmin eden rakibin canından götürür.</span></p>
-        <div class="rd-acts"><button type="button" class="btn solid press" id="dzFind"><span class="lbl">${icon('swords', 18)}<span>Rakip bul</span></span></button><button type="button" class="btn line press" id="dzInvite"><span class="lbl">${icon('link', 18)}<span>Davet et</span></span></button></div>
+    return `<section class="pl-duel">
+        <div class="pl-duel-hd"><span class="pl-vs" aria-hidden="true"><i class="me">${icon('user', 16)}</i><i class="op">${icon('user', 16)}</i></span>
+          <span class="pl-duel-t"><b>Canlı düello</b><span>1'e 1 · aynı yayın, aynı anda</span></span></div>
+        <p class="pl-sub"><span>Daha yakın tahmin eden, rakibinin canından götürür. Kimse yoksa 20 sn sonra Radar botu karşına çıkar.</span></p>
+        <div class="pl-acts"><button type="button" class="btn solid press" id="dzFind"><span class="lbl">${icon('swords', 18)}<span>Rakip bul</span></span></button><button type="button" class="btn line press" id="dzInvite"><span class="lbl">${icon('link', 18)}<span>Davet et</span></span></button></div>
         <button type="button" class="dz-link press" id="dzHave"><span>Davet kodun mu var?</span></button>
         <div class="dz-code-row" id="dzCodeRow" hidden><input id="dzCodeIn" type="text" inputmode="text" maxlength="8" placeholder="Kodu yaz" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="Davet kodu"><button type="button" class="btn solid press" id="dzJoin"><span class="lbl">Katıl</span><span class="spin"></span></button></div>
       </section>`;
@@ -11290,6 +11411,7 @@ var Radar = (() => {
       const rl = el('dzRows'); if (rl) [...rl.children].forEach((li, k) => li.animate([{ transform: 'translateY(8px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 240, delay: 260 + Math.min(k, 10) * 40, easing: EASE_OUT, fill: 'backwards' }));
     }
     vibrate(kind === 'win' ? 'success' : kind === 'lose' ? 'warning' : 6);
+    if (!my.counted) { my.counted = true; saveRec(kind); }
   }
   async function dzQuit(force) {
     const my = dz; if (!my) return;
@@ -11297,7 +11419,7 @@ var Radar = (() => {
       const ok = await confirmDialog(tx('Düellodan çıkılsın mı?'), tx('Maçı rakibin kazanır.'), tx('Çık'));
       if (!ok || dz !== my) return;
     }
-    if (!my.ended && my.id) { my.ended = true; api('d_leave', { duel: my.id }).catch(() => {}); }
+    if (!my.ended && my.id) { my.ended = true; if (my.phase === 'game' && !my.counted) { my.counted = true; saveRec('lose'); } api('d_leave', { duel: my.id }).catch(() => {}); }
     exit();
   }
   /** Düellonun zamanlayıcıları, sesi ve (bitmediyse) sunucudaki yeri bırakılır */
