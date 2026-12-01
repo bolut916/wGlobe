@@ -495,7 +495,8 @@ async function duelFind(req: Request, body: Json) {
     const { data: got } = await db.from("radar_duels").update({ p2: playerOf(who), seen2: new Date(now).toISOString(), status: "active", v: c.v + 1, updated_at: new Date(now).toISOString() }).eq("id", c.id).eq("v", c.v).eq("status", "waiting").select("id");
     if (got && got.length) { const s = await stepDuel(c.id, 1); return reply(duelView(s!.d, 1, Date.now())); }
   }
-  const { data: made, error } = await db.from("radar_duels").insert({ mode: "random", status: "waiting", p1: playerOf(who) }).select(DUEL_COLS).single();
+  // Botu tanıyan istemci (v90+) 20 sn sonra Radar botuyla eşleşebilir; eski sürümler botu insan gibi gösterirdi, onlara bot yok
+  const { data: made, error } = await db.from("radar_duels").insert({ mode: "random", status: "waiting", p1: Object.assign(playerOf(who), body.bots === 1 ? { bots: true } : {}) }).select(DUEL_COLS).single();
   if (error || !made) throw new Error("duel insert: " + (error && error.message));
   return reply(duelView(made as Duel, 0, Date.now()));
 }

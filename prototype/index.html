@@ -1765,6 +1765,7 @@ html.desk #app.dsk-intro .dock { --y: 24px; animation: dskRise 560ms cubic-bezie
 .dz-count { height: 64px; display: grid; place-items: center; font-family: var(--display); font-size: 52px; font-weight: 750; color: var(--accent); }
 .dz-count b { will-change: transform, opacity; }
 .dz-lobby .rd-acts { grid-template-columns: 1fr; }
+.dz-bot { margin: 10px auto 0; max-width: 30ch; font-size: 13px; line-height: 18px; color: var(--fg-3); }
 .dz-lobby .rd-acts.two { grid-template-columns: 1fr 1fr; }
 /* Maç sonu */
 .dz-end h2 { margin: 6px 0 0; font-family: var(--display); font-size: 40px; line-height: 44px; font-weight: 780; letter-spacing: -0.045em; will-change: transform, opacity; }
@@ -4988,7 +4989,7 @@ const SatMosaic = (() => {
 })();
 
 /** Sürüm etiketi: sitede hangi sürümün açık olduğunu rozetten görmek için (önbellek kontrolü). */
-const BUILD = 'v89';   // yayında sonuna commit kısaltması eklenir (deploy-pages.yml)
+const BUILD = 'v90';   // yayında sonuna commit kısaltması eklenir (deploy-pages.yml)
 const MapGlobe = (() => {
   const host = document.getElementById('mapStage');
   const badge = document.getElementById('lodBadge');
@@ -10283,6 +10284,10 @@ if (EN) I18N.add({
   "Düellodan çıkılsın mı?": "Leave the duel?",
   "Maçı rakibin kazanır.": "Your rival wins the match.",
   "Önce açık oyunu bitir": "Finish the open game first",
+  "Radar botu": "Radar bot",
+  "Bot": "Bot",
+  "20 sn içinde kimse gelmezse Radar botu rakibin olur.": "If no one joins within 20 s, the Radar bot takes the other seat.",
+  "Kimse gelmedi · Radar botu": "No one came · Radar bot",
   "Hasar": "Damage",
 });
 // ═════════════════════════════════════════════════════════
@@ -10345,7 +10350,7 @@ var Radar = (() => {
   }
   const errText = e => e && e.code === 'limit' ? 'Bu ağdan bugün çok oyun açıldı' : e && e.code === 'rate' ? 'Çok hızlı oldu, birkaç saniye bekle'
     : e && e.code === 'network' ? 'Bağlantı yok gibi görünüyor' : 'Radar şu an açılamadı, birazdan tekrar dene';
-  const who = (kind, tag) => `${tx(kind === 'm' ? 'Gezgin' : 'Misafir')} · ${tag}`;
+  const who = (kind, tag) => kind === 'b' ? tx('Radar botu') : `${tx(kind === 'm' ? 'Gezgin' : 'Misafir')} · ${tag}`;
   const tier = h => !h || h.late || h.pts == null ? 0 : h.pts >= 19.5 ? 4 : h.pts >= 14 ? 3 : h.pts >= 7 ? 2 : h.pts > 0 ? 1 : 0;
   const SQ = ['⬜', '🟧', '🟨', '🟩', '🎯'];
   const squares = hands => Array.from({ length: HANDS }, (_, i) => SQ[tier(hands[i])]).join('');
@@ -10864,7 +10869,8 @@ var Radar = (() => {
   const cancelBtn = (lbl = 'Vazgeç') => `<button type="button" class="btn line press" id="dzCancel"><span class="lbl">${lbl}</span></button>`;
   function lobbySearch() {
     lobbyShell(`<div class="dz-radar" id="dzRadar" aria-hidden="true"><b></b><b></b><b></b><i></i><u></u><em></em></div>
-      <h2 class="dz-lt">Rakip aranıyor</h2><p class="dz-ls"><span>Dünyanın bir yerinden biri</span> · <span class="num" id="dzWait">0:00</span></p>`, cancelBtn());
+      <h2 class="dz-lt">Rakip aranıyor</h2><p class="dz-ls"><span>Dünyanın bir yerinden biri</span> · <span class="num" id="dzWait">0:00</span></p>
+      <p class="dz-bot"><span>20 sn içinde kimse gelmezse Radar botu rakibin olur.</span></p>`, cancelBtn());
     el('dzCancel').addEventListener('click', dzCancel);
     const my = dz, t0 = Date.now();
     clearInterval(my.waitTick);
@@ -10894,9 +10900,9 @@ var Radar = (() => {
     try { await navigator.clipboard.writeText(text + '\n' + url); toast('Davet bağlantısı kopyalandı'); } catch (e) { toast(code); }
   }
   function lobbyMatch(v) {
-    const me = dz.me, op = v.players[1 - me] || { kind: 'g', tag: 0 };
-    lobbyShell(`<span class="rd-eb"><span class="rd-live" aria-hidden="true"></span><span>Rakip bulundu</span></span>
-      <div class="dz-vs" id="dzVs"><span class="me"><span class="av">${icon('user', 24)}</span><span class="nm">Sen</span></span><b>VS</b><span class="op"><span class="av">${icon('user', 24)}</span><span class="nm" data-noi18n>${esc(who(op.kind, op.tag))}</span></span></div>
+    const me = dz.me, op = v.players[1 - me] || { kind: 'g', tag: 0 }, bot = op.kind === 'b';
+    lobbyShell(`<span class="rd-eb"><span class="rd-live" aria-hidden="true"></span><span>${bot ? 'Kimse gelmedi · Radar botu' : 'Rakip bulundu'}</span></span>
+      <div class="dz-vs" id="dzVs"><span class="me"><span class="av">${icon('user', 24)}</span><span class="nm">Sen</span></span><b>VS</b><span class="op${bot ? ' bot' : ''}"><span class="av">${icon(bot ? 'radar' : 'user', 24)}</span><span class="nm" data-noi18n>${esc(who(op.kind, op.tag))}</span></span></div>
       <div class="dz-count" aria-live="polite"><b class="num" id="dzCount"></b></div>`, '');
     if (!RM()) {
       const vs = el('dzVs').children;
@@ -10916,7 +10922,7 @@ var Radar = (() => {
     const jb = el('dzJoin');
     if (kind === 'find') lobbySearch(); else if (kind === 'invite') lobbyInvite(); else if (jb) setLoading(jb, true);
     let v = null;
-    try { v = await api(kind === 'find' ? 'd_find' : kind === 'invite' ? 'd_invite' : 'd_join', kind === 'join' ? { code } : {}, 30000); }
+    try { v = await api(kind === 'find' ? 'd_find' : kind === 'invite' ? 'd_invite' : 'd_join', kind === 'join' ? { code } : kind === 'find' ? { bots: 1 } : {}, 30000); }
     catch (e) { if (jb && jb.isConnected) setLoading(jb, false); if (dz === my) { dz = null; clearInterval(my.waitTick); closeLobby(); toast(dzErr(e)); } return; }
     if (jb && jb.isConnected) setLoading(jb, false);
     if (dz !== my) { if (v && v.id && (v.status === 'waiting' || v.status === 'active')) api('d_leave', { duel: v.id }).catch(() => {}); return; }   // beklerken vazgeçildi
@@ -10983,6 +10989,7 @@ var Radar = (() => {
     mount();
     const G = el('rdGame'); G.hidden = false; G.classList.add('duel'); el('dzHp').hidden = false;
     const v = my.v; my.hpShown = [100, 100];
+    const opk = v.players[1 - my.me]; el('dzSide1').querySelector('.dz-nm > span').textContent = tx(opk && opk.kind === 'b' ? 'Bot' : 'Rakip');
     setHp(0, v.players[my.me].hp, false); setHp(1, v.players[1 - my.me].hp, false);
     hud(v);
     resetRing(); setCard(waitHTML(v.round ? v.round.n : 0), 'listen duel', false);
@@ -11204,7 +11211,7 @@ var Radar = (() => {
     const loserSide = res.loser === 0 ? -1 : res.loser - 1 === me ? 0 : 1;
     const dmgTxt = loserSide < 0 ? '<span>Berabere el · hasar yok</span>' : `<span>${loserSide === 0 ? 'Can kaybın' : 'Rakibe hasar'}</span> <b class="num">−${fmtHp(res.dmg)}</b>${res.mult > 1 ? ` <span class="dz-n">· ${multTxt(res.mult)}</span>` : ''}`;
     setCard(`
-      <div class="dz-res">${col(me, 'me', '<span>Sen</span>')}${col(op, 'op', '<span>Rakip</span>')}</div>
+      <div class="dz-res">${col(me, 'me', '<span>Sen</span>')}${col(op, 'op', `<span>${v.players[op] && v.players[op].kind === 'b' ? 'Bot' : 'Rakip'}</span>`)}</div>
       <div class="rd-ans" id="rdAns"><b data-noi18n>${esc(ans.name)}</b><span data-noi18n>${esc(placeOf(ans))}</span></div>
       <div class="dz-dmg" id="dzDmg"><span id="dzDmgT">${dmgTxt}</span><span class="nx" id="dzNxBox"></span></div>`, 'reveal duel');
     const ansEl = el('rdAns'), dmgEl = el('dzDmgT');

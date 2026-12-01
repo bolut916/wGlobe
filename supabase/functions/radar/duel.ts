@@ -8,6 +8,8 @@
 // Gizlilik: rakibin tahmini ve elin cevabı el çözülene kadar gönderilmez; yayın adresleri ancak el başladığında.
 // Kopma: 25 sn haber alınamayan oyuncu hükmen kaybeder. Kuyrukta 15 sn haber vermeyen bekleyen düşer.
 
+import { geodesicMeters, handPoints } from "./geo.ts";
+
 export const D = {
   START_DELAY: 3500,     // eşleşmeden ilk ele (3-2-1)
   CONNECT_MAX: 20000,    // yayın en geç bu kadar sürede hazır sayılır
@@ -19,6 +21,7 @@ export const D = {
   MAX_ROUNDS: 15,
   LEFT: 25000,           // bu kadar sessiz kalan oyuncu hükmen kaybeder
   QUEUE_STALE: 15000,    // kuyrukta bekleyenin canlılık süresi
+  BOT_AFTER: 20000,      // rastgele kuyrukta bu kadar kimse gelmezse rakip Radar botu olur (davetlerde bot yok)
   INVITE_TTL: 600000,    // davet kodu 10 dk geçerli
 };
 export const MULT = (n: number) => n < 2 ? 1 : 1 + 0.5 * (n - 1);   // 1 · 1 · 1,5 · 2 · 2,5 · 3 …
@@ -29,9 +32,9 @@ export type Guess = { lat: number; lng: number; m: number; pts: number; at: numb
 export type Round = {
   n: number; startAt: number; opts: Station[];
   ready: (number | null)[]; opt: number[]; clockAt: number | null; deadline: number | null;
-  g: (Guess | null)[]; res: null | { pts: number[]; m: (number | null)[]; dmg: number; loser: number; mult: number }; resolvedAt: number | null;
+  g: (Guess | null)[]; bot?: { at: number; react: number; lat: number; lng: number } | null; res: null | { pts: number[]; m: (number | null)[]; dmg: number; loser: number; mult: number }; resolvedAt: number | null;
 };
-export type Player = { key: string; kind: string; tag: number; dh: string };
+export type Player = { key: string; kind: string; tag: number; dh: string; skill?: number; bots?: boolean };   // kind 'b': Radar botu · skill: botun tipik hatası (km) · bots: istemci botu tanıyor (v90+)
 export type Duel = {
   id: string; code: string | null; mode: "random" | "invite"; status: "waiting" | "active" | "done" | "abandoned"; v: number;
   p1: Player; p2: Player | null; seen1: string; seen2: string | null; hp1: number | string; hp2: number | string;
@@ -63,24 +66,29 @@ export function resolveRound(d: Duel, r: Round, now: number) {
  * Zamana bağlı ilerleme (saf): kopma, saat başlangıcı, süre dolması, sonraki el. Değiştiyse true.
  * pick(n, used) yeni elin istasyonlarını verir.
  */
-export function advance(d: Duel, now: number, pick: (n: number, d: Duel) => Station[]): boolean {
+export function advance(d: Duel, now: number, pick: (n: number, d: Duel) => Station[], rnd: () => number = Math.random): boolean {
   let changed = false;
   if (d.status === "waiting") {
     const stale = d.mode === "random" ? now - Date.parse(d.seen1) > D.QUEUE_STALE : now - Date.parse(d.created_at) > D.INVITE_TTL;
     if (stale) { d.status = "abandoned"; d.reason = "stale"; return true; }
-    return false;
+    if (d.mode !== "random" || !d.p1.bots || now - Date.parse(d.created_at) < D.BOT_AFTER) return false;
+    attachBot(d, now, rnd);
+    changed = true;
   }
   if (d.status !== "active") return false;
-  const gone1 = now - Date.parse(d.seen1) > D.LEFT, gone2 = !d.seen2 || now - Date.parse(d.seen2) > D.LEFT;
+  const bot = isBot(d);
+  const gone1 = now - Date.parse(d.seen1) > D.LEFT, gone2 = !bot && (!d.seen2 || now - Date.parse(d.seen2) > D.LEFT);
   if (gone1 || gone2) { d.status = "done"; d.winner = gone1 && gone2 ? 0 : gone1 ? 2 : 1; d.reason = "left"; return true; }
-  if (d.round < 0) { d.round = 0; d.rounds = [newRound(0, now + D.START_DELAY, pick(0, d))]; return true; }
+  if (d.round < 0) { d.round = 0; d.rounds = [newRound(0, now + D.START_DELAY, pick(0, d))]; if (bot) botReady(d.rounds[0], rnd); return true; }
   const r = d.rounds[d.round];
+  if (!r.res && bot) changed = botStep(d, r, now, rnd) || changed;
   if (!r.res) {
     if (!r.clockAt && now >= r.startAt + D.CONNECT_MAX) { r.clockAt = r.startAt + D.CONNECT_MAX; r.deadline = r.clockAt + D.HAND; changed = true; }
     if (r.clockAt && ((r.g[0] && r.g[1]) || now > (r.deadline as number) + D.GRACE)) { resolveRound(d, r, now); changed = true; }
   }
   if (r.res && d.status === "active" && d.round === r.n) {
     d.round = r.n + 1; d.rounds.push(newRound(r.n + 1, (r.resolvedAt as number) + D.REVEAL, pick(r.n + 1, d))); changed = true;
+    if (bot) botReady(d.rounds[d.round], rnd);
   }
   return changed;
 }
@@ -103,14 +111,14 @@ export function markGuess(d: Duel, i: number, n: number, g: Guess, now: number):
   if (r.g[i]) return "dup";
   r.g[i] = g;
   const o = 1 - i;
-  if (!r.g[o]) r.deadline = Math.min(r.deadline as number, now + D.AFTER_FIRST);
+  if (!r.g[o]) { r.deadline = Math.min(r.deadline as number, now + D.AFTER_FIRST); if (r.bot && o === 1) r.bot.at = Math.min(r.bot.at, now + r.bot.react); }
   else resolveRound(d, r, now);
   return "ok";
 }
 
 /** İstemciye giden görünüm (i: 0|1). Gizli bilgiler (cevap, rakip tahmini, gelecek elin adresleri) çıkarılır. */
 export function view(d: Duel, i: number, now: number) {
-  const pl = (p: Player | null, hp: number | string, seen: string | null) => p ? { kind: p.kind, tag: p.tag, hp: Number(hp), online: !!seen && now - Date.parse(seen) < 6000 } : null;
+  const pl = (p: Player | null, hp: number | string, seen: string | null) => p ? { kind: p.kind, tag: p.tag, hp: Number(hp), online: p.kind === "b" || (!!seen && now - Date.parse(seen) < 6000) } : null;
   const players = [pl(d.p1, d.hp1, d.seen1), pl(d.p2, d.hp2, d.seen2)];
   const r = d.rounds[d.round];
   const ans = (o: Station) => ({ name: o.name, country: o.country, cc: o.cc, state: o.state, lat: o.lat, lng: o.lng });
@@ -155,3 +163,40 @@ export function pickFromPool(pool: Station[], d: Duel, zoneOf: (lat: number, lng
 
 const ALPHA = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";   // karışan karakterler (0/O, 1/I) yok
 export function inviteCode(rnd = Math.random): string { let s = ""; for (let k = 0; k < 6; k++) s += ALPHA[Math.floor(rnd() * ALPHA.length)]; return s; }
+
+// ═══ Radar botu ═══
+// Rastgele kuyrukta 20 sn kimse gelmezse ikinci koltuğa oturur. Her zaman "Radar botu" olarak görünür (kind 'b').
+// Yeteneği maç başına seçilir: tipik hatası 350–1.500 km (log-düzgün); her elde hata log-normal dağılır.
+// Yayını hep hazır sayılır; tahminini saat başladıktan 7–30 sn sonra yapar, insan önce tahmin ederse 3–11 sn içinde.
+export const isBot = (d: Duel) => !!d.p2 && d.p2.kind === "b";
+export function attachBot(d: Duel, now: number, rnd: () => number = Math.random) {
+  d.p2 = { key: "bot:" + d.id, kind: "b", tag: 0, dh: "", skill: Math.round(350 * Math.pow(1500 / 350, rnd())) };
+  d.seen2 = new Date(now).toISOString(); d.status = "active";
+}
+function botReady(r: Round, rnd: () => number) { r.ready[1] = r.startAt + 300 + Math.round(rnd() * 1200); r.opt[1] = 0; }
+const gauss = (rnd: () => number) => Math.sqrt(-2 * Math.log(Math.max(1e-9, rnd()))) * Math.cos(2 * Math.PI * rnd());
+/** Küre üzerinde bir noktadan belli yön ve uzaklıkta varılan nokta */
+export function destination(lat: number, lng: number, km: number, bearingDeg: number) {
+  const R = Math.PI / 180, d = km / 6371.0088, b = bearingDeg * R, p1 = lat * R, l1 = lng * R;
+  const p2 = Math.asin(Math.sin(p1) * Math.cos(d) + Math.cos(p1) * Math.sin(d) * Math.cos(b));
+  const l2 = l1 + Math.atan2(Math.sin(b) * Math.sin(d) * Math.cos(p1), Math.cos(d) - Math.sin(p1) * Math.sin(p2));
+  return { lat: Math.round(p2 / R * 1e6) / 1e6, lng: Math.round(((l2 / R + 540) % 360 - 180) * 1e6) / 1e6 };
+}
+function botStep(d: Duel, r: Round, now: number, rnd: () => number): boolean {
+  if (!r.clockAt) return false;
+  let changed = false;
+  if (!r.bot) {
+    const st = r.opts[r.opt[1]] || r.opts[0], skill = (d.p2 && d.p2.skill) || 800;
+    const km = Math.min(12000, skill * Math.exp(0.9 * gauss(rnd)));
+    const at = destination(st.lat, st.lng, km, rnd() * 360);
+    r.bot = { at: r.clockAt + 7000 + Math.round(rnd() * 23000), react: 3000 + Math.round(rnd() * 8000), lat: at.lat, lng: at.lng };
+    if (r.g[0]) r.bot.at = Math.min(r.bot.at, (r.g[0].at || now) + r.bot.react);
+    changed = true;
+  }
+  if (!r.g[1] && now >= Math.min(r.bot.at, (r.deadline as number) - 1000)) {
+    const st = r.opts[r.opt[1]] || r.opts[0], m = Math.round(geodesicMeters(r.bot.lat, r.bot.lng, st.lat, st.lng) * 1000) / 1000;
+    markGuess(d, 1, r.n, { lat: r.bot.lat, lng: r.bot.lng, m, pts: handPoints(m), at: now }, now);
+    changed = true;
+  }
+  return changed;
+}
