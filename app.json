@@ -3,7 +3,7 @@
     "name": "wGlobe",
     "slug": "wglobe",
     "owner": "wglobe",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "scheme": "wglobe",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
