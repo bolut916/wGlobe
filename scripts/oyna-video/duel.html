@@ -1,0 +1,222 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: 'Bricolage Grotesque'; font-weight: 200 800; src: url(/prototype/lib/fonts/bricolage-grotesque-latin-ext-opsz-normal.woff2) format('woff2'); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1E00-1E9F; }
+@font-face { font-family: 'Bricolage Grotesque'; font-weight: 200 800; src: url(/prototype/lib/fonts/bricolage-grotesque-latin-opsz-normal.woff2) format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122; }
+@font-face { font-family: 'Geist'; font-weight: 100 900; src: url(/prototype/lib/fonts/geist-latin-ext-wght-normal.woff2) format('woff2'); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1E00-1E9F; }
+@font-face { font-family: 'Geist'; font-weight: 100 900; src: url(/prototype/lib/fonts/geist-latin-wght-normal.woff2) format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122; }
+@font-face { font-family: 'Geist Mono'; font-weight: 100 900; src: url(/prototype/lib/fonts/geist-mono-latin-wght-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Geist Mono'; font-weight: 100 900; src: url(/prototype/lib/fonts/geist-mono-latin-ext-wght-normal.woff2) format('woff2'); unicode-range: U+0100-02BA,U+1E00-1E9F; }
+html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #000; }
+svg { display: block; }
+.txt { position: absolute; left: 0; right: 0; text-align: center; color: #EEF4FF; font: 720 96px/1 'Bricolage Grotesque', sans-serif; letter-spacing: -0.045em; text-shadow: 0 6px 40px rgba(0,0,0,0.7); }
+.clock { position: absolute; font: 500 30px/1 'Geist Mono', monospace; letter-spacing: 0.14em; color: rgba(214,228,250,0.75); }
+</style></head>
+<body>
+<svg id="s" width="1080" height="1920" viewBox="0 0 1080 1920">
+  <defs>
+    <linearGradient id="skyI" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#070B1F"/><stop offset="0.6" stop-color="#1A1840"/><stop offset="1" stop-color="#3A2448"/></linearGradient>
+    <linearGradient id="skyB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#05101C"/><stop offset="0.7" stop-color="#10283A"/><stop offset="1" stop-color="#1E3646"/></linearGradient>
+    <linearGradient id="roomI" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0C0B1A"/><stop offset="1" stop-color="#17132A"/></linearGradient>
+    <linearGradient id="roomB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0B1216"/><stop offset="1" stop-color="#1B1A17"/></linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1C1C3E"/><stop offset="1" stop-color="#0A0B1C"/></linearGradient>
+    <radialGradient id="glowP" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#BFE0FF" stop-opacity="0.95"/><stop offset="0.35" stop-color="#7FB6FF" stop-opacity="0.45"/><stop offset="1" stop-color="#7FB6FF" stop-opacity="0"/></radialGradient>
+    <radialGradient id="lamp" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#FFC98A" stop-opacity="0.55"/><stop offset="1" stop-color="#FFC98A" stop-opacity="0"/></radialGradient>
+    <linearGradient id="rimL" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#A9CCFF" stop-opacity="0.95"/><stop offset="0.45" stop-color="#A9CCFF" stop-opacity="0"/></linearGradient>
+    <linearGradient id="rimW" x1="0" y1="0" x2="1" y2="0"><stop offset="0.55" stop-color="#FFC48A" stop-opacity="0"/><stop offset="1" stop-color="#FFC48A" stop-opacity="0.7"/></linearGradient>
+    <clipPath id="cTop"><rect x="0" y="0" width="1080" height="952"/></clipPath>
+    <clipPath id="cBot"><rect x="0" y="968" width="1080" height="952"/></clipPath>
+    <!-- Profil (sola bakan), boyun tabanı (0,0). Kafa ~130 px. -->
+    <path id="head" d="M34,-6 C52,-34 58,-92 30,-122 C6,-146 -40,-146 -60,-118 C-70,-104 -68,-90 -70,-80 C-72,-74 -80,-66 -84,-60 C-86,-56 -82,-53 -74,-52 L-74,-46 C-77,-42 -75,-38 -70,-37 C-72,-31 -70,-25 -62,-23 C-55,-21 -48,-22 -44,-16 L-38,4 L20,4 Z"/>
+    <path id="hair" d="M38,-40 C60,-70 56,-120 26,-138 C2,-152 -40,-150 -60,-124 C-66,-114 -66,-104 -62,-98 C-52,-112 -30,-120 -6,-114 C12,-108 20,-92 22,-70 C24,-56 30,-46 38,-40 Z"/>
+    <path id="torsoSit" d="M-34,4 C-70,10 -96,30 -104,70 C-112,120 -116,220 -120,330 L100,330 C96,220 92,120 84,74 C76,34 58,12 26,4 Z"/>
+    <path id="torsoStand" d="M-34,4 C-68,10 -94,30 -100,72 C-106,130 -104,300 -100,440 L94,440 C96,300 94,130 86,74 C78,34 58,12 26,4 Z"/>
+  </defs>
+
+  <!-- ═══ İSTANBUL (üst) ═══ -->
+  <g id="top" clip-path="url(#cTop)">
+    <g id="topCam">
+      <rect width="1080" height="952" fill="url(#roomI)"/>
+      <!-- pencere -->
+      <g id="winI">
+        <rect x="70" y="110" width="640" height="640" rx="6" fill="url(#skyI)"/>
+        <g id="starsI"></g>
+        <!-- uzak tepeler ve ışıklar -->
+        <path d="M70,560 C160,520 240,540 330,512 C420,486 520,520 600,500 C650,488 690,496 710,492 L710,620 L70,620 Z" fill="#0E0F26"/>
+        <g id="hillLights"></g>
+        <!-- Boğaz -->
+        <rect x="70" y="600" width="640" height="150" fill="url(#sea)"/>
+        <g id="seaGlints"></g>
+        <!-- köprü -->
+        <g stroke="#2E2C55" stroke-width="3" fill="none"><path d="M90,608 Q390,470 690,608"/><line x1="90" y1="612" x2="690" y2="612"/></g>
+        <line x1="250" y1="520" x2="250" y2="612" stroke="#2E2C55" stroke-width="5"/><line x1="530" y1="520" x2="530" y2="612" stroke="#2E2C55" stroke-width="5"/>
+        <g id="bridgeLights"></g>
+        <!-- kubbe ve minareler -->
+        <g fill="#0B0B1E"><path d="M420,512 Q470,452 520,512 Z"/><rect x="404" y="462" width="7" height="58"/><path d="M402,464 L407.5,440 L413,464 Z"/><rect x="530" y="470" width="6" height="50"/><path d="M528,472 L533,452 L538,472 Z"/></g>
+        <!-- pencere çerçevesi -->
+        <rect x="70" y="110" width="640" height="640" rx="6" fill="none" stroke="#24203D" stroke-width="16"/>
+        <line x1="390" y1="110" x2="390" y2="750" stroke="#24203D" stroke-width="10"/>
+      </g>
+      <!-- kanepe sırtı -->
+      <path d="M600,700 C640,650 1000,640 1080,660 L1080,952 L600,952 Z" fill="#100E1F"/>
+      <!-- karakter A -->
+      <g id="A" transform="translate(830,520)">
+        <g id="Abody">
+          <use href="#torsoSit" fill="#06070F"/>
+          <use href="#torsoSit" fill="url(#rimL)" opacity="0.35"/>
+          <g id="Ahead">
+            <use href="#head" fill="#070812"/>
+            <use href="#hair" fill="#05050C"/>
+            <use href="#head" fill="none" stroke="url(#rimL)" stroke-width="3.5" id="Arim"/>
+            <g clip-path="url(#cHeadA)"><ellipse id="AfaceGlow" cx="-110" cy="-10" rx="120" ry="120" fill="url(#glowP)" opacity="0"/></g>
+            <!-- kulaklık -->
+            <path d="M-50,-128 C-30,-160 34,-160 46,-110" fill="none" stroke="#1C1E33" stroke-width="12" stroke-linecap="round"/>
+            <ellipse cx="18" cy="-66" rx="22" ry="28" fill="#15172A" stroke="#2A2D4A" stroke-width="3"/>
+            <ellipse id="AcupLed" cx="18" cy="-66" rx="5" ry="5" fill="#9CCBFF" opacity="0"/>
+          </g>
+          <!-- kol + telefon -->
+          <g id="Aarm">
+            <path id="AarmP" fill="none" stroke="#0A0B16" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+            <g id="Aphone"><rect x="-18" y="-34" width="36" height="68" rx="7" fill="#0C0D18" stroke="#2B2F48" stroke-width="2"/><rect id="AscreenOn" x="-15" y="-31" width="30" height="62" rx="5" fill="#9CCBFF" opacity="0"/></g>
+            <path id="AhandP" fill="#0B0C17"/>
+            <ellipse id="AphoneGlow" rx="160" ry="160" fill="url(#glowP)" opacity="0" style="mix-blend-mode:screen"/>
+          </g>
+        </g>
+      </g>
+      <rect width="1080" height="952" id="topShade" fill="#000" opacity="0"/>
+    </g>
+  </g>
+
+  <!-- ayırıcı -->
+  <rect id="divider" x="0" y="952" width="1080" height="16" fill="#03050B"/>
+  <rect id="divGlow" x="0" y="958" width="1080" height="4" fill="#9CCBFF" opacity="0"/>
+
+  <!-- ═══ BERLİN (alt) ═══ -->
+  <g id="bot" clip-path="url(#cBot)">
+    <g id="botCam">
+      <rect y="968" width="1080" height="952" fill="url(#roomB)"/>
+      <g id="winB">
+        <rect x="90" y="1040" width="420" height="560" rx="4" fill="url(#skyB)"/>
+        <g id="starsB"></g>
+        <!-- Fernsehturm -->
+        <g fill="#081620"><rect x="296" y="1210" width="10" height="330"/><circle cx="301" cy="1250" r="30"/><rect x="299" y="1130" width="4" height="96"/><rect x="290" y="1278" width="22" height="10" rx="4"/></g>
+        <circle id="towerLed" cx="301" cy="1126" r="5" fill="#FF5A5A" opacity="0.8"/>
+        <path d="M90,1460 L150,1460 L150,1420 L200,1420 L200,1470 L260,1470 L260,1440 L340,1440 L340,1480 L400,1480 L400,1430 L460,1430 L460,1470 L510,1470 L510,1600 L90,1600 Z" fill="#0A1922"/>
+        <g id="cityLightsB"></g>
+        <rect x="90" y="1040" width="420" height="560" rx="4" fill="none" stroke="#1E2629" stroke-width="14"/>
+        <line x1="300" y1="1040" x2="300" y2="1600" stroke="#1E2629" stroke-width="8" opacity="0"/>
+      </g>
+      <!-- sarkıt lamba -->
+      <line x1="760" y1="968" x2="760" y2="1180" stroke="#2A2620" stroke-width="3"/>
+      <path d="M720,1180 L800,1180 L780,1150 L740,1150 Z" fill="#2B261E"/>
+      <ellipse cx="760" cy="1260" rx="260" ry="200" fill="url(#lamp)"/>
+      <!-- tezgâh -->
+      <rect x="0" y="1660" width="1080" height="260" fill="#14120F"/>
+      <rect x="0" y="1650" width="1080" height="16" fill="#3A3127"/>
+      <!-- kupa -->
+      <g transform="translate(430,1600)"><rect x="0" y="0" width="44" height="50" rx="6" fill="#2D2A25"/><path d="M44,12 C62,12 62,38 44,38" fill="none" stroke="#2D2A25" stroke-width="7"/></g>
+      <g id="steam" fill="none" stroke="rgba(255,240,220,0.16)" stroke-width="4" stroke-linecap="round"></g>
+      <!-- karakter B (ayakta, tezgâha yaslanmış) -->
+      <g id="B" transform="translate(800,1360)">
+        <g id="Bbody">
+          <use href="#torsoStand" fill="#07090A"/>
+          <use href="#torsoStand" fill="url(#rimW)" opacity="0.4"/>
+          <g id="Bhead">
+            <use href="#head" fill="#080A0B"/>
+            <path d="M40,-30 C66,-60 64,-128 30,-142 C2,-156 -46,-150 -64,-122 C-60,-120 -40,-124 -20,-120 C0,-114 14,-100 20,-80 C26,-60 30,-44 40,-30 Z" fill="#060708"/>
+            <use href="#head" fill="none" stroke="url(#rimW)" stroke-width="3.5"/>
+            <use href="#head" fill="none" stroke="url(#rimL)" stroke-width="3" id="Brim" opacity="0"/>
+            <g clip-path="url(#cHeadB)"><ellipse id="BfaceGlow" cx="-110" cy="10" rx="120" ry="120" fill="url(#glowP)" opacity="0"/></g>
+          </g>
+          <g id="Barm">
+            <path id="BarmP" fill="none" stroke="#0B0D0E" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+            <g id="Bphone"><rect x="-18" y="-34" width="36" height="68" rx="7" fill="#0C0D10" stroke="#2C3036" stroke-width="2"/><rect id="BscreenOn" x="-15" y="-31" width="30" height="62" rx="5" fill="#9CCBFF" opacity="0"/></g>
+            <path id="BhandP" fill="#0C0E0F"/>
+            <ellipse id="BphoneGlow" rx="160" ry="160" fill="url(#glowP)" opacity="0" style="mix-blend-mode:screen"/>
+          </g>
+        </g>
+      </g>
+      <rect y="968" width="1080" height="952" id="botShade" fill="#000" opacity="0"/>
+    </g>
+  </g>
+  <clipPath id="cHeadA"><use href="#head"/></clipPath>
+  <clipPath id="cHeadB"><use href="#head"/></clipPath>
+  <rect id="black" width="1080" height="1920" fill="#000" opacity="1"/>
+</svg>
+<div class="clock" id="clkI" style="left:56px; top:52px">İSTANBUL · 22:41</div>
+<div class="clock" id="clkB" style="left:56px; top:1012px">BERLİN · 21:41</div>
+<div class="txt" id="t1" style="top:900px"></div>
+<script>
+function bez(x1, y1, x2, y2) { return x => { if (x <= 0) return 0; if (x >= 1) return 1; let lo = 0, hi = 1, t = x; for (let i = 0; i < 30; i++) { t = (lo + hi) / 2; const cx = 3 * x1 * t * (1 - t) ** 2 + 3 * x2 * t * t * (1 - t) + t ** 3; if (cx < x) lo = t; else hi = t; } return 3 * y1 * t * (1 - t) ** 2 + 3 * y2 * t * t * (1 - t) + t ** 3; }; }
+const OUT = bez(0.22, 1, 0.36, 1), INOUT = bez(0.65, 0, 0.35, 1), SOFT = bez(0.45, 0, 0.55, 1), IN = bez(0.4, 0, 1, 1);
+const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), pr = (t, t0, d) => cl((t - t0) / d);
+const $ = id => document.getElementById(id), set = (id, a, v) => $(id).setAttribute(a, v);
+// Sabit rastgele (her karede aynı)
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const star = (g, n, x0, y0, w, h) => { let s = ''; for (let i = 0; i < n; i++) s += `<circle cx="${x0 + rnd() * w}" cy="${y0 + rnd() * h}" r="${0.6 + rnd() * 1.4}" fill="#DDE8FF" opacity="${0.2 + rnd() * 0.5}" data-tw="${rnd() * 6}"/>`; $(g).innerHTML = s; };
+star('starsI', 50, 80, 120, 620, 360); star('starsB', 30, 100, 1050, 400, 360);
+{ let s = ''; for (let i = 0; i < 70; i++) s += `<circle cx="${80 + rnd() * 620}" cy="${520 + rnd() * 80}" r="${0.8 + rnd() * 1.6}" fill="${rnd() > 0.3 ? '#FFC878' : '#FFE9C2'}" opacity="${0.4 + rnd() * 0.6}" data-tw="${rnd() * 6}"/>`; $('hillLights').innerHTML = s; }
+{ let s = ''; for (let i = 0; i <= 24; i++) { const x = 90 + i * 25, y = 608 - Math.sin(Math.PI * i / 24) * 69; s += `<circle cx="${x}" cy="${y}" r="2.6" fill="#B8A2FF" data-ph="${i}"/>`; } $('bridgeLights').innerHTML = s; }
+{ let s = ''; for (let i = 0; i < 26; i++) s += `<rect x="${80 + rnd() * 600}" y="${620 + rnd() * 120}" width="${10 + rnd() * 40}" height="2" rx="1" fill="#FFC878" opacity="${0.15 + rnd() * 0.3}" data-tw="${rnd() * 6}"/>`; $('seaGlints').innerHTML = s; }
+{ let s = ''; for (let i = 0; i < 40; i++) s += `<rect x="${100 + rnd() * 400}" y="${1440 + rnd() * 150}" width="3" height="4" fill="#FFD9A0" opacity="${0.3 + rnd() * 0.6}" data-tw="${rnd() * 6}"/>`; $('cityLightsB').innerHTML = s; }
+const tw = [...document.querySelectorAll('[data-tw]')].map(e => [e, +e.dataset.tw, +e.getAttribute('opacity')]);
+const br = [...document.querySelectorAll('#bridgeLights circle')];
+
+// Kafa dönüşü: hazırlık (ters yönde küçük) → hareket → hafif aşma → oturma
+function look(t, t0, from, to, d = 0.75) {
+  if (t < t0) return from;
+  const k = (t - t0) / d; if (k >= 1.6) return to;
+  const ant = -0.08 * (to - from) * Math.sin(Math.PI * cl(k / 0.18));          // ilk %18: ters yöne nefes
+  const main = from + (to - from) * OUT(cl((k - 0.12) / 0.88));
+  const over = (to - from) * 0.06 * Math.sin(Math.PI * cl((k - 0.9) / 0.7));   // sonunda %6 aşıp yerine
+  return main + (k < 0.18 ? ant : 0) + over;
+}
+/** İki kemikli kol (omuz → dirsek → el): el hedefi dinlenme ile kalkık arasında; dirsek aşağı/arkaya bükülür */
+function arm(k, S, [H0, H1], q, tilt) {
+  const H = [H0[0] + (H1[0] - H0[0]) * q, H0[1] + (H1[1] - H0[1]) * q], L1 = 120, L2 = 112;
+  const dx = H[0] - S[0], dy = H[1] - S[1], d = Math.min(L1 + L2 - 1, Math.hypot(dx, dy));
+  const a = Math.acos(cl((L1 * L1 + d * d - L2 * L2) / (2 * L1 * d), -1, 1)), base = Math.atan2(dy, dx);
+  const E = [S[0] + L1 * Math.cos(base - a), S[1] + L1 * Math.sin(base - a)];
+  set(k + 'armP', 'd', `M${S[0]},${S[1]} L${E[0].toFixed(1)},${E[1].toFixed(1)} L${H[0].toFixed(1)},${H[1].toFixed(1)}`);
+  const ang = tilt[0] + (tilt[1] - tilt[0]) * q;
+  set(k + 'phone', 'transform', `translate(${H[0] - 6},${H[1] - 18}) rotate(${ang})`);
+  set(k + 'handP', 'd', `M${H[0] - 18},${H[1] - 8} q14,-14 30,-4 q6,16 -6,26 q-18,4 -24,-22 Z`);
+  set(k + 'phoneGlow', 'cx', H[0] - 10); set(k + 'phoneGlow', 'cy', H[1] - 24);
+}
+window.render = (t) => {
+  // Açılış: karanlıktan 1,5 sn'de; kamera 1,04 → 1 (14 sn, yavaş)
+  set('black', 'opacity', 1 - SOFT(pr(t, 0.6, 1.6)));
+  const cam = 1.04 - 0.04 * SOFT(pr(t, 0, 14));
+  set('topCam', 'transform', `translate(540,476) scale(${cam}) translate(-540,-476)`);
+  set('botCam', 'transform', `translate(540,1444) scale(${cam}) translate(-540,-1444)`);
+  // Işıklar titrer; köprü ışıkları yavaş dalga
+  tw.forEach(([e, p, o]) => e.setAttribute('opacity', (o * (0.75 + 0.25 * Math.sin(t * 1.3 + p))).toFixed(3)));
+  br.forEach((e, i) => e.setAttribute('opacity', (0.45 + 0.45 * Math.sin(t * 1.6 - i * 0.35)).toFixed(3)));
+  // Buhar
+  let st = ''; for (let k = 0; k < 2; k++) { const ph = (t * 0.35 + k * 0.5) % 1; const y = 1590 - ph * 90, x = 448 + k * 10; st += `<path d="M${x},${y + 40} C${x - 12},${y + 26} ${x + 14},${y + 14} ${x},${y}" opacity="${Math.sin(Math.PI * ph).toFixed(2)}"/>`; } $('steam').innerHTML = st;
+  // Nefes: gövde 4,2 sn'de 1 → 1,012 (A), 3,7 sn (B)
+  const bA = 1 + 0.012 * (0.5 - 0.5 * Math.cos(t * 2 * Math.PI / 4.2)), bB = 1 + 0.01 * (0.5 - 0.5 * Math.cos(t * 2 * Math.PI / 3.7 + 1));
+  // Yüz sola bakar: negatif açı başı öne/aşağı eğer. A pencereye bakıyor (+5°) → 6,15 sn'de telefona iner (−17°)
+  set('Abody', 'transform', `scale(1,${bA})`);
+  set('Ahead', 'transform', `rotate(${look(t, 6.15, 5, -17, 0.8)})`);
+  arm('A', [-46, 52], [[-70, 236], [-128, 96]], INOUT(pr(t, 6.25, 0.75)), [-62, 54]);
+  // B tezgâha bakıyor (−20°) → 6,45 sn'de doğrulup (gövde 24 px yukarı) telefona bakar (−12°)
+  const bUp = OUT(pr(t, 6.45, 0.9));
+  set('Bbody', 'transform', `translate(0,${-24 * bUp}) scale(1,${bB})`);
+  set('Bhead', 'transform', `rotate(${look(t, 6.4, -20, -12, 0.85)})`);
+  arm('B', [-44, 56], [[-140, 300], [-132, 130]], INOUT(pr(t, 6.55, 0.8)), [-70, 30]);
+  // Telefonlar aynı anda (6,0 sn) yanar: 120 ms parlama, ardından sabit ışık; yüzlere mavi ışık
+  const on = pr(t, 6.0, 0.12), flash = Math.max(0, 1 - pr(t, 6.12, 0.5)) * on;
+  ['A', 'B'].forEach(k => { set(k + 'screenOn', 'opacity', (0.75 * on + 0.25 * flash).toFixed(3)); set(k + 'phoneGlow', 'opacity', (0.55 * on + 0.35 * flash).toFixed(3)); set(k + 'faceGlow', 'opacity', (0.75 * SOFT(pr(t, 6.2, 0.9))).toFixed(3)); });
+  set('Brim', 'opacity', SOFT(pr(t, 6.3, 0.9)).toFixed(3));
+  set('AcupLed', 'opacity', on ? (0.6 + 0.4 * Math.sin(t * 6)).toFixed(2) : 0);
+  set('towerLed', 'opacity', (0.4 + 0.5 * (Math.sin(t * 2.4) > 0.6 ? 1 : 0.2)).toFixed(2));
+  // Saatler: açılışla birlikte 1,5 sn'de; ayırıcı ışık telefonlar yanınca
+  const ck = SOFT(pr(t, 2.2, 1.2)); $('clkI').style.opacity = ck; $('clkB').style.opacity = ck;
+  set('divGlow', 'opacity', (0.7 * SOFT(pr(t, 6.0, 0.6)) * (0.8 + 0.2 * Math.sin(t * 3))).toFixed(3));
+  // Yazı: "Aynı an." (7,6) → "İki şehir." (9,4); her biri 900 ms'de netleşir, 600 ms'de söner
+  const T1 = $('t1'), a = OUT(pr(t, 7.6, 0.9)), a2 = OUT(pr(t, 9.4, 0.9)), outp = IN(pr(t, 11.4, 0.6));
+  T1.innerHTML = `<span style="display:inline-block;opacity:${a};transform:translateY(${(1 - a) * 14}px);filter:blur(${(1 - a) * 8}px)">${window.TXT ? TXT[0] : 'Aynı an.'}</span> <span style="display:inline-block;opacity:${a2};transform:translateY(${(1 - a2) * 14}px);filter:blur(${(1 - a2) * 8}px)">${window.TXT ? TXT[1] : 'İki şehir.'}</span>`;
+  T1.style.opacity = 1 - outp;
+};
+</script></body></html>
