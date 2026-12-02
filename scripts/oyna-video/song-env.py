@@ -11,7 +11,8 @@ for f in range(int((T1 - T0) * FPS)):
     seg = np.pad(seg, (0, 4096 - len(seg))) * win; sp = np.abs(np.fft.rfft(seg))
     b = np.array([sp[(fq >= edges[k]) & (fq < edges[k + 1])].mean() for k in range(NB)])
     b = np.log1p(b * 40); prev = np.where(b > prev, b, prev * 0.8 + b * 0.2); frames.append(prev.copy())
-a = np.array(frames); a /= np.percentile(a, 98) + 1e-9
+a = np.array(frames); lo, hi = np.percentile(a, 15, axis=0), np.percentile(a, 99, axis=0)
+a = np.clip((a - lo) / (hi - lo + 1e-9), 0, 1) ** 1.3   # bant başına normalize: çubuklar sesle gerçekten dalgalansın
 tt = T0 + np.arange(len(a)) / FPS; a *= np.clip((tt - 0.6) / 1.4, 0, 1)[:, None]   # parazitten şarkıya geçiş (globe-audio.py ile aynı)
 json.dump(np.round(np.clip(a, 0, 1), 3).tolist(), open(os.path.join(out, 'env.json'), 'w'), separators=(',', ':'))
 print('yazıldı', len(a), 'kare')
