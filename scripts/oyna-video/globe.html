@@ -1,0 +1,223 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: 'Bricolage Grotesque'; font-weight: 200 800; src: url(/prototype/lib/fonts/bricolage-grotesque-latin-ext-opsz-normal.woff2) format('woff2'); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1E00-1E9F; }
+@font-face { font-family: 'Bricolage Grotesque'; font-weight: 200 800; src: url(/prototype/lib/fonts/bricolage-grotesque-latin-opsz-normal.woff2) format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122; }
+@font-face { font-family: 'Geist'; font-weight: 100 900; src: url(/prototype/lib/fonts/geist-latin-ext-wght-normal.woff2) format('woff2'); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1E00-1E9F; }
+@font-face { font-family: 'Geist'; font-weight: 100 900; src: url(/prototype/lib/fonts/geist-latin-wght-normal.woff2) format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122; }
+@font-face { font-family: 'Geist Mono'; font-weight: 100 900; src: url(/prototype/lib/fonts/geist-mono-latin-wght-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Geist Mono'; font-weight: 100 900; src: url(/prototype/lib/fonts/geist-mono-latin-ext-wght-normal.woff2) format('woff2'); unicode-range: U+0100-02BA,U+1E00-1E9F; }
+:root { --p1: #FFC861; --p2: #C9A8FF; --fg: #EEF4FF; --fg2: rgba(214,228,250,0.72); }
+html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #000; color: var(--fg); font-family: 'Geist', sans-serif; }
+#world { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform-origin: 540px 900px; will-change: transform; }
+canvas { position: absolute; inset: 0; }
+#ov { position: absolute; inset: 0; pointer-events: none; }
+.abs { position: absolute; }
+/* Bilinmeyen kanal kartı */
+#card { left: 140px; top: 760px; width: 800px; padding: 40px 44px 36px; border-radius: 40px; background: rgba(18,26,48,0.86); box-shadow: 0 30px 90px rgba(0,0,0,0.6), inset 0 0 0 1.5px rgba(232,240,255,0.12); transform-origin: 540px 0; }
+#card .live { display: flex; align-items: center; gap: 14px; font: 600 26px/1 'Geist Mono', monospace; letter-spacing: 0.18em; color: #FF8A8A; }
+#card .live i { width: 14px; height: 14px; border-radius: 50%; background: #FF5A5A; box-shadow: 0 0 18px #FF5A5A; }
+#card h1 { margin: 22px 0 0; font: 740 74px/1.02 'Bricolage Grotesque', sans-serif; letter-spacing: -0.045em; }
+#card p { margin: 14px 0 0; font: 500 32px/1.3 'Geist', sans-serif; color: var(--fg2); }
+#wave { display: flex; align-items: center; gap: 7px; height: 110px; margin-top: 30px; }
+#wave b { flex: 1; border-radius: 6px; background: linear-gradient(180deg, #BFE0FF, #7FA8FF); }
+/* Oyuncular */
+.chip { top: 120px; display: flex; align-items: center; gap: 14px; padding: 18px 26px; border-radius: 40px; background: rgba(14,20,38,0.8); box-shadow: inset 0 0 0 1.5px rgba(232,240,255,0.12); font: 600 28px/1 'Geist', sans-serif; letter-spacing: 0.02em; }
+.chip i { width: 18px; height: 18px; border-radius: 50%; }
+.chip small { font: 500 24px/1 'Geist Mono', monospace; color: var(--fg2); letter-spacing: 0.1em; }
+#c1 { left: 56px; } #c2 { right: 56px; } #c1 i { background: var(--p1); box-shadow: 0 0 16px var(--p1); } #c2 i { background: var(--p2); box-shadow: 0 0 16px var(--p2); }
+/* İğneler, dokunma halkaları, cevap */
+.pin { width: 0; height: 0; }
+.pin svg { position: absolute; left: -26px; top: -70px; width: 52px; height: 70px; filter: drop-shadow(0 8px 14px rgba(0,0,0,0.6)); }
+.pin .tag { position: absolute; left: 30px; top: -64px; padding: 8px 14px; border-radius: 16px; font: 650 24px/1 'Geist', sans-serif; white-space: nowrap; color: #0B1A33; }
+.ring { position: absolute; left: -60px; top: -60px; width: 120px; height: 120px; border-radius: 50%; border: 4px solid currentColor; }
+#ans .dot { position: absolute; left: -14px; top: -14px; width: 28px; height: 28px; border-radius: 50%; background: #fff; box-shadow: 0 0 30px #fff, 0 0 60px rgba(255,255,255,0.6); }
+#ans .q { position: absolute; left: -30px; top: -86px; width: 60px; text-align: center; font: 760 56px/1 'Bricolage Grotesque', sans-serif; }
+#ans .lbl { position: absolute; left: 30px; top: 14px; padding: 10px 18px; border-radius: 18px; background: rgba(255,255,255,0.95); color: #0B1A33; font: 700 28px/1 'Geist', sans-serif; white-space: nowrap; }
+/* Skor kartları */
+.sc { top: 1430px; width: 452px; padding: 30px 32px; border-radius: 34px; background: rgba(14,20,38,0.88); box-shadow: inset 0 0 0 1.5px rgba(232,240,255,0.12); transform-origin: 50% 50%; }
+#s1 { left: 56px; } #s2 { right: 56px; }
+.sc .who { display: flex; align-items: center; gap: 12px; font: 600 26px/1 'Geist', sans-serif; color: var(--fg2); }
+.sc .who i { width: 16px; height: 16px; border-radius: 50%; }
+#s1 .who i { background: var(--p1); } #s2 .who i { background: var(--p2); }
+.sc .km { margin-top: 22px; font: 500 30px/1 'Geist Mono', monospace; color: var(--fg2); }
+.sc .pts { margin-top: 12px; font: 760 92px/1 'Bricolage Grotesque', sans-serif; letter-spacing: -0.04em; }
+.sc .pts span { font: 600 34px/1 'Geist', sans-serif; color: var(--fg2); letter-spacing: 0; margin-left: 6px; }
+#s1 .pts { color: var(--p1); } #s2 .pts { color: var(--p2); }
+#win { top: -34px; left: 50%; margin-left: -150px; width: 300px; height: 68px; border-radius: 34px; background: linear-gradient(90deg, #FFE7A8, #F5B860); color: #2A1A04; display: flex; align-items: center; justify-content: center; gap: 12px; font: 760 32px/1 'Bricolage Grotesque', sans-serif; letter-spacing: 0.02em; box-shadow: 0 10px 40px rgba(245,184,96,0.55); }
+#parts i { position: absolute; width: 14px; height: 14px; border-radius: 3px; }
+/* Kapanış */
+.big { left: 0; right: 0; text-align: center; font: 740 84px/1.08 'Bricolage Grotesque', sans-serif; letter-spacing: -0.045em; }
+.w { display: inline-block; white-space: pre; }
+#logo { left: 0; right: 0; top: 760px; text-align: center; font: 760 180px/1 'Bricolage Grotesque', sans-serif; letter-spacing: -0.06em; }
+#logo .g { background: linear-gradient(90deg, #9CCBFF, #C9A8FF); -webkit-background-clip: text; background-clip: text; color: transparent; }
+#l2 { left: 0; right: 0; top: 980px; text-align: center; font: 600 50px/1.2 'Bricolage Grotesque', sans-serif; letter-spacing: -0.02em; }
+#l3 { left: 50%; top: 1100px; transform-origin: 50% 50%; padding: 26px 48px; border-radius: 60px; background: #fff; color: #050B18; font: 650 40px/1 'Geist', sans-serif; white-space: nowrap; display: flex; align-items: center; gap: 16px; }
+#l4 { left: 0; right: 0; top: 1240px; text-align: center; font: 500 32px/1 'Geist Mono', monospace; letter-spacing: 0.1em; color: var(--fg2); }
+#credit { left: 0; right: 0; bottom: 40px; text-align: center; font: 500 20px/1 'Geist', sans-serif; color: rgba(214,228,250,0.35); }
+</style></head>
+<body>
+<div id="world"><canvas id="gl" width="1080" height="1920"></canvas><div id="ov">
+  <div class="abs pin" id="p1"><span class="ring" style="color:var(--p1)"></span><span class="ring" style="color:var(--p1)"></span><svg viewBox="0 0 52 70"><path d="M26 68 C26 68 4 40 4 24 A22 22 0 1 1 48 24 C48 40 26 68 26 68 Z" fill="#FFC861" stroke="#2A1A04" stroke-width="2"/><circle cx="26" cy="24" r="8" fill="#2A1A04"/></svg><span class="tag" style="background:var(--p1)"></span></div>
+  <div class="abs pin" id="p2"><span class="ring" style="color:var(--p2)"></span><span class="ring" style="color:var(--p2)"></span><svg viewBox="0 0 52 70"><path d="M26 68 C26 68 4 40 4 24 A22 22 0 1 1 48 24 C48 40 26 68 26 68 Z" fill="#C9A8FF" stroke="#23113F" stroke-width="2"/><circle cx="26" cy="24" r="8" fill="#23113F"/></svg><span class="tag" style="background:var(--p2)"></span></div>
+  <div class="abs" id="ans"><span class="ring" style="color:#fff"></span><span class="dot"></span><span class="q">?</span><span class="lbl" id="ansL"></span></div>
+</div></div>
+<div class="abs" id="card"><div class="live"><i></i><span id="liveT"></span></div><h1 id="cT"></h1><p id="cS"></p><div id="wave"></div></div>
+<div class="abs chip" id="c1"><i></i><span id="c1t"></span></div>
+<div class="abs chip" id="c2"><i></i><span id="c2t"></span></div>
+<div class="abs sc" id="s1"><div class="who"><i></i><span id="s1w"></span></div><div class="km" id="s1k"></div><div class="pts" id="s1p"></div><div class="abs" id="win"><svg width="34" height="28" viewBox="0 0 34 28"><path d="M2 8 L9 16 L17 3 L25 16 L32 8 L29 26 L5 26 Z" fill="#2A1A04"/></svg><span id="winT"></span></div><div id="parts"></div></div>
+<div class="abs sc" id="s2"><div class="who"><i></i><span id="s2w"></span></div><div class="km" id="s2k"></div><div class="pts" id="s2p"></div></div>
+<div class="abs big" id="t1" style="top:820px"></div>
+<div class="abs" id="logo">w<span class="g">G</span>lobe</div>
+<div class="abs" id="l2"></div>
+<div class="abs" id="l3"><svg width="34" height="40" viewBox="0 0 34 40"><path d="M28 21c0-5 4-7 4-7-2-3-6-4-7-4-3 0-5 2-7 2s-4-2-7-2C6 10 2 14 2 21c0 8 6 17 9 17 2 0 3-1 6-1s4 1 6 1c3 0 6-6 7-9-5-2-5-6-2-8zM22 6c1-2 2-4 2-6-2 0-5 2-6 4-1 1-2 4-1 6 2 0 4-2 5-4z" fill="#050B18"/></svg><span id="l3t"></span></div>
+<div class="abs" id="l4">WGLOBE.APP</div>
+<div class="abs" id="credit">Dünya dokuları: NASA Blue Marble · Black Marble</div>
+<script src="/prototype/lib/three.min.js"></script>
+<script>
+const PTS = __PTS__;
+const L = window.LANG === 'en' ? {
+  live: 'LIVE · LOCATION HIDDEN', title: 'Unknown radio station', sub: 'Somewhere in the world, right now.', c1: 'Player 1', c2: 'Player 2', c1s: 'ISTANBUL', c2s: 'BERLIN',
+  ans: 'Baghdad, Iraq', km: 'km away', pts: 'pts', win: 'WINNER', t1: ['One', 'broadcast.', 'Two', 'guesses.', 'One', 'winner.'], l2: 'Live duels on wGlobe', l3: 'Now on the App Store', credit: 'Earth textures: NASA Blue Marble · Black Marble'
+} : {
+  live: 'CANLI · KONUM GİZLİ', title: 'Bilinmeyen radyo kanalı', sub: 'Dünyanın bir yerinde, şu an.', c1: 'Oyuncu 1', c2: 'Oyuncu 2', c1s: 'İSTANBUL', c2s: 'BERLİN',
+  ans: 'Bağdat, Irak', km: 'km uzakta', pts: 'puan', win: 'KAZANDI', t1: ['Bir', 'yayın.', 'İki', 'tahmin.', 'Tek', 'kazanan.'], l2: 'wGlobe\'da canlı düello', l3: 'Şimdi App Store\'da', credit: 'Dünya dokuları: NASA Blue Marble · Black Marble'
+};
+const $ = id => document.getElementById(id);
+$('liveT').textContent = L.live; $('cT').textContent = L.title; $('cS').textContent = L.sub;
+$('c1t').innerHTML = `${L.c1} <small>${L.c1s}</small>`; $('c2t').innerHTML = `${L.c2} <small>${L.c2s}</small>`;
+$('s1w').textContent = L.c1; $('s2w').textContent = L.c2; $('winT').textContent = L.win; $('ansL').textContent = L.ans;
+$('p1').querySelector('.tag').textContent = L.c1; $('p2').querySelector('.tag').textContent = L.c2;
+$('t1').innerHTML = L.t1.map((w, i) => `<span class="w">${w}</span>${i % 2 ? '<br>' : ' '}`).join('');
+$('l2').textContent = L.l2; $('l3t').textContent = L.l3; $('credit').textContent = L.credit;
+$('wave').innerHTML = '<b></b>'.repeat(34);
+$('parts').innerHTML = '<i></i>'.repeat(44);
+
+// ── Eğriler ──
+function bez(x1, y1, x2, y2) { return x => { if (x <= 0) return 0; if (x >= 1) return 1; let lo = 0, hi = 1, t = x; for (let i = 0; i < 30; i++) { t = (lo + hi) / 2; const cx = 3 * x1 * t * (1 - t) ** 2 + 3 * x2 * t * t * (1 - t) + t ** 3; if (cx < x) lo = t; else hi = t; } return 3 * y1 * t * (1 - t) ** 2 + 3 * y2 * t * t * (1 - t) + t ** 3; }; }
+const OUT = bez(0.22, 1, 0.36, 1), EXPO = bez(0.16, 1, 0.3, 1), INOUT = bez(0.65, 0, 0.35, 1), IN = bez(0.4, 0, 1, 1), SPRING = bez(0.34, 1.56, 0.64, 1), SOFT = bez(0.45, 0, 0.55, 1);
+const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), pr = (t, t0, d) => cl((t - t0) / d);
+const D2R = Math.PI / 180;
+
+// ── Küre (three.js): gündüz dokusu karartılır, gece ışıkları öne çıkar, kenarda atmosfer ──
+const R = 1, renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(1080, 1920, false); renderer.setClearColor(0x000000, 0);
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, 1080 / 1920, 0.1, 100);
+camera.position.set(0, 0, 7.6); camera.lookAt(0, 0, 0);
+const group = new THREE.Group(); scene.add(group); group.position.y = 0.13;
+const ld = new THREE.TextureLoader(); const texDay = ld.load('/prototype/earth-day.webp'), texNight = ld.load('/prototype/earth-lights.jpg');
+[texDay, texNight].forEach(t => { t.anisotropy = 8; });
+const earthMat = new THREE.ShaderMaterial({
+  uniforms: { day: { value: texDay }, night: { value: texNight }, lit: { value: 0.0 } },
+  vertexShader: 'varying vec2 vUv; varying vec3 vN; void main(){ vUv=uv; vN=normalize(normalMatrix*normal); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
+  fragmentShader: `uniform sampler2D day; uniform sampler2D night; uniform float lit; varying vec2 vUv; varying vec3 vN;
+    void main(){ vec3 d=texture2D(day,vUv).rgb; vec3 n=texture2D(night,vUv).rgb;
+      float face=clamp(dot(vN, normalize(vec3(-0.35,0.3,1.0))),0.0,1.0);
+      vec3 col = d*(0.16+0.22*face)*vec3(0.7,0.8,1.15) + n*vec3(1.0,0.78,0.48)*(1.35+lit);
+      float rim=pow(1.0-max(vN.z,0.0),3.0); col += vec3(0.32,0.55,1.0)*rim*0.55;
+      gl_FragColor=vec4(col,1.0); }`,
+});
+group.add(new THREE.Mesh(new THREE.SphereGeometry(R, 128, 96), earthMat));
+const atmo = new THREE.Mesh(new THREE.SphereGeometry(R * 1.06, 96, 64), new THREE.ShaderMaterial({ transparent: true, side: THREE.BackSide, depthWrite: false, blending: THREE.AdditiveBlending,
+  vertexShader: 'varying vec3 vN; void main(){ vN=normalize(normalMatrix*normal); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
+  fragmentShader: 'varying vec3 vN; void main(){ float i=pow(0.72-dot(vN,vec3(0,0,1.0)),3.2); gl_FragColor=vec4(0.35,0.6,1.0,1.0)*i*1.6; }' }));
+scene.add(atmo); atmo.position.y = group.position.y;
+// three SphereGeometry ile aynı eşleme: u = (lng+180)/360
+function vec(lat, lng, r = R) { const phi = (lng + 180) / 360 * 2 * Math.PI, th = (90 - lat) * D2R; return new THREE.Vector3(-Math.cos(phi) * Math.sin(th) * r, Math.cos(th) * r, Math.sin(phi) * Math.sin(th) * r); }
+// İstasyon noktaları
+const dotTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.25, 'rgba(190,225,255,0.9)'); gr.addColorStop(1, 'rgba(120,180,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+const pg = new THREE.BufferGeometry(), pos = [], col = [];
+PTS.forEach(([la, lo]) => { const v = vec(la, lo, R * 1.004); pos.push(v.x, v.y, v.z); col.push(1, 1, 1); });
+pg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); pg.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+const dots = new THREE.Points(pg, new THREE.PointsMaterial({ size: 22, sizeAttenuation: false, map: dotTex, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+group.add(dots);
+// Oyun noktaları (gerçek mesafeler; puan uygulamadaki formülle)
+const ANS = [33.3152, 44.3661], G1 = [35.4681, 44.3922], G2 = [36.9914, 35.3308];
+function km(a, b) { const h = Math.sin((b[0] - a[0]) * D2R / 2) ** 2 + Math.cos(a[0] * D2R) * Math.cos(b[0] * D2R) * Math.sin((b[1] - a[1]) * D2R / 2) ** 2; return 2 * 6371.0088 * Math.asin(Math.sqrt(h)); }
+const pts = d => Math.round(20 * Math.exp(-d / 2000) * (1 - Math.pow(d / 6000, 6)) * 100) / 100;
+const K1 = km(G1, ANS), K2 = km(G2, ANS), P1 = pts(K1), P2 = pts(K2);
+// Yaylar (büyük daire, yükselen)
+function arcGeom(a, b, color) {
+  const A = vec(a[0], a[1]).normalize(), B = vec(b[0], b[1]).normalize(), N = 64, ps = [];
+  const ang = A.angleTo(B);
+  for (let i = 0; i <= N; i++) { const f = i / N, v = new THREE.Vector3().copy(A).multiplyScalar(Math.sin((1 - f) * ang) / Math.sin(ang)).add(new THREE.Vector3().copy(B).multiplyScalar(Math.sin(f * ang) / Math.sin(ang))); ps.push(v.normalize().multiplyScalar(R * (1.005 + 0.06 * Math.sin(Math.PI * f)))); }
+  const g = new THREE.BufferGeometry().setFromPoints(ps); const l = new THREE.Line(g, new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.95 })); g.setDrawRange(0, 0); group.add(l); return l;
+}
+const arc1 = arcGeom(G1, ANS, 0xFFC861), arc2 = arcGeom(G2, ANS, 0xC9A8FF);
+// Ekran izdüşümü (kaplama katmanı ile aynı dönüşüm altında)
+const tmp = new THREE.Vector3();
+function scr(la, lo) { tmp.copy(vec(la, lo, R * 1.004)); group.localToWorld(tmp); const vis = tmp.clone().sub(camera.position).dot(tmp) < 0; tmp.project(camera); return { x: (tmp.x + 1) / 2 * 1080, y: (1 - tmp.y) / 2 * 1920, vis }; }
+function face(lat, lng) { const v = vec(lat, lng); group.rotation.set(lat * D2R, -Math.atan2(v.x, v.z), 0, 'XYZ'); }
+
+const sty = (id, o) => { const e = $(id); for (const k in o) e.style[k] = o[k]; };
+function words(id, t0, step, d) { [...$(id).querySelectorAll('.w')].forEach((w, k) => { const p = OUT(pr(t, t0 + k * step, d)); w.style.opacity = p; w.style.transform = `translateY(${(1 - p) * 22}px)`; w.style.filter = `blur(${(1 - p) * 8}px)`; }); }
+let t = 0;
+window.render = async (time) => {
+  t = time;
+  // 1) Bilinmeyen kanal (0,8 sn'de 700 ms ile belirir; 4,0 sn'de 900 ms'de yukarı çekilir ve küçülür; 7,4'te söner)
+  const cin = OUT(pr(t, 0.8, 0.8)), cup = INOUT(pr(t, 4.0, 0.9)), cout = IN(pr(t, 7.2, 0.5));
+  sty('card', { opacity: cin * (1 - cout), transform: `translateY(${(1 - cin) * 30 - 600 * cup}px) scale(${1 - 0.36 * cup})` });
+  [...$('wave').children].forEach((b, i) => { const a = 0.18 + 0.82 * Math.abs(Math.sin(t * 7.1 + i * 0.9) * Math.sin(t * 3.3 + i * 0.37) * (0.6 + 0.4 * Math.sin(t * 1.7 + i))); b.style.height = (a * 110).toFixed(1) + 'px'; b.style.opacity = 0.55 + 0.45 * a; });
+  // 2) Küre: 4,6 sn'de sağdan küçük gelir, 1,9 sn'de büyüyerek ortaya oturur; bu sırada 70°'den 41°'ye döner
+  const gin = EXPO(pr(t, 4.6, 1.9));
+  const sc = 0.16 + 0.84 * gin, gx = 640 * (1 - gin);
+  $('world').style.transform = `translate(${gx}px, 0) scale(${sc})`;
+  $('world').style.opacity = cl((t - 4.6) / 0.3);
+  const lngC = 41 + 46 * (1 - EXPO(pr(t, 4.6, 2.6))) - 1.2 * SOFT(pr(t, 6.5, 13)); face(36.5 - 1.5 * INOUT(pr(t, 7.6, 1.4)), lngC);
+  // Oyuncular gelince kamera bölgeye yaklaşır (7,6 sn, 1,4 sn yumuşak), kapanışta geri çekilir
+  camera.position.z = 7.6 - 2.6 * INOUT(pr(t, 7.6, 1.4)) + 1.2 * INOUT(pr(t, 18.6, 1.0));
+  // İstasyon noktaları 6,0 sn'den itibaren sırayla yanar ve nefes alır
+  const ca = pg.getAttribute('color');
+  for (let i = 0; i < PTS.length; i++) { const on = OUT(pr(t, 5.8 + (i % 40) * 0.025, 0.5)); const b = on * (0.55 + 0.45 * Math.sin(t * 2.2 + i * 1.7)); ca.setXYZ(i, b, b, b); }
+  ca.needsUpdate = true;
+  earthMat.uniforms.lit.value = 0.25 * Math.sin(t * 0.8);
+  // 3) Oyuncular (7,4 sn, 140 ms arayla)
+  [['c1', 7.4], ['c2', 7.54]].forEach(([id, t0]) => { const p = OUT(pr(t, t0, 0.6)); sty(id, { opacity: p * (1 - IN(pr(t, 18.8, 0.6))), transform: `translateY(${(1 - p) * -20}px)` }); });
+  // 4) Dokunuşlar: halka 600 ms genişler; iğne 450 ms yayla düşer
+  const pinAt = (id, ll, t0) => {
+    const s = scr(ll[0], ll[1]), e = $(id), d = SPRING(pr(t, t0 + 0.12, 0.45));
+    e.style.left = s.x + 'px'; e.style.top = s.y + 'px'; e.style.opacity = t >= t0 ? 1 - IN(pr(t, 18.8, 0.6)) : 0;
+    e.querySelector('svg').style.transform = `translateY(${(1 - d) * -60}px)`; e.querySelector('svg').style.opacity = cl((t - t0 - 0.12) / 0.12);
+    [...e.querySelectorAll('.ring')].forEach((r, k) => { const q = pr(t, t0 + k * 0.14, 0.7); r.style.opacity = q > 0 && q < 1 ? (1 - q) * 0.9 : 0; r.style.transform = `scale(${0.2 + 1.2 * OUT(q)})`; });
+    const tg = e.querySelector('.tag'), tq = OUT(pr(t, t0 + 0.45, 0.4)); tg.style.opacity = tq * (1 - IN(pr(t, 12.0, 0.4))); tg.style.transform = `translateX(${(1 - tq) * -10}px)`;
+  };
+  pinAt('p1', G1, 8.6); pinAt('p2', G2, 10.4);
+  // 5) Cevap: 12,0 sn'de "?" nabız; 12,8'de açılır, yaylar 700 ms ile çizilir (200 ms arayla)
+  const a = scr(ANS[0], ANS[1]), A = $('ans');
+  A.style.left = a.x + 'px'; A.style.top = a.y + 'px';
+  const qa = OUT(pr(t, 12.0, 0.5)), rev = OUT(pr(t, 12.8, 0.5));
+  A.style.opacity = qa * (1 - IN(pr(t, 18.8, 0.6)));
+  A.querySelector('.q').style.opacity = 1 - rev; A.querySelector('.q').style.transform = `scale(${1 + 0.08 * Math.sin(t * 6)})`;
+  A.querySelector('.dot').style.transform = `scale(${0.4 + 0.6 * rev})`; A.querySelector('.dot').style.opacity = rev;
+  const rr = A.querySelector('.ring'), rq = ((t - 12.8) % 1.6) / 1.6; rr.style.opacity = t > 12.8 ? (1 - rq) * 0.8 : 0; rr.style.transform = `scale(${0.3 + 1.3 * rq})`;
+  const lq = OUT(pr(t, 13.6, 0.5)); A.querySelector('.lbl').style.opacity = lq; A.querySelector('.lbl').style.transform = `translateY(${(1 - lq) * 10}px)`;
+  arc1.geometry.setDrawRange(0, Math.round(65 * INOUT(pr(t, 12.9, 0.7)))); arc2.geometry.setDrawRange(0, Math.round(65 * INOUT(pr(t, 13.1, 0.7))));
+  arc1.material.opacity = arc2.material.opacity = 0.95 * (1 - IN(pr(t, 18.8, 0.6)));
+  // 6) Skor kartları: 14,0 sn'de 120 ms arayla yükselir, sayılar 800 ms sayar
+  const fmt = (v, d) => v.toLocaleString(window.LANG === 'en' ? 'en-US' : 'tr-TR', { minimumFractionDigits: d, maximumFractionDigits: d });
+  [['s1', K1, P1, 14.0], ['s2', K2, P2, 14.12]].forEach(([id, k, p, t0]) => {
+    const q = OUT(pr(t, t0, 0.6)), c = OUT(pr(t, t0 + 0.3, 0.8));
+    $(id + 'k').textContent = `${fmt(Math.round(k * c), 0)} ${L.km}`;
+    $(id + 'p').innerHTML = `+${fmt(p * c, 2)}<span>${L.pts}</span>`;
+    const winQ = SPRING(pr(t, 16.0, 0.6)), lose = OUT(pr(t, 16.0, 0.6)), out = IN(pr(t, 18.8, 0.6));
+    const s = id === 's1' ? 1 + 0.08 * winQ : 1 - 0.04 * lose, o = id === 's1' ? 1 : 1 - 0.55 * lose;
+    sty(id, { opacity: q * o * (1 - out), transform: `translateY(${(1 - q) * 40 - (id === 's1' ? 24 * winQ : 0)}px) scale(${s})`,
+      boxShadow: id === 's1' ? `inset 0 0 0 ${1.5 + 1.5 * winQ}px rgba(255,200,97,${0.12 + 0.7 * winQ}), 0 0 ${80 * winQ}px rgba(255,200,97,${0.35 * winQ})` : '' });
+  });
+  // 7) Kazanan: rozet yayla iner (16,2 sn), altın parçacıklar 1,4 sn'de saçılır ve düşer
+  const wq = SPRING(pr(t, 16.2, 0.55)); sty('win', { opacity: cl((t - 16.2) / 0.15), transform: `translateY(${(1 - wq) * -30}px) scale(${0.7 + 0.3 * wq})` });
+  [...$('parts').children].forEach((p, i) => {
+    const ang = (i / 44) * Math.PI * 2 + (i % 3) * 0.3, sp = 260 + (i * 37 % 160), k = pr(t, 16.25 + (i % 5) * 0.03, 1.5), e = OUT(k);
+    const x = 226 + Math.cos(ang) * sp * e, y = 90 + Math.sin(ang) * sp * e * 0.7 + 260 * k * k;
+    p.style.left = x + 'px'; p.style.top = y + 'px'; p.style.opacity = k > 0 ? (1 - k) : 0; p.style.background = ['#FFE7A8', '#F5B860', '#FFFFFF', '#FFC861'][i % 4];
+    p.style.transform = `rotate(${i * 47 + 540 * k}deg) scale(${1 - 0.4 * k})`;
+  });
+  // 8) Kapanış: 19,4'te karanlık; kelimeler 160 ms arayla; logo, alt satır ve App Store çipi 90 ms arayla
+  $('world').style.filter = `brightness(${1 - IN(pr(t, 18.8, 0.8))})`;
+  const t1o = IN(pr(t, 22.8, 0.5)); words('t1', 19.8, 0.16, 0.7); sty('t1', { opacity: 1 - t1o });
+  const lg = pr(t, 23.4, 0.7); sty('logo', { opacity: cl((t - 23.4) / 0.3), transform: `scale(${0.92 + 0.08 * SPRING(lg)})` });
+  [['l2', 23.8], ['l3', 23.95], ['l4', 24.1], ['credit', 24.3]].forEach(([id, t0]) => { const q = OUT(pr(t, t0, 0.6)); sty(id, { opacity: q, transform: `${id === 'l3' ? 'translateX(-50%) ' : ''}translateY(${(1 - q) * 22}px)` }); });
+  renderer.render(scene, camera);
+};
+window.ready = () => new Promise(r => { const chk = () => (texDay.image && texNight.image && texDay.image.complete !== false && texNight.image.complete !== false) ? r() : setTimeout(chk, 50); chk(); });
+</script></body></html>
