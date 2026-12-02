@@ -304,13 +304,30 @@ async function rankOf(p: Play): Promise<{ rank: number; players: number }> {
   return { rank: (better || 0) + 1, players: players || 0 };
 }
 
-async function streakOf(key: string, today: number): Promise<number> {
-  const { data } = await db.from("radar_plays").select("day").eq("player_key", key).not("finished_at", "is", null).lte("day", today).order("day", { ascending: false }).limit(400);
-  const days = (data || []).map((d: { day: number }) => d.day);
-  if (!days.length) return 0;
+/** Oyuncunun geçmişi: süren seri, en uzun seri, oynanan gün sayısı, en iyi puan (ödüller ve unvanlar bunlardan hesaplanır) */
+async function historyOf(key: string, today: number): Promise<{ streak: number; best: number; games: number; bestStreak: number }> {
+  const { data } = await db.from("radar_plays").select("day, score").eq("player_key", key).not("finished_at", "is", null).lte("day", today).order("day", { ascending: false }).limit(400);
+  const rows = (data || []) as { day: number; score: number | string }[], days = rows.map((d) => d.day);
+  const best = rows.reduce((m, r) => Math.max(m, num(r.score)), 0);
+  if (!days.length) return { streak: 0, best: 0, games: 0, bestStreak: 0 };
   let expect = days[0] === today ? today : today - 1, n = 0;
   for (const d of days) { if (d === expect) { n++; expect--; } else if (d < expect) break; }
-  return n;
+  let run = 1, top = 1;
+  for (let i = 1; i < days.length; i++) { run = days[i] === days[i - 1] - 1 ? run + 1 : 1; if (run > top) top = run; }
+  return { streak: n, best, games: days.length, bestStreak: top };
+}
+/** Haftalık sıralama: son 7 günün (bugün dahil) puan toplamı; ilk 5 ve benim sıram */
+async function weekBoard(day: number, key: string) {
+  const { data } = await db.from("radar_plays").select("player_key, kind, tag, score").gte("day", day - 6).lte("day", day).not("finished_at", "is", null).limit(5000);
+  const by = new Map<string, { kind: string; tag: number; score: number; days: number }>();
+  for (const r of (data || []) as { player_key: string; kind: string; tag: number; score: number | string }[]) {
+    const e = by.get(r.player_key) || { kind: r.kind, tag: r.tag, score: 0, days: 0 };
+    e.score += num(r.score); e.days++; by.set(r.player_key, e);
+  }
+  const all = [...by.entries()].sort((a, b) => b[1].score - a[1].score || b[1].days - a[1].days);
+  const top = all.slice(0, 5).map(([k, e], i) => ({ rank: i + 1, kind: e.kind, tag: e.tag, score: Math.round(e.score * 10) / 10, me: k === key }));
+  const i = all.findIndex(([k]) => k === key);
+  return { top, players: all.length, me: i < 0 ? null : { rank: i + 1, score: Math.round(all[i][1].score * 10) / 10 } };
 }
 
 async function board(day: number, me: Play | null) {
@@ -337,9 +354,10 @@ async function today(req: Request, body: Json) {
   await claimGuest(who);
   const d = await ensureDay(day);
   const p = await findPlay(who, day);
-  const [top, streak] = await Promise.all([board(day, p), streakOf(who.key, day)]);
+  const [top, hist, week] = await Promise.all([board(day, p), historyOf(who.key, day), weekBoard(day, who.key)]);
   const { count: players } = await db.from("radar_plays").select("id", { count: "exact", head: true }).eq("day", day).not("finished_at", "is", null);
-  return reply({ day, num: d.num, now: Date.now(), next: (day + 1) * DAY_MS, hands: HANDS, handMs: HAND_MS, me: { kind: who.kind, tag: who.tag }, streak, players: players || 0, top, play: p ? await playView(p, d.hands, who) : null });
+  return reply({ day, num: d.num, now: Date.now(), next: (day + 1) * DAY_MS, hands: HANDS, handMs: HAND_MS, me: { kind: who.kind, tag: who.tag }, streak: hist.streak, players: players || 0, top, week,
+    mine: { games: hist.games, best: hist.best, bestStreak: hist.bestStreak }, play: p ? await playView(p, d.hands, who) : null });
 }
 
 async function start(req: Request, body: Json, ip: string) {
@@ -420,8 +438,8 @@ async function guess(req: Request, body: Json) {
   const np = (data as Play[])[0];
   const out: Json = { i, pts, km, m, late, answer: answerOf(ans), score: num(np.score), n: np.n_done, done: !!np.finished_at };
   if (np.finished_at) {
-    const [r, streak, top] = await Promise.all([rankOf(np), streakOf(np.player_key, np.day), board(np.day, np)]);
-    Object.assign(out, r, { streak, top, hands: doneHands(np, hands) });
+    const [r, hist, top] = await Promise.all([rankOf(np), historyOf(np.player_key, np.day), board(np.day, np)]);
+    Object.assign(out, r, { streak: hist.streak, top, mine: { games: hist.games, best: hist.best, bestStreak: hist.bestStreak }, hands: doneHands(np, hands) });
   }
   return reply(out);
 }
@@ -495,8 +513,9 @@ async function duelFind(req: Request, body: Json) {
     const { data: got } = await db.from("radar_duels").update({ p2: playerOf(who), seen2: new Date(now).toISOString(), status: "active", v: c.v + 1, updated_at: new Date(now).toISOString() }).eq("id", c.id).eq("v", c.v).eq("status", "waiting").select("id");
     if (got && got.length) { const s = await stepDuel(c.id, 1); return reply(duelView(s!.d, 1, Date.now())); }
   }
-  // Botu tanıyan istemci (v90+) 20 sn sonra Radar botuyla eşleşebilir; eski sürümler botu insan gibi gösterirdi, onlara bot yok
-  const { data: made, error } = await db.from("radar_duels").insert({ mode: "random", status: "waiting", p1: Object.assign(playerOf(who), body.bots === 1 ? { bots: true } : {}) }).select(DUEL_COLS).single();
+  // Botu tanıyan istemci (v90+) 20 sn sonra Radar botuyla eşleşebilir; eski sürümler botu insan gibi gösterirdi, onlara bot yok.
+  // bots: 2 (v97+, "Radar botuyla oyna"): bekleyen bir insan yoksa bot hemen (BOT_NOW) gelir.
+  const { data: made, error } = await db.from("radar_duels").insert({ mode: "random", status: "waiting", p1: Object.assign(playerOf(who), body.bots === 1 ? { bots: true } : body.bots === 2 ? { bots: true, botNow: true } : {}) }).select(DUEL_COLS).single();
   if (error || !made) throw new Error("duel insert: " + (error && error.message));
   return reply(duelView(made as Duel, 0, Date.now()));
 }

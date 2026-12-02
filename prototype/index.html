@@ -462,6 +462,40 @@ svg.i.filled { fill: currentColor; }
 @media (prefers-reduced-motion: reduce) { #app.arrive .app-logo, #app.arrive .topbar, #app.arrive .search, #app.arrive .tabbar { animation: none; } }
 .hint { position: absolute; left: 0; right: 0; bottom: calc(var(--stack-top) + 44px); text-align: center; font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; color: var(--fg-3); opacity: 0; transition: opacity 320ms var(--e-enter); pointer-events: none !important; }
 .hint.show { opacity: 1; transition-delay: 1000ms; }
+/* (v97) İlk kullanım yönlendirmesi (yalnız bir kez): parmak küreyi soldan sağa yay çizerek çevirir (anticipation: önce hafif
+   bastırır), kalkar, ortada bir şehre dokunur ve dalga yayılır. 3,2 sn × 2 tur; ilk dokunuşta 200 ms'de söner. */
+.coach { position: absolute; left: 50%; top: 47%; width: 0; height: 0; z-index: 12; pointer-events: none; opacity: 1; transition: opacity 200ms var(--e-exit); }
+.coach[hidden] { display: none; }
+.coach.out { opacity: 0; }
+.coach-f, .coach-r { position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; border-radius: 50%; }
+.coach-f { background: rgba(232,240,255,0.9); box-shadow: 0 0 0 6px rgba(232,240,255,0.18), 0 8px 24px rgba(2,6,16,0.5); opacity: 0;
+  animation: coachF 3200ms cubic-bezier(0.4, 0, 0.2, 1) 2 forwards; will-change: transform, opacity; }
+.coach-r { box-shadow: inset 0 0 0 2px rgba(232,240,255,0.85); opacity: 0; animation: coachR 3200ms cubic-bezier(0.2, 0.7, 0.3, 1) 2 forwards; will-change: transform, opacity; }
+@keyframes coachF {
+  0% { opacity: 0; transform: translate(-58px, 8px) scale(1.15); }
+  8% { opacity: 1; transform: translate(-58px, 8px) scale(0.92); }
+  26% { transform: translate(0, -10px) scale(0.92); }
+  42% { opacity: 1; transform: translate(58px, 8px) scale(0.92); }
+  50% { opacity: 0; transform: translate(58px, 8px) scale(1.1); }
+  60% { opacity: 0; transform: translate(0, 0) scale(1.15); }
+  67% { opacity: 1; transform: translate(0, 0) scale(1); }
+  72% { transform: translate(0, 0) scale(0.84); }
+  79% { opacity: 1; transform: translate(0, 0) scale(1); }
+  92%, 100% { opacity: 0; transform: translate(0, 0) scale(1); } }
+@keyframes coachR { 0%, 71% { opacity: 0; transform: scale(0.5); } 73% { opacity: 0.8; } 92%, 100% { opacity: 0; transform: scale(1.9); } }
+@media (prefers-reduced-motion: reduce) { .coach { display: none !important; } }
+/* (v97) Küre altındaki boşlukta iki keşif kısayolu (Günün şehri · Gün doğuyor). Küre boştayken görünür; giriş 240 ms,
+   60 ms arayla; çıkış 160 ms. Sürüklerken HUD ile birlikte söner. */
+.gl-chips { position: absolute; left: 12px; right: 12px; bottom: calc(var(--stack-top) + 70px); z-index: 11; display: flex; justify-content: center; gap: 8px; pointer-events: none; }
+.gl-chips[hidden] { display: none; }
+.gl-chip { display: inline-flex; align-items: center; gap: 7px; min-width: 0; max-width: 50%; height: 36px; padding: 0 14px 0 11px; border: 0; border-radius: 18px; background: rgba(15,24,48,0.72); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: inset 0 0 0 1px rgba(232,240,255,0.12); color: var(--fg); font: 500 13px/1 var(--font); cursor: pointer; pointer-events: auto;
+  opacity: 0; transform: translateY(8px); transition: opacity 160ms var(--e-exit), transform 160ms var(--e-exit); }
+.gl-chip .i { flex: none; color: var(--a2); }
+.gl-chip .t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gl-chip b { font-weight: 650; }
+.gl-chips.in .gl-chip { opacity: 1; transform: none; transition: opacity 240ms var(--e-enter), transform 240ms var(--e-enter); }
+.gl-chips.in .gl-chip + .gl-chip { transition-delay: 60ms; }
+html.desk .gl-chips { display: none !important; }
 .hint.gone { opacity: 0 !important; transition: opacity var(--d-sheet-close) var(--e-exit); }
 
 .sheet { position: absolute; left: 10px; right: 10px; bottom: calc(84px + var(--sab)); border-radius: 30px; overflow: hidden; background: var(--glass-strong); box-shadow: inset 0 0 0 1px var(--hair), 0 24px 60px rgba(0,0,0,0.5); z-index: 20;
@@ -715,6 +749,12 @@ svg.i.filled { fill: currentColor; }
   --dock-solid: #1A2338; --dock-glass: rgba(26,35,56,0.62); --dock-rim: rgba(232,240,255,0.16); }
 @supports (transition-timing-function: linear(0, 1)) { .screen { --spring: linear(0, 0.038, 0.1303, 0.2509, 0.381, 0.5082, 0.6243, 0.7253, 0.8094, 0.8767, 0.9285, 0.9668, 0.9936, 1.0113, 1.0218, 1.027, 1.0284, 1.0273, 1.0246, 1.0212, 1.0175, 1.0139, 1.0106, 1.0078, 1.0054, 1.0035, 1.002, 1); --spring-soft: linear(0, 0.0402, 0.1349, 0.2549, 0.3808, 0.501, 0.6089, 0.7016, 0.7784, 0.8402, 0.8885, 0.9252, 0.9525, 0.9721, 0.9858, 0.9949, 1.0006, 1.004, 1.0057, 1.0063, 1.0061, 1.0056, 1.0049, 1.0041, 1.0033, 1.0026, 1.002, 1); } }
 .screen.has-mini { --stack-top: calc(var(--tb-top) + 56px); }
+/* (v97) Alt perde: kaydırılan içerik oynatıcı ve sekme kapsülünün camına ulaşmadan koyulaşarak söner (camın arkasında yazı okunmaz).
+   Küre sekmesinde kapalı: küre ve harita altta özgür kalır. Yalnız opaklık geçer (200 ms), düzen hesabı yok. */
+.dock-scrim { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--stack-top) + 44px); pointer-events: none;
+  background: linear-gradient(180deg, rgba(5,11,24,0) 0%, rgba(5,11,24,0.78) 34%, rgba(5,11,24,0.94) 60%, #050B18 100%); opacity: 1; transition: opacity 200ms var(--e-standard); }
+#app[data-tab="globe"] .dock-scrim, #app.hud-calm .dock-scrim { opacity: 0; }
+html.desk .dock-scrim { display: none; }
 .dock { position: absolute; left: 0; right: 0; bottom: 0; height: 0; z-index: 30; pointer-events: none; }
 .tabbar { left: 21px; right: 21px; bottom: var(--tb-b); height: 62px; border-radius: 31px; padding: 4px; grid-template-columns: repeat(5, 1fr); background: none; box-shadow: none; }
 /* ── Akıcılık (v61): zeminler üç parçadan (sol yarım daire · orta · sağ yarım daire). Küçülme/açılma YALNIZ transform ve
@@ -760,7 +800,10 @@ svg.i.filled { fill: currentColor; }
 .mini-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .mini-tx { display: flex; flex-direction: column; min-width: 0; width: var(--mtx, 180px); line-height: 1.2; transition: width 0s linear 100ms; }   /* açılırken metin zemin ~%70 açılınca tam boya geçer (taşma yok) */
 .mini-tx b { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.mini-tx span { font-size: 13.5px; color: var(--fg-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mini-sub { display: flex; align-items: center; gap: 4px; min-width: 0; margin-top: 1px; font-size: 13px; color: var(--fg-3); }
+.mini-sub #miniSub { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mini-si { flex: none; display: grid; color: var(--a2); opacity: 0.9; }
+.mini-si[hidden] { display: none; }
 .mini-ctls { position: absolute; right: 10px; top: 0; bottom: 0; display: flex; align-items: center; gap: 2px; will-change: transform; }
 .mini-ctl { position: relative; width: 32px; height: 40px; border: 0; border-radius: 20px; background: none; color: var(--fg); display: grid; place-items: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .mini-ctl:active { transform: scale(0.88); transition: transform 100ms var(--e-press); }
@@ -1021,14 +1064,33 @@ svg.i.filled { fill: currentColor; }
    Her daire o şehrin üstünde duran küre görüntüsü (yer tutucu: düz renk + baş harfler). Bölümler ilk girişte 60 ms arayla belirir. ══ */
 .ex-search { display: flex; align-items: center; gap: 10px; width: 100%; height: 50px; padding: 0 16px; margin: 0 0 16px; border: 0; border-radius: 25px; background: #121C33; box-shadow: inset 0 0 0 1px rgba(232,240,255,0.08); color: var(--fg-3); font: 400 16.5px/1 var(--font); text-align: left; cursor: pointer; }
 .ex-search .i { color: var(--fg-2); }
-.ex-hero { position: relative; display: block; width: 100%; padding: 22px 20px 18px; border: 0; border-radius: 26px; background: #0F1830; box-shadow: inset 0 0 0 1px rgba(232,240,255,0.07); color: var(--fg); text-align: left; cursor: pointer; }
+/* (v97) Günün şehri: editoryal kart. Üstte şehrin fotoğrafı (Wikimedia, atıflı), altında etiket, büyük ad, atmosfer cümlesi.
+   Fotoğraf yüklenince 280 ms'de belirir ve 600 ms'de 1,04'ten yerine oturur (yalnız opaklık + transform). Fotoğraf yoksa küre üçlüsü. */
+.ex-hero { position: relative; border-radius: 26px; background: #0F1830; box-shadow: inset 0 0 0 1px rgba(232,240,255,0.07); overflow: hidden; }
+.ex-hero-hit { display: block; width: 100%; padding: 0 0 18px; border: 0; background: none; color: var(--fg); text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.ex-ph { position: relative; display: block; aspect-ratio: 16 / 10; overflow: hidden; background: #13203C; }
+.ex-ph[hidden] { display: none; }
+.ex-ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0; transform: scale(1.04); transition: opacity 280ms var(--e-enter), transform 600ms var(--e-enter); }
+.ex-ph img.in { opacity: 1; transform: none; }
+.ex-ph::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 30%; background: linear-gradient(180deg, rgba(15,24,48,0), #0F1830); pointer-events: none; }
+.ex-hero.has-ph .ex-trio { display: none; }
+.ex-hero:not(.has-ph) .ex-hero-hit { padding-top: 22px; }
+.ex-hero-tx { display: flex; flex-direction: column; gap: 4px; padding: 0 20px; }
+.ex-hero.has-ph .ex-hero-tx { margin-top: -6px; position: relative; }
+.ex-hero-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.ex-hero-top .k { font-size: 14px; font-weight: 600; color: var(--fg-2); }
+.ex-tag { padding: 4px 10px; border-radius: 10px; font-size: 12px; font-weight: 600; color: #8EF0B0; background: rgba(91,213,138,0.14); }
+.ex-hero-tx b { margin-top: 2px; font-family: var(--display); font-size: 28px; line-height: 32px; font-weight: 750; letter-spacing: -0.035em; }
+.ex-hero-tx small { font-size: 15px; line-height: 21px; color: var(--fg-2); }
+.ex-hero-meta { font-size: 12.5px; color: var(--fg-3); }
+.ex-hero-meta:empty { display: none; }
+.ex-credit { position: absolute; right: 10px; top: 10px; max-width: calc(100% - 20px); padding: 4px 8px; border-radius: 8px; background: rgba(5,11,24,0.6); color: rgba(232,240,255,0.78); font: 500 10px/1.3 var(--font); text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ex-credit[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { .ex-ph img { transition: opacity 120ms linear; transform: none; } }
 .ex-trio { display: flex; justify-content: center; align-items: center; height: 124px; margin-bottom: 14px; }
 .ex-trio .ex-orb { width: 84px; height: 84px; }
 .ex-trio .ex-orb.l { width: 122px; height: 122px; z-index: 1; margin: 0 -12px; box-shadow: 0 0 0 4px #0F1830, inset 0 0 0 1px rgba(255,255,255,0.08); }
-.ex-hero-tx { display: flex; flex-direction: column; gap: 3px; padding-right: 30px; }
-.ex-hero-tx b { font-family: var(--display); font-size: 21px; line-height: 25px; font-weight: 700; letter-spacing: -0.02em; }
-.ex-hero-tx small { font-size: 15px; line-height: 20px; color: var(--fg-2); }
-.ex-chev { position: absolute; right: 18px; bottom: 26px; color: var(--fg); display: grid; }
+
 .ex-acts { margin-top: 14px; border-radius: 22px; background: #0F1830; box-shadow: inset 0 0 0 1px rgba(232,240,255,0.07); overflow: hidden; }
 .ex-act { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 70px; padding: 12px 14px 12px 16px; border: 0; background: none; color: var(--fg); text-align: left; cursor: pointer; }
 .ex-act + .ex-act { box-shadow: inset 0 1px 0 rgba(232,240,255,0.07); }
@@ -1036,7 +1098,7 @@ svg.i.filled { fill: currentColor; }
 .ex-act .ic { width: 42px; height: 42px; flex: none; border-radius: 21px; display: grid; place-items: center; background: #1B2745; color: var(--fg); }
 .ex-act .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .ex-act .tx b { font-size: 16.5px; font-weight: 600; }
-.ex-act .tx small { font-size: 14px; color: var(--fg-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ex-act .tx small { font-size: 14px; line-height: 18px; color: var(--fg-3); }   /* (v97) kesilmez: gerekirse iki satıra iner */
 .ex-act .go { flex: none; min-width: 64px; height: 38px; padding: 0 16px; border-radius: 19px; background: #22304F; color: var(--fg); font: 600 15px/38px var(--font); text-align: center; }
 .ex-act:active .go { transform: scale(0.94); transition: transform 100ms var(--e-press); }
 .ex-sec { margin-top: 28px; }
@@ -1046,7 +1108,19 @@ svg.i.filled { fill: currentColor; }
 .ex-all { flex: none; border: 0; background: none; padding: 4px 0 4px 8px; color: var(--accent); font: 500 16px/1 var(--font); cursor: pointer; }
 .ex-row { display: flex; gap: 14px; overflow-x: auto; margin: 0 -20px; padding: 6px 20px 4px; scroll-snap-type: x proximity; scroll-padding: 0 20px; scrollbar-width: none; overscroll-behavior-x: contain; }
 .ex-row::-webkit-scrollbar { display: none; }
-.ex-it { position: relative; flex: none; width: 98px; display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 0; border: 0; background: none; color: var(--fg); text-align: center; scroll-snap-align: start; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.ex-it { position: relative; flex: none; width: 124px; display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 0; border: 0; background: none; color: var(--fg); text-align: center; scroll-snap-align: start; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.ex-it .vb { white-space: normal; max-width: 100%; font-family: var(--font); text-overflow: clip; margin-top: -3px; font-size: 12px; line-height: 15px; color: var(--fg-2); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.ex-it .ex-orbw { position: relative; display: block; }
+.ex-flag { position: absolute; right: -2px; bottom: 0; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 16px; line-height: 1; background: #0F1830; box-shadow: 0 0 0 2px var(--bg); }
+.ex-live { position: absolute; z-index: 1; top: 2px; left: 6px; display: inline-flex; align-items: center; gap: 4px; padding: 4px 7px; border-radius: 9px; background: rgba(5,11,24,0.82); color: #8EF0B0; font: 700 9.5px/1 var(--mono); letter-spacing: 0.08em; box-shadow: 0 2px 8px rgba(0,0,0,0.35); }
+.ex-live::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #5BD58A; animation: pingA 1800ms var(--e-standard) infinite; }
+.ex-it.on .ex-live { color: #FFD58A; } .ex-it.on .ex-live::before { background: #FFC861; }
+.ex-sec.compact .ex-it { width: 76px; gap: 6px; }
+.ex-sec.compact .ex-orb { width: 64px; height: 64px; }
+.ex-sec.compact .ex-orb .ini { font-size: 19px; }
+.ex-sec.compact .ex-flag { width: 22px; height: 22px; font-size: 13px; right: -4px; bottom: -2px; }
+.ex-sec.compact .ex-it b { font-size: 13px; line-height: 16px; }
+@media (prefers-reduced-motion: reduce) { .ex-live::before { animation: none; } }
 .ex-it:active .ex-orb { transform: scale(0.95); transition: transform 100ms var(--e-press); }
 .ex-orb { position: relative; width: 98px; height: 98px; flex: none; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: var(--oc, #1B2745); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08); transition: transform 320ms var(--spring), box-shadow 200ms var(--e-standard); }
 .ex-orb .ini { font: 700 27px/1 var(--display); font-style: normal; letter-spacing: -0.02em; color: rgba(255,255,255,0.92); }
@@ -1063,6 +1137,53 @@ svg.i.filled { fill: currentColor; }
 #pane-explore .ls-scroll, .ex-scroll { padding-right: 20px; }
 .ex-body { position: absolute; inset: 0; }
 @media (prefers-reduced-motion: reduce) { .ex-scroll.anim > * { animation: none; } .ex-orb img { transition: none; } }
+/* (v97) Koleksiyon ilerleme kartı ve sıradaki küreler (görev koşulu görünür) */
+.cx-prog { display: flex; flex-direction: column; gap: 10px; margin: 4px 0 22px; }
+.cx-prog:empty { display: none; }
+.cx-pc { display: flex; flex-direction: column; gap: 10px; width: 100%; padding: 16px 16px 14px; border: 0; border-radius: 24px; background: #0F1830; box-shadow: inset 0 0 0 1px rgba(232,240,255,0.08); color: var(--fg); text-align: left; cursor: pointer; }
+.cx-pc-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.cx-pc-top b { font-family: var(--display); font-size: 19px; font-weight: 700; letter-spacing: -0.02em; }
+.cx-tag { padding: 4px 10px; border-radius: 10px; font-size: 12px; font-weight: 600; color: #8EF0B0; background: rgba(91,213,138,0.14); }
+.cx-pc-n { display: flex; align-items: baseline; gap: 6px; }
+.cx-pc-n b { font-family: var(--display); font-size: 40px; line-height: 1; font-weight: 760; letter-spacing: -0.04em; }
+.cx-pc-n span { font-family: var(--font); font-size: 17px; color: var(--fg-3); }
+.cx-bar { display: block; height: 6px; border-radius: 3px; background: rgba(232,240,255,0.08); overflow: hidden; }
+.cx-bar.sm { height: 3px; margin-top: 6px; }
+.cx-bar i { display: block; height: 100%; border-radius: inherit; background: var(--grad); transform-origin: 0 50%; }
+.cx-pc-orbs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 4px; }
+.cx-o { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
+.cx-o .mb-img { width: 58px; height: 58px; border-radius: 50%; display: block; overflow: hidden; }
+.cx-o .mb-css { width: 100%; height: 100%; border-radius: 50%; }
+.cx-o small { max-width: 100%; font-size: 12px; color: var(--fg-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cx-next { border-radius: 22px; background: #0F1830; box-shadow: inset 0 0 0 1px rgba(232,240,255,0.07); overflow: hidden; }
+.cx-next-h { display: flex; flex-direction: column; gap: 2px; padding: 14px 16px 6px; }
+.cx-next-h span { font-size: 15px; font-weight: 650; }
+.cx-next-h small { font-size: 12.5px; color: var(--fg-3); }
+.cx-nx { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 16px; border: 0; background: none; color: var(--fg); text-align: left; cursor: pointer; }
+.cx-nx + .cx-nx { box-shadow: inset 0 1px 0 rgba(232,240,255,0.06); }
+.cx-nx .mb-img { width: 40px; height: 40px; flex: none; border-radius: 50%; display: block; overflow: hidden; filter: saturate(0.5) brightness(0.8); }
+.cx-nx .mb-css { width: 100%; height: 100%; border-radius: 50%; }
+.cx-nx .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.cx-nx .tx b { font-size: 15px; font-weight: 600; }
+.cx-nx .tx small { font-size: 13px; line-height: 17px; color: var(--fg-2); }
+.cx-nx .n { flex: none; font-family: var(--font); font-variant-numeric: tabular-nums; font-size: 13px; color: var(--fg-3); }
+/* (v97) Dünya Günlüğü: 2×2 özet, altta keşfedilmemiş kıtalar (dokununca oradan bir şehir çalar) */
+.px-jr { margin-top: 14px; padding: 16px; border-radius: 24px; background: #0F1830; box-shadow: inset 0 0 0 1px rgba(232,240,255,0.08); }
+.px-jr-h { display: flex; flex-direction: column; gap: 2px; margin-bottom: 12px; }
+.px-jr-h b { font-family: var(--display); font-size: 20px; line-height: 24px; font-weight: 720; letter-spacing: -0.03em; }
+.px-jr-h span { font-size: 13px; color: var(--fg-3); }
+.px-jr-g { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.px-jt { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 12px; border-radius: 16px; background: #13203C; }
+.px-jt .k { font-size: 12px; line-height: 15px; color: var(--fg-3); }
+.px-jt b { font-family: var(--display); font-size: 20px; line-height: 24px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.px-jt b .num, .px-jt small .num { font-family: var(--font); font-variant-numeric: tabular-nums; }
+.px-jt small { font-size: 12.5px; color: var(--fg-2); }
+.px-jr-un { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+.px-jr-un .k { font-size: 13px; font-weight: 600; color: var(--fg-2); }
+.px-jr-un small { font-size: 12.5px; color: var(--fg-3); }
+.px-jr-ch { display: flex; flex-wrap: wrap; gap: 6px; }
+.px-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 12px; border: 0; border-radius: 17px; background: #1B2745; color: var(--fg); font: 600 13px/1 var(--font); cursor: pointer; }
+.px-chip .i { color: var(--a2); }
 /* ══ Listeler (v63): düz tek renk kartlar; derinliği ince beyaz çizgi motifi verir (renk geçişi yok) ══ */
 #pane-themes { background: var(--bg); }
 #app[data-tab="themes"] .app-logo, #app[data-tab="explore"] .app-logo { opacity: 0; }
@@ -1249,6 +1370,13 @@ html.desk .map-credit { right: 14px; bottom: 10px; }
 .mfx-pt { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; }
 .mfx-wave { transition: opacity 200ms var(--e-standard); }
 .mfx-wave.off { opacity: 0; }
+/* (v97) Seçili şehrin ışığı: dalgaların altında yumuşak bir hale, yayının ritmiyle nefes alır (yalnız opaklık + transform) */
+.mfx-wave::before { content: ""; position: absolute; left: -90px; top: -90px; width: 180px; height: 180px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgba(255,214,150,0.42) 0%, rgba(255,190,110,0.16) 32%, rgba(255,180,90,0) 68%); opacity: 0; transform: scale(0.9); transition: opacity 260ms var(--e-standard); will-change: transform, opacity; }
+.mfx-wave.play::before { opacity: 1; animation: mfxGlow calc(var(--wb, 780ms) * 2) cubic-bezier(0.37, 0, 0.63, 1) infinite alternate; }
+.mfx-wave.busy::before { opacity: 0.55; }
+@keyframes mfxGlow { from { transform: scale(0.88); opacity: 0.75; } to { transform: scale(1.06); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .mfx-wave.play::before { animation: none; transform: none; } }
 .mfx-wave i { position: absolute; left: -60px; top: -60px; width: 120px; height: 120px; border-radius: 50%; border: 1.3px solid var(--fx-ink); opacity: 0; will-change: transform, opacity;
   box-shadow: 0 0 12px rgba(169,211,255,0.30), inset 0 0 12px rgba(169,211,255,0.16); }
 /* Halka tam boyutta tanımlı, küçükten büyür: çizgi incelikten belirginliğe geçer (ölçekli 18 px halka kaba olurdu).
@@ -1752,6 +1880,13 @@ html.desk #app.dsk-intro .dock { --y: 24px; animation: dskRise 560ms cubic-bezie
 .dz-radar em { position: absolute; left: 50%; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: #9CCBFF; box-shadow: 0 0 14px rgba(156,203,255,0.8); }
 @keyframes dzPing { from { transform: scale(0.35); opacity: 0.7; } to { transform: scale(1.1); opacity: 0; } }
 .dz-radar.found i, .dz-radar.found u { animation: none; opacity: 0; transition: opacity 200ms var(--e-exit); }
+.dz-ring { position: absolute; inset: -12px; width: calc(100% + 24px); height: calc(100% + 24px); transform: rotate(-90deg); overflow: visible; }
+.dz-ring circle { fill: none; stroke-width: 3; }
+.dz-ring .bg { stroke: rgba(156,203,255,0.1); }
+.dz-ring .fg { stroke: #9CCBFF; stroke-linecap: round; }
+.dz-ring .fg.go { transition: stroke-dashoffset var(--wait, 20000ms) linear; }
+.dz-radar.found .dz-ring { opacity: 0; transition: opacity 200ms var(--e-exit); }
+@media (prefers-reduced-motion: reduce) { .dz-ring .fg.go { transition: none; } }
 .dz-lt { margin: 0; font-family: var(--display); font-size: 26px; line-height: 30px; font-weight: 750; letter-spacing: -0.035em; }
 .dz-ls { margin: 6px 0 0; font-size: 14px; color: var(--fg-2); min-height: 20px; }
 .dz-code { display: flex; justify-content: center; gap: 6px; margin: 20px 0 6px; }
@@ -1867,6 +2002,44 @@ html.desk #app.dsk-intro .dock { --y: 24px; animation: dskRise 560ms cubic-bezie
 .pl-how b { font-size: 14px; font-weight: 600; }
 .pl-how span:not(.ic) { font-size: 12px; line-height: 16px; color: var(--fg-3); }
 .pl-note { margin: 14px 4px 0; font-size: 12px; line-height: 17px; color: var(--fg-3); }
+/* (v97) Kural satırı, ilk oyuncu, bot düğmesi, davet teşviki */
+.pl-rule { margin: 12px 2px 0; font-size: 13.5px; line-height: 19px; color: var(--fg-2); }
+.pl-stats .first b { font-family: var(--font); font-size: 15px; font-weight: 650; }
+.pl-stats .first .ic { color: #FFD58A; }
+.pl-stats .first .l { white-space: normal; }
+.pl-bot { width: 100%; margin-top: 14px; min-height: 52px; }
+.pl-bot .lbl { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.pl-duel .pl-acts { margin-top: 8px; }
+.pl-inv { display: flex; align-items: flex-start; gap: 8px; margin: 12px 2px 0; font-size: 13px; line-height: 18px; color: var(--fg-3); }
+.pl-inv .i { flex: none; margin-top: 2px; color: var(--a2); }
+/* (v97) Ödüller: unvan + ilerleme; rozetler 4 sütun. Kazanılmış rozet renkli, kilitli olan soluk ve koşulunu yazar. */
+.pl-rw { padding: 16px 16px 14px; border-radius: 24px; background: #0F1830; box-shadow: inset 0 0 0 1px rgba(232,240,255,0.08); }
+.pl-rw-hd { display: flex; align-items: center; gap: 12px; }
+.pl-rw-ic { width: 42px; height: 42px; flex: none; border-radius: 14px; display: grid; place-items: center; color: #0B1A33; background: var(--grad); }
+.pl-rw-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.pl-rw-t .k { font-size: 12px; color: var(--fg-3); }
+.pl-rw-t b { font-family: var(--display); font-size: 21px; line-height: 25px; font-weight: 720; letter-spacing: -0.03em; }
+.pl-rw-n { font-family: var(--font); font-size: 17px; font-weight: 650; }
+.pl-rw-n span { font-size: 12px; font-weight: 500; color: var(--fg-3); }
+.pl-rw-next { display: flex; justify-content: space-between; gap: 10px; margin-top: 14px; font-size: 13px; color: var(--fg-2); }
+.pl-rw-next .num { font-family: var(--font); font-variant-numeric: tabular-nums; color: var(--fg-3); }
+.pl-rw .pl-bar { margin-top: 6px; }
+.pl-rw-sh { display: flex; justify-content: space-between; margin: 18px 2px 8px; font-size: 13px; font-weight: 600; color: var(--fg-2); }
+.pl-rw-sh .num { font-family: var(--font); color: var(--fg-3); font-weight: 500; }
+.pl-bdg { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 6px; }
+.pl-bdg li, .pl-orb { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; text-align: center; }
+.pl-orb { width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.pl-bdg .o { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: var(--fg-3); background: #14203C; box-shadow: inset 0 0 0 1px rgba(232,240,255,0.08); }
+.pl-bdg li.ok .o { color: #0B1A33; background: linear-gradient(180deg, #FFE7A8, #F5B860); box-shadow: 0 4px 14px rgba(245,184,96,0.28); }
+.pl-bdg li.orb .o { color: rgba(255,255,255,0.9); background-clip: padding-box; }
+.pl-bdg li.orb:not(.ok) .o { filter: saturate(0.35) brightness(0.7); }
+.pl-bdg b { font-size: 11.5px; line-height: 14px; font-weight: 600; max-width: 100%; }
+.pl-bdg small { font-size: 10.5px; line-height: 13px; color: var(--fg-3); max-width: 100%; }
+.pl-bdg li:not(.ok) b { color: var(--fg-2); }
+/* Sıralama sekmesi: Bugün · Bu hafta */
+.pl-seg { display: inline-flex; padding: 3px; border-radius: 14px; background: #121C33; box-shadow: inset 0 0 0 1px rgba(232,240,255,0.07); }
+.pl-seg button { min-height: 30px; padding: 0 12px; border: 0; border-radius: 11px; background: none; color: var(--fg-3); font: 600 13px/30px var(--font); cursor: pointer; transition: background 160ms var(--e-standard), color 160ms var(--e-standard); }
+.pl-seg button.on { background: rgba(232,240,255,0.12); color: var(--fg); }
 @media (max-width: 360px) { .pl-scope { width: 84px; height: 84px; } .pl-scope b:nth-of-type(2) { inset: 14px; } .pl-scope b:nth-of-type(3) { inset: 28px; } .pl-h { font-size: 24px; line-height: 28px; } .pl-stats > div { padding: 10px; } }
 @media (prefers-reduced-motion: reduce) { .pl-scope u, .pl-skel .pl-sub span { animation: none !important; } }
 </style>
@@ -2000,10 +2173,12 @@ html.desk #app.dsk-intro .dock { --y: 24px; animation: dskRise 560ms cubic-bezie
             <div class="ts-track" id="tsTrack" role="slider" tabindex="0" aria-label="Saat" aria-valuemin="-12" aria-valuemax="12" aria-valuenow="0" aria-valuetext="Şimdi"><canvas id="tsRuler"></canvas><span class="ts-needle"></span></div>
           </div>
           <div class="hint" id="hint">KÜREYİ ÇEVİR · BİR ŞEHRE DOKUN</div>
+          <div class="coach" id="coach" hidden aria-hidden="true"><i class="coach-r"></i><i class="coach-f"></i></div>
+          <div class="gl-chips" id="glChips" hidden><button type="button" class="gl-chip press" data-gl="cotd"><span data-icon="sparkles" data-size="15"></span><span class="t"><span>Günün şehri</span> · <b id="glCotd" data-noi18n></b></span></button><button type="button" class="gl-chip press" data-gl="dawn"><span data-icon="sunrise" data-size="15"></span><span class="t"><span>Gün doğuyor</span> · <b id="glDawn" data-noi18n></b></span></button></div>
           <div class="dsk-head" id="dskHead"><span class="dsk-eb" style="--i:0">tüm dünya · canlı</span><h1 class="dsk-h"><span style="--i:1">Bir şehre dokun.</span><span style="--i:2">O anın radyosunu dinle.</span></h1><span class="dsk-hint" style="--i:3">Sürükle, döndür · bir şehre tıkla</span></div>
           <div class="pulse-bar" id="pulseBar" hidden role="status" aria-live="polite">
             <span class="pb-dot" aria-hidden="true"></span>
-            <span class="pb-tx"><b id="pbTitle">Canlı nabız</b><span id="pbSub">Dünya dinleniyor…</span></span>
+            <span class="pb-tx"><b id="pbTitle">Dünyanın canlı sesi</b><span id="pbSub">Dünya dinleniyor…</span></span>
             <button class="round press tight" id="pbClose" aria-label="Canlı nabzı kapat" data-icon="x" data-size="18"></button>
           </div>
           <div class="cotd" id="cotd" hidden role="dialog" aria-labelledby="cotdName">
@@ -2044,11 +2219,23 @@ html.desk #app.dsk-intro .dock { --y: 24px; animation: dskRise 560ms cubic-bezie
             <div class="st-scroll ex-scroll ls-scroll" id="exScroll">
               <h1 class="st-title" style="--n:0">Keşfet</h1>
               <button type="button" class="ex-search press" id="exSearch" style="--n:1"><span data-icon="search" data-size="20"></span><span>Şehir, ülke ya da istasyon ara</span></button>
-              <button type="button" class="ex-hero press" id="exHero" style="--n:2"><span class="ex-trio" id="exTrio"></span><span class="ex-hero-tx"><b>Günün şehri</b><small id="exHeroSub">—</small></span><span class="ex-chev" data-icon="chevron-right" data-size="22"></span></button>
+              <article class="ex-hero" id="exHero" style="--n:2">
+                <button type="button" class="ex-hero-hit press" id="exHeroBtn">
+                  <span class="ex-ph" id="exPh" hidden></span>
+                  <span class="ex-trio" id="exTrio"></span>
+                  <span class="ex-hero-tx">
+                    <span class="ex-hero-top"><span class="k">Günün şehri</span><span class="ex-tag">Keşfet</span></span>
+                    <b id="exHeroName" data-noi18n>—</b>
+                    <small id="exHeroVibe"></small>
+                    <span class="ex-hero-meta" id="exHeroSub"></span>
+                  </span>
+                </button>
+                <a class="ex-credit" id="exCredit" target="_blank" rel="noopener" hidden></a>
+              </article>
               <div class="ex-acts" style="--n:3">
-                <button type="button" class="ex-act" data-act="random"><span class="ic" data-icon="sparkles" data-size="20"></span><span class="tx"><b>Rastgele şehir</b><small>Hiç duymadığın bir yere ışınlan</small></span><span class="go">Dene</span></button>
+                <button type="button" class="ex-act" data-act="random"><span class="ic" data-icon="sparkles" data-size="20"></span><span class="tx"><b>Rastgele şehir</b><small>Bilmediğin bir şehre yolculuk yap.</small></span><span class="go">Dene</span></button>
                 <button type="button" class="ex-act" data-act="dawn"><span class="ic" data-icon="sunrise" data-size="20"></span><span class="tx"><b>Gün doğumu</b><small id="exDawnSub">güneşi kovala</small></span><span class="go">Kovala</span></button>
-                <button type="button" class="ex-act" data-act="pulse"><span class="ic" data-icon="activity" data-size="20"></span><span class="tx"><b>Canlı nabız</b><small>şu an dinlenenler</small></span><span class="go">Aç</span></button>
+                <button type="button" class="ex-act" data-act="pulse"><span class="ic" data-icon="activity" data-size="20"></span><span class="tx"><b>Dünyanın canlı sesi</b><small>şu an dinlenenler</small></span><span class="go">Aç</span></button>
               </div>
               <div id="exSecs"></div>
             </div>
@@ -2061,7 +2248,8 @@ html.desk #app.dsk-intro .dock { --y: 24px; animation: dskRise 560ms cubic-bezie
             <div class="st-glow" aria-hidden="true"></div>
             <div class="st-scroll ls-scroll" id="lsScroll">
               <h1 class="st-title">Koleksiyon</h1>
-              <p class="ls-sub">Bir listeye dokun, dünya sırayla çalsın. Kürelerin sağdaki cepte.</p>
+              <p class="ls-sub">Bir liste seç, dünya sırayla çalsın. Kürelerini sağdaki çekmeceden değiştir.</p>
+              <div class="cx-prog" id="cxProg"></div>
               <div class="ls-grid" id="lsGrid"></div>
             </div>
             <div class="ls-detail" id="lsDetail" aria-hidden="true"><div class="st-glow ls-glow" id="lsGlow" aria-hidden="true"></div><div class="st-scroll ls-dscroll" id="lsDScroll"></div></div>
@@ -2144,10 +2332,11 @@ html.desk #app.dsk-intro .dock { --y: 24px; animation: dskRise 560ms cubic-bezie
         <div class="rd-sum" id="rdSum" hidden role="dialog" aria-modal="true" aria-label="Radar sonucu"></div>
         <div class="rd-sum dz-lobby" id="dzLobby" hidden role="dialog" aria-modal="true" aria-label="Canlı düello"></div>
         <div class="dock" id="dock">
+          <span class="dock-scrim" aria-hidden="true"></span>
           <div class="mini off" id="mini">
             <div class="mini-card">
               <span class="mini-bg" aria-hidden="true"><i class="sh-a"></i><i class="sh-b"></i><span class="pc-blur"><i class="pc pc-cap l"></i><i class="pc pc-cap r"></i><i class="pc pc-mid"></i></span><span class="pc-tint"><i class="pc pc-cap l"></i><i class="pc pc-cap r"></i><i class="pc pc-mid"></i></span></span>
-              <button class="mini-open" id="miniOpen" aria-label="Şu an çalan"><span class="mini-art" id="miniArt"><span data-icon="radio" data-size="16"></span></span><span class="mini-tx"><b id="miniTitle"></b><span id="miniSub"></span></span></button>
+              <button class="mini-open" id="miniOpen" aria-label="Şu an çalan"><span class="mini-art" id="miniArt"><span data-icon="radio" data-size="16"></span></span><span class="mini-tx"><b id="miniTitle"></b><span class="mini-sub" id="miniSubRow"><span class="mini-si" id="miniSi" aria-hidden="true"></span><span id="miniSub"></span></span></span></button>
               <span class="mini-ctls"><button class="mini-ctl" id="miniPlay" aria-label="Oynat"><span class="ic ic-play" data-icon="play" data-size="21" data-cls="filled"></span><span class="ic ic-pause" data-icon="pause" data-size="21" data-cls="filled"></span><span class="ring"></span></button><button class="mini-ctl" id="miniNext" aria-label="Sonraki istasyon"><span data-icon="ff" data-size="25" data-cls="filled"></span></button></span>
             </div>
           </div>
@@ -2490,6 +2679,211 @@ const CITIES = [
   ['port-moresby','Port Moresby','Papua Yeni Gine',-9.4438,147.1803,'Pacific/Port_Moresby','PG','Tropikal Ritimler'],
 ].map(([id,name,country,lat,lng,timezone,countryCode,vibeTag]) => ({id,name,country,lat,lng,timezone,countryCode,vibeTag}));
 const CITY = Object.fromEntries(CITIES.map(c => [c.id, c]));
+// (v97) Şehrin kısa atmosfer cümlesi [Türkçe, İngilizce] — Keşfet kartlarında ve Günün şehri kartında
+var CITY_VIBE = {
+  'istanbul': ['İki kıtanın arasında, vapur düdükleriyle uyanan şehir.', 'Between two continents, waking to ferry horns.'],
+  'tokyo': ['Neon ışıkları ve sessiz ara sokaklarıyla dev bir ritim.', 'A giant rhythm of neon and quiet side streets.'],
+  'new-york': ['Hiç uyumayan şehrin caz, hip-hop ve trafik sesi.', 'Jazz, hip-hop and traffic from the city that never sleeps.'],
+  'london': ['Thames kıyısında yağmur, BBC ve yeraltı kulüpleri.', 'Rain on the Thames, the BBC and underground clubs.'],
+  'paris': ['Seine boyunca şanson, kafe sohbetleri ve akordeon.', 'Chanson, café talk and accordion along the Seine.'],
+  'reykjavik': ['Kuzey ışıklarının altında küçük ve sakin bir başkent.', 'A small, calm capital beneath the northern lights.'],
+  'buenos-aires': ['Tango, futbol ve gece yarısından sonra başlayan akşamlar.', 'Tango, football and evenings that start after midnight.'],
+  'cairo': ['Nil kıyısında ezan, korna ve Ümmü Gülsüm.', 'Call to prayer, car horns and Umm Kulthum by the Nile.'],
+  'seoul': ['K-pop enerjisiyle gece geç saate kadar uyanık şehir.', 'Awake late into the night with K-pop energy.'],
+  'sydney': ['Liman rüzgârı, sörf sabahları ve opera binası.', 'Harbour breeze, surf mornings and the opera house.'],
+  'lisbon': ['Tepelerde sarı tramvaylar ve hüzünlü fado.', 'Yellow trams on the hills and wistful fado.'],
+  'vienna': ['Valsler, kahvehaneler ve klasik müziğin başkenti.', 'Waltzes, coffee houses and the capital of classical music.'],
+  'rio-de-janeiro': ['Samba, bossa nova ve okyanusa bakan dağlar.', 'Samba, bossa nova and mountains facing the ocean.'],
+  'nairobi': ['Afrika\'nın teknoloji merkezinde benga ve gengetone.', 'Benga and gengetone in Africa\'s tech hub.'],
+  'toronto': ['Göl kıyısında yüzlerce dilin konuştuğu bir şehir.', 'A lakeside city speaking hundreds of languages.'],
+  'amsterdam': ['Kanallar, bisikletler ve elektronik müziğin kalbi.', 'Canals, bicycles and the heart of electronic music.'],
+  'rome': ['Antik taşların arasında İtalyan şarkıları ve sohbetler.', 'Italian songs and chatter among ancient stones.'],
+  'bangkok': ['Sokak yemeği kokusu, tapınaklar ve luk thung şarkıları.', 'Street food, temples and luk thung songs.'],
+  'mexico-city': ['Mariachi, cumbia ve yüksek bir vadide dev bir şehir.', 'Mariachi, cumbia and a giant city in a high valley.'],
+  'stockholm': ['Adalar üzerinde kurulmuş, pop melodileri üreten şehir.', 'Built on islands, a city that writes pop melodies.'],
+  'cape-town': ['Masa Dağı\'nın eteğinde iki okyanusun buluştuğu yer.', 'Where two oceans meet below Table Mountain.'],
+  'dubai': ['Çölün ortasında gökdelenler ve Arapça pop.', 'Skyscrapers in the desert and Arabic pop.'],
+  'singapore': ['Dört dilin bir arada yayın yaptığı tropik ada şehir.', 'A tropical island city broadcasting in four languages.'],
+  'prague': ['Kuleli eski şehirde klasik müzik ve Çek rock\'ı.', 'Classical music and Czech rock in a city of spires.'],
+  'athens': ['Akropolis\'in gölgesinde rebetiko ve yaz geceleri.', 'Rebetiko and summer nights below the Acropolis.'],
+  'ankara': ['Bozkırın ortasında başkentin sakin, düzenli ritmi.', 'The calm, steady rhythm of the capital on the steppe.'],
+  'izmir': ['Kordon\'da imbat rüzgârı ve Ege\'nin rahatlığı.', 'The sea breeze on the Kordon and Aegean ease.'],
+  'antalya': ['Akdeniz\'in sesini keşfet. Şehrin yerel radyolarına kulak ver.', 'Discover the sound of the Mediterranean through local radio.'],
+  'bursa': ['Uludağ\'ın eteğinde ipek, kaplıca ve yeşil.', 'Silk, hot springs and green below Mount Uludağ.'],
+  'trabzon': ['Karadeniz\'in kemençesi, horonu ve yağmuru.', 'Black Sea kemençe, horon dances and rain.'],
+  'samsun': ['Karadeniz kıyısında Kızılırmak\'ın denize ulaştığı yer.', 'Where the Kızılırmak meets the Black Sea.'],
+  'konya': ['Mevlana\'nın şehrinde ney sesi ve geniş ovalar.', 'The sound of the ney and wide plains in Rumi\'s city.'],
+  'adana': ['Sıcak Çukurova gecelerinde türküler ve kebap kokusu.', 'Folk songs and kebab smoke on hot Çukurova nights.'],
+  'diyarbakir': ['Kara surların ardında dengbêjlerin anlattığı hikâyeler.', 'Stories told by dengbêj singers behind black basalt walls.'],
+  'erzurum': ['Dadaşların şehrinde karlı dağlar ve bar oyunları.', 'Snowy mountains and bar dances in the city of the dadaş.'],
+  'van': ['Van Gölü\'nün mavisi ve kahvaltı sofralarının şehri.', 'The blue of Lake Van and legendary breakfast tables.'],
+  'berlin': ['Techno, tarih ve gece boyu açık kalan kulüpler.', 'Techno, history and clubs that stay open all night.'],
+  'munich': ['Alplerin kapısında Bavyera bandoları ve bira bahçeleri.', 'Bavarian brass and beer gardens at the gate of the Alps.'],
+  'hamburg': ['Limanın sisinde Beatles\'ın ilk sahneleri.', 'The Beatles\' early stages in the harbour fog.'],
+  'madrid': ['Geç akşam yemekleri, flamenko ve hiç bitmeyen sokaklar.', 'Late dinners, flamenco and endless streets.'],
+  'barcelona': ['Gaudí\'nin şehrinde Akdeniz, rumba ve futbol.', 'The Mediterranean, rumba and football in Gaudí\'s city.'],
+  'seville': ['Turuncu ağaçları ve flamenko gitarının doğduğu sokaklar.', 'Orange trees and the streets where flamenco guitar was born.'],
+  'milan': ['Moda, opera ve La Scala\'nın şehri.', 'Fashion, opera and the city of La Scala.'],
+  'naples': ['Vezüv\'e bakan sokaklarda Napoli şarkıları.', 'Neapolitan songs in streets facing Vesuvius.'],
+  'marseille': ['Fransa\'nın en eski limanında rap ve deniz kokusu.', 'Rap and sea air in France\'s oldest port.'],
+  'lyon': ['İki nehrin arasında mutfak ve ışık festivalleri.', 'Cuisine and festivals of light between two rivers.'],
+  'brussels': ['Fransızca ve Felemenkçenin karıştığı Avrupa başkenti.', 'A European capital mixing French and Dutch.'],
+  'luxembourg': ['Vadilere kurulmuş küçük ama çok dilli bir başkent.', 'A small, multilingual capital built over valleys.'],
+  'zurich': ['Göl kıyısında saat gibi işleyen sakin bir şehir.', 'A calm lakeside city that runs like clockwork.'],
+  'copenhagen': ['Renkli liman evleri, bisikletler ve hygge.', 'Colourful harbour houses, bicycles and hygge.'],
+  'oslo': ['Fiyort kıyısında İskandinav sessizliği.', 'Scandinavian calm on the edge of a fjord.'],
+  'helsinki': ['Baltık kıyısında sauna, tasarım ve uzun yaz günleri.', 'Saunas, design and long summer days on the Baltic.'],
+  'dublin': ['Pub\'larda canlı müzik ve İrlanda halk şarkıları.', 'Live pub music and Irish folk songs.'],
+  'edinburgh': ['Kale tepesinde gaydalar ve taş sokaklar.', 'Bagpipes and stone streets below the castle.'],
+  'manchester': ['Britanya müziğinin efsane gruplarını çıkaran şehir.', 'The city behind legendary British bands.'],
+  'porto': ['Douro kıyısında fado ve kiremit çatılar.', 'Fado and tiled roofs along the Douro.'],
+  'warsaw': ['Chopin\'in şehrinde küllerinden doğan bir başkent.', 'A capital reborn from ashes in Chopin\'s city.'],
+  'krakow': ['Ortaçağ meydanında saat başı çalan borazan.', 'A bugle call every hour over a medieval square.'],
+  'bratislava': ['Tuna kıyısında küçük, sakin bir başkent.', 'A small, quiet capital on the Danube.'],
+  'budapest': ['Tuna\'nın iki yakasında termal hamamlar ve çingene kemanı.', 'Thermal baths and Roma violins on both banks of the Danube.'],
+  'bucharest': ['Geniş bulvarlarda manele ve Romen pop.', 'Manele and Romanian pop on wide boulevards.'],
+  'sofia': ['Vitoşa Dağı\'na bakan, Balkan ezgileriyle bir başkent.', 'A capital of Balkan melodies facing Mount Vitosha.'],
+  'belgrade': ['İki nehrin buluştuğu yerde Balkan gece hayatı.', 'Balkan nightlife where two rivers meet.'],
+  'zagreb': ['Yukarı şehrin sokaklarında kafeler ve Hırvat pop.', 'Cafés and Croatian pop in the Upper Town.'],
+  'ljubljana': ['Ejderhalı köprüleri olan küçük, yeşil bir başkent.', 'A small, green capital with dragon bridges.'],
+  'sarajevo': ['Doğuyla Batı\'nın buluştuğu yerde sevdalinka.', 'Sevdalinka where East meets West.'],
+  'tirana': ['Renkli binalar ve Arnavut ezgileriyle genç bir başkent.', 'A young capital of colourful buildings and Albanian tunes.'],
+  'skopje': ['Vardar kıyısında eski çarşı ve heykeller.', 'The old bazaar and statues along the Vardar.'],
+  'valletta': ['Akdeniz\'in ortasında altın renkli taş bir kale şehir.', 'A golden stone fortress city in the middle of the Mediterranean.'],
+  'nicosia': ['Akdeniz güneşinde ikiye bölünmüş bir başkent.', 'A divided capital under the Mediterranean sun.'],
+  'chisinau': ['Bağlarla çevrili, Romence ve Rusça konuşan bir şehir.', 'A city among vineyards, speaking Romanian and Russian.'],
+  'kyiv': ['Dinyeper kıyısında altın kubbeler ve dirençli bir ses.', 'Golden domes and a resilient voice on the Dnipro.'],
+  'odesa': ['Karadeniz\'e inen merdivenler ve liman şarkıları.', 'Steps down to the Black Sea and harbour songs.'],
+  'minsk': ['Geniş caddeleri ve düzenli parklarıyla sakin bir başkent.', 'A calm capital of wide avenues and tidy parks.'],
+  'vilnius': ['Barok kiliseler ve Baltık halk şarkıları.', 'Baroque churches and Baltic folk songs.'],
+  'riga': ['Art nouveau cepheleri ve koro şarkılarının şehri.', 'Art nouveau facades and a city of choirs.'],
+  'tallinn': ['Ortaçağ surları ve dijital çağın başkenti.', 'Medieval walls and a capital of the digital age.'],
+  'moscow': ['Kızıl Meydan, metro sesleri ve uzun kış geceleri.', 'Red Square, metro sounds and long winter nights.'],
+  'st-petersburg': ['Beyaz geceler, kanallar ve bale.', 'White nights, canals and ballet.'],
+  'kazan': ['Volga kıyısında Tatar ve Rus kültürünün buluşması.', 'Tatar and Russian culture meeting on the Volga.'],
+  'novosibirsk': ['Sibirya\'nın kalbinde opera ve bilim şehri.', 'A city of opera and science in the heart of Siberia.'],
+  'vladivostok': ['Pasifik kıyısında Trans-Sibirya\'nın son durağı.', 'The last stop of the Trans-Siberian, on the Pacific.'],
+  'tbilisi': ['Kükürtlü hamamlar ve çok sesli Gürcü şarkıları.', 'Sulphur baths and polyphonic Georgian songs.'],
+  'yerevan': ['Ağrı Dağı\'na bakan pembe taşlı bir şehir.', 'A pink-stone city facing Mount Ararat.'],
+  'baku': ['Hazar rüzgârında mugam ve alev kuleleri.', 'Mugham and flame towers in the Caspian wind.'],
+  'tehran': ['Elburz Dağları\'nın eteğinde Fars müziği.', 'Persian music at the foot of the Alborz Mountains.'],
+  'baghdad': ['Dicle kıyısında makam ve kadim hikâyeler.', 'Maqam and ancient stories on the Tigris.'],
+  'damascus': ['Dünyanın en eski şehirlerinden birinde ud sesi.', 'The sound of the oud in one of the oldest cities on earth.'],
+  'beirut': ['Akdeniz kıyısında Fairuz şarkıları ve gece hayatı.', 'Fairuz songs and nightlife on the Mediterranean.'],
+  'amman': ['Yedi tepe üzerinde beyaz taş evler ve Arap ezgileri.', 'White stone houses on seven hills and Arabic tunes.'],
+  'tel-aviv': ['Akdeniz kıyısında plaj ve elektronik müzik.', 'Beaches and electronic music on the Mediterranean.'],
+  'riyadh': ['Çölün ortasında hızla büyüyen bir başkent.', 'A fast-growing capital in the middle of the desert.'],
+  'jeddah': ['Kızıldeniz kıyısında mercan taşlı eski bir liman.', 'An old coral-stone port on the Red Sea.'],
+  'kuwait': ['Körfez kıyısında kuleler ve Halic müziği.', 'Towers and Khaleeji music on the Gulf.'],
+  'doha': ['Körfezin incisi, çöl ile deniz arasında.', 'The pearl of the Gulf, between desert and sea.'],
+  'muscat': ['Kayalık dağlarla deniz arasında beyaz bir şehir.', 'A white city between rocky mountains and the sea.'],
+  'kabul': ['Hindukuş\'un eteğinde rubab ve eski çarşılar.', 'Rubab and old bazaars below the Hindu Kush.'],
+  'karachi': ['Arap Denizi kıyısında Pakistan\'ın en kalabalık şehri.', 'Pakistan\'s busiest city on the Arabian Sea.'],
+  'lahore': ['Babür bahçelerinde kavvali ve sufi ezgileri.', 'Qawwali and Sufi songs in Mughal gardens.'],
+  'delhi': ['Eski ve Yeni Delhi arasında Bollywood ve rikşalar.', 'Bollywood and rickshaws between Old and New Delhi.'],
+  'mumbai': ['Bollywood\'un evi, deniz kıyısında hiç durmayan şehir.', 'Home of Bollywood, a seaside city that never stops.'],
+  'bangalore': ['Bahçe şehir ve Hindistan\'ın teknoloji başkenti.', 'The garden city and India\'s tech capital.'],
+  'kolkata': ['Edebiyat, sanat ve Bengal şarkılarının şehri.', 'A city of literature, art and Bengali songs.'],
+  'chennai': ['Bengal Körfezi kıyısında Karnatik müzik.', 'Carnatic music on the Bay of Bengal.'],
+  'dhaka': ['Rikşaların ve nehirlerin şehrinde Bengal ezgileri.', 'Bengali melodies in a city of rickshaws and rivers.'],
+  'kathmandu': ['Himalayaların vadisinde tapınaklar ve dua bayrakları.', 'Temples and prayer flags in a Himalayan valley.'],
+  'colombo': ['Hint Okyanusu kıyısında çay, baharat ve baila.', 'Tea, spice and baila on the Indian Ocean.'],
+  'tashkent': ['İpek Yolu\'nun üzerinde mavi çini ve Özbek ezgileri.', 'Blue tiles and Uzbek tunes on the Silk Road.'],
+  'almaty': ['Karlı dağların eteğinde elma bahçeleri ve dombra.', 'Apple orchards and the dombra below snowy peaks.'],
+  'astana': ['Bozkırın ortasında fütüristik bir başkent.', 'A futuristic capital in the middle of the steppe.'],
+  'bishkek': ['Tanrı Dağları\'na bakan yeşil bir şehir ve komuz.', 'A green city facing the Tian Shan, and the komuz.'],
+  'ulaanbaatar': ['Bozkırda gırtlak şarkıları ve dünyanın en soğuk başkenti.', 'Throat singing and the world\'s coldest capital.'],
+  'beijing': ['Yasak Şehir, hutonglar ve Pekin operası.', 'The Forbidden City, hutongs and Peking opera.'],
+  'shanghai': ['Bund\'un ışıkları ve eski caz kulüpleri.', 'The lights of the Bund and old jazz clubs.'],
+  'guangzhou': ['İnci Nehri kıyısında Kanton operası ve dim sum.', 'Cantonese opera and dim sum on the Pearl River.'],
+  'chengdu': ['Pandaların, çay evlerinin ve acılı yemeklerin şehri.', 'A city of pandas, teahouses and spicy food.'],
+  'hong-kong': ['Dağlarla liman arasında Kanton pop ve neon.', 'Cantopop and neon between mountains and harbour.'],
+  'taipei': ['Gece pazarları ve Mandarin pop\'un şehri.', 'Night markets and a city of Mandopop.'],
+  'osaka': ['Japonya\'nın mutfağı, kahkaha ve sokak lezzetleri.', 'Japan\'s kitchen, laughter and street food.'],
+  'sapporo': ['Kar festivalleri ve kuzeyin serin yazları.', 'Snow festivals and cool northern summers.'],
+  'busan': ['Plajlar, balık pazarları ve dağ yamaçlarında evler.', 'Beaches, fish markets and houses on the hillsides.'],
+  'manila': ['Körfez gün batımları ve OPM şarkıları.', 'Bay sunsets and OPM songs.'],
+  'hanoi': ['Göller, motosikletler ve sokak kahvesi.', 'Lakes, motorbikes and street-side coffee.'],
+  'ho-chi-minh': ['Motosiklet seli ve gece pazarlarının şehri.', 'A city of motorbike rivers and night markets.'],
+  'phnom-penh': ['Mekong kıyısında Khmer ezgileri.', 'Khmer melodies on the Mekong.'],
+  'yangon': ['Altın Shwedagon Pagodası\'nın gölgesinde bir şehir.', 'A city in the glow of the golden Shwedagon Pagoda.'],
+  'kuala-lumpur': ['İkiz kuleler ve Malay, Çin, Hint seslerinin karışımı.', 'Twin towers and a mix of Malay, Chinese and Indian sounds.'],
+  'jakarta': ['Endonezya\'nın dev başkentinde dangdut.', 'Dangdut in Indonesia\'s giant capital.'],
+  'bali': ['Pirinç tarlaları, tapınaklar ve gamelan sesi.', 'Rice terraces, temples and the sound of gamelan.'],
+  'casablanca': ['Atlantik kıyısında beyaz bir liman şehri.', 'A white port city on the Atlantic.'],
+  'marrakesh': ['Kızıl surlar, meydanda gnawa ve hikâye anlatıcıları.', 'Red walls, gnawa and storytellers in the square.'],
+  'algiers': ['Beyaz Cezayir, kasbah ve raï müziği.', 'Algiers the white, the kasbah and raï music.'],
+  'tunis': ['Medine sokaklarında malouf ve Akdeniz.', 'Malouf in the medina and the Mediterranean.'],
+  'tripoli': ['Akdeniz kıyısında eski şehir ve Libya ezgileri.', 'An old city on the Mediterranean and Libyan tunes.'],
+  'khartoum': ['Mavi ve Beyaz Nil\'in birleştiği yer.', 'Where the Blue and White Nile meet.'],
+  'addis-ababa': ['Etiyopya cazı ve kahvenin anavatanı.', 'Ethio-jazz and the homeland of coffee.'],
+  'dakar': ['Atlantik\'e uzanan burunda mbalax ritimleri.', 'Mbalax rhythms on a cape reaching into the Atlantic.'],
+  'bamako': ['Nijer Nehri kıyısında kora ve çöl blues.', 'Kora and desert blues on the Niger River.'],
+  'abidjan': ['Lagün kıyısında coupé-décalé ve gece hayatı.', 'Coupé-décalé and nightlife by the lagoon.'],
+  'accra': ['Highlife müziği ve Atlantik kıyısında sokak hayatı.', 'Highlife music and street life on the Atlantic.'],
+  'lagos': ['Afrobeats\'in başkenti, hiç durmayan bir enerji.', 'The capital of Afrobeats, with non-stop energy.'],
+  'abuja': ['Zuma Kayası\'nın gölgesinde planlı bir başkent.', 'A planned capital in the shadow of Zuma Rock.'],
+  'kinshasa': ['Kongo Nehri kıyısında rumba ve soukous.', 'Rumba and soukous on the Congo River.'],
+  'luanda': ['Atlantik kıyısında kizomba ve semba.', 'Kizomba and semba on the Atlantic.'],
+  'kampala': ['Yedi tepe üzerinde yeşil, canlı bir başkent.', 'A green, lively capital on seven hills.'],
+  'dar-es-salaam': ['Hint Okyanusu kıyısında bongo flava.', 'Bongo flava on the Indian Ocean.'],
+  'harare': ['Jakaranda ağaçları ve mbira sesi.', 'Jacaranda trees and the sound of the mbira.'],
+  'maputo': ['Hint Okyanusu kıyısında marrabenta ve geniş bulvarlar.', 'Marrabenta and wide avenues on the Indian Ocean.'],
+  'johannesburg': ['Altının şehrinde amapiano ve kwaito.', 'Amapiano and kwaito in the city of gold.'],
+  'durban': ['Sörf, köri ve gqom ritimleri.', 'Surf, curry and gqom beats.'],
+  'antananarivo': ['Tepelerde kırmızı evler ve salegy müziği.', 'Red houses on the hills and salegy music.'],
+  'los-angeles': ['Palmiyeler, otoyollar ve Hollywood\'un sesi.', 'Palm trees, freeways and the sound of Hollywood.'],
+  'san-francisco': ['Sis, yokuşlar ve Golden Gate.', 'Fog, steep hills and the Golden Gate.'],
+  'seattle': ['Yağmur, kahve ve grunge\'ın doğduğu şehir.', 'Rain, coffee and the birthplace of grunge.'],
+  'denver': ['Kayalık Dağlar\'ın eteğinde bir mil yükseklikte şehir.', 'The mile-high city below the Rocky Mountains.'],
+  'austin': ['Dünyanın canlı müzik başkenti.', 'The live music capital of the world.'],
+  'chicago': ['Blues, house müziği ve göl rüzgârı.', 'Blues, house music and the lake wind.'],
+  'nashville': ['Country müziğin başkenti, her köşede bir gitar.', 'The capital of country music, a guitar on every corner.'],
+  'new-orleans': ['Cazın doğduğu yerde bando ve Fransız balkonları.', 'Brass bands and French balconies where jazz was born.'],
+  'miami': ['Latin ritimleri, turkuaz deniz ve art deco.', 'Latin rhythms, turquoise water and art deco.'],
+  'boston': ['Tarihî sokaklar, üniversiteler ve kolej radyoları.', 'Historic streets, universities and college radio.'],
+  'anchorage': ['Dağlar, buzullar ve uzun yaz günleri.', 'Mountains, glaciers and long summer days.'],
+  'honolulu': ['Pasifik\'in ortasında ukulele ve sörf.', 'Ukulele and surf in the middle of the Pacific.'],
+  'vancouver': ['Dağlarla okyanus arasında yeşil bir şehir.', 'A green city between mountains and ocean.'],
+  'calgary': ['Prerinin kenarında kovboylar ve Kayalık Dağlar.', 'Cowboys and the Rockies on the edge of the prairie.'],
+  'montreal': ['Fransızca konuşan, festivalleri hiç bitmeyen şehir.', 'A French-speaking city of endless festivals.'],
+  'nuuk': ['Fiyortlar ve buzdağları arasında küçük bir başkent.', 'A small capital among fjords and icebergs.'],
+  'guadalajara': ['Mariachi\'nin ve tekilanın anavatanı.', 'The homeland of mariachi and tequila.'],
+  'guatemala': ['Volkanların arasında marimba sesi.', 'The sound of marimba among volcanoes.'],
+  'san-jose-cr': ['Yağmur ormanlarıyla çevrili bir vadide pura vida.', 'Pura vida in a valley surrounded by rainforest.'],
+  'panama': ['İki okyanusu birleştiren kanalın şehri.', 'The city of the canal joining two oceans.'],
+  'havana': ['Eski arabalar, son ve salsa.', 'Vintage cars, son and salsa.'],
+  'kingston': ['Reggae ve dancehall\'un evi.', 'The home of reggae and dancehall.'],
+  'santo-domingo': ['Karayiplerin en eski şehrinde merengue ve bachata.', 'Merengue and bachata in the Caribbean\'s oldest city.'],
+  'san-juan': ['Renkli eski şehir, salsa ve reggaeton.', 'A colourful old town, salsa and reggaeton.'],
+  'bogota': ['And Dağları\'nda yüksek bir başkent ve cumbia.', 'A high Andean capital and cumbia.'],
+  'medellin': ['Bahar şehri, reggaeton ve teleferikler.', 'The city of eternal spring, reggaeton and cable cars.'],
+  'caracas': ['Ávila Dağı\'nın eteğinde salsa ve joropo.', 'Salsa and joropo below Mount Ávila.'],
+  'quito': ['Ekvator\'un hemen yanında, volkanlarla çevrili bir başkent.', 'A capital ringed by volcanoes, right by the equator.'],
+  'lima': ['Pasifik uçurumlarında ceviche ve criolla müziği.', 'Ceviche and criolla music on Pacific cliffs.'],
+  'la-paz': ['Dünyanın en yüksek başkentlerinden birinde And ezgileri.', 'Andean tunes in one of the world\'s highest capitals.'],
+  'santiago': ['And Dağları\'na bakan bir başkentte cueca.', 'Cueca in a capital facing the Andes.'],
+  'asuncion': ['Paraguay Nehri kıyısında arp ve guarania.', 'Harp and guarania on the Paraguay River.'],
+  'montevideo': ['Rıhtımda candombe davulları ve tango.', 'Candombe drums and tango on the waterfront.'],
+  'cordoba-ar': ['Üniversiteler ve cuarteto ritimleriyle genç bir şehir.', 'A young city of universities and cuarteto rhythms.'],
+  'sao-paulo': ['Güney Amerika\'nın dev şehrinde samba ve sertanejo.', 'Samba and sertanejo in South America\'s giant city.'],
+  'brasilia': ['Uçak biçiminde tasarlanmış modern bir başkent.', 'A modern capital designed in the shape of a plane.'],
+  'salvador': ['Afro-Brezilya ritimleri ve renkli Pelourinho.', 'Afro-Brazilian rhythms and colourful Pelourinho.'],
+  'manaus': ['Amazon ormanının ortasında bir opera binası.', 'An opera house in the middle of the Amazon.'],
+  'melbourne': ['Ara sokaklar, kahve ve canlı müzik sahneleri.', 'Laneways, coffee and live music venues.'],
+  'brisbane': ['Nehir kıyısında güneşli ve rahat bir şehir.', 'A sunny, relaxed city on the river.'],
+  'perth': ['Hint Okyanusu\'na bakan dünyanın en uzak şehirlerinden biri.', 'One of the world\'s most remote cities, facing the Indian Ocean.'],
+  'adelaide': ['Bağlar, festivaller ve sakin sahiller.', 'Vineyards, festivals and quiet beaches.'],
+  'darwin': ['Tropik kuzeyde gün batımı pazarları.', 'Sunset markets in the tropical north.'],
+  'auckland': ['Yelkenlerin şehri, volkanik tepeler ve iki liman.', 'The city of sails, volcanic hills and two harbours.'],
+  'wellington': ['Rüzgârlı bir koyda kafeler ve sinema.', 'Cafés and cinema on a windy harbour.'],
+  'suva': ['Pasifik adalarında yeşil tepeler ve Fiji şarkıları.', 'Green hills and Fijian songs in the Pacific.'],
+  'port-moresby': ['Mercan kıyısında Papua\'nın başkenti.', 'Papua New Guinea\'s capital on the Coral Sea.'],
+};
+const vibeOf = c => { const v = c && CITY_VIBE[c.id]; return v ? v[EN ? 1 : 0] : ''; };
+/** Ülke kodundan bayrak emojisi (bölgesel gösterge harfleri) */
+const flagOf = cc => /^[A-Z]{2}$/.test(cc || '') ? String.fromCodePoint(...[...cc].map(ch => 0x1F1E6 + ch.charCodeAt(0) - 65)) : '';
+
 // Aramayla bulunan yerler (dünyadaki herhangi bir şehir/kasaba). CITY'ye eklenir, cihazda saklanır.
 const PLACES = {};
 const PLACES_KEY = 'wglobe-places-v1';
@@ -2757,6 +3151,31 @@ const I18N = (() => {
 const tx = s => I18N.tr(s);
 /** Kayıtlı (ziyaret/favori) şehir adı yerine güncel ad: dil değişince de doğru görünür */
 const placeName = (id, stored) => (CITY[id] && CITY[id].name) || stored || '';
+// (v97) Yeni metinlerin İngilizcesi
+if (EN) I18N.add({
+  'Bilmediğin bir şehre yolculuk yap.': 'Journey to a city you don’t know yet.',
+  'Bir liste seç, dünya sırayla çalsın. Kürelerini sağdaki çekmeceden değiştir.': 'Pick a list and the world plays in turn. Change your globes from the drawer on the right.',
+  'Dünyanın canlı sesi': 'The world’s live sound', 'Dünyanın canlı sesi için küre haritası gerekiyor': 'The world’s live sound needs the globe map',
+  '5 farklı yayını dinle. Her birinin hangi şehirden geldiğini tahmin et. En yakın tahmini yapan kazanır.': 'Listen to 5 different broadcasts. Guess which city each one comes from. The closest guess wins.',
+  'İlk sen ol': 'Be the first', 'bugün henüz kimse oynamadı': 'no one has played yet today',
+  'Daha yakın tahmin eden, rakibinin canından götürür. Beklemek istemezsen Radar botu hemen karşına çıkar.': 'The closer guess takes health from the rival. Don’t want to wait? The Radar bot steps in right away.',
+  'Radar botuyla hemen oyna': 'Play the Radar bot now', 'Arkadaşını davet et: aynı yayını aynı anda dinleyin, kim daha yakın bilecek görün.': 'Invite a friend: hear the same broadcast at the same time and see who gets closer.',
+  'Radar botu bağlanıyor': 'Radar bot connecting', 'Biri bekliyorsa önce onunla eşleşirsin': 'If someone is waiting, you’re matched with them first', 'Hemen başlıyor…': 'Starting now…',
+  'Radar botunun gelmesine': 'Radar bot arrives in', 'sn kaldı': 's', 'Rakibin Radar botu': 'Your rival: the Radar bot', 'Radar botu geliyor…': 'Radar bot is on its way…',
+  'Ödüllerin': 'Your rewards', 'Unvanın': 'Your title', 'Sonraki:': 'Next:', 'En yüksek unvana ulaştın.': 'You’ve reached the top title.', 'Rozetler': 'Badges',
+  'Yeni kulak': 'New ear', 'Dinleyici': 'Listener', 'Kulak kâşifi': 'Ear explorer', 'Frekans avcısı': 'Frequency hunter', 'Dalga gezgini': 'Wave wanderer', 'Dünya kulağı': 'Ear of the world', 'Radar ustası': 'Radar master',
+  'İlk yayın': 'First broadcast', '1 gün oyna': 'Play 1 day', '3 gün seri': '3-day streak', '3 gün üst üste oyna': 'Play 3 days in a row', '7 gün seri': '7-day streak', '7 gün üst üste oyna': 'Play 7 days in a row',
+  '80 puan': '80 points', 'Bir günde 80 puan topla': 'Score 80 in a day', 'Keskin kulak': 'Sharp ear', 'Bir günde 95 puan topla': 'Score 95 in a day',
+  'İlk zafer': 'First win', 'Bir düello kazan': 'Win a duel', 'Düellocu': 'Duelist', '10 düello kazan': 'Win 10 duels', 'Kazanıldı': 'Earned',
+  'Radar küresi': 'Radar globe', 'Koleksiyonunda': 'In your collection', 'gün oyna': 'days played',
+  'Sıralama': 'Leaderboard', 'Bugün': 'Today', 'Bu hafta': 'This week', 'Bu hafta henüz kimse oynamadı. İlk sen ol.': 'No one has played this week yet. Be the first.',
+  'Dünya Günlüğün': 'Your World Journal', 'Kulağınla yaptığın yolculuğun özeti': 'A summary of the journey your ears have made',
+  'En çok keşfettiğin kıta': 'Most explored continent', 'ilk şehrini dinle': 'hear your first city', 'En uzun dinlediğin şehir': 'Longest-listened city', 'dinledikçe dolar': 'fills up as you listen',
+  'Ulaştığın istasyon': 'Stations reached', 'farklı istasyon': 'different stations', 'Dinlediğin ülke': 'Countries heard',
+  'Henüz keşfetmediğin yerler': 'Places you haven’t explored yet', 'Altı kıtanın hepsinden radyo dinledin.': 'You’ve heard radio from all six continents.', 'ülke daha seni bekliyor': 'more countries are waiting for you',
+  'Günün şehri': 'City of the day', 'Gün doğuyor': 'Sunrise now', 'gün': 'days', 'Küre koleksiyonum': 'My globe collection', 'Açık küre': 'Unlocked', 'Sıradaki küreler': 'Next globes', 'Foto': 'Photo', 'Keşfet': 'Explore',
+}, [[/^Radar'da (\d+) gün Günün Yayını'nı oyna$/, (m, n) => `Play Radar’s Daily Broadcast on ${n} days`],
+    [/^(\d+) sa (\d+) dk$/, (m, h, mm) => `${h} h ${mm} min`]]);
 if (EN) {
 // ── İngilizce sözlük (Türkçe → İngilizce) ve desenler ──
 I18N.add({
@@ -3247,6 +3666,9 @@ const state = {
 try { const saved = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); if (saved) Object.assign(state, saved); } catch (e) {}
 if (!state.uid) state.uid = Math.random().toString(36).slice(2, 10);
 if (!Number.isFinite(state.listenMs)) state.listenMs = 0;
+// (v97) Dünya Günlüğü: şehir başına dinleme süresi ve duyulan istasyonlar (yalnız bu cihazda)
+if (!state.cityMs || typeof state.cityMs !== 'object') state.cityMs = {};
+if (!Array.isArray(state.heard)) state.heard = [];
 if (!state.cotd || typeof state.cotd !== 'object') state.cotd = {};
 if (!Array.isArray(state.songs)) state.songs = [];
 // Bu cihazda gizlenen istasyonlar (Bildir): Radio Browser kimlikleri, en çok 500
@@ -3260,7 +3682,7 @@ let cloudHook = null;   // Cloud modülü kurulunca bağlanır: her kayıttan so
 let npHook = null, npNow = null;   // Şu an çalan şarkı: NowPlaying modülü kurulunca bağlanır
 function save() {
   if (cloudHook) setTimeout(cloudHook, 0);
-  try { const { auth, email, theme, unlocked, favorites, visits, lastCityId, listenMs, joinedAt, uid, prefs, stats, cotd, songs, alarm, hidden, review } = state; localStorage.setItem(STORE_KEY, JSON.stringify({ auth, email, theme, unlocked, favorites, visits, lastCityId, listenMs, joinedAt, uid, prefs, stats, cotd, songs, alarm, hidden, review })); } catch (e) {}
+  try { const { auth, email, theme, unlocked, favorites, visits, lastCityId, listenMs, joinedAt, uid, prefs, stats, cotd, songs, alarm, hidden, review, cityMs, heard } = state; localStorage.setItem(STORE_KEY, JSON.stringify({ auth, email, theme, unlocked, favorites, visits, lastCityId, listenMs, joinedAt, uid, prefs, stats, cotd, songs, alarm, hidden, review, cityMs, heard })); } catch (e) {}
 }
 
 // ═════════════════════════════════════════════════════════
@@ -4588,10 +5010,24 @@ document.addEventListener('visibilitychange', () => {
   if (!document.hidden && !NATIVE && state.status === 'playing') Radio.resumeIfSilent();
 });
 // Dinleme süresi (Profil): 'playing' durumunda geçen süre toplanır, durunca ve sayfa gizlenince kaydedilir.
-let listenSince = 0;
+let listenSince = 0, listenCity = null;
 function listenTotal() { return (state.listenMs || 0) + (listenSince ? Date.now() - listenSince : 0); }
-function flushListen(keep) { if (!listenSince) return; state.listenMs = (state.listenMs || 0) + (Date.now() - listenSince); listenSince = keep ? Date.now() : 0; save(); }
-function trackListen(s) { if (s === 'playing') { if (!listenSince) listenSince = Date.now(); } else flushListen(false); }
+function flushListen(keep) {
+  if (!listenSince) return;
+  const dt = Date.now() - listenSince;
+  state.listenMs = (state.listenMs || 0) + dt;
+  if (listenCity && dt > 0) {   // en uzun dinlenen şehir için; en çok 300 şehir tutulur
+    const m = state.cityMs || (state.cityMs = {}); m[listenCity] = (m[listenCity] || 0) + dt;
+    const ks = Object.keys(m); if (ks.length > 300) ks.sort((a, b) => m[a] - m[b]).slice(0, ks.length - 300).forEach(k => delete m[k]);
+  }
+  listenSince = keep ? Date.now() : 0; if (!keep) listenCity = null; save();
+}
+function trackListen(s) {
+  if (s === 'playing') {
+    if (!listenSince) { listenSince = Date.now(); listenCity = state.activeCityId; }
+    const st = currentStation(); if (st && st.uuid && !state.heard.includes(st.uuid)) { state.heard.unshift(st.uuid); if (state.heard.length > 2000) state.heard.length = 2000; }
+  } else flushListen(false);
+}
 addEventListener('pagehide', () => flushListen(true));
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushListen(true); });
 function setStatus(s) { trackListen(s); state.status = s; MapGlobe.syncStatus(); renderLive(); renderSheetDynamic(); dkSync(); profileSync(); mediaSync(); flightSync(); if (npHook) npHook(); if (s === 'playing') cotdCheck(); }
@@ -5074,7 +5510,7 @@ const SatMosaic = (() => {
 })();
 
 /** Sürüm etiketi: sitede hangi sürümün açık olduğunu rozetten görmek için (önbellek kontrolü). */
-const BUILD = 'v96';   // yayında sonuna commit kısaltması eklenir (deploy-pages.yml)
+const BUILD = 'v97';   // yayında sonuna commit kısaltması eklenir (deploy-pages.yml)
 const MapGlobe = (() => {
   const host = document.getElementById('mapStage');
   const badge = document.getElementById('lodBadge');
@@ -6483,11 +6919,15 @@ function renderLive() {
   const s = state.status, city = CITY[state.activeCityId], st = currentStation();
   const np = npNow && st && npNow.url === st.url ? npNow : null;
   const title = st ? st.name : city ? city.name : '';
+  const busyS = s === 'loading' || s === 'failover' || s === 'error', listL = !busyS && !np && Lists && Lists.label();
   const sub = s === 'loading' ? 'Bağlanıyor…' : s === 'failover' ? 'Sıradaki yayına geçiliyor…' : s === 'error' ? 'Yayın yok'
-    : np ? (np.artist ? `${np.artist} – ${np.song}` : np.song) : (Lists && Lists.label()) || (city ? `${city.name} · ${city.country}` : '');
-  const t = $('#miniTitle'), u = $('#miniSub');
+    : np ? (np.artist ? `${np.artist} – ${np.song}` : np.song) : listL || (city ? `${city.name} · ${city.country}` : '');
+  // (v97) Alt satırın türü simgeyle ayrılır: konum (iğne), şarkı (nota), liste (katman); durum metninde simge yok
+  const kind = busyS ? '' : np ? 'music' : listL ? 'layers' : city ? 'map-pin' : '';
+  const t = $('#miniTitle'), u = $('#miniSub'), si = $('#miniSi');
   if (t.dataset.v !== title) { t.dataset.v = title; t.textContent = title; }
   if (u.dataset.v !== sub) { u.dataset.v = sub; u.textContent = sub; }
+  if (si.dataset.v !== kind) { si.dataset.v = kind; si.innerHTML = kind ? icon(kind, 12) : ''; si.hidden = !kind; }
   const pb = $('#miniPlay'), on = ['playing', 'loading', 'failover'].includes(s);
   pb.classList.toggle('on', on); pb.classList.toggle('busy', s === 'loading' || s === 'failover');
   pb.setAttribute('aria-label', on ? 'Duraklat' : 'Oynat');
@@ -7018,7 +7458,7 @@ function renderQuestLine(id) {
   const el = $('#thQuest'); if (!el) return;
   const un = state.unlocked.includes(id), q = un ? null : questOf(id);
   el.hidden = !q; if (!q) return;
-  el.querySelector('.q-t').textContent = q.text;
+  el.querySelector('.q-t').textContent = tx(q.text);
   el.querySelector('.q-n').textContent = `${Math.floor(q.have)} / ${q.need}`;
   el.querySelector('.q-bar i').style.transform = `scaleX(${q.have / q.need})`;
 }
@@ -7026,7 +7466,27 @@ function renderPocket() {
   questCtx.cache = questCtx();
   try { renderPocketInner(); } finally { questCtx.cache = null; }
 }
+/** (v97) Koleksiyon ilerlemesi: açık küre sayısı / 100, son açılan dört küre ve tamamlanmaya en yakın üç kilitli kürenin
+ *  görevi (koşul + ilerleme). Kart ve satırlar çekmeceyi o küreyle açar. questCtx önbelleği renderPocket'ten gelir. */
+function renderCollProgress() {
+  const box = document.getElementById('cxProg'); if (!box) return;
+  const total = THEME_ORDER.length, un = state.unlocked.filter(id => THEMES[id]), n = un.length;
+  const shown = [state.theme].concat(un.slice().reverse().filter(id => id !== state.theme)).filter(id => THEMES[id]).slice(0, 4);
+  const next = THEME_ORDER.filter(id => !state.unlocked.includes(id) && QUESTS[id]).map((id, k) => ({ id, k, q: questOf(id) })).filter(x => x.q)
+    .sort((a, b) => (a.q.need - a.q.have) - (b.q.need - b.q.have) || (b.q.have / b.q.need) - (a.q.have / a.q.need) || a.k - b.k).slice(0, 3);   // en az adım kalan önce
+  const html = `<button type="button" class="cx-pc press" data-open="">
+      <span class="cx-pc-top"><b>Küre koleksiyonum</b><span class="cx-tag">Açık küre</span></span>
+      <span class="cx-pc-n"><b class="num">${n}</b><span class="num">/ ${total}</span></span>
+      <span class="cx-bar"><i style="transform:scaleX(${(n / total).toFixed(3)})"></i></span>
+      <span class="cx-pc-orbs">${shown.map(id => `<span class="cx-o" data-theme-id="${id}">${marbleImg(id)}<small>${esc(THEMES[id].name)}</small></span>`).join('')}</span>
+    </button>
+    ${next.length ? `<div class="cx-next"><div class="cx-next-h"><span>Sıradaki küreler</span><small>Görevi tamamla, küre senin olsun</small></div>
+      ${next.map(x => `<button type="button" class="cx-nx press" data-open="${x.id}" data-theme-id="${x.id}">${marbleImg(x.id)}<span class="tx"><b>${esc(THEMES[x.id].name)}</b><small>${esc(tx(x.q.text))}</small><span class="cx-bar sm"><i style="transform:scaleX(${(x.q.have / x.q.need).toFixed(3)})"></i></span></span><span class="n num">${Math.floor(x.q.have)}/${x.q.need}</span></button>`).join('')}</div>` : ''}`;
+  if (box.dataset.h === html) return;
+  box.dataset.h = html; box.innerHTML = html;
+}
 function renderPocketInner() {
+  renderCollProgress();
   const ids = trayIds(), box = $('#pkMarbles');
   const html = ids.map((tid, k) => `<span class="pm" data-theme-id="${tid}" style="--k:${k}">${marbleImg(tid)}</span>`).join('');
   if (box.dataset.k !== ids.join() + '|' + !!snaps) { box.innerHTML = html; box.dataset.k = ids.join() + '|' + !!snaps; }
@@ -7577,7 +8037,20 @@ var Explore = (() => {
     return n + "'" + ('çfhkpsşt'.includes(end) ? 't' : 'd') + (back ? 'a' : 'e') + 'n';
   }
   const orb = (c, cls = '') => `<span class="ex-orb ${cls}" data-orb="${esc(c.id)}" style="--oc:${PAL[h32(c.id) % PAL.length]}"><i class="ini">${esc(ini(c.name))}</i></span>`;
-  const item = (c, o = {}) => `<button type="button" class="ex-it press" data-city="${esc(c.id)}"${o.fav != null ? ` data-fav="${o.fav}"` : ''}>${o.badge ? `<span class="ex-badge ${o.bc || ''}">${o.badge}</span>` : ''}${orb(c)}<b>${esc(o.name || c.name)}</b><small>${esc(o.sub || timeOf(c))}</small></button>`;
+  // (v97) Kart: küre + bayrak, ad, atmosfer cümlesi (kompakt dizide yok), yerel saat; şu an dinlenen şehirde CANLI işareti
+  let live = new Set(), liveAt = 0;
+  const liveTag = id => live.has(id) ? `<span class="ex-live">${tx('CANLI')}</span>` : '';
+  const item = (c, o = {}) => `<button type="button" class="ex-it press" data-city="${esc(c.id)}"${o.fav != null ? ` data-fav="${o.fav}"` : ''}>${o.badge ? `<span class="ex-badge ${o.bc || ''}">${o.badge}</span>` : ''}${liveTag(c.id)}<span class="ex-orbw">${orb(c)}${flagOf(c.countryCode) ? `<span class="ex-flag" aria-hidden="true">${flagOf(c.countryCode)}</span>` : ''}</span><b>${esc(o.name || c.name)}</b>${o.compact ? '' : `<small class="vb" data-noi18n>${esc(vibeOf(c))}</small>`}<small>${esc(o.sub || timeOf(c))}</small></button>`;
+  function markLive() {
+    document.querySelectorAll('#pane-explore .ex-it').forEach(b => {
+      const has = live.has(b.dataset.city), cur = b.querySelector('.ex-live');
+      if (has && !cur) b.insertAdjacentHTML('afterbegin', liveTag(b.dataset.city)); else if (!has && cur) cur.remove();
+    });
+  }
+  function loadLive() {
+    if (Date.now() - liveAt < 300000) return; liveAt = Date.now();
+    fetchPulse().then(list => { live = new Set((list || []).filter(x => x.live && x.place && CITY[x.place.id]).map(x => x.place.id)); markLive(); }).catch(() => {});
+  }
   const slot = k => CITIES.filter(c => { try { return daySlot(c.timezone) === k; } catch (e) { return false; } });
   function countries() {
     const by = new Map(); CITIES.forEach(c => { if (!c.countryCode) return; if (!by.has(c.countryCode)) by.set(c.countryCode, []); by.get(c.countryCode).push(c); });
@@ -7590,8 +8063,8 @@ var Explore = (() => {
     const favs = []; const seen = new Set();
     state.favorites.forEach((f, i) => { const c = CITY[f.cityId]; if (c && !seen.has(f.stationUuid) && favs.length < 14) { seen.add(f.stationUuid); favs.push(item(c, { fav: i, name: f.stationName || c.name, sub: c.name })); } });
     if (favs.length) out.push({ id: 'favs', title: 'Favorilerin', star: true, html: favs.join('') });
-    const rec = Lists.find('recent'); if (rec && rec.items.length) out.push({ id: 'recent', title: 'Son durakların', html: rec.items.slice(0, 14).map(it => item(CITY[it.cityId])).join('') });
-    const dawn = daily(slot(0)).slice(0, 14); if (dawn.length) out.push({ id: 'dawn', title: 'Şimdi uyanan şehirler', html: dawn.map(c => item(c, { badge: 'SABAH' })).join('') });
+    const rec = Lists.find('recent'); if (rec && rec.items.length) out.push({ id: 'recent', title: 'Son durakların', compact: true, html: rec.items.slice(0, 14).map(it => item(CITY[it.cityId], { compact: true })).join('') });
+    const dawn = daily(slot(0)).slice(0, 14); if (dawn.length) out.push({ id: 'dawn', title: 'Dünya uyanıyor', html: dawn.map(c => item(c, { badge: 'SABAH' })).join('') });
     countries().forEach(([cc, cs]) => {
       const name = cs[0].country || cc, id = 'cc:' + cc;
       defs[id] = { id, title: name, sub: EN ? 'Cities in this country' : 'Bu ülkenin şehirleri', mot: 'rings', c: PAL[h32(cc) % PAL.length], items: cs.slice(0, 24).map(c => ({ cityId: c.id })) };
@@ -7602,7 +8075,7 @@ var Explore = (() => {
   }
   function build() {
     const box = $('#exSecs'), secs = sections();
-    box.innerHTML = secs.map((sc, i) => `<section class="ex-sec" style="--n:${4 + i}"><div class="ex-sh"><h2${sc.raw ? ' data-noi18n' : ''}>${sc.star ? icon('star', 20, 'filled') : ''}<span>${esc(sc.title)}</span></h2><button type="button" class="ex-all" data-all="${esc(sc.id)}">Tümü</button></div><div class="ex-row">${sc.html}</div></section>`).join('');
+    box.innerHTML = secs.map((sc, i) => `<section class="ex-sec${sc.compact ? ' compact' : ''}" style="--n:${4 + i}"><div class="ex-sh"><h2${sc.raw ? ' data-noi18n' : ''}>${sc.star ? icon('star', 20, 'filled') : ''}<span>${esc(sc.title)}</span></h2><button type="button" class="ex-all" data-all="${esc(sc.id)}">Tümü</button></div><div class="ex-row">${sc.html}</div></section>`).join('');
     hero(); moments();
     box.querySelectorAll('.ex-orb').forEach(o => { const im = imgs.get(key(o.dataset.orb)); if (im) put(o, im, false); else if (io) io.observe(o); });
     const sc = $('#exScroll'); sc.classList.remove('anim'); if (first && !reduceMotion.matches) { void sc.offsetWidth; sc.classList.add('anim'); setTimeout(() => sc.classList.remove('anim'), 1400); } first = false;
@@ -7613,7 +8086,22 @@ var Explore = (() => {
     $('#exTrio').innerHTML = orb(others[0], 's') + orb(c, 'l') + orb(others[1], 's');
     $('#exTrio').querySelectorAll('.ex-orb').forEach(o => { const im = imgs.get(key(o.dataset.orb)); if (im) put(o, im, false); else if (io) io.observe(o); });
     const cd = state.cotd || {};
-    $('#exHeroSub').textContent = `${c.name} · ${c.country}${cd.day === utcDay() && cd.streak > 1 ? ` · ${cd.streak} gün` : ''}`;
+    $('#exHeroName').innerHTML = `${esc(c.name)}<span class="cty">, <span data-i18n-c>${esc(tx(c.country))}</span></span>`;
+    $('#exHeroVibe').textContent = vibeOf(c);
+    $('#exHeroSub').textContent = cd.day === utcDay() && cd.streak > 1 ? `${cd.streak} ${tx('gün seri')}` : '';
+    // Fotoğraf (Wikimedia Commons, lisans ve fotoğrafçı adı kartın köşesinde)
+    const ph = typeof CITY_PHOTO !== 'undefined' ? CITY_PHOTO[c.id] : null, host = $('#exPh'), card = $('#exHero'), cr = $('#exCredit');
+    if (ph) {
+      if (host.dataset.id !== c.id) {
+        host.dataset.id = c.id; host.innerHTML = '';
+        const im = new Image(); im.alt = ''; im.decoding = 'async'; im.src = ph.f;
+        im.onload = () => { if (reduceMotion.matches) im.classList.add('in'); else requestAnimationFrame(() => requestAnimationFrame(() => im.classList.add('in'))); };
+        im.onerror = () => { card.classList.remove('has-ph'); host.hidden = true; cr.hidden = true; };
+        host.appendChild(im);
+      }
+      host.hidden = false; card.classList.add('has-ph');
+      cr.hidden = false; cr.href = ph.u; cr.textContent = `${tx('Foto')}: ${ph.a} · ${ph.l}`; cr.setAttribute('data-noi18n', '');
+    } else { host.hidden = true; card.classList.remove('has-ph'); cr.hidden = true; }
   }
   function moments() {
     const t = sunriseTarget(); $('#exDawnSub').textContent = t ? 'şimdi: ' + (CITY[t.id] || t).name : 'güneşi kovala';
@@ -7644,6 +8132,7 @@ var Explore = (() => {
     if (!io && 'IntersectionObserver' in window) io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); want(e.target.dataset.orb); } }), { root: null, rootMargin: '140px 180px' });
     const s2 = JSON.stringify([state.favorites.map(f => f.stationUuid), state.visits.slice(0, 16).map(v => v.cityId), new Date().getHours(), state.theme, EN]);
     if (s2 !== sig) { sig = s2; build(); } else { hero(); moments(); sync(); pump(); }
+    loadLive();
     if (!io) document.querySelectorAll('#pane-explore .ex-orb').forEach(o => want(o.dataset.orb));
   }
   function leave() { queue = []; }
@@ -7654,7 +8143,7 @@ var Explore = (() => {
   const goGlobe = run => { if (state.tab !== 'globe') { setTab('globe'); setTimeout(run, reduceMotion.matches ? 0 : 320); } else run(); };
   $('#exSearch').addEventListener('click', () => { vibrate(4); openSearch(); });
   $('#srHome').addEventListener('click', () => { vibrate(4); const i = $('#searchInput'); if (i) i.blur(); setTab('explore'); });
-  $('#exHero').addEventListener('click', () => { vibrate(6); goGlobe(() => openCotd(false)); });
+  $('#exHeroBtn').addEventListener('click', () => { vibrate(6); goGlobe(() => openCotd(false)); });
   $('#pane-explore .ex-acts').addEventListener('click', e => {
     const b = e.target.closest('[data-act]'); if (!b) return; vibrate(6);
     const a = b.dataset.act;
@@ -7683,7 +8172,8 @@ var Coll = (() => {
     el.hidden = false; try { localStorage.setItem(TIP, '1'); } catch (e) {}
     setTimeout(() => { el.hidden = true; }, 3800);
   }
-  function enter() { Lists.render(); heroOrb(state.previewTheme, 0); tip(); }
+  function enter() { Lists.render(); heroOrb(state.previewTheme, 0); renderPocket(); ensureSnaps(); tip(); }
+  $('#cxProg').addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (!b) return; vibrate(6); open(b.dataset.open || null); });
   function open(id) {
     setPocket(true);
     if (id && THEMES[id] && id !== state.previewTheme) setTimeout(() => changeTheme(id), reduceMotion.matches ? 0 : 280);
@@ -7742,7 +8232,7 @@ const Hud = (() => {
   const IDLE = 220, SAFETY = 5000;
   // Göz alttan yukarı okur: önce sekme çubuğu, sonra canlı yayın çubuğu, ipucu, üst düğmeler, logo, arama
   // Alt dok söndürülmez: küre çevrilirken küçülür (Dock), küre durunca açılır
-  const PARTS = [['#hint', 'bot', 20], ['#tStrip', 'bot', 30], ['#pulseBar', 'top', 40], ['#pane-globe .topbar', 'top', 40], ['.app-logo', 'top', 50]];
+  const PARTS = [['#hint', 'bot', 20], ['#glChips', 'bot', 25], ['#tStrip', 'bot', 30], ['#pulseBar', 'top', 40], ['#pane-globe .topbar', 'top', 40], ['.app-logo', 'top', 50]];
   let calmOn = false, timer = 0, safety = 0, backTimer = 0, marked = false;
   const app = () => document.getElementById('app');
   function mark() {
@@ -8135,6 +8625,42 @@ function profileLayout(W, H) {
   const h = host.getBoundingClientRect(), r = el.getBoundingClientRect();
   return { cx: r.left - h.left + r.width / 2, cy: r.top - h.top + r.height / 2, r: r.width * 0.5 };
 }
+/** (v97) Kişisel Dünya Günlüğü: en çok keşfedilen kıta, en uzun dinlenen şehir, ulaşılan istasyon, dinlenen ülke ve
+ *  henüz keşfedilmemiş kıtalar (bir dokunuşla oradan bir şehir çalar). Sayılar geçmişten hesaplanır; süre ve istasyon
+ *  bu sürümden itibaren bu cihazda tutulur. */
+function journal() {
+  const c = questCtx(), m = state.cityMs || {};
+  let topK = null; c.conts.forEach((n, k) => { if (!topK || n > c.conts.get(topK)) topK = k; });
+  let topCity = null; Object.keys(m).forEach(id => { if (CITY[id] && (!topCity || m[id] > m[topCity])) topCity = id; });
+  const favSt = new Set(state.favorites.map(f => f.stationUuid).filter(Boolean)), heard = new Set(state.heard.concat([...favSt]));
+  const allCC = new Set(CITIES.map(x => x.countryCode).filter(Boolean));
+  const missing = CONTINENTS.filter(([k]) => !c.conts.get(k));
+  return { c, topK, topCity, topMs: topCity ? m[topCity] : 0, stations: heard.size, countries: c.countries, allCC: allCC.size, missing };
+}
+function durShort(ms) { const m = Math.max(1, Math.round(ms / 60000)); return m >= 60 ? `${Math.floor(m / 60)} sa ${pad(m % 60)} dk` : `${m} dk`; }
+function journalHTML(n) {
+  const j = journal(), contName = k => (CONTINENTS.find(x => x[0] === k) || [k, k])[1];
+  const tile = (lbl, val, sub, raw) => `<div class="px-jt"><span class="k">${lbl}</span><b${raw ? ' data-noi18n' : ''}>${val}</b><small>${sub}</small></div>`;
+  return `<section class="px-jr px-in" style="--i:${n}">
+      <div class="px-jr-h"><b>Dünya Günlüğün</b><span>Kulağınla yaptığın yolculuğun özeti</span></div>
+      <div class="px-jr-g">
+        ${tile('En çok keşfettiğin kıta', j.topK ? esc(contName(j.topK)) : '—', j.topK ? `<span class="num">${j.c.conts.get(j.topK)}</span> <span data-noi18n>${EN ? (j.c.conts.get(j.topK) === 1 ? 'city' : 'cities') : 'şehir'}</span>` : '<span>ilk şehrini dinle</span>')}
+        ${tile('En uzun dinlediğin şehir', j.topCity ? esc(CITY[j.topCity].name) : '—', j.topCity ? `<span class="num">${durShort(j.topMs)}</span>` : '<span>dinledikçe dolar</span>', true)}
+        ${tile('Ulaştığın istasyon', `<span class="num">${j.stations}</span>`, '<span>farklı istasyon</span>')}
+        ${tile('Dinlediğin ülke', `<span class="num">${j.countries}</span>`, `<span class="num">/ ${j.allCC}</span> <span>ülke</span>`)}
+      </div>
+      ${j.missing.length ? `<div class="px-jr-un"><span class="k">Henüz keşfetmediğin yerler</span><div class="px-jr-ch">${j.missing.map(([k, nm]) => `<button type="button" class="px-chip press" data-go-cont="${k}">${icon('compass', 14)}<span>${esc(nm)}</span></button>`).join('')}</div></div>`
+        : `<div class="px-jr-un"><span class="k">Altı kıtanın hepsinden radyo dinledin.</span><small><span class="num">${Math.max(0, j.allCC - j.countries)}</span> <span>ülke daha seni bekliyor</span></small></div>`}
+    </section>`;
+}
+// Keşfedilmemiş kıtaya git: o kıtadan dinlenmemiş bir şehir çalar
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-go-cont]'); if (!b || !b.closest('#profileScroll')) return;
+  const k = b.dataset.goCont, seen = new Set(state.visits.map(v => v.cityId));
+  const pool = CITIES.filter(c => continentOf(c.lat, c.lng, c.timezone) === k && !seen.has(c.id)); if (!pool.length) return;
+  vibrate(6); const c = pool[Math.floor(Math.random() * pool.length)];
+  setTab('globe'); setTimeout(() => Lists.playOne({ cityId: c.id }), reduceMotion.matches ? 0 : 320);
+});
 const PX_TABS = [['route', 'Rota'], ['stamps', 'Duraklar'], ['favs', 'Favoriler'], ['conts', 'Kıtalar']];
 let pxTab = 'route';
 function renderProfile(animate = true) {
@@ -8151,6 +8677,7 @@ function renderProfile(animate = true) {
       <div class="px-orb o2 fly"><b><span data-count="${sc.cities}">${sc.cities}</span></b><span class="label">şehir</span></div>
       <div class="px-orb o3 fly"><b><span data-count="${L.n}">${L.n}</span><small>${L.u}</small>${L.sub !== null ? `<small>${pad(L.sub)}</small>` : ''}</b><span class="label">dinleme</span></div>
     </div>
+    ${journalHTML(i++)}
     <div class="segmented px-in" style="--i:${i++}" role="tablist" aria-label="Profil"><span class="ind" id="pxInd" style="transform:translateX(${idx * 100}%)"></span>${PX_TABS.map(([k, n], j) => `<button class="press ${j === idx ? 'on' : ''}" role="tab" aria-selected="${j === idx}" data-pxtab="${k}">${n}</button>`).join('')}</div>
     <div class="px-panel px-in" style="--i:${i++}" id="pxPanel"><div class="px-pane" role="tabpanel">${pxPaneHTML(pxTab)}</div></div>`;
   seedFly(root);
@@ -8244,8 +8771,8 @@ function renderSettings(animate) {
     ${state.hidden.length ? `<div ${nx()}><div class="px-hidden" id="hiddenRow"><span><span>Gizlenen istasyonlar</span><span class="n" data-noi18n> · ${state.hidden.length}</span></span><button class="auth-link press" id="hiddenReset">Tümünü göster</button></div></div>` : ''}
     <div ${nx()} class="pxs-links">${[['privacy/', 'Gizlilik politikası'], ['support/', 'Destek'], ['delete-account/', 'Hesap silme']].map(([u, t]) => `<a href="${u}${EN ? '#en' : ''}" target="_blank" rel="noopener">${t}</a>`).join('<span aria-hidden="true">·</span>')}</div>
     <div ${nx()} class="pxs-credits" data-noi18n translate="no">${EN
-      ? 'Satellite imagery © Esri, Maxar, Earthstar Geographics and the GIS User Community · Globe textures NASA Blue Marble / Black Marble · Borders Natural Earth · Weather and place search <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0) · Station directory <a href="https://www.radio-browser.info/" target="_blank" rel="noopener">Radio Browser</a> · Map engine MapLibre GL JS (BSD), three.js (MIT). Station names and streams belong to their broadcasters.'
-      : 'Uydu görüntüsü © Esri, Maxar, Earthstar Geographics ve GIS User Community · Küre dokuları NASA Blue Marble / Black Marble · Sınırlar Natural Earth · Hava durumu ve yer arama <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0) · İstasyon dizini <a href="https://www.radio-browser.info/" target="_blank" rel="noopener">Radio Browser</a> · Harita motoru MapLibre GL JS (BSD), three.js (MIT). İstasyon adları ve yayınlar sahiplerine aittir.'}</div>
+      ? 'Satellite imagery © Esri, Maxar, Earthstar Geographics and the GIS User Community · Globe textures NASA Blue Marble / Black Marble · Borders Natural Earth · Weather and place search <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0) · Station directory <a href="https://www.radio-browser.info/" target="_blank" rel="noopener">Radio Browser</a> · Map engine MapLibre GL JS (BSD), three.js (MIT). City photos from <a href="https://commons.wikimedia.org/" target="_blank" rel="noopener">Wikimedia Commons</a>; photographer and license are shown on each photo. Station names and streams belong to their broadcasters.'
+      : 'Uydu görüntüsü © Esri, Maxar, Earthstar Geographics ve GIS User Community · Küre dokuları NASA Blue Marble / Black Marble · Sınırlar Natural Earth · Hava durumu ve yer arama <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0) · İstasyon dizini <a href="https://www.radio-browser.info/" target="_blank" rel="noopener">Radio Browser</a> · Harita motoru MapLibre GL JS (BSD), three.js (MIT). Şehir fotoğrafları <a href="https://commons.wikimedia.org/" target="_blank" rel="noopener">Wikimedia Commons</a>’tan; fotoğrafçı ve lisans her fotoğrafın üstünde yazar. İstasyon adları ve yayınlar sahiplerine aittir.'}</div>
     <div ${nx()} class="pxs-ver" id="pxsVer">wGlobe · ${String(BUILD).split(' ')[0]}</div>`;
   body.classList.remove('anim'); if (animate && !reduceMotion.matches) { void body.offsetWidth; body.classList.add('anim'); }
   renderSleep(true);
@@ -9411,7 +9938,7 @@ const TimeScrub = (() => {
 function resetLocalAccount() {
   try { Search.forget(); } catch (e) {}
   const themeWas = state.theme;
-  Object.assign(state, { auth: null, email: null, favorites: [], visits: [], songs: [], theme: 'classic', previewTheme: 'classic', unlocked: ['classic'], listenMs: 0, joinedAt: null, stats: {}, cotd: {} });
+  Object.assign(state, { auth: null, email: null, favorites: [], visits: [], songs: [], theme: 'classic', previewTheme: 'classic', unlocked: ['classic'], listenMs: 0, joinedAt: null, stats: {}, cotd: {}, cityMs: {}, heard: [] });
   save();
   if (themeWas !== 'classic') try { MapGlobe.setTheme('classic'); updateInk(); } catch (e) {}
 }
@@ -9441,7 +9968,7 @@ function questCtx() {
   hoursByCity.forEach((hs, id) => hourCities.push({ id, hs }));
   const st = state.stats || {};
   return { countries: countries.size, cities: cities.size, conts, contCountries, zones: zones.size, byCC, hourCities, latList,
-    listenMin: Math.floor(listenTotal() / 60000), favs: state.favorites.length, flights: st.flights || 0, shares: st.shares || 0, unlocked: state.unlocked.length, visited: cities };
+    listenMin: Math.floor(listenTotal() / 60000), favs: state.favorites.length, flights: st.flights || 0, shares: st.shares || 0, games: st.rgames || 0, unlocked: state.unlocked.length, visited: cities };
 }
 const inWin = (h, lo, hi) => lo <= hi ? h >= lo && h < hi : h >= lo || h < hi;
 const hourCount = (c, lo, hi) => c.hourCities.filter(x => [...x.hs].some(h => inWin(h, lo, hi))).length;
@@ -9467,6 +9994,7 @@ const Q = {
   hemis: n => [`Kuzey ve güney yarımkürede ${n}'er şehir dinle`, c => [Math.min(n, c.latList.filter(l => l >= 0).length) + Math.min(n, c.latList.filter(l => l < 0).length), 2 * n]],
   zones: n => [`${n} farklı saat diliminde dinle`, c => [c.zones, n]],
   unlocked: n => [`Koleksiyonunda ${n} küre topla`, c => [c.unlocked, n]],
+  games: n => [`Radar'da ${n} gün Günün Yayını'nı oyna`, c => [c.games, n]],
 };
 const QUESTS = {
   // Gerçek Dünya
@@ -9502,7 +10030,7 @@ const QUESTS = {
   amazon: Q.cc(['BR'], 2, 'Brezilya’dan'), nordik_gece: Q.cc(['NO', 'SE', 'FI', 'DK'], 2, 'İskandinavya’dan'),
   // Bilim
   topografya: Q.conts(3), batimetri: Q.cont('OC', 4), isi_haritasi: Q.equator(3), kizilotesi: Q.tropic(6), rontgen: Q.zones(8),
-  radar: Q.flights(25), termal: Q.listen(600), jeoloji: Q.countries(25), manyetik: Q.hemis(5), kontur: Q.unlocked(50),
+  radar: Q.games(5), termal: Q.listen(600), jeoloji: Q.countries(25), manyetik: Q.hemis(5), kontur: Q.unlocked(50),
 };
 // Türkçe ek uyumu: "Okyanusya'dan", "Avrupa'dan", "Afrika'da" — kıta adları sesli harfle bitiyor, ekler doğru.
 function questOf(id) {
@@ -10220,19 +10748,19 @@ function pulseBanner(title, sub, loading) {
 async function startPulse() {
   if (state.tab !== 'globe') setTab('globe');
   if (cotdUI.open) closeCotd(false); if (flight.on) stopFlight(false);
-  if (!MapGlobe.ready || !MapGlobe.revealed) { toast('Canlı nabız için küre haritası gerekiyor'); return; }
+  if (!MapGlobe.ready || !MapGlobe.revealed) { toast('Dünyanın canlı sesi için küre haritası gerekiyor'); return; }
   Search.reset();
   const my = ++pulseUI.seq; pulseUI.on = true;
   if (state.sheetOpen) openSheet(false);
   $('#pane-globe').classList.add('pulse-mode');
-  pulseBanner('Canlı nabız', 'Dünya dinleniyor…', true);
+  pulseBanner('Dünyanın canlı sesi', 'Dünya dinleniyor…', true);
   let items = null; try { items = await fetchPulse(); } catch (e) { items = null; }
   if (my !== pulseUI.seq || !pulseUI.on) return;
   const live = !!items; if (!items) items = eveningPulse();
   if (!items.length) { stopPulse(); toast('Şu an nabız verisi alınamadı'); return; }
   pulseUI.items = items;
   const names = items.slice(0, 3).map(it => it.place.name).join(' · ');
-  pulseBanner(live ? 'Canlı nabız' : 'Akşam kuşağı', live ? `En yoğun: ${names}` : `Canlı veri yok · şu an akşam: ${names}`, false);
+  pulseBanner(live ? 'Dünyanın canlı sesi' : 'Akşam kuşağı', live ? `En yoğun: ${names}` : `Canlı veri yok · şu an akşam: ${names}`, false);
   MapGlobe.overview(items[0].lng, clamp(items[0].lat * 0.6, -35, 45), 1.3);
   MapGlobe.pulse(items, pickPulse, () => stopPulse());
   vibrate(6);
@@ -10384,7 +10912,7 @@ if (EN) I18N.add({
   "Bot": "Bot",
   "20 sn içinde kimse gelmezse Radar botu rakibin olur.": "If no one joins within 20 s, the Radar bot takes the other seat.",
   "Kimse gelmedi · Radar botu": "No one came · Radar bot",
-  "Kulağın seni nereye götürür?": "Where will your ears take you?",
+  "Kulağını takip et. Dünyayı keşfet.": "Follow your ears. Explore the world.",
   "Yeni yayın": "Next broadcast",
   "el oynandı": "rounds played",
   "oyuncu": "players",
@@ -10524,10 +11052,11 @@ var Radar = (() => {
       ${day}</section>`;
     return `<section class="pl-hero">${top}
       <div class="pl-main"><div class="pl-txt">
-        <h2 class="pl-h">${mid ? '<span>Kaldığın yerden</span>' : '<span>Kulağın seni nereye götürür?</span>'}</h2>
+        <h2 class="pl-h">${mid ? '<span>Kaldığın yerden</span>' : '<span>Kulağını takip et. Dünyayı keşfet.</span>'}</h2>
         <p class="pl-sub">${mid ? `<span class="num">${p.n}/${HANDS}</span> <span>el oynandı</span>` : '<span>5 gizemli yayın · her biri 45 saniye</span>'}</p>
       </div>${scopeHTML(hands, mid ? p.n : 0)}</div>
       <button type="button" class="btn solid press pl-go" id="rdStart"><span class="lbl">${icon('play', 18, 'filled')}<span>${mid ? 'Devam et' : 'Başla'}</span></span><span class="spin"></span></button>
+      <p class="pl-rule"><span>5 farklı yayını dinle. Her birinin hangi şehirden geldiğini tahmin et. En yakın tahmini yapan kazanır.</span></p>
       ${day}</section>`;
   }
   /** Düello karnesi: bu cihazda (yerel; yalnız gösterim) */
@@ -10538,9 +11067,56 @@ var Radar = (() => {
     const streak = d.streak || 0, rec = duelRec();
     return `<div class="pl-stats">
       <div class="${streak ? 'hot' : ''}"><span class="v"><span class="ic">${icon('flame', 15)}</span><b class="num">${streak}</b></span><span class="l">gün seri</span></div>
-      <div><span class="v"><span class="ic">${icon('user', 15)}</span><b class="num">${d.players || 0}</b></span><span class="l">oyuncu</span></div>
+      ${d.players ? `<div><span class="v"><span class="ic">${icon('user', 15)}</span><b class="num">${d.players}</b></span><span class="l">oyuncu</span></div>`
+        : `<div class="first"><span class="v"><span class="ic">${icon('trophy', 15)}</span><b>İlk sen ol</b></span><span class="l">bugün henüz kimse oynamadı</span></div>`}
       <div><span class="v"><span class="ic">${icon('swords', 15)}</span><b class="num">${rec.w}<i>–</i>${rec.l}</b></span><span class="l">düello</span></div>
     </div>`;
+  }
+  // ── (v97) Ödüller: unvan (oynanan gün), rozetler (seri, puan, düello) ve oyunla açılan Radar küresi. Sunucudaki geçmişten
+  //    (mine: games, best, bestStreak) ve bu cihazdaki düello karnesinden hesaplanır; hiçbiri ücretli değildir. ──
+  const TITLES = [[0, 'Yeni kulak'], [1, 'Dinleyici'], [3, 'Kulak kâşifi'], [7, 'Frekans avcısı'], [15, 'Dalga gezgini'], [30, 'Dünya kulağı'], [60, 'Radar ustası']];
+  function titleOf(games) {
+    let i = 0; TITLES.forEach((t, k) => { if (games >= t[0]) i = k; });
+    return { name: TITLES[i][1], next: TITLES[i + 1] || null, from: TITLES[i][0] };
+  }
+  function badges(d) {
+    const m = d.mine || {}, rec = duelRec(), st = Math.max(m.bestStreak || 0, d.streak || 0);
+    return [
+      { ic: 'radio', name: 'İlk yayın', need: '1 gün oyna', ok: (m.games || 0) >= 1 },
+      { ic: 'flame', name: '3 gün seri', need: '3 gün üst üste oyna', ok: st >= 3 },
+      { ic: 'flame', name: '7 gün seri', need: '7 gün üst üste oyna', ok: st >= 7 },
+      { ic: 'trophy', name: '80 puan', need: 'Bir günde 80 puan topla', ok: (m.best || 0) >= 80 },
+      { ic: 'star', name: 'Keskin kulak', need: 'Bir günde 95 puan topla', ok: (m.best || 0) >= 95 },
+      { ic: 'swords', name: 'İlk zafer', need: 'Bir düello kazan', ok: rec.w >= 1 },
+      { ic: 'swords', name: 'Düellocu', need: '10 düello kazan', ok: rec.w >= 10 },
+    ];
+  }
+  function rewardsHTML(d) {
+    const m = d.mine || {}, games = m.games || 0, t = titleOf(games), bs = badges(d), got = bs.filter(b => b.ok).length;
+    const q = questOf('radar'), orbOk = state.unlocked.includes('radar'), th = THEMES.radar;
+    const prog = t.next ? clamp((games - t.from) / (t.next[0] - t.from), 0, 1) : 1;
+    return `<section class="pl-rw">
+        <div class="pl-rw-hd"><span class="pl-rw-ic">${icon('sparkles', 20)}</span><span class="pl-rw-t"><span class="k">Unvanın</span><b>${esc(t.name)}</b></span><span class="pl-rw-n num">${games} <span>gün</span></span></div>
+        ${t.next ? `<div class="pl-rw-next"><span><span>Sonraki:</span> <b>${esc(t.next[1])}</b></span><span class="num">${games}/${t.next[0]}</span></div><span class="pl-bar"><i style="transform:scaleX(${prog.toFixed(3)})"></i></span>` : '<div class="pl-rw-next"><span>En yüksek unvana ulaştın.</span></div>'}
+        <div class="pl-rw-sh"><span>Rozetler</span><span class="num">${got}/${bs.length}</span></div>
+        <ul class="pl-bdg">${bs.map(b => `<li class="${b.ok ? 'ok' : ''}"><span class="o">${icon(b.ok ? b.ic : 'lock', 18)}</span><b>${esc(tx(b.name))}</b><small>${esc(tx(b.ok ? 'Kazanıldı' : b.need))}</small></li>`).join('')}
+          <li class="orb${orbOk ? ' ok' : ''}"><button type="button" class="pl-orb press" id="rdOrb" aria-label="${esc(tx('Radar küresi'))}"><span class="o" style="${orbStyle(th.p)}">${orbOk ? '' : icon('lock', 16)}</span><b>${esc(tx('Radar küresi'))}</b><small>${orbOk ? esc(tx('Koleksiyonunda')) : `<span class="num">${q ? Math.min(q.have, q.need) : 0}/${q ? q.need : 5}</span> <span>${esc(tx('gün oyna'))}</span>`}</small></button></li></ul>
+      </section>`;
+  }
+  /** Haftalık sıralama: son 7 günün toplamı (sunucu). Günlükle aynı satır düzeni. */
+  function weekHTML(d) {
+    const w = d.week;
+    if (!w || !w.top || !w.top.length) return `<div class="pl-empty"><span class="ic">${icon('trophy', 18)}</span><span>Bu hafta henüz kimse oynamadı. İlk sen ol.</span></div>`;
+    const row = (rank, kind, tag, score, me) => `<li class="pl-row${me ? ' me' : ''}${rank <= 3 ? ' r' + rank : ''}"><span class="rk num">${rank}</span><span class="nm" data-noi18n>${esc(who(kind, tag))}</span>${me ? '<span class="you">Sen</span>' : ''}<span class="sc num">${fmtPts(score)}</span></li>`;
+    let h = w.top.map(r => row(r.rank, r.kind, r.tag, r.score, r.me)).join('');
+    if (w.me && !w.top.some(r => r.me)) h += `<li class="pl-gap" aria-hidden="true">···</li>` + row(w.me.rank, d.me.kind, d.me.tag, w.me.score, true);
+    return `<ol class="pl-board">${h}</ol>`;
+  }
+  let boardMode = 'day';
+  function syncRGames(d) {
+    // Radar küresi görevi: oynanan gün sayısı sunucudan gelir (cihazlar arası doğru)
+    const n = d && d.mine ? d.mine.games || 0 : 0, st = state.stats || {};
+    if (n > (st.rgames || 0)) { state.stats = Object.assign({}, st, { rgames: n }); save(); setTimeout(() => evaluateQuests(false), 400); }
   }
   function renderHome() {
     const box = document.getElementById('rdHome'); if (!box) return;
@@ -10549,13 +11125,16 @@ var Radar = (() => {
     if (!d && homeErr) html = `<section class="pl-hero"><div class="pl-top"><span class="pl-eb"><span>Günün Yayını</span></span></div><p class="pl-sub">${esc(tx(errText(homeErr)))}</p>
       <button type="button" class="btn line press pl-go" id="rdRetry"><span class="lbl">Tekrar dene</span></button></section>${duelCardHTML()}`;
     else if (!d) html = `<section class="pl-hero pl-skel" aria-busy="true"><div class="pl-top"><span class="pl-eb"><span class="rd-live" aria-hidden="true"></span><span>Günün Yayını</span></span></div>
-      <div class="pl-main"><div class="pl-txt"><h2 class="pl-h"><span>Kulağın seni nereye götürür?</span></h2><p class="pl-sub"><span>Bugünün yayınları hazırlanıyor…</span></p></div>${scopeHTML([], -1)}</div></section>`;
+      <div class="pl-main"><div class="pl-txt"><h2 class="pl-h"><span>Kulağını takip et. Dünyayı keşfet.</span></h2><p class="pl-sub"><span>Bugünün yayınları hazırlanıyor…</span></p></div>${scopeHTML([], -1)}</div></section>`;
     else {
+      syncRGames(d);
       html = `${heroHTML(d)}
       ${statsHTML(d)}
       ${duelCardHTML()}
-      <div class="pl-sec"><h3>Bugünün sıralaması</h3></div>
-      ${boardHTML(d)}
+      <div class="pl-sec"><h3>Ödüllerin</h3></div>
+      ${rewardsHTML(d)}
+      <div class="pl-sec"><h3>Sıralama</h3><span class="pl-seg" role="tablist"><button type="button" role="tab" class="${boardMode === 'day' ? 'on' : ''}" data-bm="day" aria-selected="${boardMode === 'day'}">Bugün</button><button type="button" role="tab" class="${boardMode === 'week' ? 'on' : ''}" data-bm="week" aria-selected="${boardMode === 'week'}">Bu hafta</button></span></div>
+      <div id="rdBoard">${boardMode === 'week' ? weekHTML(d) : boardHTML(d)}</div>
       <div class="pl-sec"><h3>Nasıl oynanır</h3></div>
       <ol class="pl-how">
         <li><span class="ic">${icon('radio', 18)}</span><b>Dinle</b><span>Gizemli bir yayın canlı çalar</span></li>
@@ -10572,6 +11151,14 @@ var Radar = (() => {
     if (b('rdRetry')) b('rdRetry').addEventListener('click', () => { homeErr = null; renderHome(); loadToday(true).then(j => { if (j) j.fetchedAt = Date.now(); renderHome(); }); });
     if (b('rdShareHome')) b('rdShareHome').addEventListener('click', () => share(today.num, today.play.score, today.play.hands));
     if (b('rdSeeSum')) b('rdSeeSum').addEventListener('click', () => openSummary(Object.assign({ num: today.num, streak: today.streak }, today.play), true));
+    if (b('rdOrb')) b('rdOrb').addEventListener('click', () => { vibrate(4); setTab('themes'); setTimeout(() => { if (Coll) Coll.open('radar'); }, 220); });
+    box.querySelectorAll('[data-bm]').forEach(t => t.addEventListener('click', () => {
+      if (boardMode === t.dataset.bm || !today) return; vibrate(4); boardMode = t.dataset.bm;
+      box.querySelectorAll('[data-bm]').forEach(x => { x.classList.toggle('on', x === t); x.setAttribute('aria-selected', String(x === t)); });
+      const bd = b('rdBoard'); bd.innerHTML = boardMode === 'week' ? weekHTML(today) : boardHTML(today);
+      // Tablo değişimi: 160 ms'de yukarıdan yerleşir (yalnız opaklık + transform)
+      if (!RM()) bd.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 160, easing: EASE_OUT });
+    }));
     bindDuelCard();
   }
 
@@ -10961,8 +11548,10 @@ var Radar = (() => {
     return `<section class="pl-duel">
         <div class="pl-duel-hd"><span class="pl-vs" aria-hidden="true"><i class="me">${icon('user', 16)}</i><i class="op">${icon('user', 16)}</i></span>
           <span class="pl-duel-t"><b>Canlı düello</b><span>1'e 1 · aynı yayın, aynı anda</span></span></div>
-        <p class="pl-sub"><span>Daha yakın tahmin eden, rakibinin canından götürür. Kimse yoksa 20 sn sonra Radar botu karşına çıkar.</span></p>
-        <div class="pl-acts"><button type="button" class="btn solid press" id="dzFind"><span class="lbl">${icon('swords', 18)}<span>Rakip bul</span></span></button><button type="button" class="btn line press" id="dzInvite"><span class="lbl">${icon('link', 18)}<span>Davet et</span></span></button></div>
+        <p class="pl-sub"><span>Daha yakın tahmin eden, rakibinin canından götürür. Beklemek istemezsen Radar botu hemen karşına çıkar.</span></p>
+        <button type="button" class="btn solid press pl-bot" id="dzBot"><span class="lbl">${icon('radar', 18)}<span>Radar botuyla hemen oyna</span></span></button>
+        <div class="pl-acts"><button type="button" class="btn line press" id="dzFind"><span class="lbl">${icon('swords', 18)}<span>Rakip bul</span></span></button><button type="button" class="btn line press" id="dzInvite"><span class="lbl">${icon('link', 18)}<span>Davet et</span></span></button></div>
+        <p class="pl-inv">${icon('user', 14)}<span>Arkadaşını davet et: aynı yayını aynı anda dinleyin, kim daha yakın bilecek görün.</span></p>
         <button type="button" class="dz-link press" id="dzHave"><span>Davet kodun mu var?</span></button>
         <div class="dz-code-row" id="dzCodeRow" hidden><input id="dzCodeIn" type="text" inputmode="text" maxlength="8" placeholder="Kodu yaz" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="Davet kodu"><button type="button" class="btn solid press" id="dzJoin"><span class="lbl">Katıl</span><span class="spin"></span></button></div>
       </section>`;
@@ -10971,6 +11560,7 @@ var Radar = (() => {
     const b = id => document.getElementById(id);
     if (!b('dzFind')) return;
     b('dzFind').addEventListener('click', () => duelStart('find'));
+    b('dzBot').addEventListener('click', () => duelStart('bot'));
     b('dzInvite').addEventListener('click', () => duelStart('invite'));
     b('dzHave').addEventListener('click', () => {
       const row = b('dzCodeRow'); row.hidden = false; b('dzHave').hidden = true;
@@ -11001,14 +11591,24 @@ var Radar = (() => {
     card.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(16px)', opacity: 0 }], { duration: 200, easing: 'cubic-bezier(0.3, 0, 0.8, 0.15)', fill: 'forwards' }).onfinish = () => { if (!S.classList.contains('in')) { S.hidden = true; S.innerHTML = ''; } };
   }
   const cancelBtn = (lbl = 'Vazgeç') => `<button type="button" class="btn line press" id="dzCancel"><span class="lbl">${lbl}</span></button>`;
-  function lobbySearch() {
-    lobbyShell(`<div class="dz-radar" id="dzRadar" aria-hidden="true"><b></b><b></b><b></b><i></i><u></u><em></em></div>
-      <h2 class="dz-lt">Rakip aranıyor</h2><p class="dz-ls"><span>Dünyanın bir yerinden biri</span> · <span class="num" id="dzWait">0:00</span></p>
-      <p class="dz-bot"><span>20 sn içinde kimse gelmezse Radar botu rakibin olur.</span></p>`, cancelBtn());
+  /** Bekleme: radarın çevresindeki halka botun geleceği ana kadar doğrusal dolar (20 sn; hemen modunda 1,2 sn) ve
+   *  altındaki satır kalan saniyeyi sayar. Halka yalnız stroke-dashoffset ile ilerler (transform/opacity dışı tek özellik, SVG). */
+  function lobbySearch(instant) {
+    const WAIT = instant ? 1200 : 20000, C = 2 * Math.PI * 90;
+    lobbyShell(`<div class="dz-radar" id="dzRadar" aria-hidden="true"><b></b><b></b><b></b><i></i><u></u><em></em>
+        <svg class="dz-ring" viewBox="0 0 192 192"><circle class="bg" cx="96" cy="96" r="90"/><circle class="fg" id="dzRingFg" cx="96" cy="96" r="90" style="stroke-dasharray:${C.toFixed(1)};stroke-dashoffset:${C.toFixed(1)};--wait:${WAIT}ms"/></svg></div>
+      <h2 class="dz-lt">${instant ? 'Radar botu bağlanıyor' : 'Rakip aranıyor'}</h2><p class="dz-ls"><span>${instant ? 'Biri bekliyorsa önce onunla eşleşirsin' : 'Dünyanın bir yerinden biri'}</span> · <span class="num" id="dzWait">0:00</span></p>
+      <p class="dz-bot" id="dzBotLine">${instant ? '<span>Hemen başlıyor…</span>' : '<span>Radar botunun gelmesine</span> <b class="num" id="dzBotS">20</b> <span>sn kaldı</span>'}</p>`, cancelBtn());
     el('dzCancel').addEventListener('click', dzCancel);
-    const my = dz, t0 = Date.now();
+    const my = dz, t0 = Date.now(), fg = el('dzRingFg');
+    // İki kare sonra hedefe: tarayıcı başlangıç değerini çizmiş olur, geçiş baştan başlar
+    requestAnimationFrame(() => requestAnimationFrame(() => { if (fg && fg.isConnected) { fg.classList.add('go'); fg.style.strokeDashoffset = '0'; } }));
     clearInterval(my.waitTick);
-    my.waitTick = setInterval(() => { const w = el('dzWait'); if (!w || dz !== my) { clearInterval(my.waitTick); return; } const s = Math.floor((Date.now() - t0) / 1000); w.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }, 1000);
+    my.waitTick = setInterval(() => {
+      const w = el('dzWait'); if (!w || dz !== my) { clearInterval(my.waitTick); return; }
+      const ms = Date.now() - t0, s = Math.floor(ms / 1000); w.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+      const b = el('dzBotS'); if (b) { const left = Math.max(0, Math.ceil((WAIT - ms) / 1000)); if (left > 0) b.textContent = left; else { const L = el('dzBotLine'); if (L) L.innerHTML = `<span>${tx('Radar botu geliyor…')}</span>`; } }
+    }, 250);
   }
   function lobbyInvite() {
     lobbyShell(`<span class="rd-eb"><span>Canlı düello</span> · <span>Davet</span></span>
@@ -11035,7 +11635,7 @@ var Radar = (() => {
   }
   function lobbyMatch(v) {
     const me = dz.me, op = v.players[1 - me] || { kind: 'g', tag: 0 }, bot = op.kind === 'b';
-    lobbyShell(`<span class="rd-eb"><span class="rd-live" aria-hidden="true"></span><span>${bot ? 'Kimse gelmedi · Radar botu' : 'Rakip bulundu'}</span></span>
+    lobbyShell(`<span class="rd-eb"><span class="rd-live" aria-hidden="true"></span><span>${bot ? (dz.instant ? 'Rakibin Radar botu' : 'Kimse gelmedi · Radar botu') : 'Rakip bulundu'}</span></span>
       <div class="dz-vs" id="dzVs"><span class="me"><span class="av">${icon('user', 24)}</span><span class="nm">Sen</span></span><b>VS</b><span class="op${bot ? ' bot' : ''}"><span class="av">${icon(bot ? 'radar' : 'user', 24)}</span><span class="nm" data-noi18n>${esc(who(op.kind, op.tag))}</span></span></div>
       <div class="dz-count" aria-live="polite"><b class="num" id="dzCount"></b></div>`, '');
     if (!RM()) {
@@ -11054,9 +11654,11 @@ var Radar = (() => {
     const my = dz = { kind, id: null, me: 0, v: null, phase: 'lobby', n: -1, shown: -1, token: 0, timers: [], hpShown: [100, 100], lastNow: 0 };
     vibrate(6);
     const jb = el('dzJoin');
-    if (kind === 'find') lobbySearch(); else if (kind === 'invite') lobbyInvite(); else if (jb) setLoading(jb, true);
+    // (v97) "Radar botuyla oyna" ve ilk düello: bekleyen bir insan yoksa bot hemen gelir (eşleşme beklenmez)
+    const r0 = duelRec(), instant = kind === 'bot' || (kind === 'find' && r0.w + r0.l + r0.d === 0); my.instant = instant;
+    if (kind === 'find' || kind === 'bot') lobbySearch(instant); else if (kind === 'invite') lobbyInvite(); else if (jb) setLoading(jb, true);
     let v = null;
-    try { v = await api(kind === 'find' ? 'd_find' : kind === 'invite' ? 'd_invite' : 'd_join', kind === 'join' ? { code } : kind === 'find' ? { bots: 1 } : {}, 30000); }
+    try { v = await api(kind === 'find' || kind === 'bot' ? 'd_find' : kind === 'invite' ? 'd_invite' : 'd_join', kind === 'join' ? { code } : kind === 'find' || kind === 'bot' ? { bots: instant ? 2 : 1 } : {}, 30000); }
     catch (e) { if (jb && jb.isConnected) setLoading(jb, false); if (dz === my) { dz = null; clearInterval(my.waitTick); closeLobby(); toast(dzErr(e)); } return; }
     if (jb && jb.isConnected) setLoading(jb, false);
     if (dz !== my) { if (v && v.id && (v.status === 'waiting' || v.status === 'active')) api('d_leave', { duel: v.id }).catch(() => {}); return; }   // beklerken vazgeçildi
@@ -11516,7 +12118,57 @@ function pageTop() {
   window.wglobeUnshift = fix;
 })();
 if (state.lastCityId && CITY[state.lastCityId]) { state.activeCityId = state.lastCityId; state.queue = emptyQueue(); state.index = 0; Globe.setActive(state.lastCityId, false); }
-renderLive(); $('#hint').classList.add('show'); tickClock();
+/** (v97) İlk kullanım yönlendirmesi: yalnız bir kez, küre sekmesinde, kimse küreye dokunmamışken ve üstte başka katman yokken. */
+var Coach = (() => {
+  const KEY = 'wglobe-coach';
+  let tries = 0, timer = 0;
+  const seen = () => { try { return !!localStorage.getItem(KEY); } catch (e) { return true; } };
+  // Günün şehri kartı bugün kendiliğinden açılacaksa önce o gösterilir; yönlendirme ancak kart kapandıktan sonra gelir
+  const free = () => state.view === 'app' && state.tab === 'globe' && !introRunning && (MapGlobe.revealed || !MapGlobe.available()) && (state.cotd || {}).seen === utcDay()
+    && !state.interacted && !state.sheetOpen && !cotdUI.open && !pulseUI.on && $('#unlock').hidden && !document.hidden;
+  function hide() {
+    const el = $('#coach'); clearInterval(timer); if (!el || el.hidden) return;
+    el.classList.add('out'); setTimeout(() => { el.hidden = true; el.classList.remove('out'); }, 210);
+  }
+  function show() {
+    const el = $('#coach'); if (!el) return;
+    try { localStorage.setItem(KEY, '1'); } catch (e) {}
+    el.hidden = false;
+    // Animasyon iki turdan sonra kendiliğinden biter; kullanıcı dokunursa ya da sekme değişirse hemen söner
+    const t0 = Date.now();
+    timer = setInterval(() => { if (!free() || Date.now() - t0 > 6600) hide(); }, 150);
+  }
+  function arm() {
+    if (seen() || reduceMotion.matches || DESK.on) return;
+    const tick = () => { if (seen() || state.interacted || ++tries > 90) return; if (free()) setTimeout(() => { if (free()) show(); else setTimeout(tick, 1000); }, 1400); else setTimeout(tick, 1000); };
+    setTimeout(tick, 1600);
+  }
+  return { arm, hide };
+})();
+/** (v97) Küre altı kısayolları: görünürlük her 400 ms'de durumdan hesaplanır (yalnız küre sekmesinde, başka katman yokken) */
+var GlChips = (() => {
+  const el = $('#glChips'); let on = false, outT = 0;
+  const want = () => state.view === 'app' && state.tab === 'globe' && !introRunning && (MapGlobe.revealed || !MapGlobe.available()) && !state.sheetOpen && !cotdUI.open
+    && !pulseUI.on && !flight.on && !$('#tStrip').classList.contains('in') && $('#coach').hidden && $('#unlock').hidden && !document.body.classList.contains('radar-on') && !$('#app').classList.contains('radar-on');
+  function fill() {
+    const c = cityOfDay(), t = sunriseTarget();
+    $('#glCotd').textContent = c ? c.name : '';
+    const dn = t ? (CITY[t.id] || t).name : ''; $('#glDawn').textContent = dn; el.querySelector('[data-gl="dawn"]').hidden = !dn;
+  }
+  function sync() {
+    const w = want() && !DESK.on;
+    if (w === on) return; on = w; clearTimeout(outT);
+    if (w) { fill(); el.hidden = false; void el.offsetWidth; el.classList.add('in'); }
+    else { el.classList.remove('in'); outT = setTimeout(() => { if (!on) el.hidden = true; }, 170); }
+  }
+  setInterval(() => { if (!document.hidden) sync(); }, 400);
+  el.addEventListener('click', e => {
+    const b = e.target.closest('[data-gl]'); if (!b) return; vibrate(6);
+    if (b.dataset.gl === 'cotd') openCotd(false); else chaseSunrise();
+  });
+  return { sync };
+})();
+renderLive(); $('#hint').classList.add('show'); tickClock(); Coach.arm();
 if (state.activeCityId) renderSheet();
 
 function afterIntro() {

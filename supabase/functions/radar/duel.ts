@@ -23,6 +23,7 @@ export const D = {
   LEFT: 25000,           // bu kadar sessiz kalan oyuncu hükmen kaybeder
   QUEUE_STALE: 15000,    // kuyrukta bekleyenin canlılık süresi
   BOT_AFTER: 20000,      // rastgele kuyrukta bu kadar kimse gelmezse rakip Radar botu olur (davetlerde bot yok)
+  BOT_NOW: 1200,         // "Radar botuyla oyna": bot bu kadar sonra gelir (eşleşme sahnesi okunacak kadar)
   INVITE_TTL: 600000,    // davet kodu 10 dk geçerli
 };
 export const MULT = (n: number) => n < 2 ? 1 : 1 + 0.5 * (n - 1);   // 1 · 1 · 1,5 · 2 · 2,5 · 3 …
@@ -37,7 +38,7 @@ export type Round = {
   ready: (number | null)[]; opt: number[]; clockAt: number | null; deadline: number | null;
   g: (Guess | null)[]; bot?: { at: number; react: number; lat: number; lng: number } | null; res: null | { pts: number[]; m: (number | null)[]; dmg: number; loser: number; mult: number; dmgs?: number[] }; resolvedAt: number | null;
 };
-export type Player = { key: string; kind: string; tag: number; dh: string; skill?: number; bots?: boolean };   // kind 'b': Radar botu · skill: botun tipik hatası (km) · bots: istemci botu tanıyor (v90+)
+export type Player = { key: string; kind: string; tag: number; dh: string; skill?: number; bots?: boolean; botNow?: boolean };   // kind 'b': Radar botu · skill: botun tipik hatası (km) · bots: istemci botu tanıyor (v90+)
 export type Duel = {
   id: string; code: string | null; mode: "random" | "invite"; status: "waiting" | "active" | "done" | "abandoned"; v: number;
   p1: Player; p2: Player | null; seen1: string; seen2: string | null; hp1: number | string; hp2: number | string;
@@ -75,7 +76,7 @@ export function advance(d: Duel, now: number, pick: (n: number, d: Duel) => Stat
   if (d.status === "waiting") {
     const stale = d.mode === "random" ? now - Date.parse(d.seen1) > D.QUEUE_STALE : now - Date.parse(d.created_at) > D.INVITE_TTL;
     if (stale) { d.status = "abandoned"; d.reason = "stale"; return true; }
-    if (d.mode !== "random" || !d.p1.bots || now - Date.parse(d.created_at) < D.BOT_AFTER) return false;
+    if (d.mode !== "random" || !d.p1.bots || now - Date.parse(d.created_at) < (d.p1.botNow ? D.BOT_NOW : D.BOT_AFTER)) return false;
     attachBot(d, now, rnd);
     changed = true;
   }
