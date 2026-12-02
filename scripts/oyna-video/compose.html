@@ -1,0 +1,81 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: 'Bricolage Grotesque'; font-weight: 200 800; src: url(/prototype/lib/fonts/bricolage-grotesque-latin-ext-opsz-normal.woff2) format('woff2'); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1E00-1E9F; }
+@font-face { font-family: 'Bricolage Grotesque'; font-weight: 200 800; src: url(/prototype/lib/fonts/bricolage-grotesque-latin-opsz-normal.woff2) format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122; }
+@font-face { font-family: 'Geist'; font-weight: 100 900; src: url(/prototype/lib/fonts/geist-latin-ext-wght-normal.woff2) format('woff2'); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1E00-1E9F; }
+@font-face { font-family: 'Geist'; font-weight: 100 900; src: url(/prototype/lib/fonts/geist-latin-wght-normal.woff2) format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122; }
+@font-face { font-family: 'Geist Mono'; font-weight: 100 900; src: url(/prototype/lib/fonts/geist-mono-latin-wght-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Geist Mono'; font-weight: 100 900; src: url(/prototype/lib/fonts/geist-mono-latin-ext-wght-normal.woff2) format('woff2'); unicode-range: U+0100-02BA,U+1E00-1E9F; }
+html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #050B18; }
+.stage { position: absolute; inset: 0; overflow: hidden;
+  background: radial-gradient(900px 700px at 50% -8%, rgba(46,92,190,0.55), rgba(5,11,24,0) 70%), radial-gradient(700px 600px at 85% 105%, rgba(120,80,200,0.22), rgba(5,11,24,0) 70%), #050B18; }
+.app { position: absolute; left: 50%; top: 404px; width: 760px; height: 1482px; margin-left: -380px; border-radius: 46px; overflow: hidden;
+  box-shadow: 0 40px 120px rgba(0,0,0,0.55), 0 0 0 1.5px rgba(232,240,255,0.14); background: #050B18; will-change: transform, opacity; }
+.app img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.cap { position: absolute; left: 70px; right: 70px; top: 112px; height: 260px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; color: #EAF2FF; }
+.cap .s { font: 500 40px/1.2 'Geist', sans-serif; color: rgba(214,228,250,0.78); letter-spacing: -0.01em; }
+.cap .b { margin-top: 10px; font: 750 92px/1.02 'Bricolage Grotesque', sans-serif; letter-spacing: -0.045em; }
+.cap .b.sm { font-size: 76px; }
+.w { display: inline-block; white-space: pre; will-change: transform, opacity, filter; }
+.hl { background: linear-gradient(90deg, #9CCBFF, #C9A8FF); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.end { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: #EAF2FF; }
+.rings { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+.rings i { position: absolute; left: -260px; top: -260px; width: 520px; height: 520px; border-radius: 50%; box-shadow: inset 0 0 0 2px rgba(156,203,255,0.55); }
+.logo { font: 760 170px/1 'Bricolage Grotesque', sans-serif; letter-spacing: -0.06em; margin-top: -120px; }
+.logo .g { background: linear-gradient(90deg, #9CCBFF, #C9A8FF); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.e1 { margin-top: 44px; font: 650 54px/1.1 'Bricolage Grotesque', sans-serif; letter-spacing: -0.03em; }
+.e2 { margin-top: 16px; font: 500 38px/1.3 'Geist', sans-serif; color: rgba(214,228,250,0.8); }
+.e3 { margin-top: 70px; display: inline-flex; align-items: center; gap: 18px; padding: 22px 40px; border-radius: 60px; background: linear-gradient(90deg, #9CCBFF, #C9A8FF); color: #0B1A33; font: 650 38px/1 'Geist', sans-serif; }
+.e4 { margin-top: 26px; font: 500 30px/1 'Geist Mono', monospace; letter-spacing: 0.08em; color: rgba(214,228,250,0.6); }
+</style></head>
+<body><div class="stage" id="stage">
+  <div class="cap" id="cap"></div>
+  <div class="app" id="app"><img id="a"><img id="b"></div>
+  <div class="end" id="end"><div class="rings" id="rings"><i></i><i></i><i></i></div><div class="logo" id="logo">w<span class="g">G</span>lobe</div><div class="e1" id="e1"></div><div class="e2" id="e2"></div><div class="e3" id="e3"></div><div class="e4" id="e4"></div></div>
+</div>
+<script>
+// Eğriler (CSS cubic-bezier karşılıkları)
+function bez(x1, y1, x2, y2) { return x => { if (x <= 0) return 0; if (x >= 1) return 1; let lo = 0, hi = 1, t = x; for (let i = 0; i < 30; i++) { t = (lo + hi) / 2; const cx = 3 * x1 * t * (1 - t) ** 2 + 3 * x2 * t * t * (1 - t) + t ** 3; if (cx < x) lo = t; else hi = t; } return 3 * y1 * t * (1 - t) ** 2 + 3 * y2 * t * t * (1 - t) + t ** 3; }; }
+const OUT = bez(0.22, 1, 0.36, 1), EXPO = bez(0.16, 1, 0.3, 1), IN = bez(0.4, 0, 1, 1), INOUT = bez(0.65, 0, 0.35, 1), SPRING = bez(0.34, 1.56, 0.64, 1);
+const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const prog = (t, t0, d) => cl((t - t0) / d);
+let SCRIPT = null, built = -1;
+window.setup = s => { SCRIPT = s; const E = s.end; ['e1', 'e2', 'e3', 'e4'].forEach(k => { document.getElementById(k).innerHTML = E[k]; }); };
+function buildCap(c) {
+  const el = document.getElementById('cap');
+  const words = (txt, cls) => txt.split(/(\s+)/).map(w => /^\s+$/.test(w) ? w : `<span class="w ${cls || ''}">${w}</span>`).join('');
+  el.innerHTML = (c.s ? `<div class="s">${words(c.s)}</div>` : '') + `<div class="b${c.sm ? ' sm' : ''}">${c.b.map(p => words(p[0], p[1] ? 'hl' : '')).join(' ')}</div>`;
+}
+// t: saniye. frames: { a: {src, op, sc}, b: {...} }
+window.render = (t, fa, fb, mix) => {
+  const S = SCRIPT;
+  // Uygulama karesi: giriş 520 ms (aşağıdan, 0,96 → 1), sahne geçişi çapraz (300 ms), bitişte 0,96'ya küçülüp söner (320 ms)
+  const app = document.getElementById('app'), A = document.getElementById('a'), B = document.getElementById('b');
+  if (A.dataset.s !== fa) { A.src = fa; A.dataset.s = fa; }
+  if (fb) { if (B.dataset.s !== fb) { B.src = fb; B.dataset.s = fb; } B.style.opacity = mix; B.style.transform = `scale(${1.02 - 0.02 * INOUT(mix)})`; } else B.style.opacity = 0;
+  const pin = EXPO(prog(t, 0, 0.52)), out = IN(prog(t, S.endAt, 0.32));
+  app.style.opacity = Math.min(pin, 1 - out);
+  app.style.transform = `translateY(${(1 - pin) * 40}px) scale(${(0.96 + 0.04 * pin) * (1 - 0.04 * out)})`;
+  // Yazılar: kelimeler 45 ms arayla (460 ms, yukarı + bulanıklıktan), çıkış 200 ms
+  const idx = S.caps.findIndex(c => t >= c.t0 - 0.001 && t < c.t1 + 0.2);
+  const cap = document.getElementById('cap');
+  if (idx !== built) { built = idx; if (idx >= 0) buildCap(S.caps[idx]); else cap.innerHTML = ''; }
+  if (idx >= 0) {
+    const c = S.caps[idx], ex = IN(prog(t, c.t1, 0.2));
+    cap.style.opacity = 1 - ex; cap.style.transform = `translateY(${-12 * ex}px)`;
+    [...cap.querySelectorAll('.w')].forEach((w, k) => {
+      const big = w.closest('.b'), delay = (big ? (c.s ? 0.22 : 0) : 0) + k * 0.045, p = OUT(prog(t, c.t0 + delay, 0.46));
+      w.style.opacity = p; w.style.transform = `translateY(${(1 - p) * 26}px)`; w.style.filter = `blur(${(1 - p) * 8}px)`;
+    });
+  }
+  // Kapanış: halkalar 2,4 sn'de genişleyip söner (üç dalga, 0,8 sn arayla); logo yayla oturur; satırlar 90 ms arayla
+  const end = document.getElementById('end'), te = t - S.endAt - 0.2;
+  end.style.opacity = te > -0.2 ? 1 : 0;
+  [...document.querySelectorAll('#rings i')].forEach((r, k) => { const q = te < 0 ? -1 : ((te + k * 0.8) % 2.4) / 2.4; r.style.opacity = q < 0 ? 0 : (1 - q) * 0.5 * cl(te / 0.4); r.style.transform = `scale(${0.4 + 1.4 * Math.max(0, q)})`; });
+  const lg = document.getElementById('logo'), lp = prog(te, 0, 0.6);
+  lg.style.opacity = cl(te / 0.25); lg.style.transform = `scale(${0.9 + 0.1 * SPRING(lp)})`;
+  ['e1', 'e2', 'e3', 'e4'].forEach((k, j) => { const p = OUT(prog(te, 0.35 + j * 0.09, 0.46)), e = document.getElementById(k); e.style.opacity = p; e.style.transform = `translateY(${(1 - p) * 22}px)`; });
+  return Promise.all([...document.images].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
+};
+</script></body></html>
