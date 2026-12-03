@@ -2012,6 +2012,52 @@ html.desk #app.dsk-intro .dock { --y: 24px; animation: dskRise 560ms cubic-bezie
 .dh-card::after { animation: dhShine 6000ms var(--e-inout) infinite; } .dh-card.op::after { animation-delay: 3000ms; }
 @keyframes dhShine { 0%, 70% { background-position: 100% 0; } 100% { background-position: -60% 0; } }
 @media (prefers-reduced-motion: reduce) { .dh-sp, .dh-card::after, .rd-home.anim .dh-card, .rd-home.anim .dh-vs { animation: none !important; } }
+/* (v98) Karşılaşma sahnesi: tam genişlik, ekranın tepesine kadar. Hareket: yarılar kendi yanlarından kayarak gelir
+   (520 ms, yavaşlayarak), küre aşağıdan yaylanır (560 ms), VS "güm" diye büyüyüp oturur (420 ms, 420 ms gecikmeyle),
+   "?" küresinin arama halkaları 2,4 sn'de bir dışa yayılır, kendi küren 3,2 sn'de bir hafifçe süzülür. */
+#pane-play .st-title { display: none; }
+.dv-hero { position: relative; height: calc(var(--sat) + 560px); margin: calc(-1 * (var(--sat) + 10px)) -20px 0; overflow: hidden; }
+.dv-half { position: absolute; inset: 0; }
+.dv-half::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(115deg, rgba(255,255,255,0.035) 0 2px, transparent 2px 22px); }
+.dv-half.me { background: radial-gradient(80% 60% at 20% 55%, #3C7BEA 0%, #1C3C9A 45%, #0D1C52 100%); clip-path: polygon(0 0, 62% 0, 38% 100%, 0 100%); }
+.dv-half.op { background: radial-gradient(80% 60% at 80% 45%, #E0608E 0%, #8E2F55 45%, #3A0F26 100%); clip-path: polygon(62% 0, 100% 0, 100% 100%, 38% 100%); }
+.dv-seam { position: absolute; inset: 0; width: 100%; height: 100%; } .dv-seam path { fill: none; stroke: #fff; stroke-width: 3; opacity: 0.85; }
+.dv-hero::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 90px; background: linear-gradient(180deg, transparent, var(--bg)); pointer-events: none; }
+.dv-top { position: absolute; left: 22px; right: 20px; top: calc(var(--sat) + 22px); z-index: 3; display: flex; align-items: center; }
+.dv-top h2 { flex: 1; margin: 0; font: 760 32px/1 var(--display); letter-spacing: -0.03em; }
+.dv-top .dh-rec { position: static; }
+.dv-pl { position: absolute; z-index: 2; display: flex; flex-direction: column; align-items: center; text-align: center; color: #fff; }
+.dv-pl b { font: 760 21px/1.1 var(--display); letter-spacing: -0.02em; margin-top: 2px; }
+.dv-pl small { margin-top: 5px; font: 600 10.5px/1.2 var(--mono); letter-spacing: 0.14em; opacity: 0.78; white-space: nowrap; }
+.dv-pl.me { left: 4%; width: 46%; top: calc(var(--sat) + 140px); }
+.dv-pl.op { right: 3%; width: 46%; top: calc(var(--sat) + 116px); }
+.dv-gb { display: grid; }
+.dv-ghost { position: relative; width: 140px; height: 140px; margin-bottom: 40px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 36% 30%, rgba(255,255,255,0.18), rgba(255,255,255,0.04) 70%); box-shadow: inset 0 0 0 3px rgba(255,255,255,0.25); }
+.dv-ghost b { font: 800 64px/1 var(--display); color: rgba(255,255,255,0.78); margin: 0; }
+.dv-ghost::before, .dv-ghost::after { content: ''; position: absolute; inset: -16px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.22); }
+.dv-ghost::after { inset: -36px; border-color: rgba(255,255,255,0.1); }
+.dv-ghost .c { position: absolute; top: 46px; width: 22px; height: 44px; border-radius: 11px; border: 2px dashed rgba(255,255,255,0.38); background: rgba(255,255,255,0.1); }
+.dv-ghost .c.l { left: -6px; } .dv-ghost .c.r { right: -6px; }
+.dv-vs { position: absolute; left: 50%; top: calc(var(--sat) + 268px); z-index: 3; transform: translate(-50%, -50%) rotate(-8deg); font: 800 72px/1 var(--display); letter-spacing: -0.06em; color: #fff; text-shadow: 0 6px 0 #FF9648, 0 0 40px rgba(255,150,72,0.6); }
+.dv-hp { position: absolute; bottom: 104px; z-index: 2; font: 600 11px/1 var(--mono); letter-spacing: 0.16em; color: rgba(255,255,255,0.78); }
+.dv-hp.me { left: 22px; } .dv-hp.op { right: 22px; }
+.dv-acts { margin-top: -78px; }
+html.desk .dv-hero { margin: 0; border-radius: 28px; height: 560px; }
+html.desk .dv-top { top: 22px; } html.desk .dv-pl.me { top: 140px; } html.desk .dv-pl.op { top: 116px; } html.desk .dv-vs { top: 268px; }
+.rd-home.anim .dv-half.me { animation: dvL 520ms var(--e-out, cubic-bezier(0.05,0.7,0.1,1)) backwards; }
+.rd-home.anim .dv-half.op { animation: dvR 520ms var(--e-out, cubic-bezier(0.05,0.7,0.1,1)) backwards; }
+.rd-home.anim .dv-pl.me .dv-gb { animation: dvUp 560ms var(--e-spring) 160ms backwards; }
+.rd-home.anim .dv-pl.op .dv-ghost { animation: dvUp 560ms var(--e-spring) 240ms backwards; }
+.rd-home.anim .dv-vs { animation: dvVs 420ms var(--e-spring) 420ms backwards; }
+@keyframes dvL { from { transform: translateX(-30%); } }
+@keyframes dvR { from { transform: translateX(30%); } }
+@keyframes dvUp { from { transform: translateY(40px) scale(0.85); opacity: 0; } }
+@keyframes dvVs { from { transform: translate(-50%, -50%) rotate(-8deg) scale(0.2); opacity: 0; } 60% { transform: translate(-50%, -50%) rotate(-8deg) scale(1.2); opacity: 1; } }
+.dv-ghost::before { animation: dvRing 2400ms var(--e-inout) infinite; } .dv-ghost::after { animation: dvRing 2400ms var(--e-inout) 1200ms infinite; }
+@keyframes dvRing { 0%, 100% { transform: scale(0.94); opacity: 0.5; } 50% { transform: scale(1.06); opacity: 1; } }
+.dv-pl.me .dv-gb .gb { animation: dvBob 3200ms var(--e-inout) infinite; }
+@keyframes dvBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) { .rd-home.anim .dv-half, .rd-home.anim .dv-gb, .rd-home.anim .dv-ghost, .rd-home.anim .dv-vs, .dv-ghost::before, .dv-ghost::after, .dv-pl.me .dv-gb .gb { animation: none !important; } }
 /* (v98) Düello üst şeridinde iki maskot: adı üstünde, canı altında */
 .dz-av { flex: none; position: relative; width: 34px; height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
 .dz-av .gb { display: block; margin-bottom: -2px; }
@@ -3271,7 +3317,7 @@ if (EN) I18N.add({
   'İlk yayın': 'First broadcast', '1 gün oyna': 'Play 1 day', '3 gün seri': '3-day streak', '3 gün üst üste oyna': 'Play 3 days in a row', '7 gün seri': '7-day streak', '7 gün üst üste oyna': 'Play 7 days in a row',
   '80 puan': '80 points', 'Bir günde 80 puan topla': 'Score 80 in a day', 'Keskin kulak': 'Sharp ear', 'Bir günde 95 puan topla': 'Score 95 in a day',
   'İlk zafer': 'First win', 'Bir düello kazan': 'Win a duel', 'Düellocu': 'Duelist', '10 düello kazan': 'Win 10 duels', 'Kazanıldı': 'Earned',
-  'Radar küresi': 'Radar globe', 'Sen': 'You', 'düello': 'duels', 'Düello': 'Duel', 'Düello karnen': 'Your duel record', 'RAKİBİN KARTI': 'RIVAL’S CARD', 'Seviye': 'Level', 'ZAFER': 'WINS',
+  'Radar küresi': 'Radar globe', 'Sen': 'You', 'düello': 'duels', 'Düello': 'Duel', 'Düello karnen': 'Your duel record', 'HAZIR': 'READY', 'Rakibin?': 'Your rival?', 'DÜNYANIN BİR YERİNDE': 'SOMEWHERE ON EARTH', 'CAN': 'HP', 'RAKİBİN KARTI': 'RIVAL’S CARD', 'Seviye': 'Level', 'ZAFER': 'WINS',
   'Rakip bul': 'Find a rival', 'Arkadaşını çağır': 'Invite a friend', 'Kodum var': 'I have a code', 'Aynı yayını aynı anda dinleyin.': 'Listen to the same broadcast at the same time.', 'Kim daha yakın tahmin ederse ayakta kalır.': 'Whoever guesses closer stays standing.',
   'Bu haftanın düellocuları': 'This week’s duelists', 'Pazartesi sıfırlanır': 'Resets on Monday', 'Liderler yükleniyor…': 'Loading leaders…', 'Bu hafta henüz kimse kazanmadı. İlk zafer senin olsun.': 'No one has won this week yet. Make the first win yours.',
   'galibiyet': 'wins', 'Son rakiplerin': 'Your recent rivals', 'KAZANDIN': 'YOU WON', 'KAYBETTİN': 'YOU LOST', 'BERABERE': 'DRAW', 'Bu haftanın ayları': 'This week’s moons', 'Bu hafta düello yaptığın geceler': 'Nights you dueled this week',
@@ -11295,24 +11341,22 @@ var Radar = (() => {
           <li class="orb${orbOk ? ' ok' : ''}"><button type="button" class="pl-orb press" id="rdOrb" aria-label="${esc(tx('Radar küresi'))}"><span class="o" style="${orbStyle(th.p)}">${orbOk ? '' : icon('lock', 16)}</span><b>${esc(tx('Radar küresi'))}</b><small>${orbOk ? esc(tx('Koleksiyonunda')) : `<span class="num">${q ? Math.min(q.have, q.need) : 0}/${q ? q.need : 5}</span> <span>${esc(tx('düello'))}</span>`}</small></button></li></ul>
       </section>`;
   }
-  /** Kart masası: solda benim kartım (kulaklıklı küre, unvan, seviye), sağda ters duran rakip kartı, ortada VS yıldızı */
+  /** (v98) Karşılaşma sahnesi: ekran çaprazlamasına ikiye bölünür — solda mavi yarıda sen (kulaklıklı küre), sağda pembe
+   *  yarıda henüz bilinmeyen rakip ("?" küresi, boş kulaklık yuvaları, dışa yayılan arama halkaları); ortada VS. */
   function heroHTML() {
     const rec = recNow(), games = rec.w + rec.l + rec.d, t = titleOf(games);
-    const sparks = [[176, 96, 30, '#FFD27A'], [152, 232, 16, '#BFE0FF'], [266, 214, 14, '#FFB0C8'], [214, 62, 12, '#BFE0FF']]
-      .map(([x, y, z, c], k) => `<i class="dh-sp" style="left:${x}px;top:${y}px;width:${z}px;height:${z}px;--c:${c};--k:${k}"></i>`).join('');
-    return `<section class="dh-hero" aria-label="${esc(tx('Düello'))}">
-        <span class="dh-bg" aria-hidden="true"><i class="dh-rays"></i><i class="dh-beam"></i></span>
-        <span class="dh-rec num" aria-label="${esc(tx('Düello karnen'))}"><b class="w">${rec.w}${EN ? 'W' : 'G'}</b><span>·</span><b class="l">${rec.l}${EN ? 'L' : 'M'}</b></span>
-        <div class="dh-stage">
-          <div class="dh-card op" aria-hidden="true"><span class="pat"></span><span class="emb"><b>?</b></span><span class="t">${esc(tx('RAKİBİN KARTI'))}</span></div>
-          <div class="dh-card me"><span class="in" aria-hidden="true"></span><span class="lvl num" aria-label="${esc(tx('Seviye'))} ${t.lvl}">${t.lvl}</span><div class="art">${globi('happy', 150)}</div>
-            <div class="plate"><b>${esc(tx('Sen'))}</b><small><span>${esc(tx(t.name).toLocaleUpperCase(LOC))}</span> · <span class="num">${rec.w}</span> <span>${esc(tx('ZAFER'))}</span></small></div></div>
-          <div class="dh-vs" aria-hidden="true"><b>VS</b></div>${sparks}
-        </div>
+    return `<section class="dv-hero" aria-label="${esc(tx('Düello'))}">
+        <span class="dv-half me" aria-hidden="true"></span><span class="dv-half op" aria-hidden="true"></span>
+        <svg class="dv-seam" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M62 0 L38 100" vector-effect="non-scaling-stroke"/></svg>
+        <div class="dv-top"><h2>${esc(tx('Düello'))}</h2><span class="dh-rec num" aria-label="${esc(tx('Düello karnen'))}"><b class="w">${rec.w}${EN ? 'W' : 'G'}</b><span>·</span><b class="l">${rec.l}${EN ? 'L' : 'M'}</b></span></div>
+        <div class="dv-pl me"><span class="dv-gb">${globi('happy', 160)}</span><b>${esc(tx('Sen'))}</b><small><span>${esc(tx(t.name).toLocaleUpperCase(LOC))}</span> · <span>${esc(tx('HAZIR'))}</span></small></div>
+        <div class="dv-pl op"><span class="dv-ghost" aria-hidden="true"><i class="c l"></i><b>?</b><i class="c r"></i></span><b>${esc(tx('Rakibin?'))}</b><small>${esc(tx('DÜNYANIN BİR YERİNDE'))}</small></div>
+        <div class="dv-vs" aria-hidden="true">VS</div>
+        <span class="dv-hp me num">${esc(tx('CAN'))} 100</span><span class="dv-hp op num">${esc(tx('CAN'))} 100</span>
       </section>
-      <div class="dh-acts">
+      <div class="dh-acts dv-acts">
         <button type="button" class="dh-find press" id="dzFind"><span class="lbl">${icon('radio', 22)}<span>Rakip bul</span></span><span class="spin"></span></button>
-        <div class="dh-row"><button type="button" class="dh-sec press" id="dzInvite">${icon('link', 18)}<span>Arkadaşını çağır</span></button><button type="button" class="dh-sec press" id="dzHave">${icon('plus', 18)}<span>Kodum var</span></button></div>
+        <div class="dh-row"><button type="button" class="dh-sec press" id="dzInvite"><span aria-hidden="true">👋</span><span>Arkadaşını çağır</span></button><button type="button" class="dh-sec press" id="dzHave"><span aria-hidden="true">#</span><span>Kodum var</span></button></div>
         <div class="dz-code-row" id="dzCodeRow" hidden><input id="dzCodeIn" type="text" inputmode="text" maxlength="8" placeholder="Kodu yaz" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="Davet kodu"><button type="button" class="btn solid press" id="dzJoin"><span class="lbl">Katıl</span><span class="spin"></span></button></div>
         <p class="dh-rule"><span>Aynı yayını aynı anda dinleyin.</span> <b>Kim daha yakın tahmin ederse ayakta kalır.</b></p>
       </div>`;
