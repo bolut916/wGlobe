@@ -650,8 +650,8 @@ html.desk .gl-chips { display: none !important; }
 .list-row .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .list-row .tx b { font-size: 15.5px; font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .list-row .heartbtn { color: var(--accent); }
-.segmented { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); height: 44px; border-radius: 22px; background: rgba(232,240,255,0.06); padding: 4px; }
-.segmented .ind { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / 4); border-radius: 18px; background: var(--fg); transition: transform 420ms var(--spring-button); }
+.segmented { position: relative; display: grid; grid-template-columns: repeat(var(--segs, 4), 1fr); height: 44px; border-radius: 22px; background: rgba(232,240,255,0.06); padding: 4px; }
+.segmented .ind { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / var(--segs, 4)); border-radius: 18px; background: var(--fg); transition: transform 420ms var(--spring-button); }
 .segmented button { position: relative; z-index: 1; font-size: 14px; font-weight: 550; color: var(--fg-2); transition: color var(--d-toggle) var(--e-standard); }
 .segmented button.on { color: var(--ivory-ink); }
 .timer-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
@@ -936,7 +936,7 @@ html.desk .dock-scrim { display: none; }
 
 /* Segment (uyku): damla yaylı kayar */
 .segmented { height: 48px; border-radius: 24px; background: rgba(232,240,255,0.06); padding: 5px; }
-.segmented .ind { top: 5px; bottom: 5px; left: 5px; width: calc((100% - 10px) / 4); border-radius: 19px; background: var(--grad); box-shadow: 0 6px 18px rgba(110,170,235,0.35); transition: transform 560ms var(--e-spring); }
+.segmented .ind { top: 5px; bottom: 5px; left: 5px; width: calc((100% - 10px) / var(--segs, 4)); border-radius: 19px; background: var(--grad); box-shadow: 0 6px 18px rgba(110,170,235,0.35); transition: transform 560ms var(--e-spring); }
 .segmented button { text-align: center; }
 .segmented button.on { color: var(--accent-ink); }
 .track i { background: var(--grad); }
@@ -972,7 +972,7 @@ html.desk .dock-scrim { display: none; }
 .px-wrap .px-orb.o1 { left: 16px; top: 8%; }
 .px-wrap .px-orb.o2 { right: 16px; top: 34%; }
 .px-wrap .px-orb.o3 { left: 22px; top: auto; bottom: 6%; }
-.px-wrap .segmented { flex: none; }
+.px-wrap .segmented { flex: none; --segs: 2; }
 .px-wrap .segmented button { font-size: 13.5px; }
 /* (v66) Dar ekranda sekme adları birbirine yapışmasın: her ad kendi hücresinde ortalı, gerekirse küçülür */
 .px-wrap .segmented button { min-width: 0; padding: 0 2px; white-space: nowrap; overflow: hidden; text-overflow: clip; font-size: clamp(10.5px, 3.45vw, 13.5px); letter-spacing: -0.015em; }
@@ -1190,6 +1190,16 @@ html.desk .dock-scrim { display: none; }
 .pane .ls-scroll { padding-right: 58px; }
 .ls-sub { margin: -8px 0 18px; font-size: 14.5px; line-height: 20px; color: var(--fg-2); max-width: 30ch; }
 .ls-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+/* (v98) Koleksiyon: Favoriler geniş kahraman kart, altında Son durakların + Şarkılarım */
+.ls-card.wide { grid-column: 1 / -1; aspect-ratio: 2.1; }
+.ls-card.wide .ls-heart { top: 44%; }
+.ex-moods .ls-card { flex: none; width: 148px; scroll-snap-align: start; }
+.ex-moods .ls-card .ls-t { font-size: 17px; line-height: 20px; }
+.ls-songs { margin-top: 14px; }
+#pkDrawer .cx-prog { margin: 2px 20px 12px; }
+#pkDrawer .cx-pc { padding: 12px 14px 12px; border-radius: 18px; gap: 8px; cursor: default; }
+#pkDrawer .cx-pc-n b { font-size: 26px; }
+#pkDrawer .cx-pc-n span { font-size: 14px; }
 .ls-card { position: relative; aspect-ratio: 1; border: 0; border-radius: 22px; overflow: hidden; padding: 0; text-align: left; color: #fff; background: var(--c); cursor: pointer; -webkit-tap-highlight-color: transparent;
   box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08); transition: transform 320ms var(--spring); }
 .ls-card:active { transform: scale(0.965); transition: transform 110ms var(--e-press); }
@@ -2248,9 +2258,8 @@ html.desk #app.dsk-intro .dock { --y: 24px; animation: dskRise 560ms cubic-bezie
             <div class="st-glow" aria-hidden="true"></div>
             <div class="st-scroll ls-scroll" id="lsScroll">
               <h1 class="st-title">Koleksiyon</h1>
-              <p class="ls-sub">Bir liste seç, dünya sırayla çalsın. Kürelerini sağdaki çekmeceden değiştir.</p>
-              <div class="cx-prog" id="cxProg"></div>
-              <div class="ls-grid" id="lsGrid"></div>
+              <p class="ls-sub">Sakladığın istasyonlar, şarkılar ve durakların. Kürelerin sağdaki cepte.</p>
+              <div class="ls-grid cx-grid" id="lsGrid"></div>
             </div>
             <div class="ls-detail" id="lsDetail" aria-hidden="true"><div class="st-glow ls-glow" id="lsGlow" aria-hidden="true"></div><div class="st-scroll ls-dscroll" id="lsDScroll"></div></div>
           </div>
@@ -2268,6 +2277,7 @@ html.desk #app.dsk-intro .dock { --y: 24px; animation: dskRise 560ms cubic-bezie
               <div class="th-quest" id="thQuest" hidden><span class="q-row"><span class="q-ic" data-icon="sparkles" data-size="14"></span><span class="q-t"></span><span class="q-n num"></span></span><span class="q-bar"><i></i></span></div>
               <button class="btn press th-action" id="themeAction"><span class="lbl"></span><span class="spin"></span></button>
             </div>
+            <div class="cx-prog" id="cxProg"></div>
             <div class="pkd-series" id="pkdSeries" role="tablist" aria-label="Seriler"></div>
             <div class="pkd-grid" id="pkdGrid"></div>
           </div>
@@ -2275,9 +2285,9 @@ html.desk #app.dsk-intro .dock { --y: 24px; animation: dskRise 560ms cubic-bezie
         </div>
         <div class="pane" id="pane-profile">
           <div class="st-glow" aria-hidden="true"></div>
-          <div class="st-top" id="stTop" aria-hidden="true"><b>Ayarlar</b></div>
+          <div class="st-top" id="stTop" aria-hidden="true"><b>Profil</b></div>
           <div class="st-scroll" id="stScroll">
-            <h1 class="st-title" id="stTitle">Ayarlar</h1>
+            <h1 class="st-title" id="stTitle">Profil</h1>
             <div class="px-wrap st-profile" id="profileScroll"></div>
             <div class="st-set" id="stSettings"><div class="pxs-body" id="pxsBody"></div></div>
           </div>
@@ -2309,7 +2319,7 @@ html.desk #app.dsk-intro .dock { --y: 24px; animation: dskRise 560ms cubic-bezie
           <button type="button" class="dsk-nav" data-dtab="explore" style="--i:1"><span data-icon="compass" data-size="20"></span><span>Keşfet</span><kbd aria-hidden="true">/</kbd></button>
           <button type="button" class="dsk-nav" data-dtab="play" style="--i:2"><span data-icon="radar" data-size="20"></span><span>Oyna</span></button>
           <button type="button" class="dsk-nav" data-dtab="themes" style="--i:3"><span data-icon="layers" data-size="20"></span><span>Koleksiyon</span></button>
-          <button type="button" class="dsk-nav" data-dtab="profile" style="--i:4"><span data-icon="settings" data-size="20"></span><span>Ayarlar</span></button>
+          <button type="button" class="dsk-nav" data-dtab="profile" style="--i:4"><span data-icon="user" data-size="20"></span><span>Profil</span></button>
           <div class="dsk-cap">Öne çıkan şehirler</div>
           <div class="dsk-cities" id="dskCities"></div>
           <div class="dsk-foot"><b>iPhone uygulaması</b><span>Yakında App Store'da</span></div>
@@ -2348,7 +2358,7 @@ html.desk #app.dsk-intro .dock { --y: 24px; animation: dskRise 560ms cubic-bezie
             <button class="tab" data-tab="explore"><span data-icon="compass" data-size="24"></span><span class="tl">Keşfet</span><span class="dot"></span></button>
             <button class="tab" data-tab="play"><span data-icon="radar" data-size="24"></span><span class="tl">Oyna</span><span class="dot"></span></button>
             <button class="tab" data-tab="themes"><span data-icon="layers" data-size="24"></span><span class="tl">Koleksiyon</span><span class="dot"></span></button>
-            <button class="tab" data-tab="profile"><span data-icon="settings" data-size="24"></span><span class="tl">Ayarlar</span><span class="dot"></span></button>
+            <button class="tab" data-tab="profile"><span data-icon="user" data-size="24"></span><span class="tl">Profil</span><span class="dot"></span></button>
             <button class="tab tab-search" id="tabSearch" data-tab="search" aria-label="Ara" tabindex="-1"><span data-icon="search" data-size="24"></span><span class="tl">Ara</span></button>
           </nav>
         </div>
@@ -3436,6 +3446,7 @@ I18N.add({
   'İçi görünen bir gezegen: soğuk beyaz kontürler.': 'A planet you can see inside: cold white contours.',
   'Şarap kırmızısı, tütsü ve gül tonları.': 'Wine red, incense and rose tones.',
   // Profil
+  'Sakladığın istasyonlar, şarkılar ve durakların. Kürelerin sağdaki cepte.': 'Your saved stations, songs and stops. Your globes are in the pocket on the right.', 'Şarkılarım': 'My songs', 'Çalarken kaydettiğin şarkılar': 'Songs you saved while listening', 'Ruh hâlleri': 'Moods', 'Henüz şarkı kaydetmedin. Çalan şarkının yanındaki + ile şarkıyı buraya ekle.': 'No saved songs yet. Tap + next to the playing song to add it here.',
   'Rota': 'Route', 'Duraklar': 'Stops', 'Favoriler': 'Favorites', 'Kıtalar': 'Continents', 'BUGÜNKÜ ROTAN': 'TODAY’S ROUTE', 'DURAKLAR': 'STOPS', 'FAVORİLER': 'FAVORITES', 'KITALAR': 'CONTINENTS', 'DÜNYA TURU TAMAM': 'WORLD TOUR COMPLETE',
   'Bugün henüz yola çıkmadın': 'You haven’t set off today', 'Henüz durak yok': 'No stops yet', 'Bir şehrin radyosu çalınca damgası buraya basılır.': 'When a city’s radio plays, its stamp lands here.',
   'DAMGAYA DOKUN, KÜREDE AÇ': 'TAP A STAMP, OPEN IT ON THE GLOBE', 'Henüz favorin yok': 'No favorites yet',
@@ -3493,6 +3504,9 @@ I18N.add({
   [/^Radyo durumu: ([^,]+)(?:, (.+))?$/, (_, s, r) => `Radio status: ${({ 'radyo kapalı': 'radio off', 'duraklatıldı': 'paused', 'bağlanıyor': 'connecting', 'sıradaki yayın': 'next stream', 'canlı': 'live', 'yayın yok': 'no stream' })[s] || s}${r ? ', ' + I18N.tr(r) : ''}`],
   [/^(\d+) FAVORİ İSTASYON$/, (_, n) => `${n} FAVORITE STATION${n === '1' ? '' : 'S'}`],
   [/^(\d+) ŞARKI$/, (_, n) => `${n} SONG${n === '1' ? '' : 'S'}`],
+  [/^(\d+) istasyon$/, (_, n) => `${n} station${n === '1' ? '' : 's'}`],
+  [/^(\d+) şarkı$/, (_, n) => `${n} song${n === '1' ? '' : 's'}`],
+  [/^\/ (\d+) küre açık$/, (_, n) => `/ ${n} globes unlocked`],
   [/^(\d+) şehir$/, (_, n) => `${n} ${n === '1' ? 'city' : 'cities'}`],
   [/^(\d+) KÜRE ·$/, (_, n) => `${n} GLOBES ·`],
   [/^(\d+) \/ (\d+) AÇIK$/, (_, a, b) => `${a} / ${b} UNLOCKED`],
@@ -5515,7 +5529,7 @@ const SatMosaic = (() => {
 })();
 
 /** Sürüm etiketi: sitede hangi sürümün açık olduğunu rozetten görmek için (önbellek kontrolü). */
-const BUILD = 'v97';   // yayında sonuna commit kısaltması eklenir (deploy-pages.yml)
+const BUILD = 'v98';   // yayında sonuna commit kısaltması eklenir (deploy-pages.yml)
 const MapGlobe = (() => {
   const host = document.getElementById('mapStage');
   const badge = document.getElementById('lodBadge');
@@ -7479,12 +7493,10 @@ function renderCollProgress() {
   const shown = [state.theme].concat(un.slice().reverse().filter(id => id !== state.theme)).filter(id => THEMES[id]).slice(0, 4);
   const next = THEME_ORDER.filter(id => !state.unlocked.includes(id) && QUESTS[id]).map((id, k) => ({ id, k, q: questOf(id) })).filter(x => x.q)
     .sort((a, b) => (a.q.need - a.q.have) - (b.q.need - b.q.have) || (b.q.have / b.q.need) - (a.q.have / a.q.need) || a.k - b.k).slice(0, 3);   // en az adım kalan önce
-  const html = `<button type="button" class="cx-pc press" data-open="">
-      <span class="cx-pc-top"><b>Küre koleksiyonum</b><span class="cx-tag">Açık küre</span></span>
-      <span class="cx-pc-n"><b class="num">${n}</b><span class="num">/ ${total}</span></span>
+  const html = `<div class="cx-pc">
+      <span class="cx-pc-n"><b class="num">${n}</b><span class="num">/ ${total} küre açık</span></span>
       <span class="cx-bar"><i style="transform:scaleX(${(n / total).toFixed(3)})"></i></span>
-      <span class="cx-pc-orbs">${shown.map(id => `<span class="cx-o" data-theme-id="${id}">${marbleImg(id)}<small>${esc(THEMES[id].name)}</small></span>`).join('')}</span>
-    </button>
+    </div>
     ${next.length ? `<div class="cx-next"><div class="cx-next-h"><span>Sıradaki küreler</span><small>Görevi tamamla, küre senin olsun</small></div>
       ${next.map(x => `<button type="button" class="cx-nx press" data-open="${x.id}" data-theme-id="${x.id}">${marbleImg(x.id)}<span class="tx"><b>${esc(THEMES[x.id].name)}</b><small>${esc(tx(x.q.text))}</small><span class="cx-bar sm"><i style="transform:scaleX(${(x.q.have / x.q.need).toFixed(3)})"></i></span></span><span class="n num">${Math.floor(x.q.have)}/${x.q.need}</span></button>`).join('')}</div>` : ''}`;
   if (box.dataset.h === html) return;
@@ -7924,9 +7936,14 @@ var Lists = (() => {
   let host = HOSTS.themes; const extra = new Map();
   const E = k => document.getElementById(host[k]);
   const find = id => extra.get(id) || built.find(x => x.id === id) || all().find(x => x.id === id);
-  const art = l => l.mot === 'heart' ? `<span class="ls-heart">${icon('heart', 54, 'filled')}</span>` : `<span class="ls-mot" aria-hidden="true">${motif(l.mot)}</span>`;
+  const art = l => l.mot === 'heart' ? `<span class="ls-heart">${icon('heart', 54, 'filled')}</span>` : l.mot === 'music' ? `<span class="ls-heart">${icon('music', 50)}</span>` : `<span class="ls-mot" aria-hidden="true">${motif(l.mot)}</span>`;
+  const countOf = l => !l.items.length ? 'Henüz boş' : l.id === 'favs' ? l.items.length + ' istasyon' : l.id === 'songs' ? l.items.length + ' şarkı' : l.items.length + ' şehir';
+  const cardHTML = (l, i) => `<button type="button" class="ls-card${l.id === 'favs' ? ' wide' : ''}" data-ls="${l.id}" style="--i:${i};--c:${l.c}" aria-label="${esc(l.title)}">${art(l)}<span class="ls-n">${countOf(l)}</span><span class="ls-t">${esc(l.title)}</span><span class="ls-eq"><i style="--t:310ms"></i><i style="--t:240ms"></i><i style="--t:360ms"></i></span></button>`;
+  /** (v98) Keşfet'in "Ruh hâlleri" şeridi: zamana bağlı olmayan ruh hâli listeleri */
+  const moodCards = () => all().filter(l => l.mood).map((l, i) => cardHTML(l, i).replace(' wide', '')).join('');
   const rgb = h => [1, 3, 5].map(k => parseInt(h.slice(k, k + 2), 16)).join(', ');
   const CAP = 24;
+  const MINE = ['favs', 'recent', 'songs'];   // (v98) Koleksiyon yalnız kullanıcının biriktirdikleri; zamana ve ruh hâline göre listeler Keşfet'te
   const cityItems = ids => ids.filter(id => CITY[id]).slice(0, CAP).map(id => ({ cityId: id }));
   // Günlük seçki: gün içinde sabit, her gün başka bir sıra (aynı gün listeyi iki kez açan aynı sırayı görür)
   const dayKey = () => { const d = new Date(); return d.getUTCFullYear() + '-' + d.getUTCMonth() + '-' + d.getUTCDate(); };
@@ -7940,19 +7957,20 @@ var Lists = (() => {
     const seenV = new Set(), rec = [];
     state.visits.forEach(v => { if (CITY[v.cityId] && !seenV.has(v.cityId) && rec.length < 20) { seenV.add(v.cityId); rec.push(v.cityId); } });
     L.push({ id: 'recent', title: 'Son durakların', sub: 'Son dinlediğin şehirler', mot: 'clock', c: '#1E4FA3', items: cityItems(rec) });
+    L.push({ id: 'songs', title: 'Şarkılarım', sub: 'Çalarken kaydettiğin şarkılar', mot: 'music', c: '#4A2F6E', items: (state.songs || []).slice() });
     const hourOf = c => { try { return zoned(c.timezone).h; } catch (e) { return 12; } };
     const slot = (k) => CITIES.filter(c => { try { return daySlot(c.timezone) === k; } catch (e) { return false; } });
     L.push({ id: 'dawn', title: 'Dünya uyanıyor', sub: 'Şu an sabah olan şehirler', mot: 'sunrise', c: '#B8476F', items: cityItems(daily(slot(0)).slice(0, CAP).sort((a, b) => hourOf(a) - hourOf(b)).map(c => c.id)) });
     L.push({ id: 'night', title: 'Gece yayını', sub: 'Şu an gece olan şehirler', mot: 'moon', c: '#2A2F86', items: cityItems(daily(slot(3)).map(c => c.id)) });
     MOODS.forEach(([m, mot, c], k) => L.push({ id: 'm' + k, title: m, sub: 'Aynı ruh hâlindeki şehirler', mood: m, mot, c, items: cityItems((PICK[m] ? moodOf(m) : daily(moodOf(m))).map(c => c.id)) }));
-    return L.filter(l => l.items.length || l.id === 'favs');
+    return L.filter(l => l.items.length || MINE.includes(l.id));
   }
   const isPlaying = () => ['playing', 'loading', 'failover'].includes(state.status);
   const cur = () => { const pl = state.playlist; return pl && pl.items[pl.i] && pl.items[pl.i].cityId === state.activeCityId ? pl : null; };
   function render() {
     built = all();
     const g = $('#lsGrid'); if (!g) return;
-    g.innerHTML = built.map((l, i) => `<button type="button" class="ls-card" data-ls="${l.id}" style="--i:${i};--c:${l.c}" aria-label="${esc(l.title)}">${art(l)}<span class="ls-n">${l.items.length ? l.items.length + ' şehir' : 'Henüz boş'}</span><span class="ls-t">${esc(l.title)}</span><span class="ls-eq"><i style="--t:310ms"></i><i style="--t:240ms"></i><i style="--t:360ms"></i></span></button>`).join('');
+    g.innerHTML = MINE.map(id => built.find(l => l.id === id)).filter(Boolean).map(cardHTML).join('');
     g.classList.remove('anim'); if (animOnce && !reduceMotion.matches) { void g.offsetWidth; g.classList.add('anim'); animOnce = false; }
     sync();
   }
@@ -7970,8 +7988,9 @@ var Lists = (() => {
     Object.values(HOSTS).forEach(h => { if (h !== host) document.getElementById(h.scroll).innerHTML = ''; });
     const d = E('scroll');
     d.innerHTML = `<button type="button" class="ls-back press" id="lsBack">${icon('chevron-left', 20)}<span>${esc(host.home)}</span></button>
-      <div class="ls-banner" style="--c:${l.c}">${art(l)}<h2>${esc(l.title)}</h2><p>${esc(l.sub)} · ${l.items.length} şehir</p></div>
-      ${l.items.length ? `<button type="button" class="ls-play press" id="lsPlay">${icon('play', 18, 'filled')}<span>Listeyi çal</span></button><div class="ls-rows">${l.items.map((it, k) => rowHTML(l, it, k)).join('')}</div>`
+      <div class="ls-banner" style="--c:${l.c}">${art(l)}<h2>${esc(l.title)}</h2><p>${esc(l.sub)} · ${countOf(l)}</p></div>
+      ${l.id === 'songs' ? (l.items.length ? `<div class="px-list ls-songs">${l.items.map(songRow).join('')}</div>` : `<div class="ls-empty">Henüz şarkı kaydetmedin. Çalan şarkının yanındaki + ile şarkıyı buraya ekle.</div>`)
+      : l.items.length ? `<button type="button" class="ls-play press" id="lsPlay">${icon('play', 18, 'filled')}<span>Listeyi çal</span></button><div class="ls-rows">${l.items.map((it, k) => rowHTML(l, it, k)).join('')}</div>`
         : `<div class="ls-empty">Henüz favorin yok. Dinlerken kalbe dokun; istasyon bu listeye gelsin.</div>`}`;
     d.scrollTop = 0; E('glow').style.setProperty('--tint', rgb(l.c)); if (d.__stUpd) d.__stUpd();
     E('body').classList.add('ls-open'); E('pane').classList.add('ls-on'); E('detail').setAttribute('aria-hidden', 'false');
@@ -8018,9 +8037,11 @@ var Lists = (() => {
   Object.values(HOSTS).forEach(h => document.getElementById(h.scroll).addEventListener('click', e => {
     if (e.target.closest('#lsBack')) { vibrate(4); close(); return; }
     if (e.target.closest('#lsPlay')) { play(openId, 0); return; }
+    const rs = e.target.closest('[data-rm-song]');
+    if (rs) { rs.closest('.px-row').classList.add('leaving'); vibrate(6); setTimeout(() => { state.songs = state.songs.filter(x => x.id !== rs.dataset.rmSong); save(); const w = Object.keys(HOSTS).find(k => HOSTS[k] === host); render(); open('songs', w); }, 200); return; }
     const r = e.target.closest('[data-li]'); if (r) play(openId, Number(r.dataset.li));
   }));
-  return { render, open, close, play, playOne, next, label, sync, find, daily, h32, get openId() { return openId; }, get host() { return openId ? Object.keys(HOSTS).find(k => HOSTS[k] === host) : null; } };
+  return { render, open, close, play, playOne, next, label, sync, find, daily, h32, moodCards, get openId() { return openId; }, get host() { return openId ? Object.keys(HOSTS).find(k => HOSTS[k] === host) : null; } };
 })();
 /**
  * Keşfet (v63): aşağı kayan bölümler. Daireler şehrin üstünde duran küre görüntüsüdür (ekrana yaklaşınca sırayla çizilir,
@@ -8065,10 +8086,7 @@ var Explore = (() => {
   let defs = {};
   function sections() {
     const out = []; defs = {};
-    const favs = []; const seen = new Set();
-    state.favorites.forEach((f, i) => { const c = CITY[f.cityId]; if (c && !seen.has(f.stationUuid) && favs.length < 14) { seen.add(f.stationUuid); favs.push(item(c, { fav: i, name: f.stationName || c.name, sub: c.name })); } });
-    if (favs.length) out.push({ id: 'favs', title: 'Favorilerin', star: true, html: favs.join('') });
-    const rec = Lists.find('recent'); if (rec && rec.items.length) out.push({ id: 'recent', title: 'Son durakların', compact: true, html: rec.items.slice(0, 14).map(it => item(CITY[it.cityId], { compact: true })).join('') });
+    // (v98) Favoriler ve son duraklar Koleksiyon'da yaşar; Keşfet yalnız "bugün nereye gideyim?" sorusunu yanıtlar
     const dawn = daily(slot(0)).slice(0, 14); if (dawn.length) out.push({ id: 'dawn', title: 'Dünya uyanıyor', html: dawn.map(c => item(c, { badge: 'SABAH' })).join('') });
     countries().forEach(([cc, cs]) => {
       const name = cs[0].country || cc, id = 'cc:' + cc;
@@ -8076,11 +8094,12 @@ var Explore = (() => {
       out.push({ id, title: EN ? 'From ' + name : fromTR(name), raw: true, html: daily(cs).slice(0, 14).map(c => item(c)).join('') });
     });
     const night = daily(slot(3)).slice(0, 14); if (night.length) out.push({ id: 'night', title: 'Gece yayını', html: night.map(c => item(c, { badge: 'GECE', bc: 'night' })).join('') });
+    const moods = Lists.moodCards(); if (moods) out.splice(Math.min(1, out.length), 0, { id: 'moods', title: 'Ruh hâlleri', noAll: true, cards: true, html: moods });
     return out;
   }
   function build() {
     const box = $('#exSecs'), secs = sections();
-    box.innerHTML = secs.map((sc, i) => `<section class="ex-sec${sc.compact ? ' compact' : ''}" style="--n:${4 + i}"><div class="ex-sh"><h2${sc.raw ? ' data-noi18n' : ''}>${sc.star ? icon('star', 20, 'filled') : ''}<span>${esc(sc.title)}</span></h2><button type="button" class="ex-all" data-all="${esc(sc.id)}">Tümü</button></div><div class="ex-row">${sc.html}</div></section>`).join('');
+    box.innerHTML = secs.map((sc, i) => `<section class="ex-sec${sc.compact ? ' compact' : ''}" style="--n:${4 + i}"><div class="ex-sh"><h2${sc.raw ? ' data-noi18n' : ''}>${sc.star ? icon('star', 20, 'filled') : ''}<span>${esc(sc.title)}</span></h2>${sc.noAll ? '' : `<button type="button" class="ex-all" data-all="${esc(sc.id)}">Tümü</button>`}</div><div class="ex-row${sc.cards ? ' ex-moods' : ''}">${sc.html}</div></section>`).join('');
     hero(); moments();
     box.querySelectorAll('.ex-orb').forEach(o => { const im = imgs.get(key(o.dataset.orb)); if (im) put(o, im, false); else if (io) io.observe(o); });
     const sc = $('#exScroll'); sc.classList.remove('anim'); if (first && !reduceMotion.matches) { void sc.offsetWidth; sc.classList.add('anim'); setTimeout(() => sc.classList.remove('anim'), 1400); } first = false;
@@ -8135,7 +8154,7 @@ var Explore = (() => {
   function want(id) { if (!imgs.has(key(id)) && !queue.includes(id)) { queue.push(id); pump(); } }
   function enter() {
     if (!io && 'IntersectionObserver' in window) io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); want(e.target.dataset.orb); } }), { root: null, rootMargin: '140px 180px' });
-    const s2 = JSON.stringify([state.favorites.map(f => f.stationUuid), state.visits.slice(0, 16).map(v => v.cityId), new Date().getHours(), state.theme, EN]);
+    const s2 = JSON.stringify([new Date().getHours(), state.theme, EN]);
     if (s2 !== sig) { sig = s2; build(); } else { hero(); moments(); sync(); pump(); }
     loadLive();
     if (!io) document.querySelectorAll('#pane-explore .ex-orb').forEach(o => want(o.dataset.orb));
@@ -8157,6 +8176,7 @@ var Explore = (() => {
   $('#exSecs').addEventListener('click', e => {
     const all = e.target.closest('[data-all]');
     if (all) { const id = all.dataset.all; Lists.open(id, 'explore', defs[id]); return; }
+    const mood = e.target.closest('[data-ls]'); if (mood) { vibrate(6); Lists.open(mood.dataset.ls, 'explore'); return; }
     const it = e.target.closest('.ex-it'); if (!it) return;
     const c = CITY[it.dataset.city]; if (!c) return;
     const f = it.dataset.fav != null ? state.favorites[Number(it.dataset.fav)] : null;
@@ -8178,7 +8198,7 @@ var Coll = (() => {
     setTimeout(() => { el.hidden = true; }, 3800);
   }
   function enter() { Lists.render(); heroOrb(state.previewTheme, 0); renderPocket(); ensureSnaps(); tip(); }
-  $('#cxProg').addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (!b) return; vibrate(6); open(b.dataset.open || null); });
+  $('#cxProg').addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (!b || !b.dataset.open || !THEMES[b.dataset.open]) return; vibrate(6); if (b.dataset.open !== state.previewTheme) changeTheme(b.dataset.open); });
   function open(id) {
     setPocket(true);
     if (id && THEMES[id] && id !== state.previewTheme) setTimeout(() => changeTheme(id), reduceMotion.matches ? 0 : 280);
@@ -8666,7 +8686,7 @@ document.addEventListener('click', e => {
   vibrate(6); const c = pool[Math.floor(Math.random() * pool.length)];
   setTab('globe'); setTimeout(() => Lists.playOne({ cityId: c.id }), reduceMotion.matches ? 0 : 320);
 });
-const PX_TABS = [['route', 'Rota'], ['stamps', 'Duraklar'], ['favs', 'Favoriler'], ['conts', 'Kıtalar']];
+const PX_TABS = [['route', 'Rota'], ['conts', 'Kıtalar']];   // (v98) favoriler, şarkılar ve duraklar Koleksiyon'da
 let pxTab = 'route';
 function renderProfile(animate = true) {
   const guest = state.auth === 'guest', sc = profileStats(), L = listenParts(sc.listenMs);
