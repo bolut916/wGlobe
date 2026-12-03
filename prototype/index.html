@@ -1936,12 +1936,90 @@ html.desk #app.dsk-intro .dock { --y: 24px; animation: dskRise 560ms cubic-bezie
 .rd-hands .tx .dz-n.lost { color: #FF8A7A; } .rd-hands .tx .dz-n.dealt { color: #C9A8FF; }
 #dzFind .lbl, #dzInvite .lbl, #dzAgain .lbl { white-space: nowrap; }
 @media (max-width: 380px) { #dzFind .lbl > svg, #dzInvite .lbl > svg, #dzAgain .lbl > svg { display: none; } }
-@media (max-width: 380px) { .dz-hp { padding: 0 10px; gap: 6px; } .dz-hp .dz-nm > span { display: none; } .dz-hp .dz-side.op .dz-nm { justify-content: flex-end; } }
+@media (max-width: 380px) { .dz-hp { padding: 0 8px; gap: 5px; } .dz-av { width: 30px; } .dz-av .gb { width: 28px; height: 28px; } }
 .dz-nm > span { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .dz-final { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 16px 0 12px; }
 .dz-final > div { display: flex; flex-direction: column; gap: 6px; padding: 12px; border-radius: 18px; background: #13203C; text-align: left; }
 .dz-final .dz-nm { font-size: 12px; }
 @media (prefers-reduced-motion: reduce) { .dz-radar i, .dz-radar u, .dz-side.hit { animation: none !important; } }
+/* ═══ (v98) Oyna = düello. Kart masası: iki renk (sen mavi, rakip pembe) çaprazlanan ışıkla buluşur; holografik
+   kartlar, VS yıldızı, kıvılcımlar. Hareket: kartlar yaylanarak masaya iner (560 ms, 120 ms arayla), VS yıldızı
+   "güm" diye büyür (420 ms), kıvılcımlar 2,4 sn'de bir nabız atar, holografik parlama 6 sn'de bir kartın üstünden geçer.
+   Hepsi transform/opacity. Hareketi azalt: hepsi durağan. ═══ */
+.dh-hero { position: relative; height: 380px; margin: 0 -20px; overflow: hidden; }
+.dh-bg { position: absolute; inset: 0; background: radial-gradient(70% 60% at 0% 58%, rgba(60,123,234,0.55), transparent 70%), radial-gradient(70% 60% at 100% 40%, rgba(224,96,142,0.5), transparent 70%); }
+.dh-bg::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 70px; background: linear-gradient(180deg, transparent, var(--bg)); }
+.dh-rays { position: absolute; left: 50%; top: 52%; width: 760px; height: 760px; margin: -380px; background: repeating-conic-gradient(from 0deg, rgba(255,210,150,0.1) 0 6deg, transparent 6deg 18deg); -webkit-mask: radial-gradient(circle, #000 0, transparent 52%); mask: radial-gradient(circle, #000 0, transparent 52%); }
+.dh-beam { position: absolute; left: -60px; right: -60px; top: 50%; height: 14px; background: linear-gradient(90deg, rgba(120,180,255,0), #9CCBFF 30%, #fff 50%, #FF9AB8 70%, rgba(255,150,190,0)); filter: blur(6px); opacity: 0.5; transform: rotate(-9deg); }
+.dh-rec { position: absolute; right: 20px; top: 6px; z-index: 4; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 16px; background: rgba(0,0,0,0.3); font: 700 13px/1 var(--mono); }
+.dh-rec .w { color: #9CF0C0; } .dh-rec .l { color: #FFB0C0; } .dh-rec span { color: var(--fg-3); }
+.dh-stage { position: absolute; left: 50%; top: 0; width: 390px; height: 100%; margin-left: -195px; }
+.dh-card { position: absolute; width: 176px; height: 256px; border-radius: 26px; padding: 10px; color: #fff; }
+.dh-card::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; mix-blend-mode: screen;
+  background: linear-gradient(125deg, transparent 22%, rgba(255,240,200,0.34) 38%, rgba(180,230,255,0.28) 44%, rgba(255,180,230,0.24) 50%, transparent 62%); background-size: 260% 100%; background-position: 100% 0; }
+.dh-card.me { left: 18px; top: 78px; transform: rotate(-9deg); z-index: 2; background: linear-gradient(165deg, #5C9BFF 0%, #2457C2 50%, #12307A 100%); box-shadow: 0 0 0 3px #CFE6FF, 0 0 30px rgba(110,170,255,0.7), 0 26px 44px rgba(0,0,0,0.55); }
+.dh-card.me .in { position: absolute; inset: 9px; border-radius: 19px; border: 1.5px solid rgba(255,255,255,0.32); pointer-events: none; }
+.dh-card.me .art { position: relative; height: 154px; display: grid; place-items: center; }
+.dh-card.me .art::before { content: ''; position: absolute; inset: 8px 16px; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,0.32), transparent 65%); }
+.dh-card.me .art .gb { position: relative; margin-top: 6px; }
+.dh-card.me .plate { position: relative; margin: 4px 4px 0; padding: 7px 10px; border-radius: 13px; background: rgba(5,15,50,0.45); }
+.dh-card.me .plate b { display: block; font: 780 19px/1.1 var(--display); letter-spacing: -0.02em; }
+.dh-card.me .plate small { display: block; margin-top: 3px; font: 700 9.5px/1.3 var(--mono); letter-spacing: 0.08em; opacity: 0.88; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dh-card.me .lvl { position: absolute; right: 14px; top: 14px; z-index: 2; width: 34px; height: 34px; border-radius: 11px; background: #FF9648; color: #2A1100; font: 800 16px/34px var(--display); text-align: center; box-shadow: 0 3px 0 #B9551A; transform: rotate(8deg); }
+.dh-card.op { right: 18px; top: 36px; transform: rotate(10deg); background: linear-gradient(165deg, #FF77A6, #A83466 55%, #4A1430); box-shadow: 0 0 0 3px #FFD0E0, 0 0 30px rgba(255,110,160,0.65), 0 26px 44px rgba(0,0,0,0.55); overflow: hidden; }
+.dh-card.op .pat { position: absolute; inset: 9px; border-radius: 19px; border: 1.5px solid rgba(255,255,255,0.38); background: radial-gradient(circle at 50% 45%, rgba(255,255,255,0.16), transparent 45%), repeating-linear-gradient(45deg, rgba(255,255,255,0.08) 0 9px, transparent 9px 18px), repeating-linear-gradient(-45deg, rgba(255,255,255,0.08) 0 9px, transparent 9px 18px); }
+.dh-card.op .emb { position: absolute; left: 50%; top: 45%; width: 100px; height: 100px; margin: -50px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,0.12); box-shadow: 0 0 0 8px rgba(255,255,255,0.06), 0 0 0 18px rgba(255,255,255,0.03), 0 0 28px rgba(255,255,255,0.22); }
+.dh-card.op .emb b { font: 800 54px/1 var(--display); text-shadow: 0 0 16px rgba(255,255,255,0.7); }
+.dh-card.op .t { position: absolute; left: 0; right: 0; bottom: 24px; text-align: center; font: 700 10px/1 var(--mono); letter-spacing: 0.16em; }
+.dh-vs { position: absolute; left: 50%; top: 52%; width: 104px; height: 104px; margin: -52px; z-index: 3; display: grid; place-items: center; transform: rotate(-8deg); }
+.dh-vs::before { content: ''; position: absolute; inset: 0; background: #FF9648; clip-path: polygon(50% 0, 61% 30%, 96% 22%, 72% 50%, 100% 74%, 62% 70%, 50% 100%, 38% 70%, 0 76%, 28% 50%, 4% 22%, 39% 30%); filter: drop-shadow(0 0 14px rgba(255,150,72,0.9)); }
+.dh-vs b { position: relative; font: 800 40px/1 var(--display); letter-spacing: -0.06em; color: #fff; text-shadow: 0 3px 0 #9A3F0E; }
+.dh-sp { position: absolute; z-index: 3; background: var(--c); clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); filter: drop-shadow(0 0 6px var(--c)); }
+.dh-acts { position: relative; z-index: 2; margin-top: -8px; }
+.dh-find { display: flex; align-items: center; justify-content: center; width: 100%; height: 64px; border: 0; border-radius: 32px; background: #FF9648; color: #2A1100; font: 800 21px/1 var(--display); letter-spacing: -0.01em; box-shadow: 0 6px 0 #B9551A, 0 0 36px rgba(255,150,72,0.32); cursor: pointer; transition: transform 90ms var(--e-press), box-shadow 90ms var(--e-press); }
+.dh-find .lbl { display: inline-flex; align-items: center; gap: 10px; }
+.dh-find:active { transform: translateY(4px); box-shadow: 0 2px 0 #B9551A, 0 0 24px rgba(255,150,72,0.25); }
+.dh-find.loading .lbl { opacity: 0; }
+.dh-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+.dh-sec { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 50px; border: 0; border-radius: 25px; background: rgba(191,224,255,0.08); box-shadow: inset 0 0 0 1px rgba(191,224,255,0.16); color: var(--fg); font: 650 15px/1 var(--font); cursor: pointer; }
+.dh-sec.on { box-shadow: inset 0 0 0 2px var(--accent); }
+.dh-rule { margin: 14px 8px 0; text-align: center; font-size: 13.5px; line-height: 19px; color: var(--fg-2); } .dh-rule b { color: var(--fg); font-weight: 600; }
+.dh-sub { font-size: 12.5px; color: var(--fg-3); }
+.dh-lr .nm { display: flex; align-items: center; gap: 10px; } .dh-lr .av { flex: none; display: grid; margin: -4px 0; }
+.dh-lr .sc small { font-weight: 500; font-size: 11.5px; color: var(--fg-3); }
+.dh-deck { display: flex; overflow-x: auto; margin: 0 -20px; padding: 6px 20px 14px 34px; scrollbar-width: none; overscroll-behavior-x: contain; }
+.dh-deck::-webkit-scrollbar { display: none; }
+.dh-mc { flex: none; position: relative; width: 112px; height: 156px; margin-left: -14px; border-radius: 18px; padding: 8px; color: #fff; transform: rotate(var(--r)); background: var(--c); background: linear-gradient(165deg, color-mix(in srgb, var(--c) 80%, #fff), var(--c) 55%, color-mix(in srgb, var(--c) 55%, #000)); box-shadow: 0 12px 22px rgba(0,0,0,0.42), inset 0 0 0 2px rgba(255,255,255,0.16); }
+.dh-mc .a { display: grid; place-items: center; height: 86px; border-radius: 12px; background: rgba(255,255,255,0.14); }
+.dh-mc b { display: block; margin: 7px 2px 0; font-size: 12.5px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dh-mc .res { position: absolute; left: 8px; bottom: 9px; padding: 3px 6px; border-radius: 6px; background: rgba(0,0,0,0.3); font: 800 9.5px/1.2 var(--mono); letter-spacing: 0.04em; }
+.dh-mc.res-w .res { color: #B8FFD6; } .dh-mc.res-l .res { color: #FFD0DA; }
+.dh-moons { display: flex; justify-content: space-between; padding: 16px 14px 12px; border-radius: 24px; background: #0F1830; box-shadow: inset 0 0 0 1px rgba(232,240,255,0.08); }
+.dh-moons .mo { text-align: center; font: 600 10px/1 var(--mono); letter-spacing: 0.06em; color: var(--fg-3); }
+.dh-moons .mo i { display: block; width: 34px; height: 34px; margin: 0 auto 7px; border-radius: 50%; background: #1A2550; }
+.dh-moons .mo.on i { background: radial-gradient(circle at 38% 34%, #FFF6DC, #F5D58A 60%, #C9A24A); box-shadow: 0 0 16px rgba(245,213,138,0.5); }
+.dh-moons .mo.today { color: #BFE0FF; } .dh-moons .mo.today:not(.on) i { box-shadow: inset 0 0 0 2px #BFE0FF; }
+.dh-note { margin: 10px 4px 0; font-size: 13px; line-height: 18px; color: var(--fg-3); }
+@media (max-width: 370px) { .dh-stage { transform: scale(0.9); transform-origin: 50% 40%; } }
+.rd-home.anim .dh-card.me { animation: dhMe 560ms var(--e-spring) 80ms backwards; }
+.rd-home.anim .dh-card.op { animation: dhOp 560ms var(--e-spring) 200ms backwards; }
+.rd-home.anim .dh-vs { animation: dhVs 420ms var(--e-spring) 520ms backwards; }
+@keyframes dhMe { from { transform: translate(-60px, 30px) rotate(-24deg); opacity: 0; } }
+@keyframes dhOp { from { transform: translate(60px, -20px) rotate(26deg); opacity: 0; } }
+@keyframes dhVs { from { transform: rotate(-8deg) scale(0.2); opacity: 0; } 60% { transform: rotate(-8deg) scale(1.18); opacity: 1; } }
+.dh-sp { animation: dhSp 2400ms var(--e-inout) infinite; animation-delay: calc(var(--k) * 600ms); }
+@keyframes dhSp { 0%, 100% { transform: scale(0.75) rotate(0deg); opacity: 0.55; } 50% { transform: scale(1.1) rotate(45deg); opacity: 1; } }
+.dh-card::after { animation: dhShine 6000ms var(--e-inout) infinite; } .dh-card.op::after { animation-delay: 3000ms; }
+@keyframes dhShine { 0%, 70% { background-position: 100% 0; } 100% { background-position: -60% 0; } }
+@media (prefers-reduced-motion: reduce) { .dh-sp, .dh-card::after, .rd-home.anim .dh-card, .rd-home.anim .dh-vs { animation: none !important; } }
+/* (v98) Düello üst şeridinde iki maskot: adı üstünde, canı altında */
+.dz-av { flex: none; position: relative; width: 34px; height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+.dz-av .gb { display: block; margin-bottom: -2px; }
+.dz-an { position: absolute; top: -1px; left: 50%; transform: translateX(-50%); max-width: 74px; padding: 1px 6px; border-radius: 7px; background: rgba(5,11,24,0.85); font: 650 9.5px/12px var(--font); color: var(--fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; z-index: 1; }
+#dzAv0 .dz-an { left: 0; transform: none; } #dzAv1 .dz-an { left: auto; right: 0; transform: none; }
+.dz-hp .dz-nm > span { display: none; } .dz-hp .dz-side.op .dz-nm { justify-content: flex-end; } .dz-hp .dz-side.me .dz-nm { justify-content: flex-start; }
+.dz-vs.gbvs .gav { display: grid; place-items: center; }
+.dz-vs.gbvs .me, .dz-vs.gbvs .op { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 /* ═══ Oyna sayfası (v91). Sade ve modern: ince çerçeveli kartlar, tek vurgu rengi (buz mavisi), süs yok.
    Hareket: sayfa açılışında kartlar 60 ms arayla 12 px'ten süzülür (exIn, 520 ms yay); radarın tarama ışığı 4,8 sn
    doğrusal tur; gün çizgisi saniyede bir güncellenir (transform: scaleX). Hareketi azalt: hepsi durağan. ═══ */
@@ -2342,9 +2420,9 @@ html.desk #app.dsk-intro .dock { --y: 24px; animation: dskRise 560ms cubic-bezie
             <button type="button" class="round glass press tight" id="rdQuit" aria-label="Oyundan çık"><span data-icon="x" data-size="20"></span></button>
             <div class="rd-prog"><span class="rd-dots" id="rdDots" aria-hidden="true"></span><span class="rd-meta"><span class="num" id="rdHand">1/5</span><span class="rd-scorebox"><b class="num" id="rdScore">0</b><span>puan</span></span></span></div>
             <div class="dz-hp" id="dzHp" hidden>
-              <div class="dz-side me" id="dzSide0"><span class="dz-nm"><span>Sen</span><b class="num" id="dzHpN0">100</b></span><span class="dz-track"><i class="gh"></i><i class="fl"></i></span></div>
+              <span class="dz-av" id="dzAv0" aria-hidden="true"></span><div class="dz-side me" id="dzSide0"><span class="dz-nm"><span>Sen</span><b class="num" id="dzHpN0">100</b></span><span class="dz-track"><i class="gh"></i><i class="fl"></i></span></div>
               <div class="dz-mid"><b class="num" id="dzRound">1</b><span class="num" id="dzMult">×1</span></div>
-              <div class="dz-side op" id="dzSide1"><span class="dz-nm"><b class="num" id="dzHpN1">100</b><span>Rakip</span></span><span class="dz-track"><i class="gh"></i><i class="fl"></i></span></div>
+              <div class="dz-side op" id="dzSide1"><span class="dz-nm"><b class="num" id="dzHpN1">100</b><span>Rakip</span></span><span class="dz-track"><i class="gh"></i><i class="fl"></i></span></div><span class="dz-av" id="dzAv1" aria-hidden="true"></span>
             </div>
             <div class="rd-ring idle" id="rdRing" role="timer" aria-label="Kalan süre"><span class="rr-base"></span><span class="rr-fi"></span><span class="rr-sp"></span><span class="rr-ma"></span><span class="rr-in"><b class="num" id="rdSec">45</b></span></div>
           </div>
@@ -3193,14 +3271,20 @@ if (EN) I18N.add({
   'İlk yayın': 'First broadcast', '1 gün oyna': 'Play 1 day', '3 gün seri': '3-day streak', '3 gün üst üste oyna': 'Play 3 days in a row', '7 gün seri': '7-day streak', '7 gün üst üste oyna': 'Play 7 days in a row',
   '80 puan': '80 points', 'Bir günde 80 puan topla': 'Score 80 in a day', 'Keskin kulak': 'Sharp ear', 'Bir günde 95 puan topla': 'Score 95 in a day',
   'İlk zafer': 'First win', 'Bir düello kazan': 'Win a duel', 'Düellocu': 'Duelist', '10 düello kazan': 'Win 10 duels', 'Kazanıldı': 'Earned',
-  'Radar küresi': 'Radar globe', 'Koleksiyonunda': 'In your collection', 'gün oyna': 'days played',
+  'Radar küresi': 'Radar globe', 'Sen': 'You', 'düello': 'duels', 'Düello': 'Duel', 'Düello karnen': 'Your duel record', 'RAKİBİN KARTI': 'RIVAL’S CARD', 'Seviye': 'Level', 'ZAFER': 'WINS',
+  'Rakip bul': 'Find a rival', 'Arkadaşını çağır': 'Invite a friend', 'Kodum var': 'I have a code', 'Aynı yayını aynı anda dinleyin.': 'Listen to the same broadcast at the same time.', 'Kim daha yakın tahmin ederse ayakta kalır.': 'Whoever guesses closer stays standing.',
+  'Bu haftanın düellocuları': 'This week’s duelists', 'Pazartesi sıfırlanır': 'Resets on Monday', 'Liderler yükleniyor…': 'Loading leaders…', 'Bu hafta henüz kimse kazanmadı. İlk zafer senin olsun.': 'No one has won this week yet. Make the first win yours.',
+  'galibiyet': 'wins', 'Son rakiplerin': 'Your recent rivals', 'KAZANDIN': 'YOU WON', 'KAYBETTİN': 'YOU LOST', 'BERABERE': 'DRAW', 'Bu haftanın ayları': 'This week’s moons', 'Bu hafta düello yaptığın geceler': 'Nights you dueled this week',
+  'PZT': 'MON', 'SAL': 'TUE', 'ÇAR': 'WED', 'PER': 'THU', 'CUM': 'FRI', 'CMT': 'SAT', 'PAZ': 'SUN', 'Düello yaptığın her gece gökyüzüne bir ay doğar. Yedisi dolarsa Dolunay haftası rozeti senin.': 'Every night you duel, a moon rises. Fill all seven to earn the Full Moon Week badge.',
+  'İlk düello': 'First duel', 'Bir düello oyna': 'Play a duel', 'Üst üste 3': 'Three in a row', '3 düelloyu art arda kazan': 'Win 3 duels in a row', '5 zafer': '5 wins', '5 düello kazan': 'Win 5 duels', 'Dolunay haftası': 'Full Moon Week', 'Bir haftanın 7 gecesinde düello yap': 'Duel on all 7 nights of a week',
+  'Misafir olarak oynuyorsun; üye olursan düelloların hesabına sayılır.': 'You’re playing as a guest; sign up and your duels count toward your account.', 'Koleksiyonunda': 'In your collection', 'gün oyna': 'days played',
   'Sıralama': 'Leaderboard', 'Bugün': 'Today', 'Bu hafta': 'This week', 'Bu hafta henüz kimse oynamadı. İlk sen ol.': 'No one has played this week yet. Be the first.',
   'Dünya Günlüğün': 'Your World Journal', 'Kulağınla yaptığın yolculuğun özeti': 'A summary of the journey your ears have made',
   'En çok keşfettiğin kıta': 'Most explored continent', 'ilk şehrini dinle': 'hear your first city', 'En uzun dinlediğin şehir': 'Longest-listened city', 'dinledikçe dolar': 'fills up as you listen',
   'Ulaştığın istasyon': 'Stations reached', 'farklı istasyon': 'different stations', 'Dinlediğin ülke': 'Countries heard',
   'Henüz keşfetmediğin yerler': 'Places you haven’t explored yet', 'Altı kıtanın hepsinden radyo dinledin.': 'You’ve heard radio from all six continents.', 'ülke daha seni bekliyor': 'more countries are waiting for you',
   'Günün şehri': 'City of the day', 'Gün doğuyor': 'Sunrise now', 'gün': 'days', 'Küre koleksiyonum': 'My globe collection', 'Açık küre': 'Unlocked', 'Sıradaki küreler': 'Next globes', 'Foto': 'Photo', 'Keşfet': 'Explore',
-}, [[/^Radar'da (\d+) gün Günün Yayını'nı oyna$/, (m, n) => `Play Radar’s Daily Broadcast on ${n} days`],
+}, [[/^Radar'da (\d+) gün Günün Yayını'nı oyna$/, (m, n) => `Play Radar’s Daily Broadcast on ${n} days`], [/^(\d+) düello oyna$/, (m, n) => `Play ${n} duel${n === '1' ? '' : 's'}`],
     [/^(\d+) sa (\d+) dk$/, (m, h, mm) => `${h} h ${mm} min`],
     [/^(\d+) küre$/, (m, n) => `${n} globes`], [/^(\d+) KÜRE · (\d+) AÇIK$/, (m, n, k) => `${n} GLOBES · ${k} UNLOCKED`]]);
 if (EN) {
@@ -10014,7 +10098,7 @@ function questCtx() {
   hoursByCity.forEach((hs, id) => hourCities.push({ id, hs }));
   const st = state.stats || {};
   return { countries: countries.size, cities: cities.size, conts, contCountries, zones: zones.size, byCC, hourCities, latList,
-    listenMin: Math.floor(listenTotal() / 60000), favs: state.favorites.length, flights: st.flights || 0, shares: st.shares || 0, games: st.rgames || 0, unlocked: state.unlocked.length, visited: cities };
+    listenMin: Math.floor(listenTotal() / 60000), favs: state.favorites.length, flights: st.flights || 0, shares: st.shares || 0, games: st.rgames || 0, duels: st.dgames || 0, unlocked: state.unlocked.length, visited: cities };
 }
 const inWin = (h, lo, hi) => lo <= hi ? h >= lo && h < hi : h >= lo || h < hi;
 const hourCount = (c, lo, hi) => c.hourCities.filter(x => [...x.hs].some(h => inWin(h, lo, hi))).length;
@@ -10041,6 +10125,7 @@ const Q = {
   zones: n => [`${n} farklı saat diliminde dinle`, c => [c.zones, n]],
   unlocked: n => [`Koleksiyonunda ${n} küre topla`, c => [c.unlocked, n]],
   games: n => [`Radar'da ${n} gün Günün Yayını'nı oyna`, c => [c.games, n]],
+  duels: n => [`${n} düello oyna`, c => [c.duels, n]],   // (v98) Günün Yayını kalktı; Radar küresi düelloyla açılır
 };
 const QUESTS = {
   // Gerçek Dünya
@@ -10076,7 +10161,7 @@ const QUESTS = {
   amazon: Q.cc(['BR'], 2, 'Brezilya’dan'), nordik_gece: Q.cc(['NO', 'SE', 'FI', 'DK'], 2, 'İskandinavya’dan'),
   // Bilim
   topografya: Q.conts(3), batimetri: Q.cont('OC', 4), isi_haritasi: Q.equator(3), kizilotesi: Q.tropic(6), rontgen: Q.zones(8),
-  radar: Q.games(5), termal: Q.listen(600), jeoloji: Q.countries(25), manyetik: Q.hemis(5), kontur: Q.unlocked(50),
+  radar: Q.duels(5), termal: Q.listen(600), jeoloji: Q.countries(25), manyetik: Q.hemis(5), kontur: Q.unlocked(50),
 };
 // Türkçe ek uyumu: "Okyanusya'dan", "Avrupa'dan", "Afrika'da" — kıta adları sesli harfle bitiyor, ekler doğru.
 function questOf(id) {
@@ -11004,6 +11089,51 @@ if (EN) I18N.add({
  *                         → istasyon + şehir 8 px yukarıdan 240 ms, 40 ms arayla. Tam isabet: parıltı halkası 700 ms + güçlü titreşim
  *   Özet                  kart 320 ms; puan halkası 800 ms ease-out dolar; emoji kareleri 60 ms arayla yaylı (220 ms)
  */
+/**
+ * (v98) Kulaklıklı küre: Oyna sekmesinin ve düellonun maskotu. Tamamen SVG; her çağrı kendi degrade kimliğini alır.
+ * mood: happy | excited | think | sad | wow | listen · o: { sea:[açık, orta, koyu], land, cup } (rakipler için renk)
+ */
+let gbSeq = 0;
+const GB_ME = { sea: ['#7CC4FF', '#2F7BD8', '#16408E'], land: '#8FD6A0', cup: '#FF9648' };
+const GB_PAL = [
+  { sea: ['#FFB0C8', '#C9527C', '#6E1E3E'], land: '#FFE0A8', cup: '#BFE0FF' },
+  { sea: ['#B8F0D0', '#2E9A6A', '#0F4A33'], land: '#E8F7C8', cup: '#FFD27A' },
+  { sea: ['#D4B8FF', '#7A4FD0', '#3A1F7E'], land: '#FFD9F0', cup: '#FF9648' },
+  { sea: ['#FFE0A0', '#D99A2B', '#6E4508'], land: '#FFF4D6', cup: '#9CCBFF' },
+  { sea: ['#A8F0F0', '#22A3A8', '#0C4A52'], land: '#E0FFE8', cup: '#FF9AB8' },
+];
+const gbOf = (kind, tag) => kind === 'b' ? { sea: ['#DCE6F4', '#8A9AB8', '#3A4866'], land: '#F2F7FF', cup: '#9CF0C0' } : GB_PAL[Math.abs(Number(tag) || 0) % GB_PAL.length];
+function globi(mood = 'happy', size = 120, o = GB_ME) {
+  const id = 'gb' + (gbSeq++), sea = o.sea, ln = 'fill="none" stroke="#0B1838" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"';
+  const eye = (cx, cy, rx, ry, px, py, pr) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#fff"/><circle cx="${px}" cy="${py}" r="${pr}" fill="#0B1838"/>`;
+  const E = {
+    listen: `<path d="M72 108 q10 7 20 0" ${ln}/><path d="M108 108 q10 7 20 0" ${ln}/>`,
+    happy: `<path d="M72 110 q10 -11 20 0" ${ln}/><path d="M108 110 q10 -11 20 0" ${ln}/>`,
+    excited: `<path d="M73 111 l9 -9 l9 9" ${ln}/><path d="M109 111 l9 -9 l9 9" ${ln}/>`,
+    think: eye(82, 106, 8, 10, 85, 103, 5) + eye(118, 106, 8, 10, 121, 103, 5),
+    sad: eye(82, 109, 7, 8.5, 81, 111, 4.5) + eye(118, 109, 7, 8.5, 119, 111, 4.5) + `<path d="M72 99 L89 90" ${ln} stroke-width="4"/><path d="M128 99 L111 90" ${ln} stroke-width="4"/>`,
+    wow: eye(82, 105, 10, 12, 84, 104, 6) + eye(118, 105, 10, 12, 120, 104, 6),
+  }[mood] || '';
+  const M = {
+    listen: `<path d="M94 126 q6 5 12 0" ${ln}/>`, happy: `<path d="M90 124 q10 10 20 0" ${ln}/>`, excited: `<path d="M88 122 q12 18 24 0 z" fill="#0B1838"/>`,
+    think: `<path d="M95 128 q6 -3 12 1" ${ln}/>`, sad: `<path d="M91 130 q9 -8 18 0" ${ln}/>`, wow: `<ellipse cx="100" cy="128" rx="6" ry="7" fill="#0B1838"/>`,
+  }[mood] || '';
+  const tilt = { listen: -6, think: 8, sad: 4 }[mood] || 0, blush = mood === 'sad' ? 0.3 : 0.6;
+  return `<svg class="gb" width="${size}" height="${size}" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+    <defs><radialGradient id="${id}s" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="${sea[0]}"/><stop offset=".55" stop-color="${sea[1]}"/><stop offset="1" stop-color="${sea[2]}"/></radialGradient><clipPath id="${id}c"><circle cx="100" cy="112" r="60"/></clipPath></defs>
+    <ellipse cx="100" cy="190" rx="50" ry="7" fill="rgba(0,0,0,.3)"/>
+    <g transform="rotate(${tilt} 100 130)">
+      <ellipse cx="80" cy="176" rx="14" ry="9" fill="#16306E"/><ellipse cx="120" cy="176" rx="14" ry="9" fill="#16306E"/>
+      <circle cx="100" cy="112" r="60" fill="url(#${id}s)"/>
+      <g clip-path="url(#${id}c)" fill="${o.land}" opacity=".95"><path d="M44 84 q16 -18 34 -10 q10 8 2 18 q-8 6 -4 16 q-8 10 -20 4 q-14 -8 -12 -28z"/><path d="M128 60 q22 -2 30 16 q4 14 -10 14 q-12 -2 -18 6 q-12 -6 -10 -20 q2 -12 8 -16z"/><path d="M112 148 q14 -6 26 2 q8 10 -2 20 q-14 8 -26 -2 q-6 -10 2 -20z"/></g>
+      <ellipse cx="78" cy="78" rx="20" ry="11" fill="#fff" opacity=".22" transform="rotate(-28 78 78)"/>
+      <ellipse cx="68" cy="124" rx="9" ry="5.5" fill="#FF8FA3" opacity="${blush}"/><ellipse cx="132" cy="124" rx="9" ry="5.5" fill="#FF8FA3" opacity="${blush}"/>
+      ${E}${M}
+      <path d="M36 104 q0 -74 64 -74 q64 0 64 74" fill="none" stroke="#EAF3FF" stroke-width="11" stroke-linecap="round"/>
+      <rect x="22" y="94" width="26" height="44" rx="13" fill="${o.cup}"/><rect x="28" y="102" width="10" height="28" rx="5" fill="#fff" opacity=".35"/>
+      <rect x="152" y="94" width="26" height="44" rx="13" fill="${o.cup}"/><rect x="162" y="102" width="10" height="28" rx="5" fill="#fff" opacity=".35"/>
+    </g></svg>`;
+}
 var Radar = (() => {
   const FN = SB_URL + '/functions/v1/radar';
   const HANDS = 5, HAND_MS = 45000, CONNECT_MAX = 40000;   // süre sesle başlar; ses en geç el başından 40 sn sonra gelmiş sayılır (sunucuyla aynı)
@@ -11070,10 +11200,16 @@ var Radar = (() => {
     homeLoading = api('today').then(j => { today = j; homeErr = null; return j; }).catch(e => { homeErr = e; return null; }).finally(() => { homeLoading = null; });
     return homeLoading;
   }
+  // (v98) Oyna sekmesi yalnız düellodur: d_home → haftanın düellocuları, karnem, son rakiplerim, bu hafta oynadığım günler
+  let home = null, homeAt = 0;
+  async function loadHome(force) {
+    if (homeLoading && !force) return homeLoading;
+    homeLoading = api('d_home').then(j => { home = j; homeAt = Date.now(); homeErr = null; return j; }).catch(e => { homeErr = e; return null; }).finally(() => { homeLoading = null; });
+    return homeLoading;
+  }
   function enterTab() {
     renderHome();
-    if (!today || Date.now() + skew >= today.next || Date.now() - (today.fetchedAt || 0) > 60000) loadToday(true).then(j => { if (j) j.fetchedAt = Date.now(); if (state.tab === 'play') renderHome(); });
-    clearInterval(homeTick); homeTick = setInterval(tickHome, 1000);
+    if (!home || Date.now() - homeAt > 30000) loadHome(true).then(j => { if (j && state.tab === 'play' && !dz) renderHome(); });
   }
   function leaveTab() { clearInterval(homeTick); homeTick = 0; animHome = true; }
   function tickHome() {
@@ -11119,106 +11255,105 @@ var Radar = (() => {
       <p class="pl-rule"><span>5 farklı yayını dinle. Her birinin hangi şehirden geldiğini tahmin et. En yakın tahmini yapan kazanır.</span></p>
       ${day}</section>`;
   }
-  /** Düello karnesi: bu cihazda (yerel; yalnız gösterim) */
+  /** Düello karnesi: sunucudaki karne (d_home) yoksa bu cihazdaki yerel sayım */
   const REC_KEY = 'wglobe-duel-rec';
   const duelRec = () => { try { const r = JSON.parse(localStorage.getItem(REC_KEY) || 'null'); if (r && [r.w, r.l, r.d].every(Number.isInteger)) return r; } catch (e) {} return { w: 0, l: 0, d: 0 }; };
-  function saveRec(kind) { try { const r = duelRec(); r[kind === 'win' ? 'w' : kind === 'lose' ? 'l' : 'd']++; localStorage.setItem(REC_KEY, JSON.stringify(r)); } catch (e) {} }
-  function statsHTML(d) {
-    const streak = d.streak || 0, rec = duelRec();
-    return `<div class="pl-stats">
-      <div class="${streak ? 'hot' : ''}"><span class="v"><span class="ic">${icon('flame', 15)}</span><b class="num">${streak}</b></span><span class="l">gün seri</span></div>
-      ${d.players ? `<div><span class="v"><span class="ic">${icon('user', 15)}</span><b class="num">${d.players}</b></span><span class="l">oyuncu</span></div>`
-        : `<div class="first"><span class="v"><span class="ic">${icon('trophy', 15)}</span><b>İlk sen ol</b></span><span class="l">bugün henüz kimse oynamadı</span></div>`}
-      <div><span class="v"><span class="ic">${icon('swords', 15)}</span><b class="num">${rec.w}<i>–</i>${rec.l}</b></span><span class="l">düello</span></div>
-    </div>`;
-  }
-  // ── (v97) Ödüller: unvan (oynanan gün), rozetler (seri, puan, düello) ve oyunla açılan Radar küresi. Sunucudaki geçmişten
-  //    (mine: games, best, bestStreak) ve bu cihazdaki düello karnesinden hesaplanır; hiçbiri ücretli değildir. ──
+  function saveRec(kind) { homeAt = 0; try { const r = duelRec(); r[kind === 'win' ? 'w' : kind === 'lose' ? 'l' : 'd']++; localStorage.setItem(REC_KEY, JSON.stringify(r)); } catch (e) {} }   // homeAt = 0: sekmeye dönünce karne ve liderler tazelenir
+  const recNow = () => { const l = duelRec(), h = home && home.rec; return h && h.w + h.l + h.d >= l.w + l.l + l.d ? h : l; };
+  // ── Ödüller (v98: düelloya göre): unvan oynanan düello sayısından; rozetler galibiyetlerden; Radar küresi 5 düelloyla ──
   const TITLES = [[0, 'Yeni kulak'], [1, 'Dinleyici'], [3, 'Kulak kâşifi'], [7, 'Frekans avcısı'], [15, 'Dalga gezgini'], [30, 'Dünya kulağı'], [60, 'Radar ustası']];
   function titleOf(games) {
     let i = 0; TITLES.forEach((t, k) => { if (games >= t[0]) i = k; });
-    return { name: TITLES[i][1], next: TITLES[i + 1] || null, from: TITLES[i][0] };
+    return { name: TITLES[i][1], next: TITLES[i + 1] || null, from: TITLES[i][0], lvl: i + 1 };
   }
-  function badges(d) {
-    const m = d.mine || {}, rec = duelRec(), st = Math.max(m.bestStreak || 0, d.streak || 0);
+  function winRun() { const r = home && home.recent || []; let n = 0; for (const x of r) { if (x.res === 'w') n++; else break; } return n; }
+  function badges() {
+    const rec = recNow(), games = rec.w + rec.l + rec.d, days = home && home.days || [];
     return [
-      { ic: 'radio', name: 'İlk yayın', need: '1 gün oyna', ok: (m.games || 0) >= 1 },
-      { ic: 'flame', name: '3 gün seri', need: '3 gün üst üste oyna', ok: st >= 3 },
-      { ic: 'flame', name: '7 gün seri', need: '7 gün üst üste oyna', ok: st >= 7 },
-      { ic: 'trophy', name: '80 puan', need: 'Bir günde 80 puan topla', ok: (m.best || 0) >= 80 },
-      { ic: 'star', name: 'Keskin kulak', need: 'Bir günde 95 puan topla', ok: (m.best || 0) >= 95 },
-      { ic: 'swords', name: 'İlk zafer', need: 'Bir düello kazan', ok: rec.w >= 1 },
-      { ic: 'swords', name: 'Düellocu', need: '10 düello kazan', ok: rec.w >= 10 },
+      { ic: 'swords', name: 'İlk düello', need: 'Bir düello oyna', ok: games >= 1 },
+      { ic: 'trophy', name: 'İlk zafer', need: 'Bir düello kazan', ok: rec.w >= 1 },
+      { ic: 'flame', name: 'Üst üste 3', need: '3 düelloyu art arda kazan', ok: winRun() >= 3 },
+      { ic: 'trophy', name: '5 zafer', need: '5 düello kazan', ok: rec.w >= 5 },
+      { ic: 'star', name: 'Düellocu', need: '10 düello kazan', ok: rec.w >= 10 },
+      { ic: 'moon', name: 'Dolunay haftası', need: 'Bir haftanın 7 gecesinde düello yap', ok: days.length === 7 && days.every(Boolean) },
     ];
   }
-  function rewardsHTML(d) {
-    const m = d.mine || {}, games = m.games || 0, t = titleOf(games), bs = badges(d), got = bs.filter(b => b.ok).length;
+  function syncDGames() {
+    // Radar küresi görevi: oynanan düello sayısı (sunucu karnesi; yoksa bu cihaz)
+    const rec = recNow(), n = rec.w + rec.l + rec.d, st = state.stats || {};
+    if (n > (st.dgames || 0)) { state.stats = Object.assign({}, st, { dgames: n }); save(); setTimeout(() => evaluateQuests(false), 400); }
+  }
+  function rewardsHTML() {
+    const rec = recNow(), games = rec.w + rec.l + rec.d, t = titleOf(games), bs = badges(), got = bs.filter(b => b.ok).length;
     const q = questOf('radar'), orbOk = state.unlocked.includes('radar'), th = THEMES.radar;
     const prog = t.next ? clamp((games - t.from) / (t.next[0] - t.from), 0, 1) : 1;
     return `<section class="pl-rw">
-        <div class="pl-rw-hd"><span class="pl-rw-ic">${icon('sparkles', 20)}</span><span class="pl-rw-t"><span class="k">Unvanın</span><b>${esc(t.name)}</b></span><span class="pl-rw-n num">${games} <span>gün</span></span></div>
-        ${t.next ? `<div class="pl-rw-next"><span><span>Sonraki:</span> <b>${esc(t.next[1])}</b></span><span class="num">${games}/${t.next[0]}</span></div><span class="pl-bar"><i style="transform:scaleX(${prog.toFixed(3)})"></i></span>` : '<div class="pl-rw-next"><span>En yüksek unvana ulaştın.</span></div>'}
+        <div class="pl-rw-hd"><span class="pl-rw-ic">${icon('sparkles', 20)}</span><span class="pl-rw-t"><span class="k">Unvanın</span><b>${esc(tx(t.name))}</b></span><span class="pl-rw-n num">${games} <span>düello</span></span></div>
+        ${t.next ? `<div class="pl-rw-next"><span><span>Sonraki:</span> <b>${esc(tx(t.next[1]))}</b></span><span class="num">${games}/${t.next[0]}</span></div><span class="pl-bar"><i style="transform:scaleX(${prog.toFixed(3)})"></i></span>` : '<div class="pl-rw-next"><span>En yüksek unvana ulaştın.</span></div>'}
         <div class="pl-rw-sh"><span>Rozetler</span><span class="num">${got}/${bs.length}</span></div>
         <ul class="pl-bdg">${bs.map(b => `<li class="${b.ok ? 'ok' : ''}"><span class="o">${icon(b.ok ? b.ic : 'lock', 18)}</span><b>${esc(tx(b.name))}</b><small>${esc(tx(b.ok ? 'Kazanıldı' : b.need))}</small></li>`).join('')}
-          <li class="orb${orbOk ? ' ok' : ''}"><button type="button" class="pl-orb press" id="rdOrb" aria-label="${esc(tx('Radar küresi'))}"><span class="o" style="${orbStyle(th.p)}">${orbOk ? '' : icon('lock', 16)}</span><b>${esc(tx('Radar küresi'))}</b><small>${orbOk ? esc(tx('Koleksiyonunda')) : `<span class="num">${q ? Math.min(q.have, q.need) : 0}/${q ? q.need : 5}</span> <span>${esc(tx('gün oyna'))}</span>`}</small></button></li></ul>
+          <li class="orb${orbOk ? ' ok' : ''}"><button type="button" class="pl-orb press" id="rdOrb" aria-label="${esc(tx('Radar küresi'))}"><span class="o" style="${orbStyle(th.p)}">${orbOk ? '' : icon('lock', 16)}</span><b>${esc(tx('Radar küresi'))}</b><small>${orbOk ? esc(tx('Koleksiyonunda')) : `<span class="num">${q ? Math.min(q.have, q.need) : 0}/${q ? q.need : 5}</span> <span>${esc(tx('düello'))}</span>`}</small></button></li></ul>
       </section>`;
   }
-  /** Haftalık sıralama: son 7 günün toplamı (sunucu). Günlükle aynı satır düzeni. */
-  function weekHTML(d) {
-    const w = d.week;
-    if (!w || !w.top || !w.top.length) return `<div class="pl-empty"><span class="ic">${icon('trophy', 18)}</span><span>Bu hafta henüz kimse oynamadı. İlk sen ol.</span></div>`;
-    const row = (rank, kind, tag, score, me) => `<li class="pl-row${me ? ' me' : ''}${rank <= 3 ? ' r' + rank : ''}"><span class="rk num">${rank}</span><span class="nm" data-noi18n>${esc(who(kind, tag))}</span>${me ? '<span class="you">Sen</span>' : ''}<span class="sc num">${fmtPts(score)}</span></li>`;
-    let h = w.top.map(r => row(r.rank, r.kind, r.tag, r.score, r.me)).join('');
-    if (w.me && !w.top.some(r => r.me)) h += `<li class="pl-gap" aria-hidden="true">···</li>` + row(w.me.rank, d.me.kind, d.me.tag, w.me.score, true);
+  /** Kart masası: solda benim kartım (kulaklıklı küre, unvan, seviye), sağda ters duran rakip kartı, ortada VS yıldızı */
+  function heroHTML() {
+    const rec = recNow(), games = rec.w + rec.l + rec.d, t = titleOf(games);
+    const sparks = [[176, 96, 30, '#FFD27A'], [152, 232, 16, '#BFE0FF'], [266, 214, 14, '#FFB0C8'], [214, 62, 12, '#BFE0FF']]
+      .map(([x, y, z, c], k) => `<i class="dh-sp" style="left:${x}px;top:${y}px;width:${z}px;height:${z}px;--c:${c};--k:${k}"></i>`).join('');
+    return `<section class="dh-hero" aria-label="${esc(tx('Düello'))}">
+        <span class="dh-bg" aria-hidden="true"><i class="dh-rays"></i><i class="dh-beam"></i></span>
+        <span class="dh-rec num" aria-label="${esc(tx('Düello karnen'))}"><b class="w">${rec.w}${EN ? 'W' : 'G'}</b><span>·</span><b class="l">${rec.l}${EN ? 'L' : 'M'}</b></span>
+        <div class="dh-stage">
+          <div class="dh-card op" aria-hidden="true"><span class="pat"></span><span class="emb"><b>?</b></span><span class="t">${esc(tx('RAKİBİN KARTI'))}</span></div>
+          <div class="dh-card me"><span class="in" aria-hidden="true"></span><span class="lvl num" aria-label="${esc(tx('Seviye'))} ${t.lvl}">${t.lvl}</span><div class="art">${globi('happy', 150)}</div>
+            <div class="plate"><b>${esc(tx('Sen'))}</b><small><span>${esc(tx(t.name).toLocaleUpperCase(LOC))}</span> · <span class="num">${rec.w}</span> <span>${esc(tx('ZAFER'))}</span></small></div></div>
+          <div class="dh-vs" aria-hidden="true"><b>VS</b></div>${sparks}
+        </div>
+      </section>
+      <div class="dh-acts">
+        <button type="button" class="dh-find press" id="dzFind"><span class="lbl">${icon('radio', 22)}<span>Rakip bul</span></span><span class="spin"></span></button>
+        <div class="dh-row"><button type="button" class="dh-sec press" id="dzInvite">${icon('link', 18)}<span>Arkadaşını çağır</span></button><button type="button" class="dh-sec press" id="dzHave">${icon('plus', 18)}<span>Kodum var</span></button></div>
+        <div class="dz-code-row" id="dzCodeRow" hidden><input id="dzCodeIn" type="text" inputmode="text" maxlength="8" placeholder="Kodu yaz" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="Davet kodu"><button type="button" class="btn solid press" id="dzJoin"><span class="lbl">Katıl</span><span class="spin"></span></button></div>
+        <p class="dh-rule"><span>Aynı yayını aynı anda dinleyin.</span> <b>Kim daha yakın tahmin ederse ayakta kalır.</b></p>
+      </div>`;
+  }
+  const wname = (kind, tag) => who(kind, tag);
+  function boardHTML() {
+    if (!home) return `<div class="pl-empty"><span class="ic">${icon('trophy', 18)}</span><span>${esc(tx(homeErr ? errText(homeErr) : 'Liderler yükleniyor…'))}</span></div>`;
+    const w = home.week || {}, top = w.top || [];
+    if (!top.length) return `<div class="pl-empty"><span class="ic">${icon('trophy', 18)}</span><span>Bu hafta henüz kimse kazanmadı. İlk zafer senin olsun.</span></div>`;
+    const row = (rank, kind, tag, wins, me) => `<li class="pl-row dh-lr${me ? ' me' : ''}${rank && rank <= 3 ? ' r' + rank : ''}"><span class="rk num">${rank || '–'}</span><span class="nm"><span class="av">${globi(rank === 1 ? 'excited' : 'happy', 30, me ? GB_ME : gbOf(kind, tag))}</span><span data-noi18n>${esc(me ? tx('Sen') : wname(kind, tag))}</span></span><span class="you">Sen</span><span class="sc num">${wins} <small>${esc(tx(wins === 1 ? 'galibiyet' : 'galibiyet'))}</small></span></li>`;
+    let h = top.map(r => row(r.rank, r.kind, r.tag, r.w, r.me)).join('');
+    if (w.me && !top.some(r => r.me)) h += `<li class="pl-gap" aria-hidden="true">···</li>` + row(w.me.rank, home.me.kind, home.me.tag, w.me.w, true);
     return `<ol class="pl-board">${h}</ol>`;
   }
-  let boardMode = 'day';
-  function syncRGames(d) {
-    // Radar küresi görevi: oynanan gün sayısı sunucudan gelir (cihazlar arası doğru)
-    const n = d && d.mine ? d.mine.games || 0 : 0, st = state.stats || {};
-    if (n > (st.rgames || 0)) { state.stats = Object.assign({}, st, { rgames: n }); save(); setTimeout(() => evaluateQuests(false), 400); }
+  function recentHTML() {
+    const r = home && home.recent || []; if (!r.length) return '';
+    return `<div class="pl-sec"><h3>Son rakiplerin</h3></div><div class="dh-deck">${r.map((x, k) => `<div class="dh-mc res-${x.res}" style="--r:${[-4, 3, -2, 4, -3, 2, -1, 3][k % 8]}deg;--c:${gbOf(x.kind, x.tag).sea[1]}"><span class="a">${globi(x.res === 'w' ? 'sad' : x.res === 'l' ? 'excited' : 'think', 74, gbOf(x.kind, x.tag))}</span><b data-noi18n>${esc(wname(x.kind, x.tag))}</b><span class="res">${esc(tx(x.res === 'w' ? 'KAZANDIN' : x.res === 'l' ? 'KAYBETTİN' : 'BERABERE'))}</span></div>`).join('')}</div>`;
+  }
+  function moonsHTML() {
+    const days = home && home.days || [false, false, false, false, false, false, false], today = (new Date().getUTCDay() + 6) % 7;
+    const D = ['PZT', 'SAL', 'ÇAR', 'PER', 'CUM', 'CMT', 'PAZ'], n = days.filter(Boolean).length;
+    return `<div class="pl-sec"><h3>Bu haftanın ayları</h3><span class="dh-sub num">${n}/7</span></div>
+      <div class="dh-moons" role="img" aria-label="${esc(tx('Bu hafta düello yaptığın geceler'))}: ${n}/7">${D.map((d, i) => `<span class="mo${days[i] ? ' on' : ''}${i === today ? ' today' : ''}"><i></i>${esc(tx(d))}</span>`).join('')}</div>
+      <p class="dh-note">Düello yaptığın her gece gökyüzüne bir ay doğar. Yedisi dolarsa Dolunay haftası rozeti senin.</p>`;
   }
   function renderHome() {
     const box = document.getElementById('rdHome'); if (!box) return;
-    const d = today;
-    let html;
-    if (!d && homeErr) html = `<section class="pl-hero"><div class="pl-top"><span class="pl-eb"><span>Günün Yayını</span></span></div><p class="pl-sub">${esc(tx(errText(homeErr)))}</p>
-      <button type="button" class="btn line press pl-go" id="rdRetry"><span class="lbl">Tekrar dene</span></button></section>${duelCardHTML()}`;
-    else if (!d) html = `<section class="pl-hero pl-skel" aria-busy="true"><div class="pl-top"><span class="pl-eb"><span class="rd-live" aria-hidden="true"></span><span>Günün Yayını</span></span></div>
-      <div class="pl-main"><div class="pl-txt"><h2 class="pl-h"><span>Kulağını takip et. Dünyayı keşfet.</span></h2><p class="pl-sub"><span>Bugünün yayınları hazırlanıyor…</span></p></div>${scopeHTML([], -1)}</div></section>`;
-    else {
-      syncRGames(d);
-      html = `${heroHTML(d)}
-      ${statsHTML(d)}
-      ${duelCardHTML()}
+    syncDGames();
+    const html = `${heroHTML()}
+      <div class="pl-sec"><h3>Bu haftanın düellocuları</h3><span class="dh-sub">${esc(tx('Pazartesi sıfırlanır'))}</span></div>
+      <div id="rdBoard">${boardHTML()}</div>
+      ${recentHTML()}
+      ${moonsHTML()}
       <div class="pl-sec"><h3>Ödüllerin</h3></div>
-      ${rewardsHTML(d)}
-      <div class="pl-sec"><h3>Sıralama</h3><span class="pl-seg" role="tablist"><button type="button" role="tab" class="${boardMode === 'day' ? 'on' : ''}" data-bm="day" aria-selected="${boardMode === 'day'}">Bugün</button><button type="button" role="tab" class="${boardMode === 'week' ? 'on' : ''}" data-bm="week" aria-selected="${boardMode === 'week'}">Bu hafta</button></span></div>
-      <div id="rdBoard">${boardMode === 'week' ? weekHTML(d) : boardHTML(d)}</div>
-      <div class="pl-sec"><h3>Nasıl oynanır</h3></div>
-      <ol class="pl-how">
-        <li><span class="ic">${icon('radio', 18)}</span><b>Dinle</b><span>Gizemli bir yayın canlı çalar</span></li>
-        <li><span class="ic">${icon('map-pin', 18)}</span><b>İğneni bırak</b><span>Küreye dokunarak tahmin et</span></li>
-        <li><span class="ic">${icon('trophy', 18)}</span><b>Puanı topla</b><span>Ne kadar yakın, o kadar puan</span></li>
-      </ol>
-      <p class="pl-note"><span>Herkes aynı 5 yayını dinler; yeni yayınlar her gün gece yarısı (UTC) gelir.</span>${state.auth !== 'member' ? ' <span>Misafir olarak oynuyorsun; üye olursan puanların hesabına taşınır.</span>' : ''}</p>`;
-    }
+      ${rewardsHTML()}
+      ${state.auth !== 'member' ? '<p class="pl-note"><span>Misafir olarak oynuyorsun; üye olursan düelloların hesabına sayılır.</span></p>' : ''}`;
     box.innerHTML = html;
     [...box.children].forEach((el, k) => el.style.setProperty('--n', k));
     box.classList.toggle('anim', animHome && !RM()); animHome = false;
     const b = id => document.getElementById(id);
-    if (b('rdStart')) b('rdStart').addEventListener('click', start);
-    if (b('rdRetry')) b('rdRetry').addEventListener('click', () => { homeErr = null; renderHome(); loadToday(true).then(j => { if (j) j.fetchedAt = Date.now(); renderHome(); }); });
-    if (b('rdShareHome')) b('rdShareHome').addEventListener('click', () => share(today.num, today.play.score, today.play.hands));
-    if (b('rdSeeSum')) b('rdSeeSum').addEventListener('click', () => openSummary(Object.assign({ num: today.num, streak: today.streak }, today.play), true));
     if (b('rdOrb')) b('rdOrb').addEventListener('click', () => { vibrate(4); setTab('themes'); setTimeout(() => { if (Coll) Coll.open('radar'); }, 220); });
-    box.querySelectorAll('[data-bm]').forEach(t => t.addEventListener('click', () => {
-      if (boardMode === t.dataset.bm || !today) return; vibrate(4); boardMode = t.dataset.bm;
-      box.querySelectorAll('[data-bm]').forEach(x => { x.classList.toggle('on', x === t); x.setAttribute('aria-selected', String(x === t)); });
-      const bd = b('rdBoard'); bd.innerHTML = boardMode === 'week' ? weekHTML(today) : boardHTML(today);
-      // Tablo değişimi: 160 ms'de yukarıdan yerleşir (yalnız opaklık + transform)
-      if (!RM()) bd.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 160, easing: EASE_OUT });
-    }));
     bindDuelCard();
   }
 
@@ -11283,7 +11418,7 @@ var Radar = (() => {
     el('app').classList.remove('radar-on'); el('screen').classList.remove('radar-on');
     msKey = ''; mediaSync();
     animHome = true; setTab('play'); updateDock();
-    loadToday(true).then(j => { if (j) j.fetchedAt = Date.now(); if (state.tab === 'play') renderHome(); });
+    loadHome(true).then(j => { if (j && state.tab === 'play' && !dz) renderHome(); });   // (v98) düello sonrası karne ve liderler
   }
   async function quit() {
     if (dz) return dzQuit(false);
@@ -11620,10 +11755,9 @@ var Radar = (() => {
     const b = id => document.getElementById(id);
     if (!b('dzFind')) return;
     b('dzFind').addEventListener('click', () => duelStart('find'));
-    b('dzBot').addEventListener('click', () => duelStart('bot'));
     b('dzInvite').addEventListener('click', () => duelStart('invite'));
     b('dzHave').addEventListener('click', () => {
-      const row = b('dzCodeRow'); row.hidden = false; b('dzHave').hidden = true;
+      const row = b('dzCodeRow'); if (!row.hidden) { b('dzCodeIn').focus(); return; } row.hidden = false; b('dzHave').classList.add('on');
       if (!RM()) row.animate([{ transform: 'translateY(8px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 240, easing: EASE_OUT });
       b('dzCodeIn').focus();
     });
@@ -11696,7 +11830,7 @@ var Radar = (() => {
   function lobbyMatch(v) {
     const me = dz.me, op = v.players[1 - me] || { kind: 'g', tag: 0 }, bot = op.kind === 'b';
     lobbyShell(`<span class="rd-eb"><span class="rd-live" aria-hidden="true"></span><span>${bot ? (dz.instant ? 'Rakibin Radar botu' : 'Kimse gelmedi · Radar botu') : 'Rakip bulundu'}</span></span>
-      <div class="dz-vs" id="dzVs"><span class="me"><span class="av">${icon('user', 24)}</span><span class="nm">Sen</span></span><b>VS</b><span class="op${bot ? ' bot' : ''}"><span class="av">${icon(bot ? 'radar' : 'user', 24)}</span><span class="nm" data-noi18n>${esc(who(op.kind, op.tag))}</span></span></div>
+      <div class="dz-vs gbvs" id="dzVs"><span class="me"><span class="nm">Sen</span><span class="gav">${globi('happy', 92)}</span></span><b>VS</b><span class="op${bot ? ' bot' : ''}"><span class="nm" data-noi18n>${esc(who(op.kind, op.tag))}</span><span class="gav">${globi('wow', 92, gbOf(op.kind, op.tag))}</span></span></div>
       <div class="dz-count" aria-live="polite"><b class="num" id="dzCount"></b></div>`, '');
     if (!RM()) {
       const vs = el('dzVs').children;
@@ -11786,7 +11920,11 @@ var Radar = (() => {
     mount();
     const G = el('rdGame'); G.hidden = false; G.classList.add('duel'); el('dzHp').hidden = false;
     const v = my.v; my.hpShown = [100, 100];
-    const opk = v.players[1 - my.me]; el('dzSide1').querySelector('.dz-nm > span').textContent = tx(opk && opk.kind === 'b' ? 'Bot' : 'Rakip');
+    const opk = v.players[1 - my.me]; el('dzSide1').querySelector('.dz-nm > span').textContent = opk ? who(opk.kind, opk.tag) : tx('Rakip');
+    // Maskotlar: adları tepesinde (rakip için kısa ad: "Misafir 4821" → "4821"lik yer yoksa CSS keser)
+    const shortName = p => !p ? tx('Rakip') : p.kind === 'b' ? tx('Bot') : `${tx(p.kind === 'm' ? 'Gezgin' : 'Misafir')} ${p.tag}`;
+    el('dzAv0').innerHTML = `<small class="dz-an">${esc(tx('Sen'))}</small>${globi('happy', 32)}`;
+    el('dzAv1').innerHTML = `<small class="dz-an" data-noi18n>${esc(shortName(opk))}</small>${globi('happy', 32, opk ? gbOf(opk.kind, opk.tag) : GB_PAL[0])}`;
     setHp(0, v.players[my.me].hp, false); setHp(1, v.players[1 - my.me].hp, false);
     hud(v);
     resetRing(); setCard(waitHTML(v.round ? v.round.n : 0), 'listen duel', false);

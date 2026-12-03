@@ -7,6 +7,7 @@
 //   play   → i. elde ses başladı: 45 sn bu andan ölçülür (en geç el başlangıcı + 40 sn; bağlantı yavaşsa süre kaybolmaz)
 //   guess  → i. elin tahmini: mesafe WGS84 elipsoidinde (geo.ts), puan iki ondalıklı; cevap ancak şimdi döner
 //   d_*    → canlı düello (duel.ts): d_find (rakip bul) · d_invite / d_join (davet kodu) · d_poll · d_play · d_guess · d_leave
+//   d_home → (v98) Oyna sekmesi: haftanın düello liderleri, düello karnem, son rakiplerim, bu hafta oynadığım günler
 //
 // Hile koruması: günün yayınları ve cevapları yalnız sunucuda (radar_days; istemcinin tabloya erişimi yok).
 // Bir el iki kez başlatılamaz / tahmin edilemez (atomik SQL); sıra atlanamaz; süre sunucu saatiyle ölçülür
@@ -494,6 +495,40 @@ async function stepDuel(id: string, seat: number, act?: (d: Duel, now: number) =
     return { save: true, out };
   });
 }
+/** (v98) Oyna sekmesi: bu haftanın düello liderleri (pazartesi 00:00 UTC'den beri galibiyet), düello karnem, son rakiplerim
+ *  ve bu hafta düello yaptığım günler. Bot bir oyuncu değildir: sıralamaya girmez, ama bota karşı maç karneye sayılır. */
+async function duelHome(req: Request, body: Json) {
+  const who = await identify(req, body.device); if (who instanceof Response) return who;
+  const now = Date.now(), dayN = Math.floor(now / DAY_MS), dow = (new Date(now).getUTCDay() + 6) % 7, weekStart = (dayN - dow) * DAY_MS;
+  type Row = { p1: Json; p2: Json | null; winner: number | null; updated_at: string };
+  const { data: wk } = await db.from("radar_duels").select("p1, p2, winner, updated_at").eq("status", "done").gte("updated_at", new Date(weekStart).toISOString()).limit(5000);
+  const by = new Map<string, { kind: string; tag: number; w: number; l: number }>();
+  const days = [false, false, false, false, false, false, false];
+  for (const r of (wk || []) as Row[]) {
+    [r.p1, r.p2].forEach((p, i) => {
+      if (!p || typeof p.key !== "string" || p.kind === "b") return;
+      const e = by.get(p.key) || { kind: String(p.kind), tag: Number(p.tag) || 0, w: 0, l: 0 };
+      if (r.winner === i + 1) e.w++; else if (r.winner && r.winner !== i + 1) e.l++;
+      by.set(p.key, e);
+      if (p.key === who.key) days[Math.min(6, Math.max(0, Math.floor((Date.parse(r.updated_at) - weekStart) / DAY_MS)))] = true;
+    });
+  }
+  const all = [...by.entries()].filter(([, e]) => e.w > 0).sort((a, b) => b[1].w - a[1].w || a[1].l - b[1].l);
+  const top = all.slice(0, 10).map(([k, e], i) => ({ rank: i + 1, kind: e.kind, tag: e.tag, w: e.w, l: e.l, me: k === who.key }));
+  const mi = all.findIndex(([k]) => k === who.key), mine = by.get(who.key);
+  // Karne ve son rakipler: oturduğum iki koltuktan biten maçlar
+  const rows: (Row & { seat: number })[] = [];
+  for (const [col, seat] of [["p1->>key", 0], ["p2->>key", 1]] as [string, number][]) {
+    const { data } = await db.from("radar_duels").select("p1, p2, winner, updated_at").eq(col, who.key).eq("status", "done").order("updated_at", { ascending: false }).limit(1000);
+    for (const r of (data || []) as Row[]) rows.push(Object.assign(r, { seat }));
+  }
+  rows.sort((a, b) => Date.parse(b.updated_at) - Date.parse(a.updated_at));
+  const rec = { w: 0, l: 0, d: 0 };
+  for (const r of rows) { if (!r.winner) rec.d++; else if (r.winner === r.seat + 1) rec.w++; else rec.l++; }
+  const recent = rows.slice(0, 8).map((r) => { const o = (r.seat === 0 ? r.p2 : r.p1) || {}; return { kind: String(o.kind || "g"), tag: Number(o.tag) || 0, res: !r.winner ? "d" : r.winner === r.seat + 1 ? "w" : "l", at: Date.parse(r.updated_at) }; });
+  return reply({ now, me: { kind: who.kind, tag: who.tag }, week: { top, players: all.length, me: mi < 0 ? (mine ? { rank: null, w: mine.w, l: mine.l } : null) : { rank: mi + 1, w: all[mi][1].w, l: all[mi][1].l }, start: weekStart, next: weekStart + 7 * DAY_MS }, days, rec, recent });
+}
+
 async function duelFind(req: Request, body: Json) {
   const who = await identify(req, body.device); if (who instanceof Response) return who;
   const now = Date.now(), since = new Date(now - 3600_000).toISOString();
@@ -603,6 +638,7 @@ Deno.serve(async (req: Request) => {
       case "hand": return await hand(req, body);
       case "play": return await play(req, body);
       case "guess": return await guess(req, body);
+      case "d_home": return await duelHome(req, body);
       case "d_find": return await duelFind(req, body);
       case "d_invite": return await duelInvite(req, body);
       case "d_join": return await duelJoin(req, body);
