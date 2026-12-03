@@ -1196,6 +1196,19 @@ html.desk .dock-scrim { display: none; }
 .ex-moods .ls-card { flex: none; width: 148px; scroll-snap-align: start; }
 .ex-moods .ls-card .ls-t { font-size: 17px; line-height: 20px; }
 .ls-songs { margin-top: 14px; }
+/* (v98) Boş kart: kısa yönlendirme; kalp yavaşça "nefes alır" (2,4 sn, içe-dışa yumuşak), dokunulmayı bekler */
+.ls-card .ls-hint { position: absolute; left: 14px; right: 14px; top: 32px; font-size: 12.5px; line-height: 16px; font-weight: 500; color: rgba(255,255,255,0.72); }
+.ls-card.empty .ls-heart { animation: lsBreath 2400ms var(--e-inout) infinite; }
+.ls-card.empty:not(.wide) .ls-heart { top: 60%; }   /* kare kartta yönlendirme yazısına yer açılır */
+@keyframes lsBreath { 0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.85; } 50% { transform: translate(-50%, -50%) scale(1.08); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .ls-card.empty .ls-heart { animation: none; } }
+/* (v98) Dünya uyanıyor başlığının altında "Güneşi kovala" */
+.ex-chase { display: inline-flex; align-items: center; gap: 7px; height: 34px; margin: -4px 0 12px; padding: 0 12px 0 11px; border: 0; border-radius: 17px; background: rgba(255,170,110,0.12); color: #FFC59A; font: 600 13.5px/1 var(--font); cursor: pointer; max-width: 100%; }
+.ex-chase small { font-weight: 500; color: rgba(255,197,154,0.75); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.ex-chase small::before { content: '· '; }
+.ex-chase svg { flex: none; }
+.px-jt .far-x { color: var(--fg-3); font-weight: 500; }
+.px-jt b:has(.far-x) { white-space: normal; font-size: 17px; line-height: 21px; overflow-wrap: anywhere; }   /* uzun şehir adları alt satıra geçer, ikinci şehir kesilmez */
 #pkDrawer .cx-prog { margin: 2px 20px 12px; }
 #pkDrawer .cx-pc { padding: 12px 14px 12px; border-radius: 18px; gap: 8px; cursor: default; }
 #pkDrawer .cx-pc-n b { font-size: 26px; }
@@ -2244,7 +2257,6 @@ html.desk #app.dsk-intro .dock { --y: 24px; animation: dskRise 560ms cubic-bezie
               </article>
               <div class="ex-acts" style="--n:3">
                 <button type="button" class="ex-act" data-act="random"><span class="ic" data-icon="sparkles" data-size="20"></span><span class="tx"><b>Rastgele şehir</b><small>Bilmediğin bir şehre yolculuk yap.</small></span><span class="go">Dene</span></button>
-                <button type="button" class="ex-act" data-act="dawn"><span class="ic" data-icon="sunrise" data-size="20"></span><span class="tx"><b>Gün doğumu</b><small id="exDawnSub">güneşi kovala</small></span><span class="go">Kovala</span></button>
                 <button type="button" class="ex-act" data-act="pulse"><span class="ic" data-icon="activity" data-size="20"></span><span class="tx"><b>Dünyanın canlı sesi</b><small>şu an dinlenenler</small></span><span class="go">Aç</span></button>
               </div>
               <div id="exSecs"></div>
@@ -3446,7 +3458,9 @@ I18N.add({
   'İçi görünen bir gezegen: soğuk beyaz kontürler.': 'A planet you can see inside: cold white contours.',
   'Şarap kırmızısı, tütsü ve gül tonları.': 'Wine red, incense and rose tones.',
   // Profil
-  'Sakladığın istasyonlar, şarkılar ve durakların. Kürelerin sağdaki cepte.': 'Your saved stations, songs and stops. Your globes are in the pocket on the right.', 'Şarkılarım': 'My songs', 'Çalarken kaydettiğin şarkılar': 'Songs you saved while listening', 'Ruh hâlleri': 'Moods', 'Henüz şarkı kaydetmedin. Çalan şarkının yanındaki + ile şarkıyı buraya ekle.': 'No saved songs yet. Tap + next to the playing song to add it here.',
+  'Sakladığın istasyonlar, şarkılar ve durakların. Kürelerin sağdaki cepte.': 'Your saved stations, songs and stops. Your globes are in the pocket on the right.', 'Şarkılarım': 'My songs', 'En uzak iki durağın': 'Your two farthest stops', 'iki şehir dinle': 'listen to two cities', 'Dinle, seriyi sürdür': 'Listen to keep your streak', 'Güneşi kovala': 'Chase the sunrise',
+  'Dinlerken kalbe dokun': 'Tap the heart while listening', 'Bir şehir dinle, buraya düşsün': 'Listen to a city to add it here', 'Çalan şarkıyı + ile kaydet': 'Save the playing song with +',
+  'Henüz bir şehir dinlemedin. Küreden bir şehre dokun; durakların burada birikir.': 'You haven’t listened to a city yet. Tap one on the globe; your stops collect here.', 'Bu liste şu an boş.': 'This list is empty right now.', 'Çalarken kaydettiğin şarkılar': 'Songs you saved while listening', 'Ruh hâlleri': 'Moods', 'Henüz şarkı kaydetmedin. Çalan şarkının yanındaki + ile şarkıyı buraya ekle.': 'No saved songs yet. Tap + next to the playing song to add it here.',
   'Rota': 'Route', 'Duraklar': 'Stops', 'Favoriler': 'Favorites', 'Kıtalar': 'Continents', 'BUGÜNKÜ ROTAN': 'TODAY’S ROUTE', 'DURAKLAR': 'STOPS', 'FAVORİLER': 'FAVORITES', 'KITALAR': 'CONTINENTS', 'DÜNYA TURU TAMAM': 'WORLD TOUR COMPLETE',
   'Bugün henüz yola çıkmadın': 'You haven’t set off today', 'Henüz durak yok': 'No stops yet', 'Bir şehrin radyosu çalınca damgası buraya basılır.': 'When a city’s radio plays, its stamp lands here.',
   'DAMGAYA DOKUN, KÜREDE AÇ': 'TAP A STAMP, OPEN IT ON THE GLOBE', 'Henüz favorin yok': 'No favorites yet',
@@ -7938,7 +7952,9 @@ var Lists = (() => {
   const find = id => extra.get(id) || built.find(x => x.id === id) || all().find(x => x.id === id);
   const art = l => l.mot === 'heart' ? `<span class="ls-heart">${icon('heart', 54, 'filled')}</span>` : l.mot === 'music' ? `<span class="ls-heart">${icon('music', 50)}</span>` : `<span class="ls-mot" aria-hidden="true">${motif(l.mot)}</span>`;
   const countOf = l => !l.items.length ? 'Henüz boş' : l.id === 'favs' ? l.items.length + ' istasyon' : l.id === 'songs' ? l.items.length + ' şarkı' : l.items.length + ' şehir';
-  const cardHTML = (l, i) => `<button type="button" class="ls-card${l.id === 'favs' ? ' wide' : ''}" data-ls="${l.id}" style="--i:${i};--c:${l.c}" aria-label="${esc(l.title)}">${art(l)}<span class="ls-n">${countOf(l)}</span><span class="ls-t">${esc(l.title)}</span><span class="ls-eq"><i style="--t:310ms"></i><i style="--t:240ms"></i><i style="--t:360ms"></i></span></button>`;
+  const EMPTY_HINT = { favs: 'Dinlerken kalbe dokun', recent: 'Bir şehir dinle, buraya düşsün', songs: 'Çalan şarkıyı + ile kaydet' };
+  const EMPTY_TEXT = { favs: 'Henüz favorin yok. Dinlerken kalbe dokun; istasyon bu listeye gelsin.', recent: 'Henüz bir şehir dinlemedin. Küreden bir şehre dokun; durakların burada birikir.' };
+  const cardHTML = (l, i) => `<button type="button" class="ls-card${l.id === 'favs' ? ' wide' : ''}${l.items.length ? '' : ' empty'}" data-ls="${l.id}" style="--i:${i};--c:${l.c}" aria-label="${esc(l.title)}">${art(l)}<span class="ls-n">${countOf(l)}</span>${!l.items.length && EMPTY_HINT[l.id] ? `<span class="ls-hint">${EMPTY_HINT[l.id]}</span>` : ''}<span class="ls-t">${esc(l.title)}</span><span class="ls-eq"><i style="--t:310ms"></i><i style="--t:240ms"></i><i style="--t:360ms"></i></span></button>`;
   /** (v98) Keşfet'in "Ruh hâlleri" şeridi: zamana bağlı olmayan ruh hâli listeleri */
   const moodCards = () => all().filter(l => l.mood).map((l, i) => cardHTML(l, i).replace(' wide', '')).join('');
   const rgb = h => [1, 3, 5].map(k => parseInt(h.slice(k, k + 2), 16)).join(', ');
@@ -7991,7 +8007,7 @@ var Lists = (() => {
       <div class="ls-banner" style="--c:${l.c}">${art(l)}<h2>${esc(l.title)}</h2><p>${esc(l.sub)} · ${countOf(l)}</p></div>
       ${l.id === 'songs' ? (l.items.length ? `<div class="px-list ls-songs">${l.items.map(songRow).join('')}</div>` : `<div class="ls-empty">Henüz şarkı kaydetmedin. Çalan şarkının yanındaki + ile şarkıyı buraya ekle.</div>`)
       : l.items.length ? `<button type="button" class="ls-play press" id="lsPlay">${icon('play', 18, 'filled')}<span>Listeyi çal</span></button><div class="ls-rows">${l.items.map((it, k) => rowHTML(l, it, k)).join('')}</div>`
-        : `<div class="ls-empty">Henüz favorin yok. Dinlerken kalbe dokun; istasyon bu listeye gelsin.</div>`}`;
+        : `<div class="ls-empty">${EMPTY_TEXT[l.id] || 'Bu liste şu an boş.'}</div>`}`;
     d.scrollTop = 0; E('glow').style.setProperty('--tint', rgb(l.c)); if (d.__stUpd) d.__stUpd();
     E('body').classList.add('ls-open'); E('pane').classList.add('ls-on'); E('detail').setAttribute('aria-hidden', 'false');
     E('top').textContent = l.title;
@@ -8099,7 +8115,7 @@ var Explore = (() => {
   }
   function build() {
     const box = $('#exSecs'), secs = sections();
-    box.innerHTML = secs.map((sc, i) => `<section class="ex-sec${sc.compact ? ' compact' : ''}" style="--n:${4 + i}"><div class="ex-sh"><h2${sc.raw ? ' data-noi18n' : ''}>${sc.star ? icon('star', 20, 'filled') : ''}<span>${esc(sc.title)}</span></h2>${sc.noAll ? '' : `<button type="button" class="ex-all" data-all="${esc(sc.id)}">Tümü</button>`}</div><div class="ex-row${sc.cards ? ' ex-moods' : ''}">${sc.html}</div></section>`).join('');
+    box.innerHTML = secs.map((sc, i) => `<section class="ex-sec${sc.compact ? ' compact' : ''}" style="--n:${4 + i}"><div class="ex-sh"><h2${sc.raw ? ' data-noi18n' : ''}>${sc.star ? icon('star', 20, 'filled') : ''}<span>${esc(sc.title)}</span></h2>${sc.noAll ? '' : `<button type="button" class="ex-all" data-all="${esc(sc.id)}">Tümü</button>`}</div>${sc.id === 'dawn' ? `<button type="button" class="ex-chase press" data-chase>${icon('sunrise', 16)}<span>Güneşi kovala</span><small id="exChaseSub" data-noi18n hidden></small>${icon('chevron-right', 14)}</button>` : ''}<div class="ex-row${sc.cards ? ' ex-moods' : ''}">${sc.html}</div></section>`).join('');
     hero(); moments();
     box.querySelectorAll('.ex-orb').forEach(o => { const im = imgs.get(key(o.dataset.orb)); if (im) put(o, im, false); else if (io) io.observe(o); });
     const sc = $('#exScroll'); sc.classList.remove('anim'); if (first && !reduceMotion.matches) { void sc.offsetWidth; sc.classList.add('anim'); setTimeout(() => sc.classList.remove('anim'), 1400); } first = false;
@@ -8112,7 +8128,7 @@ var Explore = (() => {
     const cd = state.cotd || {};
     $('#exHeroName').innerHTML = `${esc(c.name)}<span class="cty">, <span data-i18n-c>${esc(tx(c.country))}</span></span>`;
     $('#exHeroVibe').textContent = vibeOf(c);
-    $('#exHeroSub').textContent = cd.day === utcDay() && cd.streak > 1 ? `${cd.streak} ${tx('gün seri')}` : '';
+    $('#exHeroSub').textContent = cd.day === utcDay() && cd.streak > 1 ? `${cd.streak} ${tx('gün seri')}` : cd.day === utcDay() - 1 && cd.streak ? `${tx('Dinle, seriyi sürdür')} · ${cd.streak}` : '';
     // Fotoğraf (Wikimedia Commons, lisans ve fotoğrafçı adı kartın köşesinde)
     const ph = typeof CITY_PHOTO !== 'undefined' ? CITY_PHOTO[c.id] : null, host = $('#exPh'), card = $('#exHero'), cr = $('#exCredit');
     if (ph) {
@@ -8128,7 +8144,7 @@ var Explore = (() => {
     } else { host.hidden = true; card.classList.remove('has-ph'); cr.hidden = true; }
   }
   function moments() {
-    const t = sunriseTarget(); $('#exDawnSub').textContent = t ? 'şimdi: ' + (CITY[t.id] || t).name : 'güneşi kovala';
+    const t = sunriseTarget(), ch = $('#exChaseSub'); if (ch) { ch.textContent = t ? (CITY[t.id] || t).name : ''; ch.hidden = !t; }
     $('#pane-explore [data-act="pulse"]').hidden = !MapGlobe.available();
   }
   function put(o, url, fade = true) {
@@ -8167,7 +8183,7 @@ var Explore = (() => {
   const goGlobe = run => { if (state.tab !== 'globe') { setTab('globe'); setTimeout(run, reduceMotion.matches ? 0 : 320); } else run(); };
   $('#exSearch').addEventListener('click', () => { vibrate(4); openSearch(); });
   $('#srHome').addEventListener('click', () => { vibrate(4); const i = $('#searchInput'); if (i) i.blur(); setTab('explore'); });
-  $('#exHeroBtn').addEventListener('click', () => { vibrate(6); goGlobe(() => openCotd(false)); });
+  $('#exHeroBtn').addEventListener('click', () => { vibrate(6); goGlobe(playCotd); });
   $('#pane-explore .ex-acts').addEventListener('click', e => {
     const b = e.target.closest('[data-act]'); if (!b) return; vibrate(6);
     const a = b.dataset.act;
@@ -8177,6 +8193,7 @@ var Explore = (() => {
     const all = e.target.closest('[data-all]');
     if (all) { const id = all.dataset.all; Lists.open(id, 'explore', defs[id]); return; }
     const mood = e.target.closest('[data-ls]'); if (mood) { vibrate(6); Lists.open(mood.dataset.ls, 'explore'); return; }
+    if (e.target.closest('[data-chase]')) { vibrate(6); goGlobe(chaseSunrise); return; }
     const it = e.target.closest('.ex-it'); if (!it) return;
     const c = CITY[it.dataset.city]; if (!c) return;
     const f = it.dataset.fav != null ? state.favorites[Number(it.dataset.fav)] : null;
@@ -8660,7 +8677,11 @@ function journal() {
   const favSt = new Set(state.favorites.map(f => f.stationUuid).filter(Boolean)), heard = new Set(state.heard.concat([...favSt]));
   const allCC = new Set(CITIES.map(x => x.countryCode).filter(Boolean));
   const missing = CONTINENTS.filter(([k]) => !c.conts.get(k));
-  return { c, topK, topCity, topMs: topCity ? m[topCity] : 0, stations: heard.size, countries: c.countries, allCC: allCC.size, missing };
+  // (v98) En uzak iki durak: dinlenen şehirler arasındaki en büyük büyük-daire uzaklığı (en fazla 200 ziyaret → ≤ 20 bin çift)
+  const pts = [...new Set(state.visits.map(v => v.cityId))].map(id => CITY[id]).filter(x => x && isFinite(x.lat) && isFinite(x.lng));
+  let far = null;
+  for (let a = 0; a < pts.length; a++) for (let b = a + 1; b < pts.length; b++) { const d = kmBetween([pts[a].lat, pts[a].lng], [pts[b].lat, pts[b].lng]); if (!far || d > far.km) far = { a: pts[a], b: pts[b], km: d }; }
+  return { c, topK, topCity, topMs: topCity ? m[topCity] : 0, stations: heard.size, countries: c.countries, allCC: allCC.size, missing, far };
 }
 function durShort(ms) { const m = Math.max(1, Math.round(ms / 60000)); return m >= 60 ? `${Math.floor(m / 60)} sa ${pad(m % 60)} dk` : `${m} dk`; }
 function journalHTML(n) {
@@ -8672,7 +8693,7 @@ function journalHTML(n) {
         ${tile('En çok keşfettiğin kıta', j.topK ? esc(contName(j.topK)) : '—', j.topK ? `<span class="num">${j.c.conts.get(j.topK)}</span> <span data-noi18n>${EN ? (j.c.conts.get(j.topK) === 1 ? 'city' : 'cities') : 'şehir'}</span>` : '<span>ilk şehrini dinle</span>')}
         ${tile('En uzun dinlediğin şehir', j.topCity ? esc(CITY[j.topCity].name) : '—', j.topCity ? `<span class="num">${durShort(j.topMs)}</span>` : '<span>dinledikçe dolar</span>', true)}
         ${tile('Ulaştığın istasyon', `<span class="num">${j.stations}</span>`, '<span>farklı istasyon</span>')}
-        ${tile('Dinlediğin ülke', `<span class="num">${j.countries}</span>`, `<span class="num">/ ${j.allCC}</span> <span>ülke</span>`)}
+        ${tile('En uzak iki durağın', j.far ? `${esc(j.far.a.name)} <span class="far-x">↔</span> ${esc(j.far.b.name)}` : '—', j.far ? `<span class="num">${Math.round(j.far.km).toLocaleString(LOC)}</span> <span data-noi18n>km</span>` : '<span>iki şehir dinle</span>', true)}
       </div>
       ${j.missing.length ? `<div class="px-jr-un"><span class="k">Henüz keşfetmediğin yerler</span><div class="px-jr-ch">${j.missing.map(([k, nm]) => `<button type="button" class="px-chip press" data-go-cont="${k}">${icon('compass', 14)}<span>${esc(nm)}</span></button>`).join('')}</div></div>`
         : `<div class="px-jr-un"><span class="k">Altı kıtanın hepsinden radyo dinledin.</span><small><span class="num">${Math.max(0, j.allCC - j.countries)}</span> <span>ülke daha seni bekliyor</span></small></div>`}
@@ -10678,6 +10699,19 @@ function closeCotd(play) {
     setTimeout(() => { handleSelect(c); if (state.activeCityId === c.id && !['playing', 'loading', 'failover'].includes(state.status)) play(); }, reduceMotion.matches ? 0 : 200);
   }
 }
+/** (v98) Günün şehrini çal: küre sekmesinde o şehre döner ve yayını başlatır (Küre çipi ve Keşfet kartı) */
+function playCotd() {
+  const c = cityOfDay(); if (!c || state.view !== 'app') return;
+  if (cotdUI.open) closeCotd(false);
+  if (state.tab !== 'globe') setTab('globe');
+  if (flight.on) stopFlight(false);
+  stopPulse();
+  state.cotd = Object.assign({}, state.cotd, { seen: utcDay() }); save();
+  state.moment = { cityId: c.id, label: 'GÜNÜN ŞEHRİ', kind: 'cotd' };
+  if (state.activeCityId && state.activeCityId !== c.id) travelBack.push(state.activeCityId);
+  MapGlobe.takeControl(); vibrate(10);
+  setTimeout(() => { handleSelect(c); if (state.activeCityId === c.id && !['playing', 'loading', 'failover'].includes(state.status)) play(); }, reduceMotion.matches ? 0 : 200);
+}
 /** Bugünün şehri dinlendiyse seri büyür (dün de dinlendiyse +1, değilse 1'den başlar) */
 function cotdCheck() {
   const c = cityOfDay(); if (state.activeCityId !== c.id) return;
@@ -10689,6 +10723,7 @@ function cotdCheck() {
 }
 /** Günde bir kez, uygulama açılıp küre yerine oturunca (ve başka bir şey ekranda değilken) kendiliğinden gelir */
 function maybeAutoCotd(tries) {
+  return;   // (v98) Günün şehri kartı Keşfet'te yaşar; küre açılışta kendiliğinden kart göstermez
   if ((state.cotd || {}).seen === utcDay() || state.interacted || pendingLink) return;
   const calm = state.view === 'app' && state.tab === 'globe' && !introRunning && (MapGlobe.revealed || !MapGlobe.available()) && !unlockShowing && $('#unlock').hidden
     && !flight.on && !state.sheetOpen && !cotdUI.open && !pulseUI.on && !$('#share').classList.contains('open') && !$('#modal').classList.contains('open') && !document.activeElement.matches('input');
@@ -12149,8 +12184,8 @@ var Coach = (() => {
   const KEY = 'wglobe-coach';
   let tries = 0, timer = 0;
   const seen = () => { try { return !!localStorage.getItem(KEY); } catch (e) { return true; } };
-  // Günün şehri kartı bugün kendiliğinden açılacaksa önce o gösterilir; yönlendirme ancak kart kapandıktan sonra gelir
-  const free = () => state.view === 'app' && state.tab === 'globe' && !introRunning && (MapGlobe.revealed || !MapGlobe.available()) && (state.cotd || {}).seen === utcDay()
+  // (v98) Günün şehri kartı artık kendiliğinden açılmaz; yönlendirme küre sakinleşince gelir
+  const free = () => state.view === 'app' && state.tab === 'globe' && !introRunning && (MapGlobe.revealed || !MapGlobe.available())
     && !state.interacted && !state.sheetOpen && !cotdUI.open && !pulseUI.on && $('#unlock').hidden && !document.hidden;
   function hide() {
     const el = $('#coach'); clearInterval(timer); if (!el || el.hidden) return;
@@ -12190,7 +12225,7 @@ var GlChips = (() => {
   setInterval(() => { if (!document.hidden) sync(); }, 400);
   el.addEventListener('click', e => {
     const b = e.target.closest('[data-gl]'); if (!b) return; vibrate(6);
-    if (b.dataset.gl === 'cotd') openCotd(false); else chaseSunrise();
+    if (b.dataset.gl === 'cotd') playCotd(); else chaseSunrise();
   });
   return { sync };
 })();
