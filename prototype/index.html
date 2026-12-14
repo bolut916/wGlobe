@@ -647,17 +647,17 @@ html.desk .gl-chips { display: none !important; }
 .cx-tip::after { content: ''; position: absolute; right: -6px; top: 50%; margin-top: -6px; border: 6px solid transparent; border-right: 0; border-left-color: var(--fg); }
 @keyframes tipIn { from { opacity: 0; transform: translateX(10px); } }
 /* Kahraman: seçili kürenin iri hâli + adı, durumu, açıklaması, görevi, düğme */
-.th { position: relative; flex: none; display: grid; grid-template-columns: 104px 1fr; grid-template-areas: "orb info" "quest quest" "act act"; gap: 10px 14px; padding: 2px 18px 12px; }
-.th-stage { grid-area: orb; position: relative; width: 104px; height: 104px; touch-action: pan-y; cursor: grab; }
+.th { position: relative; flex: none; display: grid; grid-template-columns: 84px 1fr; grid-template-areas: "orb info" "quest quest" "act act"; gap: 10px 14px; padding: 2px 18px 12px; }
+.th-stage { grid-area: orb; position: relative; width: 84px; height: 84px; touch-action: pan-y; cursor: grab; }
 .th-orb { position: absolute; inset: 0; }
-.th-orb > .mb-img, .th-orb > img { position: absolute; inset: 0; width: 104px; height: 104px; display: block; border-radius: 50%; }
+.th-orb > .mb-img, .th-orb > img { position: absolute; inset: 0; width: 84px; height: 84px; display: block; border-radius: 50%; }
 .th-orb .mb-css { display: block; width: 100%; height: 100%; border-radius: 50%; }
 .th-info { grid-area: info; align-self: center; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .th-row { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .th-name { margin: 0; font-size: 24px; line-height: 28px; font-weight: 750; letter-spacing: -0.035em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-.th-desc { margin: 2px 0 0; font-size: 13px; line-height: 18px; color: var(--fg-2); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.th-desc { margin: 2px 0 0; font-size: 13px; line-height: 18px; color: var(--fg-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .th-quest { grid-area: quest; }
-.th-action { grid-area: act; width: 100%; min-height: 46px; padding: 0 18px; font-size: 15px; margin: 0; }
+.th-action { grid-area: act; width: 100%; min-height: 42px; padding: 0 18px; font-size: 15px; margin: 0; }
 .pk-drawer { position: absolute; z-index: 9; left: 10px; right: 10px; top: calc(var(--sat) + 58px); bottom: calc(var(--stack-top) + 6px); display: flex; flex-direction: column; border-radius: 30px; overflow: hidden;
   background: #0D1730; box-shadow: 0 30px 70px rgba(2,6,16,0.6), inset 0 0 0 1px rgba(232,240,255,0.1);
   transform-origin: 100% 56%; transform: scale(0.12); opacity: 0; visibility: hidden;
@@ -1280,7 +1280,7 @@ html.desk .dock-scrim { display: none; }
 .ex-chase svg { flex: none; }
 .px-jt .far-x { color: var(--fg-3); font-weight: 500; }
 .px-jt b:has(.far-x) { white-space: normal; font-size: 17px; line-height: 21px; overflow-wrap: anywhere; }   /* uzun şehir adları alt satıra geçer, ikinci şehir kesilmez */
-#pkDrawer .cx-prog { margin: 2px 20px 12px; }
+#pkDrawer .cx-prog { margin: 18px 8px 8px; }
 #pkDrawer .cx-pc { padding: 12px 14px 12px; border-radius: 18px; gap: 8px; cursor: default; }
 #pkDrawer .cx-pc-n b { font-size: 26px; }
 #pkDrawer .cx-pc-n span { font-size: 14px; }
@@ -2497,9 +2497,8 @@ html.desk .dv-top { top: 22px; } html.desk .dv-pl.me { top: 140px; } html.desk .
               <div class="th-quest" id="thQuest" hidden><span class="q-row"><span class="q-ic" data-icon="sparkles" data-size="14"></span><span class="q-t"></span><span class="q-n num"></span></span><span class="q-bar"><i></i></span></div>
               <button class="btn press th-action" id="themeAction"><span class="lbl"></span><span class="spin"></span></button>
             </div>
-            <div class="cx-prog" id="cxProg"></div>
             <div class="pkd-series" id="pkdSeries" role="tablist" aria-label="Seriler"></div>
-            <div class="pkd-grid" id="pkdGrid"></div>
+            <div class="pkd-grid" id="pkdGrid"><div class="cx-prog" id="cxProg"></div></div>
           </div>
           <div class="cx-tip" id="cxTip" hidden>Küreler cepte · dokun</div>
         </div>
@@ -7829,8 +7828,11 @@ function buildDrawer() {
   if (drawerBuilt) return; drawerBuilt = true;
   $('#pkdSeries').innerHTML = SERIES.map(sr => `<button class="pkd-chip press" data-series="${sr.id}">${esc(sr.name)}</button>`).join('');
   let k = 0;
+  // (v99) Küreler önce: ilerleme ve "Sıradaki küreler" ızgaranın sonunda durur (üstteyken ızgarayı ekrandan itiyordu)
+  const prog = $('#cxProg');
   $('#pkdGrid').innerHTML = SERIES.map(sr => `<section class="pkd-sec" id="pkd-${sr.id}" data-series="${sr.id}"><div class="pkd-sh"><b>${esc(sr.name)}</b><span class="label">${sr.themes.length} küre</span></div>
     <div class="pkd-items">${sr.themes.map(row => { const tid = row[0]; return `<button class="pkd-item press" data-theme-id="${tid}" style="--i:${k++}" aria-label="${esc(THEMES[tid].name)}">${marbleImg(tid)}<span class="pkd-n"></span><span class="pkd-prog"><i></i></span><span class="pkd-use"></span></button>`; }).join('')}</div></section>`).join('');
+  if (prog) $('#pkdGrid').appendChild(prog);
 }
 /** Küre ayrıntısında görev satırı: metin + ilerleme çizgisi (kilitliyse) */
 function renderQuestLine(id) {
