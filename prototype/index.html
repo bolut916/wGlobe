@@ -359,6 +359,21 @@ html.desk .pv-card { left: auto; right: 24px; width: 380px; bottom: 28px; }
 .pv-x { position: absolute; right: -6px; top: -4px; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 18px; color: var(--fg-2); }
 .pv-credit { margin: 6px 8px 0; font-size: 9.5px; line-height: 1.3; color: var(--fg-3, rgba(232,240,255,.45)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pv-card.open .pv-credit { white-space: normal; }
+/* Gezegenler arası geçiş: hedefin adı harf harf, altında Güneş'ten uzaklığı ve yolu gösteren mini harita (yalnız transform/opacity) */
+.pv-transit { position: absolute; left: 0; right: 0; top: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; transform: translateY(-50%); }
+.pv-transit[hidden] { display: none; }
+.pv-tr-name { display: flex; font-size: 40px; font-weight: 750; letter-spacing: 0.16em; text-transform: uppercase; color: #fff; text-shadow: 0 2px 18px rgba(0,0,0,0.75); margin-right: -0.16em; }
+.pv-tr-name span { display: inline-block; opacity: 0; will-change: transform, opacity; }
+.pv-tr-sub { font: 500 12px/1.3 var(--mono); color: rgba(232,240,255,0.78); text-shadow: 0 1px 6px rgba(0,0,0,0.8); opacity: 0; }
+.pv-tr-map { position: relative; width: 260px; height: 34px; opacity: 0; }
+.pv-tr-map .ln { position: absolute; left: 0; right: 0; top: 10px; height: 1px; background: linear-gradient(90deg, rgba(255,214,120,0.55), rgba(200,215,255,0.18)); }
+.pv-tr-map .dt { position: absolute; top: 10px; width: 5px; height: 5px; margin: -2px 0 0 -2.5px; border-radius: 50%; background: var(--c); opacity: 0.55; }
+.pv-tr-map .dt.on { opacity: 1; }
+.pv-tr-map .sun { position: absolute; left: 0; top: 10px; width: 10px; height: 10px; margin: -4.5px 0 0 -5px; border-radius: 50%; background: #FFD36E; box-shadow: 0 0 10px 3px rgba(255,190,80,0.55); }
+.pv-tr-map .tl { position: absolute; top: 9.5px; height: 2px; border-radius: 1px; transform: scaleX(0); }
+.pv-tr-map .sh { position: absolute; left: 0; top: 10px; width: 7px; height: 7px; margin: -3px 0 0 -3.5px; border-radius: 50%; background: #fff; box-shadow: 0 0 8px 2px rgba(190,215,255,0.9); }
+.pv-tr-map em { position: absolute; top: 19px; font: 600 9.5px/1 inherit; font-style: normal; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; color: rgba(232,240,255,0.55); transform: translateX(-50%); }
+.pv-tr-map em.to { color: #fff; }
 /* Araç çubuğu (kartın hemen üstü): ışık modu + Venüs katmanı. Kayan başparmak 260 ms yay; kart açılınca 160 ms'de çekilir. */
 .pv-tools { position: absolute; left: 16px; right: 16px; display: flex; justify-content: center; gap: 8px; pointer-events: none; opacity: 0; transform: translateY(8px); transition: opacity 160ms var(--e-exit), transform 160ms var(--e-exit); }
 .pv-stage.ui .pv-tools { opacity: 1; transform: none; transition: opacity 260ms var(--e-enter) 300ms, transform 320ms var(--e-enter) 300ms; }
@@ -2564,7 +2579,7 @@ html.desk .dv-top { top: 22px; } html.desk .dv-pl.me { top: 140px; } html.desk .
           <div class="pv-stage" id="pvStage" hidden>
             <div class="pv-bg" id="pvBg" aria-hidden="true"></div>
             <canvas id="pvCanvas" aria-hidden="true"></canvas>
-            <div class="pv-labels" id="pvLabels"></div>
+            <div class="pv-labels" id="pvLabels"></div><div class="pv-transit" id="pvTransit" aria-hidden="true"></div>
             <div class="pv-top" id="pvTop"><button type="button" class="pv-back press" id="pvBack"></button><div class="pv-pick" id="pvPick" role="tablist"></div></div>
             <div class="pv-tools" id="pvTools"><div class="pv-seg" id="pvLayer" role="radiogroup" hidden></div><div class="pv-seg" id="pvLight" role="radiogroup"></div></div>
             <div class="pv-card" id="pvCard" aria-live="polite" data-noi18n></div>
@@ -12219,7 +12234,7 @@ var PlanetView = (() => {
 
   let renderer = null, scene, camera, root, mesh, ringMesh, stars, warp, warpGeo, warpZ, moonsG, mat, ringMat, earthG, earthMesh, earthMat, blank;
   let raf = 0, open = false, cur = null, obs = null, sel = null, lastT = 0, lastTouch = 0, marks = [], fl = null;
-  let rot = { x: 0, y: 0 }, vel = { x: 0, y: 0 }, camZ = 8, camZT = 8, zMin = 1.5, zMax = 12, L = { w: 390, h: 844, cy: 360, r: 160 }, earthView = null;
+  let starOff = 0, rot = { x: 0, y: 0 }, vel = { x: 0, y: 0 }, camZ = 8, camZT = 8, zMin = 1.5, zMax = 12, L = { w: 390, h: 844, cy: 360, r: 160 }, earthView = null;
   const texCache = {};
   function tex(url, cb) {
     if (texCache[url]) { if (cb && texCache[url].ok) cb(texCache[url]); else if (cb) texCache[url].cbs.push(cb); return texCache[url]; }
@@ -12319,9 +12334,11 @@ var PlanetView = (() => {
   const eIn = k => k * k * k, eInOut = k => k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2, eOut5 = k => 1 - Math.pow(1 - k, 5);
   const eBack = k => { const c1 = 1.1, c3 = c1 + 1; return 1 + c3 * Math.pow(k - 1, 3) + c1 * Math.pow(k - 1, 2); };
   const lerp = (a, b, k) => a + (b - a) * k;
-  function stepWarp(dt, speed) {
+  function stepWarp(dt, speed, yaw = 0) {
     warp.visible = speed > 0.005; if (!warp.visible) return;
-    const p = warpGeo.attributes.position.array, cz = camera.position.z, len = 1.5 + speed * 52;
+    // Çizgiler kameraya bağlı; yaw ile yana yatırılınca yanal akar (gezegenler arası geçişte yan yolculuk)
+    warp.position.set(0, 0, camera.position.z); warp.rotation.set(0, yaw, 0);
+    const p = warpGeo.attributes.position.array, cz = 0, len = 1.5 + speed * 52;
     for (let i = 0; i < WN; i++) {
       let z = warpZ[i * 3 + 2] + speed * 360 * dt; if (z > -0.8) z -= WDEPTH; warpZ[i * 3 + 2] = z;
       const x = warpZ[i * 3], y = warpZ[i * 3 + 1]; p[i * 6] = x; p[i * 6 + 1] = y; p[i * 6 + 2] = cz + z; p[i * 6 + 3] = x; p[i * 6 + 4] = y; p[i * 6 + 5] = cz + z - len;
@@ -12357,17 +12374,33 @@ var PlanetView = (() => {
       once('hap', t >= 2350 && (() => vibrate(10)));
       if (t >= 2700) { earthG.visible = false; camZ = camZT = F.zT; fl = null; }
     } else if (F.kind === 'switch') {
-      const a = seg(t, 0, 520), dir = F.dir;
-      if (t < 540) { const ea = eIn(a); root.position.set(-dir * F.away * ea, 0, -45 * ea); }
-      once('swap', t >= 540 && (() => { setBody(F.to, Date.now()); layout(); F.zT = fitZ(F.to); F.rx0 = F.tgt.x; F.ry0 = F.tgt.y - 0.8 * dir; }));
-      if (F.swap) {
-        const u = seg(t, 560, 1750); root.position.set(0, 0, -230 * (1 - eOut5(u))); mat.uniforms.uFade.value = seg(t, 560, 820);
-        const r = eBack(seg(t, 800, 1900)); rot.x = lerp(F.rx0, F.tgt.x, r); rot.y = lerp(F.ry0, F.tgt.y, r);
+      // Kütleçekim sapanı: hazırlık → kavisle kalkış (dönüş hızlanır) → yanal seyir → karşı yandan kavisle varış → yaylanarak oturma
+      const d = F.dir, a = seg(t, 0, 180), b = seg(t, 180, 700);
+      if (!F.swap) {
+        const pre = Math.sin(Math.PI / 2 * a) * (1 - b), eb = eIn(b);
+        root.position.set(d * 0.1 * FIT[cur] * pre - d * F.away * eb, 0.3 * F.away * eb * eb, -30 * eb);
+        rot.y = F.ry0 + d * 1.5 * eb; rot.x = F.rx0;
+        mat.uniforms.uFade.value = 1 - seg(t, 520, 700);
       }
-      camera.position.z = lerp(F.z0, F.zT || F.z0, eInOut(seg(t, 250, 1400)));
-      speed = 0.85 * Math.pow(Math.sin(Math.PI * seg(t, 120, 1350)), 2);
-      once('lab', t >= 1650 && (() => labels.classList.remove('out')));
-      if (t >= 1950) { camZ = camZT = F.zT; applyFit(false); fl = null; }
+      once('swap', t >= 700 && (() => {
+        setBody(F.to, Date.now()); layout(); F.zT = fitZ(F.to);
+        F.away2 = ((F.zT + 60) * TAN * L.w / L.h + FIT[F.to] * 1.6) * 1.1; F.rx0 = tgtRot.x - 0.3; F.ry0 = tgtRot.y + d * 1.9;
+      }));
+      if (F.swap) {
+        const u = seg(t, 950, 1850), k = eOut5(u); root.visible = t >= 950;
+        root.position.set(d * F.away2 * (1 - k), -0.3 * F.away2 * (1 - k) * (1 - k), -60 * (1 - k));
+        mat.uniforms.uFade.value = seg(t, 960, 1150);
+        const r = eBack(seg(t, 1000, 1950)); rot.x = lerp(F.rx0, tgtRot.x, r); rot.y = lerp(F.ry0, tgtRot.y, r);
+      }
+      camera.position.z = lerp(F.z0, F.zT || F.z0, eInOut(seg(t, 400, 1650)));
+      camera.rotation.z = -d * 0.085 * Math.sin(Math.PI * eInOut(seg(t, 120, 1800)));
+      speed = 0.9 * Math.pow(Math.sin(Math.PI * seg(t, 200, 1550)), 2);
+      starOff = F.so0 + d * 0.45 * eInOut(seg(t, 150, 1800));
+      once('hap', t >= 1600 && (() => vibrate(8)));
+      once('lab', t >= 1800 && (() => labels.classList.remove('out')));
+      if (t >= 2050) { camera.rotation.z = 0; camZ = camZT = F.zT; applyFit(false); fl = null; }
+      camera.fov = FOV + 10 * speed; camera.updateProjectionMatrix();
+      stepWarp(dt, speed, -d * 0.6); return;
     } else if (F.kind === 'exit') {
       const a = seg(t, 0, 560), E = F.E;
       root.position.set(0, 0, -120 * eIn(a)); mat.uniforms.uFade.value = 1 - seg(t, 300, 560); root.visible = a < 1;
@@ -12402,7 +12435,7 @@ var PlanetView = (() => {
     if (!open && !fl) return;
     for (const k in anims) { const A = anims[k], u = A.dur ? clamp((now - A.t0) / A.dur, 0, 1) : 1; A.set(A.from + (A.to - A.from) * eInOut(u)); if (u >= 1) delete anims[k]; }
     rot.x = clamp(rot.x, -1.4, 1.4);
-    root.rotation.set(rot.x, rot.y, 0, 'XYZ'); stars.rotation.set(rot.x * 0.12, rot.y * 0.12, 0);
+    root.rotation.set(rot.x, rot.y, 0, 'XYZ'); stars.rotation.set(rot.x * 0.12, (fl && fl.kind === 'switch' ? fl.sry : rot.y) * 0.12 + starOff, 0);
     scene.updateMatrixWorld();
     { // Güneş yönü (nesne uzayı): gerçek yön ile "tam görünüm" ışığı arasında karışım
       const fw = camera.position.clone().sub(root.position).normalize().add(new THREE.Vector3(-0.42, 0.3, 0)).normalize().applyQuaternion(root.quaternion.clone().invert());
@@ -12586,14 +12619,46 @@ var PlanetView = (() => {
     fl = { kind: 'enter', t0: performance.now(), E, zT: camZ, tgt: { ...tgtRot }, rx0: tgtRot.x * 0.4, ry0: tgtRot.y - 0.9 };
     vibrate(8); kick(); return true;
   }
+  // ── Geçiş başlığı: hedefin adı gidiş yönünde harf harf gelir; mini harita Güneş'ten uzaklığı ve yolu çizer ──
+  const AU = { mercury: 0.387, venus: 0.723, moon: 1, mars: 1.524, jupiter: 5.203, saturn: 9.537 };
+  const MKM = { mercury: 57.9, venus: 108.2, mars: 227.9, jupiter: 778.5, saturn: 1433.5 };
+  const transit = $('#pvTransit');
+  function transitHud(from, to, d, t0) {
+    const name = T(BODIES[to].tr, BODIES[to].en), W = 260, px = id => 12 + (W - 24) * Math.sqrt(AU[id] / AU.saturn);
+    const nth = ['mercury', 'venus', null, 'mars', 'jupiter', 'saturn'].indexOf(to) + 1;
+    const sub = to === 'moon' ? T('Dünya’nın uydusu · ortalama 384.400 km', 'Earth’s moon · 384,400 km on average')
+      : T(`Güneş’ten ${nth}. gezegen · ortalama ${MKM[to].toLocaleString(LOC)} milyon km`, `${['1st', '2nd', '3rd', '4th', '5th', '6th'][nth - 1]} planet from the Sun · ${MKM[to].toLocaleString(LOC)} million km`);
+    const x0 = px(from), x1 = px(to), dots = ['mercury', 'venus', 'moon', 'mars', 'jupiter', 'saturn'].map(id => `<i class="dt${id === to || id === from ? ' on' : ''}" style="left:${px(id).toFixed(1)}px;--c:${id === 'moon' ? '#6FA8FF' : BODIES[id].sw}"></i>`).join('');
+    transit.innerHTML = `<div class="pv-tr-name"${BODIES[to].tr === BODIES[to].en ? ' lang="en"' : ''}>${[...name].map(c => `<span>${c === ' ' ? '&nbsp;' : esc(c)}</span>`).join('')}</div>`
+      + `<div class="pv-tr-sub">${esc(sub)}</div>`
+      + `<div class="pv-tr-map"><span class="ln"></span><span class="sun"></span>${dots}`
+      + `<span class="tl" style="left:${Math.min(x0, x1).toFixed(1)}px;width:${Math.abs(x1 - x0).toFixed(1)}px;transform-origin:${d > 0 ? 'left' : 'right'};background:linear-gradient(${d > 0 ? 90 : 270}deg,rgba(190,215,255,0),rgba(190,215,255,0.9))"></span>`
+      + `<span class="sh"></span><em style="left:${x1.toFixed(1)}px" class="to">${esc(to === 'moon' ? T('Dünya · Ay', 'Earth · Moon') : name)}</em></div>`;
+    transit.style.top = `${L.cy}px`; transit.hidden = false;
+    const at = ms => Math.max(0, ms - (performance.now() - t0)), IN = 'cubic-bezier(.22,1,.36,1)', IO = 'cubic-bezier(.65,0,.35,1)', OUT = 'cubic-bezier(.55,0,1,.45)';
+    const letters = [...transit.querySelectorAll('.pv-tr-name span')], n = letters.length;
+    letters.forEach((el, i) => { const k = d > 0 ? i : n - 1 - i; // gidiş yönündeki harf önce gelir
+      el.animate([{ opacity: 0, transform: `translateX(${d * 26}px)`, easing: IN }, { opacity: 1, transform: 'none', offset: 0.32 }, { opacity: 1, transform: 'none', offset: 0.78, easing: OUT }, { opacity: 0, transform: `translateX(${-d * 22}px)` }],
+        { duration: 760, delay: at(300 + k * 22), easing: 'linear', fill: 'both' }); });
+    const fade = (el, a, hold, b, y = 0) => el.animate([{ opacity: 0, transform: `translateY(${y}px)`, easing: IN }, { opacity: 1, transform: 'none', offset: hold[0] }, { opacity: 1, transform: 'none', offset: hold[1], easing: OUT }, { opacity: 0 }], { duration: b - a, delay: at(a), easing: 'linear', fill: 'both' });
+    fade(transit.querySelector('.pv-tr-sub'), 440, [0.3, 0.75], 1140, 6);
+    fade(transit.querySelector('.pv-tr-map'), 360, [0.2, 0.8], 1200, 6);
+    transit.querySelector('.sh').animate([{ transform: `translateX(${x0}px)` }, { transform: `translateX(${x1}px)` }], { duration: 580, delay: at(420), easing: IO, fill: 'both' });
+    transit.querySelector('.tl').animate([{ transform: 'scaleX(0)', opacity: 1 }, { transform: 'scaleX(1)', opacity: 1, offset: 0.7 }, { transform: 'scaleX(1)', opacity: 0.35 }], { duration: 780, delay: at(420), easing: IO, fill: 'both' });
+    transit.querySelector('em.to').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, delay: at(880), easing: IN, fill: 'both' });
+    const tgt = [...transit.querySelectorAll('.dt')][['mercury', 'venus', 'moon', 'mars', 'jupiter', 'saturn'].indexOf(to)];
+    tgt.animate([{ transform: 'scale(1)' }, { transform: 'scale(2.4)', offset: 0.35 }, { transform: 'scale(1)' }], { duration: 320, delay: at(1000), easing: IN });
+    clearTimeout(transitHud.tm); transitHud.tm = setTimeout(() => { transit.hidden = true; transit.innerHTML = ''; }, at(1260));
+  }
   function switchTo(id) {
     if (!open || fl || id === cur) return;
     vibrate(6); labels.classList.add('out'); labels.style.setProperty('--d', '1100ms'); card.classList.remove('open');
-    const dir = ORDER.indexOf(id) > ORDER.indexOf(cur) ? 1 : -1, z0 = camera.position.z;
+    // Yön uzaydaki gerçek sıraya göre: Güneş'ten uzaklaşıyorsak sağa, yaklaşıyorsak sola (Ay = Dünya'nın yanı)
+    const dir = AU[id] > AU[cur] ? 1 : -1, z0 = camera.position.z;
     if (reduceMotion.matches) { setBody(id, Date.now()); layout(); applyFit(true); rot.x = tgtRot.x; rot.y = tgtRot.y; labels.classList.remove('out'); return; }
-    fl = { kind: 'switch', t0: performance.now(), to: id, dir, z0, away: (z0 * TAN * L.w / L.h + FIT[cur]) * 1.25, tgt: tgtRot };
-    // setBody yolculuğun ortasında çalışır; hedef dönüş açısı o anda hesaplanır
-    Object.defineProperty(fl, 'tgt', { get: () => tgtRot });
+    const from = cur;
+    fl = { kind: 'switch', t0: performance.now(), to: id, dir, z0, away: ((z0 + 30) * TAN * L.w / L.h + FIT[cur] * 1.6) * 1.1, rx0: rot.x, ry0: rot.y, sry: rot.y, so0: starOff };
+    transitHud(from, id, dir, fl.t0);
     kick();
   }
   function finishClose() {
@@ -12606,6 +12671,7 @@ var PlanetView = (() => {
     $('#lwPanel').classList.remove('pv-hide');
     if (instant || reduceMotion.matches || !renderer) { fl = null; mapStage.classList.remove('pv-away'); bgEl.style.opacity = '0'; finishClose(); return; }
     if (fl) { fl = null; }
+    camera.rotation.z = 0; clearTimeout(transitHud.tm); transit.hidden = true; transit.innerHTML = '';
     vibrate(6); stage.classList.remove('ui'); labels.classList.add('out');
     const E = earthPlace();
     fl = { kind: 'exit', t0: performance.now(), E, z0: camera.position.z };
