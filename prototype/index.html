@@ -312,6 +312,61 @@ html.desk .gmode { left: calc(var(--side) + 24px); }
 #screen.lw-on #mini, #screen.pv-on #mini { opacity: 0; translate: 0 14px; pointer-events: none !important; transition: opacity 200ms var(--e-exit), translate 200ms var(--e-exit); }
 #screen #mini { transition: transform 220ms var(--spring), opacity 280ms var(--e-enter), translate 320ms var(--e-enter); }
 .lw-panel.pv-hide { opacity: 0 !important; transform: translateY(16px) !important; pointer-events: none !important; transition: opacity 200ms var(--e-exit), transform 200ms var(--e-exit) !important; }
+/* ── Gözlem dünyası: alt çubukta 3 sekme (Küre · Evren · Takvim); radyo sekmeleri ve mini oynatıcı çekilir ── */
+.tabbar .tab.tw, .dsk-nav.tw { display: none; }
+#app.obs .tabbar { grid-template-columns: repeat(3, 1fr); }
+#app.obs .tabbar .tab.tr, #app.obs .dsk-nav.tr { display: none; }
+#app.obs .tabbar .tab.tw { display: flex; } #app.obs .dsk-nav.tw { display: flex; }
+.obs-pane { --tint: 14, 78, 104; background: linear-gradient(180deg, #061321 0%, #050B18 45%, #04070F 100%); }
+.ev-a { animation: evIn 380ms var(--e-enter) calc(60ms + var(--i, 0) * 45ms) backwards; }
+@keyframes evIn { from { opacity: 0; transform: translateY(10px); } }
+.ev-place { display: flex; align-items: center; gap: 6px; margin: -8px 2px 14px; font-size: 13px; color: var(--fg-2); }
+.ev-place b { color: var(--fg); font-weight: 600; } .ev-place .i { color: #9FE6D6; }
+.ev-hero { position: relative; padding: 16px; border-radius: 28px; overflow: hidden; background: linear-gradient(160deg, rgba(36,92,128,0.42), rgba(12,22,44,0.72) 70%); box-shadow: inset 0 0 0 1px rgba(170,230,240,0.14); }
+.ev-hero-top { display: flex; align-items: center; gap: 14px; }
+.ev-moon { width: 58px; height: 58px; flex: none; filter: drop-shadow(0 0 14px rgba(244,239,216,0.28)); }
+.ev-k { display: block; font-size: 11.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #9FE6D6; }
+.ev-hero h2 { margin: 2px 0 0; font-size: 21px; line-height: 26px; font-weight: 700; letter-spacing: -0.02em; }
+.ev-hero p { margin: 2px 0 0; font-size: 13px; line-height: 18px; color: var(--fg-2); }
+.ev-hero .sk-pl { margin-top: 14px; }
+.ev-hero .sk-ar { margin-top: 12px; }
+.ev-h { margin: 28px 2px 10px; font-size: 20px; line-height: 26px; font-weight: 700; letter-spacing: -0.02em; }
+.ev-h small { display: block; margin-top: 1px; font-size: 12.5px; font-weight: 500; letter-spacing: 0; color: var(--fg-2); }
+.ev-pls { display: flex; gap: 10px; overflow-x: auto; margin: 0 -20px; padding: 2px 20px 6px; scrollbar-width: none; scroll-snap-type: x mandatory; scroll-padding: 0 20px; }
+.ev-pls::-webkit-scrollbar { display: none; }
+.ev-pl { flex: none; width: 136px; scroll-snap-align: start; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 14px 12px 12px; border-radius: 22px; text-align: left; color: var(--fg);
+  background: rgba(12,22,44,0.6); box-shadow: inset 0 0 0 1px rgba(232,240,255,0.08); }
+.ev-pl i { width: 44px; height: 44px; margin-bottom: 10px; border-radius: 50%; background: radial-gradient(circle at 34% 30%, rgba(255,255,255,0.6), rgba(255,255,255,0) 46%), var(--c);
+  box-shadow: inset -9px -7px 14px rgba(0,0,0,0.55), 0 4px 16px rgba(0,0,0,0.35); }
+.ev-pl b { font-size: 15px; font-weight: 650; } .ev-pl small { font-size: 12px; line-height: 16px; color: var(--fg-2); }
+.ev-pl .up { margin-top: 6px; padding: 2px 8px; border-radius: 9px; font-size: 11px; font-weight: 600; color: #06221D; background: #9FE6D6; }
+.ev-list { display: flex; flex-direction: column; gap: 8px; }
+.ev-row { display: flex; align-items: flex-start; gap: 12px; width: 100%; padding: 12px 14px; border-radius: 20px; text-align: left; color: var(--fg); background: rgba(12,22,44,0.6); box-shadow: inset 0 0 0 1px rgba(232,240,255,0.08); }
+.ev-row .ic { flex: none; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 12px; color: #BFEAFF; background: rgba(127,216,255,0.1); }
+.ev-row .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ev-row b { font-size: 14.5px; line-height: 19px; font-weight: 600; } .ev-row small { font-size: 12.5px; line-height: 17px; color: var(--fg-2); }
+.ev-row .m { font: 500 11.5px/16px var(--mono); color: var(--fg-2); }
+.ev-row .go { flex: none; align-self: center; color: var(--fg-3); }
+.ev-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 46px; margin-top: 10px; border-radius: 23px; font-size: 14px; font-weight: 600; color: var(--fg);
+  background: rgba(232,240,255,0.08); box-shadow: inset 0 0 0 1px rgba(232,240,255,0.14); }
+.ev-src { margin: 24px 4px 0; font-size: 11.5px; line-height: 16px; color: var(--fg-3); }
+.k-ecl .ic { color: #FFE2A0; background: rgba(255,214,140,0.1); } .k-met .ic { color: #E4D8FF; background: rgba(214,196,255,0.1); }
+.k-cj .ic, .k-jsh .ic { color: #F0DDB0; background: rgba(234,215,162,0.1); } .k-moon .ic { color: #F4EFD8; background: rgba(244,239,216,0.08); }
+.k-neo .ic { color: #FFD9A6; background: rgba(255,214,160,0.1); } .k-cmt .ic { color: #CFF5FF; background: rgba(190,240,255,0.1); }
+.cal-f { display: flex; gap: 8px; overflow-x: auto; margin: 0 -20px 6px; padding: 2px 20px 4px; scrollbar-width: none; }
+.cal-f::-webkit-scrollbar { display: none; }
+.cal-f button { flex: none; height: 34px; padding: 0 14px; border-radius: 17px; font-size: 13px; font-weight: 600; color: var(--fg-2); background: rgba(232,240,255,0.05); box-shadow: inset 0 0 0 1px var(--hair);
+  transition: background 160ms var(--e-standard), color 160ms var(--e-standard), box-shadow 160ms var(--e-standard); }
+.cal-f button[aria-pressed="true"] { color: #06221D; background: #9FE6D6; box-shadow: none; }
+.cal-m { margin: 22px 4px 8px; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg-2); }
+.cal-d { flex: none; width: 40px; text-align: center; padding-top: 1px; }
+.cal-d b { display: block; font-size: 20px; line-height: 22px; font-weight: 700; } .cal-d span { display: block; font-size: 10.5px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--fg-2); }
+.cal-r.dim { opacity: 0.55; }
+.cal-r .ic { width: 30px; height: 30px; border-radius: 10px; }
+.cal-none { margin: 30px 4px; text-align: center; font-size: 14px; color: var(--fg-2); }
+.cal-list.swap { animation: calSwap 200ms var(--e-enter); }
+@keyframes calSwap { from { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) { .ev-a, .cal-list.swap { animation: none; } }
 .lw-rail { position: absolute; right: 16px; top: calc(var(--sat) + 8px); z-index: 12; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; pointer-events: none; }
 .lw-rail[hidden] { display: none !important; }
 #pane-globe.pv-open .lw-rail { opacity: 0 !important; pointer-events: none !important; transition: opacity 200ms var(--e-exit) !important; }
@@ -1462,7 +1517,7 @@ html.desk .dock-scrim { display: none; }
 :root { --tint: 22, 44, 168; }
 .st-top b { font-size: 17px; line-height: 22px; font-weight: 650; letter-spacing: -0.01em; opacity: 0; transform: translateY(5px); transition: opacity 180ms var(--e-exit), transform 220ms var(--e-exit); }
 .st-scrolled .st-top b { opacity: 1; transform: none; transition: opacity 180ms var(--e-enter), transform 260ms var(--e-enter); }
-#app[data-tab="profile"] .app-logo, #app[data-tab="search"] .app-logo, #app[data-tab="themes"] .app-logo, #app[data-tab="explore"] .app-logo, #app[data-tab="play"] .app-logo { opacity: 0; }
+#app[data-tab="profile"] .app-logo, #app[data-tab="search"] .app-logo, #app[data-tab="themes"] .app-logo, #app[data-tab="explore"] .app-logo, #app[data-tab="play"] .app-logo, #app[data-tab="sky"] .app-logo, #app[data-tab="cal"] .app-logo { opacity: 0; }
 /* (v63) Alt perde kaldırıldı: içerik saydam dokun arkasından bulanık görünür */
 /* Profil kartı: kaydırılan sayfada sabit yükseklikler (küre arkada, yarı saydam cam) */
 .st-profile.px-wrap { position: relative; top: auto; bottom: auto; left: auto; right: auto; padding: 18px 16px 16px; gap: 14px; overflow: visible; border-radius: 32px;
@@ -2026,7 +2081,7 @@ html.desk .dsk-side { pointer-events: auto; display: flex; position: absolute; l
 .dsk-nav:hover { background: rgba(232,240,255,0.06); color: var(--fg); }
 .dsk-nav:focus-visible, .dsk-city:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 #app[data-tab="globe"] .dsk-nav[data-dtab="globe"], #app[data-tab="explore"] .dsk-nav[data-dtab="explore"], #app[data-tab="themes"] .dsk-nav[data-dtab="themes"],
-#app[data-tab="profile"] .dsk-nav[data-dtab="profile"], #app[data-tab="search"] .dsk-nav[data-dtab="explore"], #app[data-tab="play"] .dsk-nav[data-dtab="play"] { background: rgba(232,240,255,0.1); color: var(--fg); font-weight: 600; }
+#app[data-tab="profile"] .dsk-nav[data-dtab="profile"], #app[data-tab="search"] .dsk-nav[data-dtab="explore"], #app[data-tab="play"] .dsk-nav[data-dtab="play"], #app[data-tab="sky"] .dsk-nav[data-dtab="sky"], #app[data-tab="cal"] .dsk-nav[data-dtab="cal"] { background: rgba(232,240,255,0.1); color: var(--fg); font-weight: 600; }
 .dsk-nav kbd { margin-left: auto; font: 500 11px var(--mono); color: var(--fg-3); background: rgba(232,240,255,0.07); border-radius: 6px; padding: 3px 7px; }
 .dsk-cap { font: 500 10.5px/1 var(--mono); letter-spacing: 0.14em; color: var(--fg-3); text-transform: uppercase; padding: 24px 12px 8px; }
 .dsk-cities { display: flex; flex-direction: column; gap: 2px; }
@@ -2897,6 +2952,16 @@ html.desk .dv-top { top: 22px; } html.desk .dv-pl.me { top: 140px; } html.desk .
             <div class="rd-home" id="rdHome"></div>
           </div>
         </div>
+        <div class="pane obs-pane" id="pane-sky">
+          <div class="st-glow" aria-hidden="true"></div>
+          <div class="st-top" aria-hidden="true"><b>Evren</b></div>
+          <div class="st-scroll"><h1 class="st-title">Evren</h1><div id="evBody" data-noi18n></div></div>
+        </div>
+        <div class="pane obs-pane" id="pane-cal">
+          <div class="st-glow" aria-hidden="true"></div>
+          <div class="st-top" aria-hidden="true"><b>Takvim</b></div>
+          <div class="st-scroll"><h1 class="st-title">Takvim</h1><div id="calBody" data-noi18n></div></div>
+        </div>
         <div class="pane" id="pane-search">
           <div class="st-glow" aria-hidden="true"></div>
           <div class="st-top" aria-hidden="true"><b>Ara</b></div>
@@ -2913,10 +2978,12 @@ html.desk .dv-top { top: 22px; } html.desk .dv-pl.me { top: 140px; } html.desk .
         <nav class="dsk-side" id="dskSide" aria-label="Gezinme">
           <div class="dsk-logo" role="img" aria-label="wGlobe">w<span>Globe</span></div>
           <button type="button" class="dsk-nav" data-dtab="globe" style="--i:0"><span data-icon="globe" data-size="20"></span><span>Küre</span></button>
-          <button type="button" class="dsk-nav" data-dtab="explore" style="--i:1"><span data-icon="compass" data-size="20"></span><span>Keşfet</span><kbd aria-hidden="true">/</kbd></button>
-          <button type="button" class="dsk-nav" data-dtab="play" style="--i:2"><span data-icon="radar" data-size="20"></span><span>Oyna</span></button>
-          <button type="button" class="dsk-nav" data-dtab="themes" style="--i:3"><span data-icon="layers" data-size="20"></span><span>Koleksiyon</span></button>
-          <button type="button" class="dsk-nav" data-dtab="profile" style="--i:4"><span data-icon="user" data-size="20"></span><span>Profil</span></button>
+          <button type="button" class="dsk-nav tr" data-dtab="explore" style="--i:1"><span data-icon="compass" data-size="20"></span><span>Keşfet</span><kbd aria-hidden="true">/</kbd></button>
+          <button type="button" class="dsk-nav tr" data-dtab="play" style="--i:2"><span data-icon="radar" data-size="20"></span><span>Oyna</span></button>
+          <button type="button" class="dsk-nav tr" data-dtab="themes" style="--i:3"><span data-icon="layers" data-size="20"></span><span>Koleksiyon</span></button>
+          <button type="button" class="dsk-nav tr" data-dtab="profile" style="--i:4"><span data-icon="user" data-size="20"></span><span>Profil</span></button>
+          <button type="button" class="dsk-nav tw" data-dtab="sky" style="--i:1"><span data-icon="orbit" data-size="20"></span><span>Evren</span></button>
+          <button type="button" class="dsk-nav tw" data-dtab="cal" style="--i:2"><span data-icon="calendar" data-size="20"></span><span>Takvim</span></button>
           <div class="dsk-cap">Öne çıkan şehirler</div>
           <div class="dsk-cities" id="dskCities"></div>
           <div class="dsk-foot"><b>iPhone uygulaması</b><span>Yakında App Store'da</span></div>
@@ -2952,10 +3019,12 @@ html.desk .dv-top { top: 22px; } html.desk .dv-pl.me { top: 140px; } html.desk .
             <span class="tb-bg" aria-hidden="true"><i class="sh-a"></i><i class="sh-b"></i><span class="pc-blur"><i class="pc pc-cap l"></i><i class="pc pc-cap r"></i><i class="pc pc-mid"></i></span><span class="pc-tint"><i class="pc pc-cap l"></i><i class="pc pc-cap r"></i><i class="pc pc-mid"></i></span></span>
             <span class="dock-blob" id="dockBlob" aria-hidden="true"></span>
             <button class="tab" data-tab="globe"><span data-icon="globe" data-size="24"></span><span class="tl">Küre</span><span class="dot"></span></button>
-            <button class="tab" data-tab="explore"><span data-icon="compass" data-size="24"></span><span class="tl">Keşfet</span><span class="dot"></span></button>
-            <button class="tab" data-tab="play"><span data-icon="radar" data-size="24"></span><span class="tl">Oyna</span><span class="dot"></span></button>
-            <button class="tab" data-tab="themes"><span data-icon="layers" data-size="24"></span><span class="tl">Koleksiyon</span><span class="dot"></span></button>
-            <button class="tab" data-tab="profile"><span data-icon="user" data-size="24"></span><span class="tl">Profil</span><span class="dot"></span></button>
+            <button class="tab tr" data-tab="explore"><span data-icon="compass" data-size="24"></span><span class="tl">Keşfet</span><span class="dot"></span></button>
+            <button class="tab tr" data-tab="play"><span data-icon="radar" data-size="24"></span><span class="tl">Oyna</span><span class="dot"></span></button>
+            <button class="tab tr" data-tab="themes"><span data-icon="layers" data-size="24"></span><span class="tl">Koleksiyon</span><span class="dot"></span></button>
+            <button class="tab tr" data-tab="profile"><span data-icon="user" data-size="24"></span><span class="tl">Profil</span><span class="dot"></span></button>
+            <button class="tab tw" data-tab="sky"><span data-icon="orbit" data-size="24"></span><span class="tl">Evren</span><span class="dot"></span></button>
+            <button class="tab tw" data-tab="cal"><span data-icon="calendar" data-size="24"></span><span class="tl">Takvim</span><span class="dot"></span></button>
             <button class="tab tab-search" id="tabSearch" data-tab="search" aria-label="Ara" tabindex="-1"><span data-icon="search" data-size="24"></span><span class="tl">Ara</span></button>
           </nav>
         </div>
@@ -3668,6 +3737,7 @@ const ICONS = {
   comet:'<circle cx="16.5" cy="7.5" r="3"/><path d="M14.3 9.7 4 20"/><path d="M13.6 6.6 6 14.2"/><path d="M17.4 10.4 9.8 18"/>',
   asteroid:'<path d="M8.5 3.5 15.5 3l5 5.5-.8 7.3L14 21l-7.5-1.2L3 13.4l1.6-6.6Z"/><circle cx="10" cy="10" r="1.3"/><circle cx="15" cy="14.5" r="1"/>',
   skyar:'<rect x="7" y="6" width="10" height="16" rx="2.4"/><path d="M12 1.5v2.5M7.5 3.2l1.2 1.4M16.5 3.2l-1.2 1.4"/><path d="M10 18.5h4"/>',
+  calendar:'<rect x="3" y="4.5" width="18" height="17" rx="3"/><path d="M16 2.5v4M8 2.5v4M3 10h18"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01"/>',
   orbit:'<circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="9" stroke-dasharray="2.2 2.6"/><circle cx="18.4" cy="5.6" r="1.9" fill="currentColor" stroke="none"/>',
   sizes:'<circle cx="8.5" cy="13" r="6.5"/><circle cx="19" cy="16.5" r="3"/>',
   day:'<path d="M12 2.5v2.2M4.9 5.4l1.5 1.5M2.5 12.5h2.2M19.3 12.5h2.2M17.6 6.9l1.5-1.5"/><path d="M7 16.5a5 5 0 0 1 10 0"/><path d="M3 20.5h18"/>',
@@ -6053,11 +6123,25 @@ function go(view, { replace = false } = {}) {
 }
 const back = () => go(history.pop() || 'welcome', { replace: true });
 function restartEnter(root) { root.querySelectorAll('.enter').forEach(el => { el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; }); }
+/**
+ * Gözlem dünyası: Radyo/Gözlem anahtarı bir "dünya" seçer. Gözlem'de alt çubuk 3 sekmedir (Küre · Evren · Takvim),
+ * mini oynatıcı çekilir. Geçiş: görünen sekmeler 30 ms aralıkla 5 px aşağıdan 220 ms'de belirir, seçili hap yeni yerine akar.
+ */
+let obsWorld = false, obsKeep = false;
+function setObs(on) {
+  if (obsWorld === on) return; obsWorld = on;
+  $('#app').classList.toggle('obs', on); $('#screen').classList.toggle('lw-on', on);
+  if (Dock) { Dock.expand(); Dock.geom(); }
+  if (!reduceMotion.matches) [...document.querySelectorAll('#app .tabbar .tab:not(.tab-search)')].filter(t => t.offsetParent).forEach((t, i) =>
+    t.animate([{ opacity: 0, transform: 'translateY(5px)' }, { opacity: 1, transform: 'none' }], { duration: 220, delay: i * 30, easing: 'cubic-bezier(0.05, 0.7, 0.1, 1)', fill: 'backwards' }));
+  placeDock(true); updateDock();
+}
 function setTab(tab) {
   Hud.reset();
+  if (obsWorld && !['globe', 'sky', 'cal'].includes(tab)) setObs(false);
   if (tab !== 'globe' && flight.on) stopFlight(false);
   if (tab !== 'globe' && TimeScrub.isOpen) TimeScrub.close(true);
-  if (tab !== 'globe' && typeof LiveWorld !== 'undefined' && LiveWorld && LiveWorld.isOpen) LiveWorld.close(true);
+  if (tab !== 'globe' && typeof LiveWorld !== 'undefined' && LiveWorld && LiveWorld.isOpen) { obsKeep = obsWorld && (tab === 'sky' || tab === 'cal'); LiveWorld.close(true); obsKeep = false; }
   if (tab !== 'globe') { stopPulse(); if (cotdUI.open) closeCotd(false); }
   if (typeof PlanetView !== 'undefined' && PlanetView && PlanetView.isOpen && tab !== 'globe') PlanetView.close(true);
   if (typeof Radar !== 'undefined' && Radar) { if (Radar.on && tab !== 'globe') Radar.exit(); if (tab !== 'play') Radar.leaveTab(); }
@@ -6078,6 +6162,10 @@ function setTab(tab) {
   mountGlobe();
   placeDock(prevTab !== tab);
   if (DESK.on) renderDeskCities();
+  if (obsWorld && typeof LiveWorld !== 'undefined' && LiveWorld) {
+    if (tab === 'globe' && !LiveWorld.isOpen) LiveWorld.show();
+    if (tab === 'sky') LiveWorld.renderSky(); else if (tab === 'cal') LiveWorld.renderCal();
+  }
 }
 function mountGlobe() {
   updateAurora();
@@ -8615,7 +8703,7 @@ $('#themeAction').addEventListener('click', themeAction);
 // ═════════════════════════════════════════════════════════
 //  AURORA HAREKET MOTORU — dok damlası, sekme yönü, süzülme, anahtarlar
 // ═════════════════════════════════════════════════════════
-const TAB_ORDER = ['globe', 'explore', 'search', 'play', 'themes', 'profile'];
+const TAB_ORDER = ['globe', 'sky', 'cal', 'explore', 'search', 'play', 'themes', 'profile'];
 /** Arama (Ara) artık bir sekme değil, Keşfet'in alt sayfası: çubukta Keşfet seçili görünür. */
 const navTab = t => t === 'search' ? 'explore' : t;
 /** Arama sayfasını açar ve alanı odaklar (Keşfet'teki arama kutusu, / kısayolu, küçük dokun arama dairesi). */
@@ -9197,7 +9285,7 @@ var Dock = (() => {
     d.style.setProperty('--mtx-c', Math.max(40, bw - 138 - 15 - 29 - 9 - ctl - 8) + 'px');
     d.style.setProperty('--msx', Math.max(0.01, (bw - 138 - 48) / (bw - 48)).toFixed(4));
   }
-  function collapse() { if (DESK.on || collapsed || state.view !== 'app') return; geom(); collapsed = true; el().classList.add('collapsed'); }
+  function collapse() { if (DESK.on || collapsed || state.view !== 'app' || obsWorld) return; geom(); collapsed = true; el().classList.add('collapsed'); }
   function expand() { acc = 0; if (!collapsed) return; collapsed = false; el().classList.remove('collapsed'); }
   function onScroll(e) {
     const t = e.target; if (!t || t.nodeType !== 1 || !t.matches(SCROLLERS)) return;
@@ -12176,6 +12264,22 @@ const Sky = (() => {
   function posEq(ra, dec, t, lat, lng) { const d = dayNum(t), S = sun(d); return horiz({ ra, dec }, d, S, lat, lng); }
   /** Yer merkezli tutulum vektörü (AU) verilen bir cismin yerel yükseklik/azimutu (kuyruklu yıldızlar) */
   function posEcl(v, t, lat, lng) { const d = dayNum(t), S = sun(d); return horiz(toEq(v[0], v[1], v[2], d), d, S, lat, lng); }
+  /** Önümüzdeki bir yılın meteor yağmuru tepeleri */
+  function showers(now = Date.now()) {
+    const y = new Date(now).getUTCFullYear();
+    return SHOWERS.map(sh => ({ id: sh.id, name: EN ? sh.en : sh.tr, zhr: sh.zhr, v: sh.v, peak: [y, y + 1].map(Y => Date.UTC(Y, sh.m - 1, sh.d, sh.h)).find(t => t > now - 86400000) })).sort((a, b) => a.peak - b.peak);
+  }
+  /** Yeni ay ve dolunay anları (önümüzdeki günler) */
+  function phases(now = Date.now(), days = 370) {
+    const out = []; let prev = elongAt(now);
+    for (let t = now + 86400000; t < now + days * 86400000; t += 86400000) {
+      const e = elongAt(t);
+      if (prev < 0 && e >= 0 && e - prev < 90) { const x = syzygy(t, 0); if (x && x > now) out.push({ t: x, full: false }); }
+      if (prev > 0 && prev < 180 && (e < 0 || e < prev)) { const x = syzygy(t, 180); if (x && x > now) out.push({ t: x, full: true }); }
+      prev = e;
+    }
+    return out;
+  }
   function sunAltAz(t, lat, lng) { const d = dayNum(t), S = sun(d); return horiz(toEq(S.x, S.y, 0, d), d, S, lat, lng); }
   /** Bir gök cisminin (gezegen ya da 'moon') yerel yükseklik/azimutu */
   function pos(id, t, lat, lng) {
@@ -12184,7 +12288,7 @@ const Sky = (() => {
     return horiz(planet(id, d, S), d, S, lat, lng);
   }
 
-  return { at, nightTime, sunAlt, sunVec, dir, phaseName, altAz, twilight, body, pos, posEq, posEcl, sunAltAz, helioEcl, conjunctions, nameOf, meteors, eclipses, solarLocal, lunarLocal, solarMap, lunarMap, geomagLat, _dayNum: dayNum };
+  return { at, nightTime, sunAlt, sunVec, dir, phaseName, altAz, twilight, body, pos, posEq, posEcl, sunAltAz, showers, phases, helioEcl, conjunctions, nameOf, meteors, eclipses, solarLocal, lunarLocal, solarMap, lunarMap, geomagLat, _dayNum: dayNum };
 })();
 
 // ═════════════════════════════════════════════════════════
@@ -13260,6 +13364,9 @@ var PlanetView = (() => {
     const SD = SkyData.data; if (SD) SD.comets.forEach((c, i) => { const a = SkyData.cometAt(c, t); if (a) out.push({ id: 'c' + i, n: SkyData.short(c), xyz: a.xyz, comet: c, mag: a.mag }); });
     return out;
   }
+  const craftList = t => Object.entries(CRAFT).map(([id, c]) => ({ id, n: c.n, d: T(c.tr, c.en), xyz: craftXYZ(c, t) })).filter(x => x.xyz);
+  /** Güneş Sistemi haritasını dışarıdan aç: önce gezegen görünümüne girilir, uçuş bitince harita açılır */
+  function showSys(observer) { if (!show('mars', observer)) return false; const go = () => { if (!open) return; if (fl) { setTimeout(go, 120); return; } openSys(); }; setTimeout(go, 200); return true; }
   const auTx = au => { const mkm = au * 149.5978707, big = mkm >= 1000 ? T(`${dec1(mkm / 1000)} milyar km`, `${dec1(mkm / 1000)} billion km`) : T(`${Math.round(mkm).toLocaleString(LOC)} milyon km`, `${Math.round(mkm).toLocaleString(LOC)} million km`);
     return au < 3 ? T(`${dec1(mkm)} milyon km`, `${dec1(mkm)} million km`) : `${Math.round(au)} AU (${big})`; };
   function scInfo(id) {
@@ -13456,7 +13563,7 @@ var PlanetView = (() => {
   picker.addEventListener('click', e => { if (e.target.closest('[data-pv-sys]')) { openSys(); return; } const b = e.target.closest('[data-pv]'); if (b) switchTo(b.dataset.pv); });
   $('#pvBack').addEventListener('click', () => { if (!fl) close(false); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && (open || fl)) kick(); });
-  return { shadowEvents, _moonDir: (k, id, t) => moonDir(k, BODIES[id].pole, jd(t) - 2451545), show, close, escape, prefetch, get isOpen() { return open; }, get sysOpen() { return sysOpen; }, get flying() { return !!fl; }, get current() { return cur; }, _geo: geometry, _mars: marsTime, _L: () => L, _tier: () => tierNow, ORDER, BODIES };
+  return { shadowEvents, crafts: craftList, showSys, _moonDir: (k, id, t) => moonDir(k, BODIES[id].pole, jd(t) - 2451545), show, close, escape, prefetch, get isOpen() { return open; }, get sysOpen() { return sysOpen; }, get flying() { return !!fl; }, get current() { return cur; }, _geo: geometry, _mars: marsTime, _L: () => L, _tier: () => tierNow, ORDER, BODIES };
 })();
 
 // ═════════════════════════════════════════════════════════
@@ -13833,6 +13940,16 @@ var LiveWorld = (() => {
 
   // ── Gece gökyüzü kartı: dokunulan yer ya da aranan şehir ──
   const watchCity = () => { try { const w = JSON.parse(localStorage.getItem(WATCH_KEY) || 'null'); return w && Number.isFinite(w.lat) && Number.isFinite(w.lng) ? w : null; } catch (e) { return null; } };
+  const PLACE_KEY = 'wg.obsPlace';
+  /** Gözlem'in yeri: kürede bakılan yer → son bakılan yer → uyarı kurulu yer → cihazın saat dilimindeki şehir → son dinlenen şehir */
+  function obsPlace() {
+    if (skyFor) return skyFor;
+    try { const p = JSON.parse(localStorage.getItem(PLACE_KEY) || 'null'); if (p && Number.isFinite(p.lat) && Number.isFinite(p.lng)) return p; } catch (_) {}
+    const w = watchCity(); if (w) return { lat: w.lat, lng: w.lng, label: w.label, tz: w.tz };
+    let tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (_) {}
+    const all = Object.values(CITY), c = all.find(x => x.timezone === tz && x.id === state.lastCityId) || all.find(x => x.timezone === tz) || CITY[state.lastCityId] || all[0];
+    return c ? { lat: c.lat, lng: c.lng, label: nm(c), tz: c.timezone, cityId: c.id } : null;
+  }
   const canNotify = () => NATIVE && !!(window.__wglobeShell && window.__wglobeShell.issNotify === true);
   function localClock(tz, t) { const z = zoned(tzOk(tz) ? tz : 'UTC', new Date(t)), n = zoned(tzOk(tz) ? tz : 'UTC', new Date()); const dd = Math.round((Date.UTC(z.y, z.mo - 1, z.d) - Date.UTC(n.y, n.mo - 1, n.d)) / 86400000); const day = dd === 0 ? (EN ? 'Today' : 'Bugün') : dd === 1 ? (EN ? 'Tomorrow' : 'Yarın') : new Intl.DateTimeFormat(LOC, { timeZone: tzOk(tz) ? tz : 'UTC', weekday: 'long' }).format(new Date(t)); return { day, hm: `${pad(z.h)}:${pad(z.mi)}` }; }
   const fmtDate = (tz, t, withYear) => new Intl.DateTimeFormat(LOC, Object.assign({ timeZone: tzOk(tz) ? tz : 'UTC', day: 'numeric', month: 'long' }, withYear ? { year: 'numeric' } : {})).format(new Date(t));
@@ -13858,7 +13975,7 @@ var LiveWorld = (() => {
   const skRow = (cls, ic, title, small, extra, i) => `<div class="sk-iss ${cls}" style="--i:${i}"><span class="sk-ic">${icon(ic, 15)}</span><span class="tx"><b>${esc(title)}</b><small>${esc(small)}</small></span>${extra || ''}</div>`;
   function inspect(lat, lng, label, tz, cityId) {
     vibrate(6); sel = 'sky'; MapGlobe.lwSelect(null); if (eclFor) { eclFor = null; MapGlobe.lwEclipse(null); }
-    skyFor = { lat, lng, label, tz, cityId };
+    skyFor = { lat, lng, label, tz, cityId }; try { localStorage.setItem(PLACE_KEY, JSON.stringify(skyFor)); } catch (_) {}
     const N = nearTo(lat, lng, 300); goTarget = N.d < 60 ? N.c : null;
     const night = Sky.nightTime(lat, lng), parts = [];
     sub.textContent = EN ? 'Night sky · computed on this device' : 'Gece gökyüzü · cihazda hesaplandı';
@@ -14061,7 +14178,150 @@ var LiveWorld = (() => {
     if (!m.ok) { toast(m.reason === 'permission' ? (EN ? 'Allow notifications in Settings to get sky alerts' : 'Gök uyarıları için Ayarlar’dan bildirime izin ver') : (EN ? 'Could not set sky alerts' : 'Gök uyarıları kurulamadı')); return; }
     toast(m.count ? (EN ? `${m.count} sky alerts set` : `${m.count} gök olayı için haber verilecek`) : (watchCity() ? (EN ? 'Alerts on · nothing in the next 6 days yet' : 'Uyarılar açık · 6 gün içinde henüz olay yok') : (EN ? 'Sky alerts off' : 'Gök uyarıları kapandı')));
   }
-  const planetObs = () => { const w = skyFor || watchCity(); return w ? { lat: w.lat, lng: w.lng, label: w.label, tz: w.tz } : null; };
+
+  // ═══ Evren ve Takvim sekmeleri (Gözlem dünyası) ═══
+  // Hareket: sayfa kendi geçişiyle gelir → ana kart (Bu gece) 380 ms'de 10 px yükselerek → bölümler 45 ms aralıkla.
+  // Takvim süzgeci değişince liste 200 ms'de yenilenir. Hepsi transform + opacity.
+  const evBody = $('#evBody'), calBody = $('#calBody');
+  const T2 = (tr, en) => EN ? en : tr, dec1L = x => x.toFixed(1).replace('.', EN ? '.' : ',');
+  const PCOL = { moon: '#E9E4CF', mercury: '#BFB4A6', venus: '#F3E2B3', mars: '#E07A4F', jupiter: '#E3C49A', saturn: '#E9D6A0' };
+  const kmTx = km => km < 1e6 ? `${fmtN(Math.round(km))} km` : km < 1e9 ? `${dec1L(km / 1e6)} ${T2('milyon', 'million')} km` : `${dec1L(km / 1e9)} ${T2('milyar', 'billion')} km`;
+  const lightTx = km => { const s = km / 299792.458; return s < 90 ? `${dec1L(s)} ${T2('sn', 's')}` : s < 5400 ? `${Math.round(s / 60)} ${T2('dk', 'min')}` : `${Math.floor(s / 3600)} ${T2('sa', 'h')} ${Math.round((s % 3600) / 60)} ${T2('dk', 'min')}`; };
+  const howTx = m => m <= 5.5 ? T2('çıplak gözle', 'naked eye') : m <= 8.5 ? T2('dürbünle', 'binoculars') : m <= 11 ? T2('küçük teleskopla', 'small telescope') : T2('büyük teleskopla', 'large telescope');
+  function moonSvg(k, waxing) {
+    const R = 26, rx = Math.abs(1 - 2 * k) * R, sw = k < 0.5 ? 0 : 1;
+    const lit = k < 0.02 ? '' : k > 0.98 ? `<circle r="${R}" fill="#F4EFD8"/>` : `<path d="M0 ${-R} A${R} ${R} 0 0 1 0 ${R} A${rx.toFixed(2)} ${R} 0 0 ${sw} 0 ${-R}Z" fill="#F4EFD8"/>`;
+    return `<svg class="ev-moon" viewBox="-29 -29 58 58" aria-hidden="true"><circle r="${R}" fill="#2A3346"/><g transform="scale(${waxing ? 1 : -1},1)">${lit}</g><circle r="${R}" fill="none" stroke="rgba(255,255,255,0.12)"/></svg>`;
+  }
+  const placeHTML = P => `<p class="ev-place ev-a" style="--i:0">${icon('map-pin', 14)}<b>${esc(P.label)}</b> · ${T2('kürede bir yere dokunarak değiştir', 'tap a place on the globe to change')}</p>`;
+  const evRow = (cls, ic, title, small, meta, act, i) => {
+    const tag = act ? 'button' : 'div';
+    return `<${tag} ${act ? 'type="button" ' : ''}class="ev-row ${cls}${act ? ' press' : ''} ev-a" style="--i:${i}" ${act || ''}><span class="ic">${icon(ic, 17)}</span><span class="tx"><b>${esc(title)}</b>${small ? `<small>${esc(small)}</small>` : ''}${meta ? `<span class="m">${esc(meta)}</span>` : ''}</span>${act ? `<span class="go">${icon('chevron-right', 16)}</span>` : ''}</${tag}>`;
+  };
+  function renderSky() {
+    const P = obsPlace(); if (!P || !evBody) return;
+    const { lat, lng, tz } = P, now = Date.now(); let i = 1, h = placeHTML(P);
+    // Bu gece
+    const night = Sky.nightTime(lat, lng);
+    if (!night.t) h += `<section class="ev-hero ev-a" style="--i:${i++}"><span class="ev-k">${T2('Bu gece', 'Tonight')}</span><h2>${T2('Bu gece kararmıyor', 'No darkness tonight')}</h2><p>${T2('Kutup yazı: Güneş ufkun altına yeterince inmiyor.', 'Polar summer: the Sun does not set deep enough.')}</p></section>`;
+    else {
+      const sky = Sky.at(night.t, lat, lng), m = sky.moon, clk = localClock(tz, night.t);
+      const items = sky.planets.map(p => ({ id: p.id, n: p.name, d: `${Sky.dir(p.az)} · ${Math.round(p.alt)}°` }));
+      if (m.alt > 2) items.push({ id: 'moon', n: m.name, d: `${Sky.dir(m.az)} · ${Math.round(m.alt)}°`, moon: true });
+      h += `<section class="ev-hero ev-a" style="--i:${i++}"><div class="ev-hero-top">${moonSvg(m.illum, m.waxing)}<div><span class="ev-k">${night.now ? T2('Şu an gökyüzü', 'The sky now') : T2('Bu gece', 'Tonight')} · ${esc(night.now ? clk.hm : clk.day + ' ' + clk.hm)}</span>
+        <h2>${esc(Sky.phaseName(m))} · ${pctTx(Math.round(m.illum * 100))}</h2><p>${items.length ? T2(`${items.length} parlak cisim ufkun üstünde`, `${items.length} bright objects above the horizon`) : T2('O saatte ufukta parlak gezegen yok', 'No bright planet above the horizon then')}</p></div></div>
+        ${items.length ? `<div class="sk-pl">${items.map((x, k) => `<button type="button" class="sk-p press${x.moon ? ' moon' : ''}" data-planet="${x.id}" style="--i:${k}" aria-label="${esc(x.n)} · ${T2('keşfet', 'explore')}"><b>${esc(x.n)}</b><small>${esc(x.d)}</small></button>`).join('')}</div>` : ''}
+        <button type="button" class="sk-ar press" data-ev-ar><span class="sk-ic">${icon('skyar', 15)}</span><span class="tx"><b>${T2('Telefonu gökyüzüne tut', 'Point your phone at the sky')}</b><small>${T2('Gezegenleri, Ay’ı ve İstasyon’u canlı bul', 'Find planets, the Moon and the Station live')}</small></span><span class="go">${icon('chevron-right', 16)}</span></button></section>`;
+    }
+    // Gezegenler: Dünya'dan uzaklık, ışığın geliş süresi; dokununca gezegen görünümü
+    h += `<h2 class="ev-h ev-a" style="--i:${i++}">${T2('Gezegenler', 'Planets')}<small>${T2('Şu anki uzaklıkları · dokun, yanına git', 'Distances right now · tap to fly there')}</small></h2><div class="ev-pls ev-a" style="--i:${i++}">`;
+    PlanetView.ORDER.forEach(id => {
+      const b = Sky.body(id, now), km = id === 'moon' ? b.distKm : b.distAU * 149597870.7, up = Sky.pos(id, now, lat, lng).alt > 0;
+      h += `<button type="button" class="ev-pl press" data-planet="${id}" style="--c:${PCOL[id]}"><i></i><b>${esc(Sky.nameOf(id))}</b><small>${esc(kmTx(km))}</small><small>${T2('ışık', 'light')} ${esc(lightTx(km))}${T2('’de gelir', '')}</small>${up ? `<span class="up">${T2('şu an gökte', 'up now')}</span>` : ''}</button>`;
+    });
+    h += `</div>`;
+    // Uzay araçları
+    const E = Sky.helioEcl('earth', now);
+    h += `<h2 class="ev-h ev-a" style="--i:${i++}">${T2('Uzay araçları', 'Spacecraft')}<small>${T2('İnsan yapımı en uzak gezginler, şu an', 'The farthest human-made travellers, right now')}</small></h2><div class="ev-list">`;
+    PlanetView.crafts(now).forEach(c => {
+      const km = Math.hypot(c.xyz[0] - E[0], c.xyz[1] - E[1], c.xyz[2] - E[2]) * 149597870.7;
+      h += evRow('k-sc', 'satellite', c.n, c.d, `${T2('Dünya’dan', 'From Earth')} ${kmTx(km)} · ${T2('ışık', 'light')} ${lightTx(km)}`, '', i++);
+    });
+    h += `</div><button type="button" class="ev-btn press ev-a" style="--i:${i++}" data-ev-sys>${icon('orbit', 17)}${T2('Güneş Sistemi haritasında gör', 'See them on the Solar System map')}</button>`;
+    // Kuyruklu yıldızlar ve asteroitler (NASA JPL)
+    const SD = SkyData.data;
+    if (SD) {
+      const cm = SD.comets.map(c => ({ c, a: SkyData.cometAt(c, now) })).filter(x => x.a);
+      const neo = SD.neo.filter(n => n.t > now - 3600000).sort((a, b) => a.t - b.t).slice(0, 4);
+      if (cm.length || neo.length) {
+        h += `<h2 class="ev-h ev-a" style="--i:${i++}">${T2('Kuyruklu yıldızlar ve asteroitler', 'Comets and asteroids')}<small>${T2('NASA JPL verisi, her gün güncellenir', 'NASA JPL data, updated daily')}</small></h2><div class="ev-list">`;
+        cm.forEach(({ c, a }) => h += evRow('k-cmt', 'comet', SkyData.short(c), a.elo < 25 ? T2('Şu an Güneş’e çok yakın görünüyor, gözlenemez', 'Too close to the Sun in the sky right now') : `${T2('Tahmini parlaklık', 'Estimated brightness')} ~${dec1L(a.mag)} · ${howTx(a.mag)}`,
+          `${T2('Güneş’e en yakın', 'Closest to the Sun')}: ${fmtDate(tz, c.tp, true)}`, '', i++));
+        neo.forEach(n => { const ld = n.km / 384400, sz = n.d[0] === n.d[1] ? `~${n.d[0]} m` : `~${n.d[0]}–${n.d[1]} m`;
+          h += evRow('k-neo', 'asteroid', T2(`Asteroit ${n.des}`, `Asteroid ${n.des}`), `${fmtDate(tz, n.t, true)} · ${ld < 1 ? T2('Ay’dan yakın', 'closer than the Moon') + ': ' + kmTx(n.km) : T2(`Ay’ın ${dec1L(ld)} katı uzaklıktan`, `${dec1L(ld)}× the Moon’s distance`)}`,
+            `${T2('boyu', 'size')} ${sz}${n.kmMin > 20000 ? T2(' · çarpma riski yok', ' · no risk of impact') : ''}`, '', i++); });
+        h += `</div>`;
+      }
+    } else SkyData.load().then(d => { if (d && state.tab === 'sky') renderSky(); });
+    h += `<p class="ev-src ev-a" style="--i:${i++}">${T2('Konumlar bu cihazda hesaplanır. Uzay araçları JPL Horizons’a göre modellenmiştir; kuyruklu yıldız ve asteroit verisi NASA JPL’den.', 'Positions are computed on this device. Spacecraft are modelled on JPL Horizons; comet and asteroid data from NASA JPL.')}</p>`;
+    evBody.innerHTML = h; hydrateIcons(evBody);
+  }
+  // Takvim: bu yerden önümüzdeki bir yıl (Ay evreleri, tutulmalar, meteor yağmurları, yakın geçişler, İstasyon, Jüpiter gölgeleri, kuyruklu yıldız, asteroit)
+  let calF = 'all', calCache = null;
+  const CAL_F = [['all', 'Tümü', 'All'], ['ecl', 'Tutulma', 'Eclipses'], ['met', 'Meteor', 'Meteors'], ['pl', 'Gezegen', 'Planets'], ['iss', 'İstasyon', 'Station'], ['moon', 'Ay', 'Moon'], ['small', 'Kuyruklu yıldız · asteroit', 'Comets · asteroids']];
+  function calEvents(P) {
+    const { lat, lng, tz } = P, now = Date.now(), Y = now + 365 * 86400000, key = `${lat.toFixed(2)},${lng.toFixed(2)},${Math.floor(now / 600000)},${!!SkyData.data},${Iss.ok}`;
+    if (calCache && calCache.key === key) return calCache.list;
+    const hm = t => localClock(tz, t).hm, out = [];
+    Sky.phases(now, 365).forEach(p => out.push({ t: p.t, f: 'moon', k: 'k-moon', ic: 'moon', title: p.full ? T2('Dolunay', 'Full moon') : T2('Yeni ay', 'New moon'), sub: `${hm(p.t)} · ` + (p.full ? T2('Ay bütün gece gökte', 'The Moon is up all night') : T2('En karanlık gece: sönük yıldızlar ve Samanyolu için ideal', 'Darkest night: best for faint stars and the Milky Way')) }));
+    Sky.eclipses().filter(ev => ev.t > now - 3 * 3600000 && ev.t < Y).forEach(ev => {
+      if (ev.type === 'solar') { const L = Sky.solarLocal(ev, lat, lng), v = !!(L && L.o >= 0.05);
+        out.push({ t: v ? L.t : ev.t, f: 'ecl', k: 'k-ecl', ic: 'eclipse', title: eclName(ev, v ? L : null), dim: !v, act: `data-ecl="${ev.t}"`,
+          sub: v ? `${hm(L.t)} · ${L.total ? T2('tam tutulma', 'totality') : T2(`${pctTx(Math.round(L.o * 100))} örtülür`, `${Math.round(L.o * 100)}% covered`)} · ${T2('buradan görünür', 'visible from here')}` : T2('Buradan görünmez · haritada nereden görüleceğine bak', 'Not visible from here · see where on the map') });
+      } else if (ev.kind !== 'penumbral') { const L = Sky.lunarLocal(ev, lat, lng);
+        out.push({ t: L ? L.t : ev.t, f: 'ecl', k: 'k-ecl', ic: 'eclipse', title: eclName(ev, L), dim: !L, act: `data-ecl="${ev.t}"`,
+          sub: L ? `${hm(L.t)} · ${L.full ? T2('en büyük anda Ay ufukta', 'Moon up at maximum') : T2('kısmen görünür', 'partly visible')}` : T2('Buradan görünmez · haritada nereden görüleceğine bak', 'Not visible from here · see where on the map') });
+      }
+    });
+    Sky.showers(now).filter(x => x.peak < Y).forEach(x => {
+      const m = Sky.meteors(lat, lng, Math.max(now, x.peak - 12 * 3600000)), b = m && m.id === x.id ? m.best : null, ok = b && b.rate >= 3, r = ok ? (Math.round(b.rate / 5) * 5 || Math.round(b.rate)) : 0;
+      out.push({ t: ok ? b.t : x.peak, f: 'met', k: 'k-met', ic: 'meteor', title: T2(`${x.name} meteor yağmuru`, `${x.name} meteor shower`), dim: !ok,
+        sub: ok ? `${T2('en iyi an', 'best')} ${hm(b.t)} · ${T2(`karanlıkta saatte ~${r}`, `~${r}/hour in dark skies`)} · ${Sky.dir(b.az)}${b.moonUp && b.moonIllum > 0.5 ? T2(' · Ay parlak', ' · bright Moon') : ''}` : T2('Radyant buradan yeterince yükselmiyor', 'Radiant stays too low from here') });
+    });
+    Sky.conjunctions(now, 365, lat, lng).forEach(c => out.push({ t: c.t, f: 'pl', k: 'k-cj', ic: 'planet', title: cjTitle(c), act: `data-planet="${c.b}"`,
+      sub: c.local ? (() => { const p = Sky.pos('moon', c.t, lat, lng); return `${hm(c.t)} · ${degTx(c.sep)} ${T2('aralıkla (buradan)', 'apart from here')} · ${Sky.dir(p.az)} ${Math.round(p.alt)}°`; })()
+        : `${degTx(c.sep)} ${T2('aralıkla', 'apart')} · ${c.evening ? T2('akşam, batıda', 'evening sky, west') : T2('sabah, doğuda', 'morning sky, east')}` }));
+    PlanetView.shadowEvents(now, 3).forEach(ev => { const end = ev.end || ev.start + 2 * 3600000, mid = Math.max(now, (ev.start + end) / 2);
+      if (Sky.sunAlt(mid, lat, lng) < -9 && Sky.pos('jupiter', mid, lat, lng).alt > 15) out.push({ t: Math.max(now, ev.start), f: 'pl', k: 'k-jsh', ic: 'planet', act: 'data-planet="jupiter"',
+        title: EN ? `${ev.n}’s shadow crosses Jupiter` : `${GENJ[ev.n]} gölgesi Jüpiter’in üstünde`, sub: `${ev.start <= now ? T2('şimdi', 'now') : hm(ev.start)}${ev.end ? '–' + hm(ev.end) : ''} · ${T2('teleskopla', 'telescope')}` }); });
+    if (Iss.ok) {
+      Iss.passes(lat, lng, 5).forEach(p => { const dur = Math.max(1, Math.round((p.end - p.start) / 60000));
+        out.push({ t: p.start, f: 'iss', k: 'k-iss', ic: 'satellite', title: T2('Uzay İstasyonu geçiyor', 'Space Station passes'), sub: `${hm(p.start)} · ${dur} ${T2('dk', 'min')} · ${Sky.dir(p.azStart)} → ${Sky.dir(p.azEnd)} · ${T2('en yüksek', 'max')} ${Math.round(p.maxEl)}°${p.maxEl >= 40 ? T2(' · parlak', ' · bright') : ''}` }); });
+      Iss.near(lat, lng).slice(0, 2).forEach(nr => out.push({ t: nr.t, f: 'iss', k: 'k-iss', ic: 'satellite', title: EN ? `Station ${nr.front ? 'may cross in front of' : 'passes right by'} ${nr.gen}` : `İstasyon ${nr.gen} ${nr.front ? 'önünden geçebilir' : 'yanından geçiyor'}`,
+        sub: `${hm(nr.t)}:${String(new Date(nr.t).getUTCSeconds()).padStart(2, '0')} · ${degTx(nr.sep)} ${T2('aralıkla', 'apart')}${nr.visible ? '' : T2(' · gündüz: fotoğraf makinesi ya da teleskopla', ' · daytime: camera or telescope')}` }));
+    }
+    const SD = SkyData.data;
+    if (SD) {
+      SD.comets.forEach(c => { let bi = -1; c.mag.forEach((m, k) => { if (c.elo[k] >= 25 && SD.t0 + k * 86400000 > now && (bi < 0 || m < c.mag[bi])) bi = k; });
+        if (bi >= 0 && c.mag[bi] <= 11) out.push({ t: SD.t0 + bi * 86400000, f: 'small', k: 'k-cmt', ic: 'comet', title: T2(`${SkyData.short(c)} en parlak`, `${SkyData.short(c)} at its brightest`), sub: `${T2('tahmini parlaklık', 'estimated brightness')} ~${dec1L(c.mag[bi])} · ${howTx(c.mag[bi])}` }); });
+      const near = SD.neo.filter(n => n.t > now).sort((a, b) => a.km - b.km).slice(0, 5);
+      near.forEach(n => { const ld = n.km / 384400, sz = n.d[0] === n.d[1] ? `~${n.d[0]} m` : `~${n.d[0]}–${n.d[1]} m`;
+        out.push({ t: n.t, f: 'small', k: 'k-neo', ic: 'asteroid', title: T2(`Asteroit ${n.des} yakından geçiyor`, `Asteroid ${n.des} flies by`), sub: `${hm(n.t)} · ${ld < 1 ? T2('Ay’dan yakın', 'closer than the Moon') : T2(`Ay’ın ${dec1L(ld)} katı uzaklıktan`, `${dec1L(ld)}× the Moon’s distance`)} · ${sz}${n.kmMin > 20000 ? T2(' · çarpma riski yok', ' · no risk of impact') : ''}` }); });
+    }
+    out.sort((a, b) => a.t - b.t); calCache = { key, list: out }; return out;
+  }
+  function calListHTML(P) {
+    const { tz } = P, z = tzOk(tz) ? tz : 'UTC', list = calEvents(P).filter(e => calF === 'all' || e.f === calF);
+    if (!list.length) return `<p class="cal-none">${T2('Bu türde yaklaşan olay yok.', 'No upcoming events of this kind.')}</p>`;
+    const mF = new Intl.DateTimeFormat(LOC, { timeZone: z, month: 'long', year: 'numeric' }), dF = new Intl.DateTimeFormat(LOC, { timeZone: z, day: 'numeric' }), wF = new Intl.DateTimeFormat(LOC, { timeZone: z, weekday: 'short' });
+    let h = '', cur = '', i = 0;
+    list.forEach(e => {
+      const m = mF.format(new Date(e.t)); if (m !== cur) { cur = m; h += `<h3 class="cal-m${i < 14 ? ' ev-a' : ''}" style="--i:${Math.min(i, 14)}">${esc(m)}</h3>`; }
+      const tag = e.act ? 'button' : 'div', a = i < 14 ? ' ev-a' : '';
+      h += `<${tag} ${e.act ? 'type="button" ' : ''}class="ev-row cal-r ${e.k}${e.dim ? ' dim' : ''}${e.act ? ' press' : ''}${a}" style="--i:${Math.min(i, 14)}" ${e.act || ''}><span class="cal-d"><b>${esc(dF.format(new Date(e.t)))}</b><span>${esc(wF.format(new Date(e.t)))}</span></span><span class="ic">${icon(e.ic, 15)}</span><span class="tx"><b>${esc(e.title)}</b><small>${esc(e.sub)}</small></span>${e.act ? `<span class="go">${icon('chevron-right', 16)}</span>` : ''}</${tag}>`;
+      i++;
+    });
+    return h;
+  }
+  function renderCal(onlyList) {
+    const P = obsPlace(); if (!P || !calBody) return;
+    if (onlyList) { const L = calBody.querySelector('.cal-list'); if (L) { L.innerHTML = calListHTML(P); hydrateIcons(L); L.querySelectorAll('.ev-a').forEach(x => x.classList.remove('ev-a')); L.classList.remove('swap'); void L.offsetWidth; L.classList.add('swap'); }
+      calBody.querySelectorAll('[data-cal-f]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.calF === calF))); return; }
+    calBody.innerHTML = placeHTML(P) + `<div class="cal-f ev-a" style="--i:1" role="group" aria-label="${T2('Süzgeç', 'Filter')}">${CAL_F.map(([k, tr, en]) => `<button type="button" class="press" data-cal-f="${k}" aria-pressed="${k === calF}">${esc(T2(tr, en))}</button>`).join('')}</div><div class="cal-list">${calListHTML(P)}</div>
+      <p class="ev-src">${T2('Saatler bu yerin saatiyle. Tutulma, meteor ve gezegen hesapları cihazda yapılır (yaklaşık); asteroit ve kuyruklu yıldız verisi NASA JPL’den.', 'Times are local to this place. Eclipse, meteor and planet events are computed on this device (approximate); asteroid and comet data from NASA JPL.')}</p>`;
+    hydrateIcons(calBody);
+    if (!SkyData.data) SkyData.load().then(d => { if (d && state.tab === 'cal') renderCal(); });
+  }
+  // Sayfalardan küreye: gezegen, tutulma haritası, Güneş Sistemi; Gökyüzüne tut yerinde açılır
+  function toGlobe(fn) { vibrate(6); setTab('globe'); setTimeout(() => { if (open) fn(); }, 90); }
+  [evBody, calBody].forEach(root => root && root.addEventListener('click', e => {
+    const f = e.target.closest('[data-cal-f]'); if (f) { if (calF !== f.dataset.calF) { calF = f.dataset.calF; vibrate(4); renderCal(true); } return; }
+    const ar = e.target.closest('[data-ev-ar]'); if (ar) { const P = obsPlace(); if (P) SkyAR.show(P, ar); return; }
+    const pl = e.target.closest('[data-planet]'); if (pl) { const id = pl.dataset.planet; toGlobe(() => openPlanet(id)); return; }
+    const ec = e.target.closest('[data-ecl]'); if (ec) { const t = +ec.dataset.ecl, P = obsPlace(); toGlobe(() => { skyFor = P; showEclipse(t); }); return; }
+    if (e.target.closest('[data-ev-sys]')) toGlobe(() => { if (!PlanetView.isOpen && PlanetView.showSys(planetObs())) panel.classList.add('pv-hide'); });
+  }));
+  const planetObs = () => { const w = obsPlace(); return w ? { lat: w.lat, lng: w.lng, label: w.label, tz: w.tz } : null; };
   function openPlanet(id) { if (PlanetView.isOpen) return; if (PlanetView.show(id, planetObs())) panel.classList.add('pv-hide'); }
   detail.addEventListener('click', e => {
     const pl = e.target.closest('[data-planet]'); if (pl) { openPlanet(pl.dataset.planet); return; }
@@ -14116,7 +14376,7 @@ var LiveWorld = (() => {
     // çipler 40 ms aralıkla → işaretler kamera vardıktan sonra önem sırasıyla
     // Radyo susar (ses 300 ms'de kısılır), mini oynatıcı 200 ms'de aşağı kayıp söner; panel boşalan yere iner
     if (['playing', 'loading', 'failover'].includes(state.status)) pause();
-    $('#screen').classList.add('lw-on');
+    setObs(true);
     pane.classList.add('watch-mode', 'lw-mode');
     panel.hidden = false; rail.hidden = false; void panel.offsetWidth; panel.classList.add('in'); rail.classList.add('in'); $('#screen').classList.add('credit-watch');
     // İlk üç girişte düğmelerin adları 2,6 sn görünür (sonra yalnız ikon)
@@ -14147,7 +14407,7 @@ var LiveWorld = (() => {
     MapGlobe.watch(false);
     panel.classList.remove('in', 'has-detail'); closeLayers(true); clearTimeout(rail._tip); rail.classList.remove('in', 'tips'); $('#screen').classList.remove('credit-watch');
     setTimeout(() => { if (!open) { panel.hidden = true; rail.hidden = true; } }, instant ? 0 : 200);
-    pane.classList.remove('watch-mode', 'lw-mode'); $('#screen').classList.remove('lw-on');
+    pane.classList.remove('watch-mode', 'lw-mode'); if (!obsKeep) setObs(false);
     syncSeg();
   }
   function syncSeg() {
@@ -14187,21 +14447,16 @@ var LiveWorld = (() => {
   $('#lwClose').addEventListener('click', () => { vibrate(4); clearDetail(); });
   // Gökyüzüne tut (panelden doğrudan): seçili yer; yoksa cihazın saat dilimindeki şehir; o da yoksa son dinlenen şehir
   $('[data-sky-ar-open]').addEventListener('click', e => {
-    rail.classList.remove('tips'); let p = skyFor;
-    if (!p) {
-      let tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (_) {}
-      const all = Object.values(CITY), c = all.find(x => x.timezone === tz && x.id === state.lastCityId) || all.find(x => x.timezone === tz) || CITY[state.lastCityId] || all[0];
-      if (c) p = { lat: c.lat, lng: c.lng, label: nm(c), tz: c.timezone, cityId: c.id };
-    }
+    rail.classList.remove('tips'); const p = obsPlace();
     if (p) SkyAR.show(p, e.currentTarget);
   });
   function sync() { seg.hidden = !(MapGlobe.available() && MapGlobe.revealed); }
   setInterval(sync, 2000); sync(); syncSeg();
   // Açılışta: izlenen yer varsa geçiş uyarılarını sessizce tazele (yalnız uygulama kabuğunda)
   setTimeout(() => { if (canNotify() && watchCity()) load('k').finally(() => scheduleIss(true)); }, 8000);
-  return { show: enter, close: exit, inspectCity, onIssStatus, get isOpen() { return open; }, _parse: parseQuakes, _eonet: parseEonet, _kp: parseKp, _ecl: showEclipse };
+  return { show: enter, close: exit, renderSky, renderCal, inspectCity, onIssStatus, get isOpen() { return open; }, _parse: parseQuakes, _eonet: parseEonet, _kp: parseKp, _ecl: showEclipse };
 })();
-if (EN) I18N.add({ 'Gözlem': 'Watch', 'Radyo': 'Radio', 'Küre modu': 'Globe mode', 'Depremler': 'Earthquakes', 'Yanardağlar': 'Volcanoes', 'Fırtınalar': 'Storms', 'Kutup ışığı': 'Aurora', 'Uzay İstasyonu': 'Space Station', 'Ayrıntıyı kapat': 'Close details', 'Yangınlar': 'Wildfires', 'Altın saat': 'Golden hour', 'Gezegenler': 'Planets', 'Gökyüzüne tut': 'Sky view', 'Katmanlar': 'Layers', 'Katmanları kapat': 'Close layers' });
+if (EN) I18N.add({ 'Gözlem': 'Watch', 'Radyo': 'Radio', 'Küre modu': 'Globe mode', 'Depremler': 'Earthquakes', 'Yanardağlar': 'Volcanoes', 'Fırtınalar': 'Storms', 'Kutup ışığı': 'Aurora', 'Uzay İstasyonu': 'Space Station', 'Ayrıntıyı kapat': 'Close details', 'Yangınlar': 'Wildfires', 'Altın saat': 'Golden hour', 'Gezegenler': 'Planets', 'Gökyüzüne tut': 'Sky view', 'Katmanlar': 'Layers', 'Katmanları kapat': 'Close layers', 'Evren': 'Universe', 'Takvim': 'Calendar' });
 // ── Keşfet'teki anlar şeridi ──
 function renderMoments() { if (typeof Explore !== 'undefined' && Explore) Explore.moments(); }
 
