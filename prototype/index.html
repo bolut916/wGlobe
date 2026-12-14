@@ -324,6 +324,81 @@ html:not(.desk) #app.obs .dock-blob { height: 46px; border-radius: 23px; }
 html:not(.desk) #app.obs .tabbar .tab { font-size: 10px; gap: 1px; }
 html:not(.desk) #app.obs .tabbar .tab svg { width: 21px; height: 21px; }
 html:not(.desk) .screen.lw-on { --tb-top: calc(var(--tb-b) + 54px); }
+/* ══ (v101) Uçuş kokpiti (Evren). Giriş koreografisi: uzay 480 ms'de kararmadan açılır ve 1,9 sn'de hedefe süzülür →
+   hedef çubuğu 520 ms'de yukarıdan → joystick 640, gaz kolu 700, göstergeler 760 ms'de aşağıdan (yay) → nişangâh.
+   Uçarken sekme çubuğu 220 ms'de çekilir; araç durup kontroller bırakılınca 0,9 sn sonra geri gelir. ══ */
+.fl-pane { background: #000 !important; }
+#app[data-tab="sky"] .dock-scrim { opacity: 0; }
+#app.obs .dock { transition: opacity 260ms var(--e-enter), transform 320ms var(--spring); }
+#app.fl-imm .dock { opacity: 0; transform: translateY(16px); pointer-events: none; transition: opacity 200ms var(--e-exit), transform 220ms var(--e-exit); }
+#app.fl-imm .dock * { pointer-events: none !important; }
+.fl { position: absolute; inset: 0; overflow: hidden; background: #000; touch-action: none; -webkit-user-select: none; user-select: none; --fl-b: calc(var(--tb-top) + 16px); }
+#flCanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 480ms var(--e-enter); touch-action: none; }
+.fl.on #flCanvas { opacity: 1; }
+.fl-labels { position: absolute; inset: 0; pointer-events: none; }
+.fl-lb { position: absolute; left: 0; top: 0; width: 120px; margin-left: -60px; text-align: center; font: 600 11px/1 var(--font); letter-spacing: 0.02em; color: rgba(232,240,255,0.7); text-shadow: 0 1px 4px #000; }
+.fl-lb.t { color: #9FE6D6; }
+.fl-ret { position: absolute; left: 50%; top: 50%; width: 26px; height: 26px; margin: -13px; border-radius: 50%; pointer-events: none; opacity: 0.6;
+  background: radial-gradient(circle, rgba(232,240,255,0.95) 0 1.3px, transparent 1.8px); box-shadow: inset 0 0 0 1px rgba(232,240,255,0.32); }
+.fl-mark { position: absolute; left: 0; top: 0; pointer-events: none; --c: #9FE6D6; }
+.fl-mark[hidden] { display: none; }
+.fl-mark.box { width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2); background-repeat: no-repeat;
+  background-image: linear-gradient(var(--c), var(--c)), linear-gradient(var(--c), var(--c)), linear-gradient(var(--c), var(--c)), linear-gradient(var(--c), var(--c)), linear-gradient(var(--c), var(--c)), linear-gradient(var(--c), var(--c)), linear-gradient(var(--c), var(--c)), linear-gradient(var(--c), var(--c));
+  background-size: 10px 1.5px, 1.5px 10px, 10px 1.5px, 1.5px 10px, 10px 1.5px, 1.5px 10px, 10px 1.5px, 1.5px 10px;
+  background-position: 0 0, 0 0, 100% 0, 100% 0, 0 100%, 0 100%, 100% 100%, 100% 100%; filter: drop-shadow(0 0 4px rgba(159,230,214,0.5)); }
+.fl-mark.arr::before { content: ""; position: absolute; left: -9px; top: -7px; border-left: 14px solid var(--c); border-top: 7px solid transparent; border-bottom: 7px solid transparent; filter: drop-shadow(0 0 6px rgba(159,230,214,0.6)); }
+.fl-top { position: absolute; top: calc(var(--sat) + 8px); left: 16px; right: 16px; display: flex; justify-content: center; gap: 8px; }
+.fl-tgt { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px; min-width: 168px; height: 52px; padding: 0 18px; border-radius: 26px; text-align: left; color: var(--fg);
+  background: rgba(8,14,28,0.55); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: inset 0 0 0 1px rgba(232,240,255,0.12); }
+.fl-tk { font: 600 9.5px/1 var(--mono); letter-spacing: 0.14em; color: #9FE6D6; }
+.fl-tgt .r { display: flex; align-items: baseline; gap: 8px; } .fl-tgt b { font-size: 15px; line-height: 17px; font-weight: 650; } .fl-tgt small { font: 500 11.5px/14px var(--mono); color: var(--fg-2); }
+.fl-go { height: 52px; padding: 0 20px; border-radius: 26px; display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 700; color: #06221D; background: #9FE6D6; box-shadow: 0 8px 24px rgba(159,230,214,0.28); }
+.fl-go[hidden] { display: none; }
+.fl-go.pulse { animation: flPulse 520ms var(--spring); }
+@keyframes flPulse { 40% { transform: scale(1.08); } }
+.fl-pick { position: absolute; top: calc(var(--sat) + 68px); left: 0; right: 0; display: flex; gap: 8px; overflow-x: auto; padding: 4px 16px; scrollbar-width: none; }
+.fl-pick::-webkit-scrollbar { display: none; } .fl-pick[hidden] { display: none; }
+.fl-pk { flex: none; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 112px; padding: 10px 12px; border-radius: 18px; text-align: left; color: var(--fg);
+  background: rgba(8,14,28,0.66); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: inset 0 0 0 1px rgba(232,240,255,0.1); animation: flIn 260ms var(--e-enter) calc(var(--i) * 30ms) backwards; }
+.fl-pk.on { box-shadow: inset 0 0 0 1.5px #9FE6D6; }
+.fl-pk b { font-size: 14px; font-weight: 650; } .fl-pk small { font: 500 11px/14px var(--mono); color: var(--fg-2); }
+.fl-dot { width: 14px; height: 14px; margin-bottom: 4px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, rgba(255,255,255,0.7), transparent 52%), var(--c, #ccc); }
+.d-earth { --c: #4C86C9; } .d-moon { --c: #D9D6CE; } .d-mercury { --c: #B9AFA4; } .d-venus { --c: #F1D9A6; } .d-mars { --c: #E2794A; } .d-jupiter { --c: #E6C49A; } .d-saturn { --c: #EAD7A2; }
+@keyframes flIn { from { opacity: 0; transform: translateY(-8px); } }
+@keyframes flUp { from { opacity: 0; transform: translateY(18px); } }
+.fl-chip { position: absolute; left: 50%; top: calc(var(--sat) + 72px); translate: -50% 0; transform: translateY(8px); opacity: 0; max-width: 300px; padding: 10px 16px; border-radius: 18px; text-align: center; pointer-events: none;
+  background: rgba(8,14,28,0.6); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: inset 0 0 0 1px rgba(159,230,214,0.25); transition: opacity 220ms var(--e-exit), transform 220ms var(--e-exit); }
+.fl-chip.on { opacity: 1; transform: none; transition: opacity 260ms var(--e-enter), transform 320ms var(--spring); }
+.fl-chip b { display: block; font-size: 14.5px; font-weight: 650; } .fl-chip small { display: block; margin-top: 2px; font-size: 12px; color: var(--fg-2); }
+.fl-read { position: absolute; left: 50%; translate: -50% 0; bottom: calc(var(--fl-b) + 6px); display: flex; flex-direction: column; gap: 10px; align-items: center; text-align: center; pointer-events: none; }
+.fl-read span { display: flex; flex-direction: column; gap: 3px; }
+.fl-read i { font: 600 9px/1 var(--mono); font-style: normal; letter-spacing: 0.14em; color: rgba(159,230,214,0.85); }
+.fl-read b { font: 600 15px/18px var(--mono); color: var(--fg); text-shadow: 0 1px 6px #000; white-space: nowrap; }
+.fl-joy { position: absolute; left: 20px; bottom: var(--fl-b); width: 132px; height: 132px; border-radius: 50%; touch-action: none;
+  background: radial-gradient(circle, rgba(232,240,255,0.04) 0 54%, rgba(232,240,255,0.09) 55% 100%); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  box-shadow: inset 0 0 0 1px rgba(232,240,255,0.16), 0 10px 30px rgba(0,0,0,0.35); transition: box-shadow 160ms var(--e-standard), opacity 240ms var(--e-standard); }
+.fl-joy.on { box-shadow: inset 0 0 0 1.5px rgba(159,230,214,0.6), 0 10px 30px rgba(0,0,0,0.35); }
+.fl-knob { position: absolute; left: 50%; top: 50%; width: 50px; height: 50px; margin: -25px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle at 40% 32%, rgba(250,252,255,0.95), rgba(170,188,220,0.82) 74%); box-shadow: 0 6px 18px rgba(0,0,0,0.45), inset 0 0 0 1px rgba(255,255,255,0.4); transition: transform 280ms var(--spring); }
+.fl-thr { position: absolute; right: 22px; bottom: var(--fl-b); width: 64px; height: 176px; border-radius: 32px; touch-action: none;
+  background: rgba(232,240,255,0.05); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: inset 0 0 0 1px rgba(232,240,255,0.16); transition: opacity 240ms var(--e-standard); }
+.fl-thr.on { box-shadow: inset 0 0 0 1.5px rgba(159,230,214,0.6); }
+.fl-th-track { position: absolute; left: 50%; top: 22px; bottom: 22px; width: 4px; margin-left: -2px; border-radius: 2px; background: rgba(232,240,255,0.12); }
+.fl-th-zero { position: absolute; left: 14px; right: 14px; bottom: var(--z, 48px); height: 1.5px; margin-bottom: -0.75px; background: rgba(232,240,255,0.5); }
+.fl-th-fill { position: absolute; left: 50%; width: 4px; margin-left: -2px; border-radius: 2px; background: linear-gradient(0deg, #9FE6D6, #D6C4FF); transform-origin: 50% 100%; transform: scaleY(0); }
+.fl-thr.rev .fl-th-fill { background: #FFB27A; }
+.fl-th-h { position: absolute; left: 6px; right: 6px; bottom: 0; height: 44px; border-radius: 22px; display: grid; place-items: center; pointer-events: none;
+  background: radial-gradient(circle at 40% 30%, #F4F8FF, #B4C3DF 76%); box-shadow: 0 6px 16px rgba(0,0,0,0.45); }
+.fl-th-v { font: 700 10.5px/1 var(--mono); color: #0B1630; }
+.fl.ap .fl-joy, .fl.ap .fl-thr { opacity: 0.3; pointer-events: none; }
+.fl.on .fl-top { animation: flIn 320ms var(--e-enter) 520ms backwards; }
+.fl.on .fl-joy { animation: flUp 380ms var(--spring) 640ms backwards; }
+.fl.on .fl-thr { animation: flUp 380ms var(--spring) 700ms backwards; }
+.fl.on .fl-read { animation: flUp 380ms var(--spring) 760ms backwards; }
+.fl.on .fl-ret { animation: flFade 400ms var(--e-enter) 820ms backwards; }
+@keyframes flFade { from { opacity: 0; } }
+.fl-pane.fl-fail .fl::after { content: "WebGL"; position: absolute; inset: 0; display: grid; place-items: center; color: var(--fg-3); }
+@media (prefers-reduced-motion: reduce) { .fl.on .fl-top, .fl.on .fl-joy, .fl.on .fl-thr, .fl.on .fl-read, .fl.on .fl-ret, .fl-pk { animation: none; } }
 #app.obs .tabbar .tab.tr, #app.obs .dsk-nav.tr { display: none; }
 #app.obs .tabbar .tab.tw { display: flex; } #app.obs .dsk-nav.tw { display: flex; }
 .obs-pane { --tint: 14, 78, 104; background: linear-gradient(180deg, #061321 0%, #050B18 45%, #04070F 100%); }
@@ -3011,10 +3086,19 @@ html.desk .dv-top { top: 22px; } html.desk .dv-pl.me { top: 140px; } html.desk .
             <div class="rd-home" id="rdHome"></div>
           </div>
         </div>
-        <div class="pane obs-pane" id="pane-sky">
-          <div class="st-glow" aria-hidden="true"></div>
-          <div class="st-top" aria-hidden="true"><b>Evren</b></div>
-          <div class="st-scroll"><h1 class="st-title">Evren</h1><div id="evBody" data-noi18n></div></div>
+        <div class="pane obs-pane fl-pane" id="pane-sky">
+          <div class="fl" id="fl" data-noi18n>
+            <canvas id="flCanvas"></canvas>
+            <div class="fl-labels" id="flLabels" aria-hidden="true"></div>
+            <div class="fl-ret" aria-hidden="true"></div>
+            <div class="fl-mark" id="flMark" hidden aria-hidden="true"></div>
+            <div class="fl-top"><button type="button" class="fl-tgt press" id="flTgt" aria-expanded="false"><span class="fl-tk" id="flTgtK"></span><span class="r"><b id="flTgtName"></b><small id="flTgtSub"></small></span></button><button type="button" class="fl-go press" id="flGo"></button></div>
+            <div class="fl-pick" id="flPick" hidden></div>
+            <div class="fl-chip" id="flChip" role="status"></div>
+            <div class="fl-read" aria-live="off"><span><i id="flSpdK"></i><b id="flSpd"></b></span><span><i id="flAltK"></i><b id="flAlt"></b></span></div>
+            <div class="fl-joy" id="flJoy"><span class="fl-knob"></span></div>
+            <div class="fl-thr" id="flThr"><span class="fl-th-track"></span><span class="fl-th-zero"></span><span class="fl-th-fill"></span><span class="fl-th-h"><span class="fl-th-v"></span></span></div>
+          </div>
         </div>
         <div class="pane obs-pane" id="pane-cal">
           <div class="st-glow" aria-hidden="true"></div>
@@ -6239,8 +6323,9 @@ function setTab(tab) {
   if (DESK.on) renderDeskCities();
   if (obsWorld && typeof LiveWorld !== 'undefined' && LiveWorld) {
     if (tab === 'globe' && !LiveWorld.isOpen) LiveWorld.show();
-    if (tab === 'sky') LiveWorld.renderSky(); else if (tab === 'cal') LiveWorld.renderCal();
+    if (tab === 'cal') LiveWorld.renderCal();
   }
+  if (typeof Flight !== 'undefined' && Flight) Flight.active(obsWorld && tab === 'sky');
 }
 function mountGlobe() {
   updateAurora();
@@ -12280,6 +12365,8 @@ const Sky = (() => {
     return { helio, geo, distAU: Math.hypot(geo[0], geo[1], geo[2]), sunAU: r };
   }
   /** Güneş merkezli tutulum (ekliptik) koordinatları, AU — Güneş Sistemi görünümü için ('earth' de olur) */
+  /** Ay'ın yer merkezli ekliptik konumu, km (uçuş sahnesi) */
+  function moonGeo(t) { const d = dayNum(t), m = moon(d, sun(d)), r = m.r * 6378.14; return [r * cd(m.elon) * cd(m.elat), r * sd(m.elon) * cd(m.elat), r * sd(m.elat)]; }
   function helioEcl(id, t) {
     const d = dayNum(t);
     if (id === 'earth' || id === 'moon') { const S = sun(d); return [-S.x, -S.y, 0]; }
@@ -12363,7 +12450,7 @@ const Sky = (() => {
     return horiz(planet(id, d, S), d, S, lat, lng);
   }
 
-  return { at, nightTime, sunAlt, sunVec, dir, phaseName, altAz, twilight, body, pos, posEq, posEcl, sunAltAz, showers, phases, helioEcl, conjunctions, nameOf, meteors, eclipses, solarLocal, lunarLocal, solarMap, lunarMap, geomagLat, _dayNum: dayNum };
+  return { at, nightTime, sunAlt, sunVec, dir, phaseName, altAz, twilight, body, pos, posEq, posEcl, sunAltAz, showers, phases, helioEcl, moonGeo, conjunctions, nameOf, meteors, eclipses, solarLocal, lunarLocal, solarMap, lunarMap, geomagLat, _dayNum: dayNum };
 })();
 
 // ═════════════════════════════════════════════════════════
@@ -13656,6 +13743,428 @@ var PlanetView = (() => {
  * Hareket: açılış 280 ms solma → etiketler 22 ms aralıkla → alttaki seçimler 30 ms aralıkla. Hedef seçilince
  * sürükleme kipinde bakış 700 ms'de ona döner; sensör kipinde kenarda yön oku belirir, hedef ortaya gelince titreşim.
  */
+// ═══ Uçuş (Gözlem · Evren sekmesi) · Aşama 1: uçuş çekirdeği ═══
+// Felsefe: "uzayda gerçekten bir aracın içindeyim". Gerçeklik hareketin fiziğinden gelir: atalet (hız 0,8 sn'de oturur),
+// dönüş sönümü (0,25 sn), irtifaya göre hız sınırı (gezegene yaklaştıkça araç kendiliğinden yavaşlar), uzayda sarsıntı yok.
+// Görüntü gerçek veriden: NASA kaynaklı dokular, gerçek Güneş/gezegen/Ay konumları (şu an), gerçek eksen eğiklikleri ve
+// dönüşler (IAU), Samanyolu gerçek galaktik düzlemde. Pozlama göze benzer: Güneş kadrajdayken yıldızlar söner (600 ms).
+// Uzun yol otomatik: 0,8 sn hedefe dön → 2,4–4,2 sn logaritmik "hızlı yolculuk" (yay biçiminde, yavaş başlar/yavaş biter)
+// → kontrol sende. Sayılar (hız, irtifa, uzaklık) gerçek km'dir.
+// Hassasiyet: kamera hep (0,0,0)'da (kayan başlangıç noktası); araç en yakın baskın gök cismine göre tutulur (Dünya'nın
+// yanında dururken Dünya ile birlikte Güneş'in çevresinde döner). 1 birim = 1 km; çok uzaktaki cisimler aynı açısal
+// boyutla yakına çizilir (MAXD), böylece derinlik tamponu taşmaz.
+var Flight = (() => {
+  const pane = $('#pane-sky'), root = $('#fl'), cv = $('#flCanvas'), labelsEl = $('#flLabels');
+  if (!pane || !root || !cv || typeof THREE === 'undefined') return { active() {}, get on() { return false; } };
+  const T = (tr, en) => EN ? en : tr, AU = 149597870.7, D2R0 = Math.PI / 180, MAXD = 9e5;
+  const BOD = {
+    sun: { R: 696000 },
+    mercury: { R: 2439.7, tex: 'planets/mercury.webp', hd: 'planets/mercury-hd.webp', pole: [281.0103, 61.4155, 329.5988, 6.1385108], lam: 0.55, soi: 1.12e5 },
+    venus: { R: 6051.8, tex: 'planets/venus.webp', pole: [272.76, 67.16, 160.20, -1.4813688], lam: 0.85, atmo: [1.0, 0.82, 0.55], atmoK: 0.9, soi: 6.16e5 },
+    earth: { R: 6371, tex: 'earth-day.webp', night: 'earth-lights.jpg', clouds: 'earth-clouds.jpg', water: 'earth-water.png', lam: 0.9, atmo: [0.32, 0.58, 1.0], atmoK: 1.0, soi: 9.24e5 },
+    moon: { R: 1737.4, tex: 'planets/moon.webp', hd: 'planets/moon-hd.webp', lam: 0.45, soi: 6.61e4 },
+    mars: { R: 3389.5, tex: 'planets/mars.webp', hd: 'planets/mars-hd.webp', pole: [317.68143, 52.8865, 176.63, 350.89198226], lam: 0.75, atmo: [1.0, 0.6, 0.42], atmoK: 0.4, soi: 5.77e5 },
+    jupiter: { R: 71492, flat: 0.935, tex: 'planets/jupiter.webp', hd: 'planets/jupiter-hd.webp', pole: [268.056595, 64.495303, 284.95, 870.536], lam: 0.85, soi: 4.82e7 },
+    saturn: { R: 60268, flat: 0.902, tex: 'planets/saturn.webp', hd: 'planets/saturn-hd.webp', pole: [40.589, 83.537, 38.90, 810.7939024], lam: 0.85, ring: [1.24, 2.27], soi: 5.48e7 },
+  };
+  const IDS = ['sun', 'mercury', 'venus', 'earth', 'moon', 'mars', 'jupiter', 'saturn'], TARGETS = ['earth', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn'];
+  const nameOf = id => id === 'earth' ? T('Dünya', 'Earth') : id === 'sun' ? T('Güneş', 'Sun') : Sky.nameOf(id);
+  // Ekliptik (x: ilkbahar noktası, z: ekliptik kuzeyi) → three (x, z, −y): uygun dönme, vektör çarpımları korunur
+  const E3 = (x, y, z) => new THREE.Vector3(x, z, -y);
+  const eqToEcl = (v, o = 23.4393 * D2R0) => [v[0], v[1] * Math.cos(o) + v[2] * Math.sin(o), -v[1] * Math.sin(o) + v[2] * Math.cos(o)];
+  const radec = (ra, dec) => [Math.cos(dec * D2R0) * Math.cos(ra * D2R0), Math.cos(dec * D2R0) * Math.sin(ra * D2R0), Math.sin(dec * D2R0)];
+  const jdOf = t => t / 86400000 + 2440587.5;
+
+  // ── Gölgelendiriciler ──
+  const ACES = `vec3 aces(vec3 x){ return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14),0.,1.); }`;
+  const PVS = `varying vec2 vUv; varying vec3 vN; varying vec3 vW;
+    void main(){ vUv=uv; vN=normalize(mat3(modelMatrix)*normal); vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`;
+  const PFS = `uniform sampler2D uTex, uNight, uWater, uClouds; uniform vec3 uSun, uAtmo; uniform float uAtmoK, uLam, uExp, uNightK, uWaterK, uCloudK, uCloudOff;
+    uniform vec3 uRingC; uniform vec2 uRingR; uniform vec3 uRingN; uniform sampler2D uRingTex; uniform float uRingK;
+    varying vec2 vUv; varying vec3 vN; varying vec3 vW; ${ACES}
+    void main(){
+      vec3 n=normalize(vN), l=normalize(uSun), v=normalize(cameraPosition-vW); float d=dot(n,l);
+      vec3 c=pow(texture2D(uTex,vUv).rgb,vec3(2.2));
+      float lit=mix(smoothstep(-0.02,0.10,d), max(d,0.), uLam);
+      // Satürn: halkanın gezegen üstüne düşen gölgesi
+      if(uRingK>0.){ float den=dot(l,uRingN); if(abs(den)>1e-4){ float s=dot(uRingC-vW,uRingN)/den; if(s>0.){ vec3 h=vW+l*s; float r=length(h-uRingC);
+        if(r>uRingR.x && r<uRingR.y){ float a=texture2D(uRingTex,vec2((r-uRingR.x)/(uRingR.y-uRingR.x),0.5)).a; lit*=1.-0.85*a; } } } }
+      vec3 col=c*lit*1.6;
+      if(uWaterK>0.){ float w=texture2D(uWater,vUv).r; vec3 h=normalize(l+v); float fw=0.04+0.96*pow(1.-max(dot(n,v),0.),5.); col+=vec3(1.,0.95,0.86)*(pow(max(dot(n,h),0.),180.)*0.55+pow(max(dot(n,h),0.),18.)*0.05)*w*(0.4+fw)*smoothstep(0.,0.1,d); }
+      float cl=0.;
+      if(uCloudK>0.){ cl=texture2D(uClouds,vUv+vec2(uCloudOff,0.)).r; cl=smoothstep(0.06,0.92,cl)*0.86; col=mix(col, vec3(0.97,0.98,1.)*max(d,0.)*1.3+vec3(0.01,0.015,0.03)*smoothstep(-0.2,0.,d), cl); }
+      if(uNightK>0.){ vec3 nl=pow(texture2D(uNight,vUv).rrr,vec3(2.2))*vec3(1.,0.78,0.48); col+=nl*(1.-smoothstep(-0.12,0.06,d))*(1.-cl)*uNightK; }
+      float fr=pow(1.-max(dot(n,v),0.),3.);
+      col+=uAtmo*fr*uAtmoK*smoothstep(-0.3,0.45,d)*1.1;
+      col+=vec3(1.,0.45,0.2)*exp(-pow((d-0.02)/0.06,2.))*fr*uAtmoK*0.14;
+      gl_FragColor=vec4(pow(aces(col*uExp),vec3(1./2.2)),1.);
+    }`;
+  // Atmosfer kabuğu (arka yüz, toplamalı): kenarda parlayan ince mavi/kızıl hale, gece tarafında söner
+  const AFS = `uniform vec3 uSun, uAtmo; uniform float uK, uExp; varying vec2 vUv; varying vec3 vN; varying vec3 vW; ${ACES}
+    void main(){ vec3 n=normalize(vN), v=normalize(cameraPosition-vW); float i=pow(clamp(0.72+dot(n,v)*1.0,0.,1.),3.2);
+      float lit=smoothstep(-0.35,0.55,dot(n,normalize(uSun))); vec3 c=uAtmo*i*lit*uK*1.25;
+      gl_FragColor=vec4(pow(aces(c*uExp),vec3(1./2.2)),1.); }`;
+  const RVS = `varying vec2 vUv; varying vec3 vW; void main(){ vUv=uv; vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`;
+  const RFS = `uniform sampler2D uTex; uniform vec3 uSun, uC, uN; uniform float uR, uExp; varying vec2 vUv; varying vec3 vW; ${ACES}
+    void main(){ vec4 t=texture2D(uTex,vec2(vUv.x,0.5)); vec3 l=normalize(uSun);
+      vec3 oc=vW-uC; float b=dot(oc,l), c=dot(oc,oc)-uR*uR, h=b*b-c; float sh=(h>0. && -b-sqrt(h)>0.)?0.08:1.;
+      float lit=(0.35+0.65*abs(dot(normalize(uN),l)))*sh; vec3 col=pow(t.rgb,vec3(2.2))*lit*1.5;
+      gl_FragColor=vec4(pow(aces(col*uExp),vec3(1./2.2)),t.a*0.92); }`;
+  const SVS = `attribute float aSize; attribute vec3 aCol; uniform float uPx; varying vec3 vC;
+    void main(){ vC=aCol; vec4 p=modelViewMatrix*vec4(position,1.); gl_Position=projectionMatrix*p; gl_PointSize=aSize*uPx; }`;
+  const SFS = `uniform float uK; varying vec3 vC; void main(){ vec2 q=gl_PointCoord-0.5; float a=exp(-dot(q,q)*14.); gl_FragColor=vec4(vC*a*uK,1.); }`;
+  const MVS = `varying vec3 vD; void main(){ vD=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`;
+  const MFS = `uniform mat3 uG; uniform float uK; varying vec3 vD;
+    float h(vec3 p){ return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453); }
+    float n3(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
+      return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z); }
+    float fbm(vec3 p){ float s=0., a=0.5; for(int i=0;i<5;i++){ s+=a*n3(p); p*=2.03; a*=0.5; } return s; }
+    void main(){ vec3 g=uG*normalize(vD); float b=asin(clamp(g.z,-1.,1.)), l=atan(g.y,g.x);
+      float core=exp(-pow(l/0.75,2.)), w=0.09+0.07*core, band=exp(-pow(b/w,2.));
+      float nz=fbm(normalize(vD)*7.), dust=1.-0.75*exp(-pow((b+0.006)/(0.018+0.01*core),2.))*smoothstep(0.3,0.7,fbm(normalize(vD)*13.+3.))*(0.4+0.6*core);
+      float i=band*(0.25+0.75*nz)*(0.35+1.3*core)*dust; i+=exp(-pow(b/0.5,2.))*0.05;
+      vec3 c=mix(vec3(0.62,0.72,1.),vec3(1.,0.86,0.68),core)*i*0.055*uK; gl_FragColor=vec4(c,1.); }`;
+
+  let renderer = null, scene, cam, sky, skyCam, fx, fxCam, starMat, mwMat, sunMesh, sunGlow, streaks, streakGeo, streakZ;
+  const M = {};   // id → { g, mesh, mat, atmo, ring, ringMat, hd }
+  let raf = 0, on = false, lastT = 0, started = false, W = 390, H = 844, exp = 1, expT = 1, starK = 1, cloudOff = 0;
+  const loader = new THREE.TextureLoader(), texCache = {};
+  /** Doku yükle; maxW'den genişse yüklerken küçült (telefon belleği: küre görünümü aynı dokuları ayrı bağlamda tutar) */
+  function tex(url, slot, mat, cb, maxW = 4096) {
+    if (texCache[url]) { mat.uniforms[slot].value = texCache[url]; if (cb) cb(); return; }
+    loader.load(url, t => {
+      const im = t.image; if (im && im.width > maxW) { const c = document.createElement('canvas'); c.width = maxW; c.height = Math.round(im.height * maxW / im.width); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); t.image = c; }
+      t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); t.wrapS = THREE.RepeatWrapping; t.needsUpdate = true; texCache[url] = t; mat.uniforms[slot].value = t; if (cb) cb(); });
+  }
+  function init() {
+    if (renderer) return true;
+    try { renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); } catch (e) { return false; }
+    renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1)); renderer.autoClear = false; renderer.setClearColor(0x000000, 1);
+    const blank = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); blank.needsUpdate = true;
+    scene = new THREE.Scene(); cam = new THREE.PerspectiveCamera(58, 1, 1, 4e6);
+    // Gök: yıldızlar + Samanyolu, kameranın yalnız dönüşüyle (sonsuz uzaklık)
+    sky = new THREE.Scene(); skyCam = new THREE.PerspectiveCamera(58, 1, 0.1, 100);
+    const G = galMatrix();
+    mwMat = new THREE.ShaderMaterial({ vertexShader: MVS, fragmentShader: MFS, side: THREE.BackSide, depthWrite: false, uniforms: { uG: { value: G }, uK: { value: 1 } } });
+    sky.add(new THREE.Mesh(new THREE.SphereGeometry(50, 64, 32), mwMat));
+    starMat = new THREE.ShaderMaterial({ vertexShader: SVS, fragmentShader: SFS, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uPx: { value: 1 }, uK: { value: 1 } } });
+    sky.add(new THREE.Points(starGeo(G), starMat));
+    // Güneş parıltısı (gökte, cisimlerin arkasında kalır)
+    const gc = document.createElement('canvas'); gc.width = gc.height = 256; const gx = gc.getContext('2d'), gr = gx.createRadialGradient(128, 128, 0, 128, 128, 128);
+    [[0, 'rgba(255,250,240,1)'], [0.06, 'rgba(255,244,225,0.9)'], [0.16, 'rgba(255,225,180,0.32)'], [0.4, 'rgba(255,200,150,0.07)'], [1, 'rgba(255,190,140,0)']].forEach(([o, c]) => gr.addColorStop(o, c));
+    gx.fillStyle = gr; gx.fillRect(0, 0, 256, 256);
+    sunGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(gc), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); sky.add(sunGlow);
+    // Cisimler
+    sunMesh = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 32), new THREE.MeshBasicMaterial({ color: 0xFFF6E8 })); scene.add(sunMesh);
+    IDS.filter(id => id !== 'sun').forEach(id => {
+      const B = BOD[id], mat = new THREE.ShaderMaterial({ vertexShader: PVS, fragmentShader: PFS, uniforms: {
+        uTex: { value: blank }, uNight: { value: blank }, uWater: { value: blank }, uClouds: { value: blank }, uRingTex: { value: blank },
+        uSun: { value: new THREE.Vector3(1, 0, 0) }, uAtmo: { value: new THREE.Vector3(...(B.atmo || [0, 0, 0])) }, uAtmoK: { value: B.atmoK || 0 }, uLam: { value: B.lam },
+        uExp: { value: 1 }, uNightK: { value: B.night ? 1.6 : 0 }, uWaterK: { value: B.water ? 1 : 0 }, uCloudK: { value: B.clouds ? 1 : 0 }, uCloudOff: { value: 0 },
+        uRingC: { value: new THREE.Vector3() }, uRingR: { value: new THREE.Vector2() }, uRingN: { value: new THREE.Vector3(0, 1, 0) }, uRingK: { value: B.ring ? 1 : 0 } } });
+      const g = new THREE.Group(), mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 128, 96), mat); g.add(mesh); scene.add(g);
+      const o = M[id] = { g, mesh, mat, hd: false };
+      tex(B.tex, 'uTex', mat); if (B.night) tex(B.night, 'uNight', mat, null, 2048); if (B.water) tex(B.water, 'uWater', mat, null, 1024); if (B.clouds) tex(B.clouds, 'uClouds', mat, null, 2048);
+      if (B.atmo) { o.atmoMat = new THREE.ShaderMaterial({ vertexShader: PVS, fragmentShader: AFS, side: THREE.BackSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+        uniforms: { uSun: mat.uniforms.uSun, uAtmo: mat.uniforms.uAtmo, uK: { value: B.atmoK }, uExp: mat.uniforms.uExp } });
+        o.atmo = new THREE.Mesh(new THREE.SphereGeometry(id === 'earth' ? 1.028 : id === 'venus' ? 1.035 : 1.02, 96, 64), o.atmoMat); g.add(o.atmo); }
+      if (B.ring) {
+        const rg = new THREE.RingGeometry(B.ring[0], B.ring[1], 256, 1), pos = rg.attributes.position, uv = rg.attributes.uv;
+        for (let k = 0; k < pos.count; k++) { const r = Math.hypot(pos.getX(k), pos.getY(k)); uv.setXY(k, (r - B.ring[0]) / (B.ring[1] - B.ring[0]), 0.5); }
+        rg.rotateX(-Math.PI / 2);
+        o.ringMat = new THREE.ShaderMaterial({ vertexShader: RVS, fragmentShader: RFS, transparent: true, side: THREE.DoubleSide, depthWrite: false,
+          uniforms: { uTex: { value: blank }, uSun: mat.uniforms.uSun, uC: { value: new THREE.Vector3() }, uN: { value: new THREE.Vector3(0, 1, 0) }, uR: { value: 1 }, uExp: mat.uniforms.uExp } });
+        tex('planets/saturn-ring.webp', 'uTex', o.ringMat, () => { mat.uniforms.uRingTex.value = o.ringMat.uniforms.uTex.value; });
+        o.ring = new THREE.Mesh(rg, o.ringMat); o.ring.renderOrder = 2; g.add(o.ring);
+      }
+    });
+    // Hızlı yolculuk çizgileri: ayrı sahnede, sabit kamerayla (kamera yakın düzlemi değişse de kırpılmaz)
+    fx = new THREE.Scene(); fxCam = new THREE.PerspectiveCamera(58, 1, 0.1, 500);
+    const SN = 520; streakGeo = new THREE.BufferGeometry(); const sp = new Float32Array(SN * 6), sc = new Float32Array(SN * 6); streakZ = new Float32Array(SN * 3);
+    let s0 = 7; const rnd = () => (s0 = (s0 * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < SN; i++) { const a = rnd() * Math.PI * 2, r = 1.2 + Math.pow(rnd(), 0.6) * 30; streakZ.set([r * Math.cos(a), r * Math.sin(a), -rnd() * 300], i * 3); const b = 0.5 + rnd() * 0.5; sc.set([0.78 * b, 0.86 * b, b, 0, 0, 0], i * 6); }
+    streakGeo.setAttribute('position', new THREE.BufferAttribute(sp, 3)); streakGeo.setAttribute('color', new THREE.BufferAttribute(sc, 3));
+    streaks = new THREE.LineSegments(streakGeo, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
+    streaks.frustumCulled = false; fx.add(streaks);
+    new ResizeObserver(layout).observe(root); layout();
+    bindControls();
+    return true;
+  }
+  /** three → galaktik (satırlar): kuzey galaktik kutup RA 192,859° Dec 27,128°; merkez RA 266,405° Dec −28,936° */
+  function galMatrix() {
+    const z = E3(...eqToEcl(radec(192.85948, 27.12825))).normalize(), c = E3(...eqToEcl(radec(266.405, -28.936))), x = c.sub(z.clone().multiplyScalar(c.dot(z))).normalize(), y = z.clone().cross(x);
+    return new THREE.Matrix3().set(x.x, x.y, x.z, y.x, y.y, y.z, z.x, z.y, z.z);
+  }
+  /** Yıldızlar: 9000 nokta; parlaklık dağılımı gerçeğe yakın (sönük olan çok), sönükler galaktik düzlemde yoğunlaşır, renkler sıcaklık dağılımından */
+  function starGeo(G) {
+    let s0 = 20240917; const rnd = () => (s0 = (s0 * 16807) % 2147483647) / 2147483647, N = 9000, P = [], S = [], C = [];
+    const GT = G.clone().transpose(), PAL = [[0.66, 0.76, 1.0, 0.14], [0.82, 0.88, 1.0, 0.24], [1, 1, 1, 0.24], [1, 0.95, 0.86, 0.2], [1, 0.84, 0.64, 0.14], [1, 0.72, 0.52, 0.04]];
+    for (let i = 0; i < N; i++) {
+      const m = Math.max(-1.4, 7.6 + Math.log10(Math.max(1e-6, rnd())) / 0.47);
+      let b = Math.asin(rnd() * 2 - 1); if (rnd() < 0.62 * clamp(m / 7.6, 0, 1)) b *= 0.22 + rnd() * 0.3;
+      const l = rnd() * Math.PI * 2, g = new THREE.Vector3(Math.cos(b) * Math.cos(l), Math.cos(b) * Math.sin(l), Math.sin(b)).applyMatrix3(GT).multiplyScalar(40);
+      P.push(g.x, g.y, g.z);
+      const f = Math.pow(10, -0.4 * (m - 1.5)), sz = 1.5 + Math.min(4.2, Math.max(0, 3.2 - m * 0.55)); S.push(sz);
+      let r = rnd(), k = 0; while (k < PAL.length - 1 && (r -= PAL[k][3]) > 0) k++; const a = Math.min(1.6, 0.16 + f * 0.9);
+      C.push(PAL[k][0] * a, PAL[k][1] * a, PAL[k][2] * a);
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('aSize', new THREE.Float32BufferAttribute(S, 1)); g.setAttribute('aCol', new THREE.Float32BufferAttribute(C, 3));
+    return g;
+  }
+  function layout() {
+    if (!renderer) return; const r = root.getBoundingClientRect(); if (!r.width) return; W = r.width; H = r.height;
+    renderer.setSize(W, H, false); [cam, skyCam, fxCam].forEach(c => { c.aspect = W / H; c.updateProjectionMatrix(); });
+    starMat.uniforms.uPx.value = renderer.getPixelRatio();
+  }
+
+  // ── Gök mekaniği: konumlar (km, güneş merkezli ekliptik → three) ve gövde yönelimleri ──
+  const P = {};
+  function positions(t) {
+    const E = Sky.helioEcl('earth', t).map(x => x * AU), m = Sky.moonGeo(t);
+    P.sun = new THREE.Vector3(); P.earth = E3(...E); P.moon = E3(E[0] + m[0], E[1] + m[1], E[2] + m[2]);
+    ['mercury', 'venus', 'mars', 'jupiter', 'saturn'].forEach(id => { P[id] = E3(...Sky.helioEcl(id, t).map(x => x * AU)); });
+  }
+  /** Gövde ekseni: sütunlar (başlangıç meridyeni, kuzey kutbu, −doğu). Doku: boylam 0 ortada (+x yerel), 90° D → −z yerel */
+  function basis(id, t) {
+    let N, Pm; const d = jdOf(t) - 2451545;
+    if (id === 'earth') { const th = (280.46061837 + 360.98564736629 * d) * D2R0; N = E3(...eqToEcl([0, 0, 1])); Pm = E3(...eqToEcl([Math.cos(th), Math.sin(th), 0])); }
+    else if (id === 'moon') { N = new THREE.Vector3(0, 1, 0); Pm = P.earth.clone().sub(P.moon).normalize(); Pm.sub(N.clone().multiplyScalar(Pm.dot(N))).normalize(); }
+    else { const [a0, d0, W0, Wd] = BOD[id].pole, n = radec(a0, d0), q = [-n[1], n[0], 0], ql = Math.hypot(q[0], q[1]), Q = [q[0] / ql, q[1] / ql, 0];
+      const NxQ = [n[1] * Q[2] - n[2] * Q[1], n[2] * Q[0] - n[0] * Q[2], n[0] * Q[1] - n[1] * Q[0]], w = (W0 + Wd * d) * D2R0;
+      N = E3(...eqToEcl(n)); Pm = E3(...eqToEcl([Q[0] * Math.cos(w) + NxQ[0] * Math.sin(w), Q[1] * Math.cos(w) + NxQ[1] * Math.sin(w), Q[2] * Math.cos(w) + NxQ[2] * Math.sin(w)])); }
+    const Ev = N.clone().cross(Pm); return new THREE.Matrix4().makeBasis(Pm, N, Ev.negate());
+  }
+
+  // ── Araç durumu ──
+  const ship = { ref: 'earth', p: new THREE.Vector3(), v: new THREE.Vector3(), q: new THREE.Quaternion(), wy: 0, wp: 0 };
+  let target = 'moon', ap = null, joy = { x: 0, y: 0, on: false }, thr = 0, look = null, idleAt = 0, intro = null;
+  const shipHelio = () => P[ship.ref].clone().add(ship.p);
+  function nearest(S) {
+    let best = null; TARGETS.forEach(id => { const d = S.distanceTo(P[id]) - BOD[id].R; if (!best || d < best.alt) best = { id, alt: d }; }); return best;
+  }
+  function reanchor() {
+    const S = shipHelio(); let ref = 'sun', soi = Infinity;
+    TARGETS.forEach(id => { const s = BOD[id].soi; if (S.distanceTo(P[id]) < s && s < soi) { ref = id; soi = s; } });
+    if (ref !== ship.ref) { ship.p.copy(S.sub(P[ref])); ship.ref = ref; }
+  }
+  function placeStart(t) {
+    positions(t); ship.ref = 'earth';
+    const sun = P.sun.clone().sub(P.earth).normalize(), up = new THREE.Vector3(0, 1, 0), side = sun.clone().cross(up).normalize();
+    const dir = sun.clone().multiplyScalar(0.42).add(side.multiplyScalar(0.86)).add(up.multiplyScalar(0.22)).normalize();
+    ship.p.copy(dir.multiplyScalar(BOD.earth.R * 3.4)); ship.v.set(0, 0, 0); faceTo(P.earth, true);
+    if (!reduceMotion.matches) intro = { t0: performance.now(), from: 1.38 };
+  }
+  function faceTo(pt, snap, k = 1) {
+    const S = shipHelio(), up = new THREE.Vector3(0, 1, 0).applyQuaternion(ship.q); if (snap) up.set(0, 1, 0);
+    const m = new THREE.Matrix4().lookAt(S, pt, up), q = new THREE.Quaternion().setFromRotationMatrix(m);
+    if (snap) ship.q.copy(q); else ship.q.slerp(q, k);
+  }
+
+  // ── Kare ──
+  const ease3 = k => k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2, smoother = k => k * k * k * (k * (k * 6 - 15) + 10);
+  function step(now) {
+    raf = 0; if (!on) return;
+    const dt = lastT ? Math.min(0.05, (now - lastT) / 1000) : 1 / 60; lastT = now;
+    const t = Date.now(); positions(t);
+    const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(ship.q);
+    let streakV = 0, introF = 1;
+    if (ap) streakV = apStep(now, dt);
+    else {
+      // Dönüş: joystick (eğri ve ölü bölge uygulanmış) + serbest bakış; sönüm 0,25 sn
+      const k = 1 - Math.exp(-dt / 0.25), ty = look ? look.vy : -joy.x * 0.95, tp = look ? look.vp : joy.y * 0.75;
+      ship.wy += (ty - ship.wy) * k; ship.wp += (tp - ship.wp) * k; if (look) { look.vy *= Math.exp(-dt / 0.12); look.vp *= Math.exp(-dt / 0.12); }
+      ship.q.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), ship.wy * dt)).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), ship.wp * dt));
+      ship.q.normalize();
+      // İtiş: hız sınırı irtifayla orantılı (yaklaştıkça yavaşlar); atalet 0,8 sn
+      const S = shipHelio(), nb = nearest(S), vmax = clamp(nb.alt * 0.45, 0.4, 3e5);
+      // Gaz kesikken itici frenleri biraz daha sert (0,6 sn) ve çok küçük hız sıfıra oturur: araç gerçekten durur
+      const vT = fwd.clone().multiplyScalar(thr * vmax); ship.v.lerp(vT, 1 - Math.exp(-dt / (thr === 0 ? 0.6 : 0.8)));
+      if (thr === 0 && ship.v.length() < Math.max(0.3, vmax * 0.002)) ship.v.set(0, 0, 0);
+      ship.p.addScaledVector(ship.v, dt);
+      // Yüzeye çarpma yok (iniş Aşama 3'te): en az 60 km irtifa, içeri doğru hız sıfırlanır
+      const B = BOD[nb.id], toB = shipHelio().sub(P[nb.id]), minR = B.R + 60;
+      if (toB.length() < minR) { const n = toB.normalize(); ship.p.copy(P[nb.id].clone().add(n.clone().multiplyScalar(minR)).sub(P[ship.ref])); const vn = ship.v.dot(n); if (vn < 0) ship.v.addScaledVector(n, -vn); }
+      reanchor();
+      if (intro) { const u = Math.min(1, (now - intro.t0) / 1900), f = intro.from + (1 - intro.from) * (1 - Math.pow(1 - u, 3)); if (u >= 1) intro = null; introF = f; }
+    }
+    renderAt(t, introF);
+    // Yolculuk çizgileri
+    const so = streaks.material.opacity, sT = streakV > 0 ? clamp((Math.log10(streakV) - 2.5) / 3, 0, 1) : 0;
+    streaks.material.opacity = so + (sT - so) * (1 - Math.exp(-dt / 0.18));
+    if (streaks.material.opacity > 0.01) { const a = streakGeo.attributes.position.array, len = 4 + 60 * streaks.material.opacity, sp = 60 + 900 * streaks.material.opacity;
+      for (let i = 0; i < streakZ.length / 3; i++) { let z = streakZ[i * 3 + 2] + sp * dt; if (z > 0) z -= 300; streakZ[i * 3 + 2] = z;
+        a.set([streakZ[i * 3], streakZ[i * 3 + 1], z, streakZ[i * 3], streakZ[i * 3 + 1], z - len], i * 6); }
+      streakGeo.attributes.position.needsUpdate = true; renderer.render(fx, fxCam); }
+    hudUpdate(now);
+    raf = requestAnimationFrame(step);
+  }
+  /** introF: açılış çekimi (geri çekilmiş konumdan gerçek konuma süzülme), yalnız çizimde */
+  function renderAt(t, introF) {
+    const S = P[ship.ref].clone().add(ship.p.clone().multiplyScalar(introF));
+    cam.quaternion.copy(ship.q); skyCam.quaternion.copy(ship.q); fxCam.quaternion.set(0, 0, 0, 1);
+    const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(ship.q);
+    // Pozlama: Güneş kadrajda ve önünde cisim yoksa göz kamaşır, yıldızlar söner; büyük aydınlık gezegen de yıldızları bastırır
+    const sunRel = P.sun.clone().sub(S), sunD = sunRel.length(), sunDir = sunRel.clone().normalize(), ang = Math.acos(clamp(fwd.dot(sunDir), -1, 1));
+    let occl = false, fill = 0;
+    TARGETS.forEach(id => { const rel = P[id].clone().sub(S), d = rel.length(), R = BOD[id].R; if (d < sunD) { const along = rel.dot(sunDir); if (along > 0 && rel.lengthSq() - along * along < R * R) occl = true; }
+      const a = Math.asin(Math.min(1, R / d)), off = Math.acos(clamp(fwd.dot(rel.normalize()), -1, 1)); if (off < 0.6 + a) fill = Math.max(fill, Math.min(1, a / 0.5)); });
+    const sunIn = !occl && ang < 0.75 ? 1 - ang / 0.75 : 0;
+    expT = 1 - 0.45 * sunIn; exp += (expT - exp) * 0.06; const kT = clamp(1 - sunIn * 1.3 - fill * 0.55, 0.12, 1); starK += (kT - starK) * 0.06;
+    starMat.uniforms.uK.value = starK; mwMat.uniforms.uK.value = starK;
+    // Güneş
+    const sunVis = sunD > MAXD ? MAXD / sunD : 1, sunAng = BOD.sun.R / sunD;
+    sunMesh.position.copy(sunRel.clone().multiplyScalar(sunVis)); sunMesh.scale.setScalar(BOD.sun.R * sunVis);
+    sunGlow.position.copy(sunDir.clone().multiplyScalar(40)); sunGlow.scale.setScalar(40 * Math.max(0.05, sunAng * 30)); sunGlow.material.opacity = occl ? 0 : 1;
+    cloudOff = (t / 86400000 * 0.006) % 1;
+    let nearAlt = Infinity;
+    Object.keys(M).forEach(id => {
+      const o = M[id], B = BOD[id], rel = P[id].clone().sub(S), d = rel.length(), k = d > MAXD ? MAXD / d : 1;
+      nearAlt = Math.min(nearAlt, d - B.R);
+      o.g.position.copy(rel.multiplyScalar(k)); o.g.scale.setScalar(B.R * k);
+      o.g.quaternion.setFromRotationMatrix(basis(id, t)); o.mesh.scale.set(1, B.flat || 1, 1);
+      const L = P.sun.clone().sub(P[id]).normalize(); o.mat.uniforms.uSun.value.copy(L); o.mat.uniforms.uExp.value = exp; o.mat.uniforms.uCloudOff.value = cloudOff;
+      if (o.ring) { const n = new THREE.Vector3(0, 1, 0).applyQuaternion(o.g.quaternion); o.ringMat.uniforms.uC.value.copy(o.g.position); o.ringMat.uniforms.uN.value.copy(n); o.ringMat.uniforms.uR.value = B.R * k;
+        o.mat.uniforms.uRingC.value.copy(o.g.position); o.mat.uniforms.uRingN.value.copy(n); o.mat.uniforms.uRingR.value.set(B.ring[0] * B.R * k, B.ring[1] * B.R * k); }
+      // Yakın dokular: 14 yarıçap içine girince yüksek çözünürlük (bir kez)
+      if (B.hd && !o.hd && d < B.R * 14) { o.hd = true; tex(B.hd, 'uTex', o.mat); }
+    });
+    cam.near = clamp(nearAlt * 0.25, 0.5, 2e4); cam.far = cam.near * 4e5 > 4e6 ? cam.near * 4e5 : 4e6; cam.updateProjectionMatrix();
+    renderer.clear(); renderer.render(sky, skyCam); renderer.clearDepth(); renderer.render(scene, cam);
+    labels(S);
+  }
+
+  // ── Hızlı yolculuk (otomatik pilot) ──
+  function go(id) {
+    if (ap || !P[id]) return; target = id; vibrate(10);
+    const S = shipHelio(), T0 = P[id].clone(), B = BOD[id], rel0 = S.clone().sub(T0), r0 = rel0.length();
+    const sun = P.sun.clone().sub(T0).normalize(), r0d = rel0.clone().normalize(); let side = r0d.clone().sub(sun.clone().multiplyScalar(r0d.dot(sun)));
+    if (side.length() < 0.1) side = sun.clone().cross(new THREE.Vector3(0, 1, 0)); side.normalize();
+    const dirOff = sun.clone().multiplyScalar(Math.cos(58 * D2R0)).add(side.multiplyScalar(Math.sin(58 * D2R0))).add(new THREE.Vector3(0, 0.12, 0));
+    if (B.ring) { const N = new THREE.Vector3().setFromMatrixColumn(basis(id, Date.now()), 1); dirOff.add(N.multiplyScalar(Math.sign(N.dot(sun)) * 0.5)); }
+    dirOff.normalize();
+    const r1 = B.R * (B.ring ? 4.6 : id === 'jupiter' ? 3.6 : 3.1);
+    if (r0 < r1 * 1.15) { toast(T('Zaten hedeftesin', 'You are already there')); return; }
+    const dur = reduceMotion.matches ? 0.9 : clamp(1.7 + 0.42 * Math.log10(r0 / r1), 2.4, 4.4);
+    ap = { id, t0: performance.now(), dir0: rel0.normalize(), dir1: dirOff, r0, r1, dur, align: reduceMotion.matches ? 0 : 0.8, q0: ship.q.clone(), last: S.clone() };
+    ship.v.set(0, 0, 0); setThr(0, true); joyRelease(); immerse(true); root.classList.add('ap');
+  }
+  function apStep(now, dt) {
+    const u = (now - ap.t0) / 1000, T0 = P[ap.id];
+    let rel;
+    if (u < ap.align) { faceTo(T0, false, 1 - Math.exp(-dt / 0.16)); rel = shipHelio().sub(T0); ap.last = shipHelio(); return 0; }
+    const k = smoother(clamp((u - ap.align) / ap.dur, 0, 1)), r = ap.r0 * Math.pow(ap.r1 / ap.r0, k);
+    const dir = slerpV(ap.dir0, ap.dir1, ease3(clamp(k * 1.15 - 0.1, 0, 1)));
+    rel = dir.multiplyScalar(r); const S = T0.clone().add(rel);
+    const v = S.distanceTo(ap.last) / Math.max(dt, 1e-3); ap.last = S.clone(); ap.spd = v;
+    ship.ref = 'sun'; ship.p.copy(S); faceTo(T0, false, 1 - Math.exp(-dt / 0.1));
+    if (k >= 1) { reanchor(); ship.v.set(0, 0, 0); ship.wy = ship.wp = 0; const id = ap.id; ap = null; root.classList.remove('ap'); vibrate(8); idleAt = performance.now(); chipShow(T(`${nameOf(id)} · kontrol sende`, `${nameOf(id)} · you have control`), T('Joystick ile yaklaş, sağdaki kolla hızlan', 'Steer with the joystick, push the lever to speed up')); }
+    return reduceMotion.matches ? 0 : v;
+  }
+  function slerpV(a, b, k) { const d = clamp(a.dot(b), -1, 1), th = Math.acos(d); if (th < 1e-4) return a.clone(); const s = Math.sin(th); return a.clone().multiplyScalar(Math.sin((1 - k) * th) / s).add(b.clone().multiplyScalar(Math.sin(k * th) / s)); }
+
+  // ── Göstergeler ──
+  const $f = s => root.querySelector(s), tgtB = $f('#flTgtName'), tgtS = $f('#flTgtSub'), goB = $f('#flGo'), spdEl = $f('#flSpd'), altEl = $f('#flAlt'), altK = $f('#flAltK'), mark = $f('#flMark'), chip = $f('#flChip'), pick = $f('#flPick');
+  const nf = (x, dg = 0) => new Intl.NumberFormat(LOC, { maximumFractionDigits: dg, minimumFractionDigits: dg }).format(x);
+  const kmTx = km => km < 1e4 ? `${nf(km)} km` : km < 1e6 ? `${nf(km / 1000, 0)} ${T('bin', 'k')} km` : km < 1e9 ? `${nf(km / 1e6, 1)} ${T('milyon', 'million')} km` : `${nf(km / 1e9, 2)} ${T('milyar', 'billion')} km`;
+  const spdTx = v => v < 1 ? `${nf(v * 1000)} m/${T('sn', 's')}` : v < 1e4 ? `${nf(v, v < 10 ? 1 : 0)} km/${T('sn', 's')}` : `${nf(v / 299792.458, v < 3e5 ? 2 : 1)} c`;
+  let hudT = 0;
+  function hudUpdate(now) {
+    if (now - hudT < 90) return; hudT = now;
+    const S = shipHelio(), nb = nearest(S), dT = S.distanceTo(P[target]) - BOD[target].R;
+    tgtB.textContent = nameOf(target); tgtS.textContent = kmTx(Math.max(0, dT));
+    spdEl.textContent = spdTx(ap ? (ap.spd || 0) : ship.v.length()); altEl.textContent = kmTx(Math.max(0, nb.alt)); altK.textContent = T(`İRTİFA · ${nameOf(nb.id).toLocaleUpperCase('tr')}`, `ALTITUDE · ${nameOf(nb.id).toUpperCase()}`);
+    goB.hidden = !!ap || dT < BOD[target].R * 4;
+    // Arayüz sakinleşmesi: kontroller bırakılıp araç durunca sekme çubuğu geri gelir (0,9 sn)
+    const moving = ap || joy.on || look || Math.abs(thr) > 0.01 || ship.v.length() > 0;
+    if (moving) idleAt = now; else if (now - idleAt > 900) immerse(false);
+  }
+  function labels(S) {
+    const out = []; let html = '';
+    TARGETS.concat(['sun']).forEach(id => {
+      const rel = P[id].clone().sub(S), d = rel.length(), v = rel.clone().applyQuaternion(ship.q.clone().invert());
+      const R = BOD[id].R, apx = (R / d) / Math.tan(29 * D2R0) * (H / 2);
+      if (id === target) out.push({ v, apx });
+      if (v.z >= 0 || apx > 26) return;
+      const dirN = rel.clone().normalize(); if (TARGETS.some(o => { if (o === id) return false; const r2 = P[o].clone().sub(S), al = r2.dot(dirN); return al > 0 && al < d && r2.lengthSq() - al * al < BOD[o].R * BOD[o].R; })) return;
+      const x = W / 2 + (v.x / -v.z) / Math.tan(29 * D2R0) * (H / 2), y = H / 2 - (v.y / -v.z) / Math.tan(29 * D2R0) * (H / 2);
+      if (x < -40 || x > W + 40 || y < -40 || y > H + 40) return;
+      html += `<span class="fl-lb${id === target ? ' t' : ''}" style="transform:translate(${x.toFixed(1)}px,${(y + Math.max(5, apx) + 6).toFixed(1)}px)">${esc(nameOf(id))}</span>`;
+    });
+    labelsEl.innerHTML = html;
+    // Hedef işareti: ekrandaysa çerçeve, değilse kenarda yön oku
+    const tg = out[0]; if (!tg) return;
+    const tanH = Math.tan(29 * D2R0), fx = tg.v.x / Math.abs(tg.v.z || 1e-6), fy = tg.v.y / Math.abs(tg.v.z || 1e-6);
+    let x = W / 2 + fx / tanH * (H / 2), y = H / 2 - fy / tanH * (H / 2);
+    const inView = tg.v.z < 0 && x > 30 && x < W - 30 && y > 90 && y < H - 200;
+    if (inView) { const s = clamp(tg.apx * 2 + 22, 30, 150); mark.className = 'fl-mark box'; mark.style.cssText = `transform:translate(${x.toFixed(1)}px,${y.toFixed(1)}px);--s:${s.toFixed(0)}px`; mark.hidden = tg.apx * 2 > 220; }
+    else { let dx = tg.v.x, dy = -tg.v.y; if (tg.v.z > 0 && Math.hypot(dx, dy) < 1e-3) dx = 1; const a = Math.atan2(dy, dx), rx = W / 2 - 34, ry = (H - 290) / 2;
+      x = W / 2 + Math.cos(a) * rx; y = 90 + ry + Math.sin(a) * ry; mark.className = 'fl-mark arr'; mark.hidden = false; mark.style.cssText = `transform:translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${(a * 180 / Math.PI).toFixed(1)}deg)`; }
+  }
+  let chipTm = 0;
+  function chipShow(a, b) { chip.innerHTML = `<b>${esc(a)}</b>${b ? `<small>${esc(b)}</small>` : ''}`; chip.classList.remove('on'); void chip.offsetWidth; chip.classList.add('on'); clearTimeout(chipTm); chipTm = setTimeout(() => chip.classList.remove('on'), 3200); }
+  function immerse(v) { $('#app').classList.toggle('fl-imm', v && on); }
+
+  // ── Kontroller ──
+  const joyEl = $f('#flJoy'), knob = $f('.fl-knob'), thrEl = $f('#flThr'), thrH = $f('.fl-th-h'), thrFill = $f('.fl-th-fill'), thrV = $f('.fl-th-v');
+  $f('#flTgtK').textContent = T('HEDEF', 'TARGET'); $f('#flSpdK').textContent = T('HIZ', 'SPEED'); goB.innerHTML = `${T('Git', 'Go')}${icon('chevron-right', 16)}`;
+  $f('#flTgt').setAttribute('aria-label', T('Hedef seç', 'Choose target')); joyEl.setAttribute('aria-label', T('Yön kolu', 'Steering stick')); thrEl.setAttribute('aria-label', T('Gaz kolu', 'Throttle'));
+  cv.setAttribute('aria-label', T('Uzay uçuşu', 'Space flight'));
+  const curve = v => { const a = Math.abs(v), dz = 0.08; return a < dz ? 0 : Math.sign(v) * Math.pow((a - dz) / (1 - dz), 1.6); };
+  function joyRelease() { joy.on = false; joy.x = joy.y = 0; knob.style.transition = ''; knob.style.transform = ''; joyEl.classList.remove('on'); }
+  const TH_MIN = -0.25;
+  function setThr(v, anim) {
+    v = clamp(v, TH_MIN, 1); if (Math.abs(v) < 0.05 && Math.abs(thr) >= 0.05) vibrate(5); if (Math.abs(v) < 0.05) v = 0; thr = v;
+    const h = thrEl.clientHeight - 44, z = h * (-TH_MIN / (1 - TH_MIN)), y = -(v - TH_MIN) / (1 - TH_MIN) * h;
+    thrH.style.transition = anim ? 'transform 260ms var(--spring)' : 'none'; thrH.style.transform = `translateY(${y.toFixed(1)}px)`;
+    thrFill.style.bottom = (22 + z).toFixed(1) + 'px'; thrFill.style.height = (h - z).toFixed(1) + 'px'; thrFill.style.transform = `scaleY(${v.toFixed(3)})`;
+    thrEl.style.setProperty('--z', (22 + z).toFixed(1) + 'px');
+    thrV.textContent = v === 0 ? T('DUR', 'HOLD') : `${v < 0 ? '−' : ''}${Math.round(Math.abs(v) * 100)}%`;
+    thrEl.classList.toggle('rev', v < 0); if (v !== 0) immerse(true);
+  }
+  function bindControls() {
+    joyEl.addEventListener('pointerdown', e => { if (ap) return; e.preventDefault(); joyEl.setPointerCapture(e.pointerId); joy.on = true; joy.id = e.pointerId; joyEl.classList.add('on'); knob.style.transition = 'none'; immerse(true); joyMove(e); });
+    const joyMove = e => { if (!joy.on || e.pointerId !== joy.id) return; const r = joyEl.getBoundingClientRect(), R = r.width / 2 - 14;
+      let dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2); const L = Math.hypot(dx, dy); if (L > R) { dx *= R / L; dy *= R / L; }
+      knob.style.transform = `translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px)`; joy.x = curve(dx / R); joy.y = curve(-dy / R); };
+    joyEl.addEventListener('pointermove', joyMove);
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => joyEl.addEventListener(n, e => { if (e.pointerId === joy.id) joyRelease(); }));
+    let tid = null;
+    const thrMove = e => { const r = thrEl.getBoundingClientRect(), h = r.height - 44, y = clamp(r.bottom - 22 - e.clientY, 0, h); setThr(TH_MIN + (1 - TH_MIN) * y / h, false); };
+    thrEl.addEventListener('pointerdown', e => { if (ap) return; e.preventDefault(); thrEl.setPointerCapture(e.pointerId); tid = e.pointerId; thrEl.classList.add('on'); thrMove(e); });
+    thrEl.addEventListener('pointermove', e => { if (e.pointerId === tid) thrMove(e); });
+    ['pointerup', 'pointercancel'].forEach(n => thrEl.addEventListener(n, e => { if (e.pointerId === tid) { tid = null; thrEl.classList.remove('on'); } }));
+    thrEl.addEventListener('dblclick', () => setThr(0, true));
+    // Boş alanda sürükleme: serbest bakış (atalet ile)
+    let lp = null;
+    cv.addEventListener('pointerdown', e => { if (ap) return; cv.setPointerCapture(e.pointerId); lp = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() }; look = { vy: 0, vp: 0 }; immerse(true); });
+    cv.addEventListener('pointermove', e => { if (!lp || e.pointerId !== lp.id) return; const now = performance.now(), dtm = Math.max(8, now - lp.t) / 1000, f = Math.tan(29 * D2R0) * 2 / H;
+      look.vy = (e.clientX - lp.x) * f / dtm; look.vp = (e.clientY - lp.y) * f / dtm; lp.x = e.clientX; lp.y = e.clientY; lp.t = now; });
+    ['pointerup', 'pointercancel'].forEach(n => cv.addEventListener(n, e => { if (lp && e.pointerId === lp.id) { lp = null; setTimeout(() => { if (!lp) look = null; }, 500); } }));
+    goB.addEventListener('click', () => go(target));
+    $f('#flTgt').addEventListener('click', () => togglePick());
+    pick.addEventListener('click', e => { const b = e.target.closest('[data-fl-t]'); if (!b) return; target = b.dataset.flT; vibrate(5); togglePick(false); hudT = 0;
+      if (!ap) { goB.classList.remove('pulse'); void goB.offsetWidth; goB.classList.add('pulse'); } });
+  }
+  function togglePick(v) {
+    const open = v === undefined ? pick.hidden : v;
+    if (open) { const S = shipHelio();
+      pick.innerHTML = TARGETS.map((id, i) => `<button type="button" class="fl-pk press${id === target ? ' on' : ''}" data-fl-t="${id}" style="--i:${i}"><i class="fl-dot d-${id}"></i><b>${esc(nameOf(id))}</b><small>${esc(kmTx(Math.max(0, S.distanceTo(P[id]) - BOD[id].R)))}</small></button>`).join(''); }
+    pick.hidden = !open; $f('#flTgt').setAttribute('aria-expanded', String(open));
+  }
+
+  // ── Yaşam döngüsü ──
+  function active(v) {
+    if (v === on) return;
+    if (v) {
+      if (!init()) { pane.classList.add('fl-fail'); return; }
+      on = true; layout(); if (!started) { started = true; placeStart(Date.now()); setThr(0, false); }
+      root.classList.remove('on'); void root.offsetWidth; root.classList.add('on'); lastT = 0; idleAt = performance.now();
+      if (!raf) raf = requestAnimationFrame(step);
+    } else { on = false; cancelAnimationFrame(raf); raf = 0; joyRelease(); look = null; immerse(false); if (!pick.hidden) togglePick(false); }
+  }
+  document.addEventListener('visibilitychange', () => { if (document.hidden && on) { cancelAnimationFrame(raf); raf = 0; } else if (!document.hidden && on && !raf) { lastT = 0; raf = requestAnimationFrame(step); } });
+  return { active, go, get on() { return on; }, get state() { const S = on ? shipHelio() : null, nb = S ? nearest(S) : null; return { ref: ship.ref, target, ap: !!ap, thr, speed: ship.v.length(), near: nb && nb.id, alt: nb && nb.alt }; }, _setThr: v => setThr(v, false), _joy: (x, y) => { joy.x = x; joy.y = y; joy.on = !!(x || y); } };
+})();
 var SkyAR = (() => {
   const tx = (tr, en) => EN ? en : tr, FOV = 62 * D2R;
   const eInOut = k => k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
@@ -14273,31 +14782,6 @@ var LiveWorld = (() => {
     const tag = act ? 'button' : 'div';
     return `<${tag} ${act ? 'type="button" ' : ''}class="ev-row ${cls}${act ? ' press' : ''} ev-a" style="--i:${i}" ${act || ''}><span class="ic">${icon(ic, 17)}</span><span class="tx"><b>${esc(title)}</b>${small ? `<small>${esc(small)}</small>` : ''}${meta ? `<span class="m">${esc(meta)}</span>` : ''}</span>${act ? `<span class="go">${icon('chevron-right', 16)}</span>` : ''}</${tag}>`;
   };
-  // Gök kubbesi: ufuk boyunca 360° panorama (kuzey yarıkürede güney ortada). Gökcisimleri gerçek yön/yüksekliklerinde.
-  function domeSVG(sky, lat, night) {
-    const W = 340, H = 158, hz = 128, mid = lat >= 0 ? 180 : 0, X = az => ((az - mid + 540) % 360) / 360 * W, Y = alt => hz - Math.max(0, alt) / 90 * (hz - 16);
-    let seed = Math.floor(night.t / 86400000) % 9973 + 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    let st = '';
-    for (let k = 0; k < 46; k++) { const x = rnd() * W, y = 8 + Math.pow(rnd(), 1.4) * (hz - 16), r = 0.45 + rnd() * 0.9, o = 0.3 + rnd() * 0.6;
-      st += `<circle${k % 3 === 0 ? ` class="st" style="--d:${(rnd() * 3).toFixed(2)}s"` : ''} cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(2)}" fill="#E8F0FF" opacity="${o.toFixed(2)}"/>`; }
-    const obs = sky.planets.map(p => ({ id: p.id, n: p.name, az: p.az, alt: p.alt, r: { venus: 5, jupiter: 5, saturn: 4.2, mars: 4 }[p.id] || 3.5, c: PCOL[p.id] || '#fff' }));
-    const m = sky.moon; if (m.alt > 2) obs.push({ id: 'moon', n: m.name, az: m.az, alt: m.alt, r: 8, c: PCOL.moon, moon: m });
-    obs.sort((p, q) => X(p.az) - X(q.az));
-    let ob = '', lastX = -99, lastUp = false;
-    obs.forEach((p, k) => {
-      const x = clamp(X(p.az), 16, W - 16), y = Y(p.alt), up = (x - lastX < 34 && !lastUp) || y > hz - 18 ? false : (x - lastX < 34);
-      const ly = up || p.alt > 64 ? -(p.r + 7) : p.r + 13; lastX = x; lastUp = up || p.alt > 64;
-      let body = `<circle r="${p.r * 3.2}" fill="${p.c}" opacity="0.16"/>`;
-      if (p.moon) { const R = p.r, rx = Math.abs(1 - 2 * p.moon.illum) * R, sw = p.moon.illum < 0.5 ? 0 : 1;
-        body += `<circle r="${R}" fill="#2A3346"/><g transform="scale(${p.moon.waxing ? 1 : -1},1)">${p.moon.illum < 0.02 ? '' : p.moon.illum > 0.98 ? `<circle r="${R}" fill="#F4EFD8"/>` : `<path d="M0 ${-R} A${R} ${R} 0 0 1 0 ${R} A${rx.toFixed(2)} ${R} 0 0 ${sw} 0 ${-R}Z" fill="#F4EFD8"/>`}</g>`; }
-      else body += `<circle r="${p.r}" fill="${p.c}"/>`;
-      ob += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><g class="ob" style="--k:${k}" data-planet="${p.id}" role="button" tabindex="0" aria-label="${esc(p.n)} · ${esc(Sky.dir(p.az))} ${Math.round(p.alt)}°"><circle r="17" fill="transparent"/>${body}<text y="${ly + 3}" text-anchor="middle">${esc(p.n)}</text></g></g>`;
-    });
-    const cmp = [0, 90, 180, 270].map(az => `<text class="cmp" x="${clamp(X(az), 8, W - 8).toFixed(1)}" y="${hz + 17}" text-anchor="middle">${esc(Sky.dir(az))}</text>`).join('');
-    return `<svg class="ev-dome" viewBox="0 0 ${W} ${H}" aria-hidden="false" role="img" aria-label="${T2('Gökyüzü haritası', 'Sky map')}"><defs><linearGradient id="evSkyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#061024"/><stop offset="0.75" stop-color="#0E2448"/><stop offset="1" stop-color="#17406A"/></linearGradient>
-      <linearGradient id="evGndG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0A1A2E"/><stop offset="1" stop-color="#0A1530"/></linearGradient></defs>
-      <rect width="${W}" height="${hz}" fill="url(#evSkyG)"/>${st}<rect y="${hz}" width="${W}" height="${H - hz}" fill="url(#evGndG)"/><path d="M0 ${hz}H${W}" stroke="rgba(159,230,214,0.45)" stroke-width="1"/>${cmp}${ob}</svg>`;
-  }
   // Sıradaki gök olayı: takvimden ilk görünür olay (İstasyon geçişleri sık olduğu için ana kartta değil, alttaki satırlarda)
   const NCOL = { ecl: '255,190,120', met: '178,166,255', pl: '240,204,140', moon: '232,228,212', small: '150,230,200', iss: '127,216,255' };
   const cdTx = ms => { const m = Math.round(ms / 60000); if (m < 1) return T2('Şimdi', 'Now'); if (m < 60) return T2(`${m} dk sonra`, `In ${m} min`);
@@ -14310,81 +14794,6 @@ var LiveWorld = (() => {
     return `<button type="button" class="ev-next press ev-a" style="--i:${i};--c1:${NCOL[main.f] || NCOL.iss}" data-ev-cal="${main.f}"><span class="ev-next-top"><span class="ic">${icon(main.ic, 22)}</span><span><span class="ev-k">${T2('Sıradaki gök olayı', 'Next in the sky')}</span><span class="cd">${esc(cdTx(main.t - now))}</span></span></span>
       <span class="tt">${esc(main.title)}</span><span class="sb">${esc(dF.format(new Date(main.t)))} · ${esc(main.sub)}</span>
       ${more.length ? `<span class="more">${more.map(e => `<span><em>${esc(dF.format(new Date(e.t)))}</em>${esc(e.title)}</span>`).join('')}</span>` : ''}</button>`;
-  }
-  // Günün bilgisi: her gün bir tane; "Başka bir bilgi" sırayla gezer
-  const FACTS = [
-    ['Güneş ışığı Dünya’ya 8 dakika 20 saniyede ulaşır: gördüğün Güneş, 8 dakika önceki Güneş.', 'Sunlight takes 8 min 20 s to reach us: you see the Sun as it was 8 minutes ago.'],
-    ['Venüs’te bir gün (243 Dünya günü) bir yılından (225 gün) uzundur.', 'A day on Venus (243 Earth days) is longer than its year (225 days).'],
-    ['Satürn’ün yoğunluğu sudan azdır: dev bir küvet olsa yüzerdi.', 'Saturn is less dense than water: in a big enough bathtub it would float.'],
-    ['Ay her yıl Dünya’dan yaklaşık 3,8 cm uzaklaşıyor.', 'The Moon drifts about 3.8 cm farther from Earth every year.'],
-    ['Jüpiter’in Büyük Kırmızı Leke’si Dünya’dan geniş bir fırtına ve en az 150 yıldır sürüyor.', 'Jupiter’s Great Red Spot is a storm wider than Earth, raging for at least 150 years.'],
-    ['Uzay İstasyonu Dünya’yı yaklaşık 90 dakikada bir dolanır: içindekiler günde 16 gün doğumu görür.', 'The Space Station circles Earth every 90 minutes: its crew sees 16 sunrises a day.'],
-    ['Voyager 1’e gönderilen bir radyo sinyali ancak bir günde ulaşır.', 'A radio signal sent to Voyager 1 takes about a day to get there.'],
-    ['Mars’taki Olympus Mons yanardağı Everest’in yaklaşık 2,5 katı yüksekliğindedir.', 'Olympus Mons on Mars is about 2.5 times the height of Everest.'],
-    ['Samanyolu’nda 100 milyardan fazla yıldız var.', 'The Milky Way holds more than 100 billion stars.'],
-    ['Andromeda Galaksisi karanlık gökte çıplak gözle görülür; ışığı bize 2,5 milyon yılda gelir.', 'The Andromeda Galaxy is visible to the naked eye from dark skies; its light left 2.5 million years ago.'],
-    ['Meteorların çoğu bir kum tanesinden büyük değildir.', 'Most meteors are no bigger than a grain of sand.'],
-    ['Ay’ın hep aynı yüzünü görürüz: kendi ekseninde dönmesi, Dünya’yı dolanmasıyla aynı sürer.', 'We always see the same face of the Moon: it spins once for every orbit around Earth.'],
-    ['Güneş’e en yakın gezegen Merkür ama en sıcağı Venüs: kalın atmosferi ısıyı hapseder.', 'Mercury is closest to the Sun, but Venus is hottest: its thick air traps the heat.'],
-    ['Neptün’de rüzgâr saatte 2000 km’yi aşar.', 'Winds on Neptune top 2,000 km an hour.'],
-    ['Güneş, Güneş Sistemi’nin kütlesinin %99,8’ini tek başına taşır.', 'The Sun holds 99.8% of all the mass in the Solar System.'],
-    ['Dünya, Güneş’in çevresinde saniyede yaklaşık 30 km hızla dolanır.', 'Earth races around the Sun at about 30 km every second.'],
-    ['Kutup ışıkları, Güneş’ten gelen parçacıkların atmosferdeki gazları parlatmasıyla oluşur.', 'Auroras glow when particles from the Sun hit gases high in our atmosphere.'],
-    ['Bir tam Güneş tutulmasında karanlık en fazla 7,5 dakika sürer.', 'Totality in a solar eclipse never lasts more than about 7.5 minutes.'],
-    ['Satürn’ün halkaları 270.000 km’yi aşan bir çapa yayılır ama çoğu yerde kalınlığı bir kilometreden azdır.', 'Saturn’s rings span over 270,000 km, yet in most places they are less than a kilometre thick.'],
-    ['Uranüs yan yatmış döner: ekseni yaklaşık 98° eğiktir.', 'Uranus spins on its side: its axis is tilted about 98°.'],
-  ];
-  let factI = -1;
-  const factTx = () => { if (factI < 0) factI = Math.floor(Date.now() / 86400000) % FACTS.length; return T2(...FACTS[factI % FACTS.length]); };
-  function renderSky() {
-    const P = obsPlace(); if (!P || !evBody) return;
-    const { lat, lng, tz } = P, now = Date.now(); let i = 1, h = placeHTML(P);
-    // Bu gece: gök kubbesi kartı
-    const night = Sky.nightTime(lat, lng);
-    if (!night.t) h += `<section class="ev-hero ev-a" style="--i:${i++}"><span class="ev-k">${T2('Bu gece', 'Tonight')}</span><h2>${T2('Bu gece kararmıyor', 'No darkness tonight')}</h2><p>${T2('Kutup yazı: Güneş ufkun altına yeterince inmiyor.', 'Polar summer: the Sun does not set deep enough.')}</p></section>`;
-    else {
-      const sky = Sky.at(night.t, lat, lng), m = sky.moon, clk = localClock(tz, night.t), n = sky.planets.length + (m.alt > 2 ? 1 : 0);
-      h += `<section class="ev-sky ev-a" style="--i:${i++}">${domeSVG(sky, lat, night)}<div class="ev-sky-tx"><span class="ev-k">${night.now ? T2('Şu an gökyüzü', 'The sky now') : T2('Bu gece', 'Tonight')} · ${esc(night.now ? clk.hm : clk.day + ' ' + clk.hm)}</span>
-        <h2>${esc(Sky.phaseName(m))} · ${pctTx(Math.round(m.illum * 100))}</h2><p>${n ? T2(`${n} parlak cisim ufkun üstünde · dokun, yanına git`, `${n} bright objects above the horizon · tap to fly there`) : T2('O saatte ufukta parlak gezegen yok', 'No bright planet above the horizon then')}</p></div></section>`;
-    }
-    h += nextHTML(P, i++);
-    // Eylemler (Keşfet'teki gibi)
-    h += `<div class="ex-acts ev-acts ev-a" style="--i:${i++}"><button type="button" class="ex-act" data-ev-ar><span class="ic">${icon('skyar', 20)}</span><span class="tx"><b>${T2('Gökyüzüne tut', 'Point at the sky')}</b><small>${T2('Telefonu kaldır, gezegenleri canlı bul', 'Raise your phone, find the planets live')}</small></span><span class="go">${T2('Dene', 'Try')}</span></button>
-      <button type="button" class="ex-act" data-ev-sys><span class="ic">${icon('orbit', 20)}</span><span class="tx"><b>${T2('Güneş Sistemi', 'Solar System')}</b><small>${T2('Gezegenler ve uzay araçları şu an nerede', 'Where the planets and spacecraft are now')}</small></span><span class="go">${T2('Aç', 'Open')}</span></button></div>`;
-    // Gezegenler: renkli kutular, dokununca gezegen görünümü
-    h += `<h2 class="ev-h ev-a" style="--i:${i++}">${T2('Gezegenler', 'Planets')}<small>${T2('Şu anki uzaklıkları · dokun, yanına git', 'Distances right now · tap to fly there')}</small></h2><div class="ev-pls ev-a" style="--i:${i++}">`;
-    PlanetView.ORDER.forEach(id => {
-      const b = Sky.body(id, now), km = id === 'moon' ? b.distKm : b.distAU * 149597870.7, up = Sky.pos(id, now, lat, lng).alt > 0;
-      h += `<button type="button" class="ev-pl press" data-planet="${id}" style="--c:${PCOL[id]}"><i></i>${up ? `<span class="up">${T2('şu an gökte', 'up now')}</span>` : ''}<b>${esc(Sky.nameOf(id))}</b><small>${esc(kmTx(km))}</small><small>${T2('ışık', 'light')} ${esc(lightTx(km))}${T2('’de gelir', '')}</small></button>`;
-    });
-    h += `</div>`;
-    // Günün bilgisi
-    h += `<h2 class="ev-h ev-a" style="--i:${i++}">${T2('Bunu biliyor muydun?', 'Did you know?')}</h2><section class="ev-fact ev-a" style="--i:${i++}"><span class="ev-k">${icon('sparkles', 13)}${T2('Günün bilgisi', 'Fact of the day')}</span><p aria-live="polite">${esc(factTx())}</p><button type="button" class="press" data-ev-fact>${T2('Başka bir bilgi', 'Another one')}${icon('chevron-right', 14)}</button></section>`;
-    // Uzay araçları: yatay kutular; çubuk Dünya'dan uzaklığı (logaritmik, en uzak araca göre) gösterir
-    const E = Sky.helioEcl('earth', now), CR = PlanetView.crafts(now).map(c => ({ c, km: Math.hypot(c.xyz[0] - E[0], c.xyz[1] - E[1], c.xyz[2] - E[2]) * 149597870.7 })), kmax = Math.max(...CR.map(x => x.km));
-    h += `<h2 class="ev-h ev-a" style="--i:${i++}">${T2('Uzay araçları', 'Spacecraft')}<small>${T2('İnsan yapımı en uzak gezginler, şu an', 'The farthest human-made travellers, right now')}</small></h2><div class="ev-scs ev-a" style="--i:${i++}">`;
-    CR.forEach(({ c, km }, k) => {
-      const t = kmTx(km), sp = t.lastIndexOf(' '), num = t.slice(0, t.indexOf(' ')), unit = t.slice(t.indexOf(' ') + 1), f = clamp((Math.log10(km) - 6) / (Math.log10(kmax) - 6), 0.04, 1);
-      h += `<button type="button" class="ev-sc press" data-ev-sys style="--k:${k}"><span class="hd">${icon('satellite', 16)}${esc(c.n)}</span><span class="big">${esc(num)}<small>${esc(unit)}</small></span><span class="lt">${T2('Dünya’dan · ışık', 'from Earth · light')} ${esc(lightTx(km))}</span><span class="bar"><i style="--f:${f.toFixed(3)}"></i></span><span class="ds">${esc(c.d)}</span></button>`;
-    });
-    h += `</div>`;
-    // Kuyruklu yıldızlar ve asteroitler (NASA JPL)
-    const SD = SkyData.data;
-    if (SD) {
-      const cm = SD.comets.map(c => ({ c, a: SkyData.cometAt(c, now) })).filter(x => x.a);
-      const neo = SD.neo.filter(n => n.t > now - 3600000).sort((a, b) => a.t - b.t).slice(0, 4);
-      if (cm.length || neo.length) {
-        h += `<h2 class="ev-h ev-a" style="--i:${i++}">${T2('Kuyruklu yıldızlar ve asteroitler', 'Comets and asteroids')}<small>${T2('NASA JPL verisi, her gün güncellenir', 'NASA JPL data, updated daily')}</small></h2><div class="ev-list">`;
-        cm.forEach(({ c, a }) => h += evRow('k-cmt', 'comet', SkyData.short(c), a.elo < 25 ? T2('Şu an Güneş’e çok yakın görünüyor, gözlenemez', 'Too close to the Sun in the sky right now') : `${T2('Tahmini parlaklık', 'Estimated brightness')} ~${dec1L(a.mag)} · ${howTx(a.mag)}`,
-          `${T2('Güneş’e en yakın', 'Closest to the Sun')}: ${fmtDate(tz, c.tp, true)}`, '', i++));
-        neo.forEach(n => { const ld = n.km / 384400, sz = n.d[0] === n.d[1] ? `~${n.d[0]} m` : `~${n.d[0]}–${n.d[1]} m`;
-          h += evRow('k-neo', 'asteroid', T2(`Asteroit ${n.des}`, `Asteroid ${n.des}`), `${fmtDate(tz, n.t, true)} · ${ld < 1 ? T2('Ay’dan yakın', 'closer than the Moon') + ': ' + kmTx(n.km) : T2(`Ay’ın ${dec1L(ld)} katı uzaklıktan`, `${dec1L(ld)}× the Moon’s distance`)}`,
-            `${T2('boyu', 'size')} ${sz}${n.kmMin > 20000 ? T2(' · çarpma riski yok', ' · no risk of impact') : ''}`, '', i++); });
-        h += `</div>`;
-      }
-    } else SkyData.load().then(d => { if (d && state.tab === 'sky') renderSky(); });
-    h += `<p class="ev-src ev-a" style="--i:${i++}">${T2('Konumlar bu cihazda hesaplanır. Uzay araçları JPL Horizons’a göre modellenmiştir; kuyruklu yıldız ve asteroit verisi NASA JPL’den.', 'Positions are computed on this device. Spacecraft are modelled on JPL Horizons; comet and asteroid data from NASA JPL.')}</p>`;
-    evBody.innerHTML = h; hydrateIcons(evBody);
   }
   // Takvim: bu yerden önümüzdeki bir yıl (Ay evreleri, tutulmalar, meteor yağmurları, yakın geçişler, İstasyon, Jüpiter gölgeleri, kuyruklu yıldız, asteroit)
   let calF = 'all', calCache = null;
@@ -14601,7 +15010,7 @@ var LiveWorld = (() => {
   setInterval(sync, 2000); sync(); syncSeg();
   // Açılışta: izlenen yer varsa geçiş uyarılarını sessizce tazele (yalnız uygulama kabuğunda)
   setTimeout(() => { if (canNotify() && watchCity()) load('k').finally(() => scheduleIss(true)); }, 8000);
-  return { show: enter, close: exit, renderSky, renderCal, inspectCity, onIssStatus, get isOpen() { return open; }, _parse: parseQuakes, _eonet: parseEonet, _kp: parseKp, _ecl: showEclipse };
+  return { show: enter, close: exit, renderCal, inspectCity, onIssStatus, get isOpen() { return open; }, _parse: parseQuakes, _eonet: parseEonet, _kp: parseKp, _ecl: showEclipse };
 })();
 if (EN) I18N.add({ 'Gözlem': 'Watch', 'Radyo': 'Radio', 'Küre modu': 'Globe mode', 'Depremler': 'Earthquakes', 'Yanardağlar': 'Volcanoes', 'Fırtınalar': 'Storms', 'Kutup ışığı': 'Aurora', 'Uzay İstasyonu': 'Space Station', 'Ayrıntıyı kapat': 'Close details', 'Yangınlar': 'Wildfires', 'Altın saat': 'Golden hour', 'Gezegenler': 'Planets', 'Gökyüzüne tut': 'Sky view', 'Katmanlar': 'Layers', 'Katmanları kapat': 'Close layers', 'Evren': 'Universe', 'Takvim': 'Calendar' });
 // ── Keşfet'teki anlar şeridi ──
@@ -15951,7 +16360,7 @@ var Radar = (() => {
 
 if (navigator.webdriver) window.__radar = Radar;
 if (navigator.webdriver) window.__radio = { play, pause, select: id => handleSelect(CITY[id] || Object.values(CITY)[0]), get status() { return state.status; } };
-if (navigator.webdriver) { window.__liveWorld = LiveWorld; window.__mapGlobe = MapGlobe; window.__iss = Iss; window.__sky = Sky; window.__planet = PlanetView; }   // Canlı Dünya testleri   // yalnız otomatik testlerde (tarayıcı otomasyonu) durum okunabilsin
+if (navigator.webdriver) { window.__liveWorld = LiveWorld; window.__mapGlobe = MapGlobe; window.__iss = Iss; window.__sky = Sky; window.__planet = PlanetView; window.__flight = Flight; }   // Canlı Dünya testleri   // yalnız otomatik testlerde (tarayıcı otomasyonu) durum okunabilsin
 // ═════════════════════════════════════════════════════════
 //  BAŞLAT
 // ═════════════════════════════════════════════════════════
