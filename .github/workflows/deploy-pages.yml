@@ -22,6 +22,9 @@ name: Deploy GitHub Pages
 on:
   push:
     branches: [main]
+  # Her gün: NASA/JPL gökyüzü verisi (yakın geçen asteroitler, kuyruklu yıldızlar) tazelenir
+  schedule:
+    - cron: '17 3 * * *'
   workflow_dispatch:
 
 permissions:
@@ -82,6 +85,16 @@ jobs:
           grep -q "^const BUILD = 'v[0-9]* · " dist/index.html
           touch dist/.nojekyll
           echo wglobe.app > dist/CNAME
+
+      # NASA/JPL gökyüzü verisi: JPL tarayıcıdan okunmaya izin vermediği için yayında alınır ve
+      # data/sky.json olarak sunulur (site ve uygulama kanalı aynı dosyayı okur). JPL'e ulaşılamazsa
+      # önceki yayındaki dosya korunur; o da yoksa arayüz bu satırları göstermez.
+      - name: Fetch sky data (NASA/JPL)
+        run: |
+          mkdir -p dist/data
+          node scripts/sky-data.mjs dist/data/sky.json \
+            || git show origin/gh-pages:data/sky.json > dist/data/sky.json \
+            || rm -f dist/data/sky.json
 
       # İçerik Güvenliği Politikası: satır içi betiğin parmak izi her yayında yeniden hesaplanır.
       # Sitede beklenmeyen bir betik, olay niteliği ya da javascript: bağlantısı varsa yayın durur.
