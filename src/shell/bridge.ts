@@ -49,7 +49,10 @@ export type TipResultMessage = { type: 'tip:result'; id: string; status: 'succes
 export type SleepSetMessage = { type: 'sleep:set'; endsAt: number | null; startedAt: number; fadeMs: number; lang: 'tr' | 'en'; city: string; country: string; station: string };
 /** Web arayüzü ilk karesini çizdi (açılış animasyonu başladı): kabuğun yükleme örtüsü artık kalkabilir */
 export type BootReadyMessage = { type: 'boot:ready' };
-export type WebMessage = BootReadyMessage | ReviewRequestMessage | SleepSetMessage | TipLoadMessage | TipBuyMessage | WidgetUpdateMessage | AudioLoadMessage | AudioSkipMessage | AudioPauseMessage | AudioVolumeMessage | AudioArtMessage | AudioNowPlayingMessage | HapticMessage | ShareMessage | AlarmSetMessage;
+/** Uzay İstasyonu geçiş uyarıları: verilen anlara (epoch ms) yerel bildirim; boş liste = hepsini kapat. quiet: açılıştaki sessiz tazeleme (izin sorulmaz) */
+export type IssPass = { at: number; title: string; body: string };
+export type IssScheduleMessage = { type: 'iss:schedule'; passes: IssPass[]; quiet: boolean };
+export type WebMessage = IssScheduleMessage | BootReadyMessage | ReviewRequestMessage | SleepSetMessage | TipLoadMessage | TipBuyMessage | WidgetUpdateMessage | AudioLoadMessage | AudioSkipMessage | AudioPauseMessage | AudioVolumeMessage | AudioArtMessage | AudioNowPlayingMessage | HapticMessage | ShareMessage | AlarmSetMessage;
 
 export type AudioStateMessage = { type: 'audio:state'; loadId: number; index: number; playing: boolean; buffering: boolean; failed: boolean };
 export type LinkMessage = { type: 'link'; params: Record<string, string> };
@@ -67,7 +70,9 @@ export type ShortcutAction = (typeof SHORTCUT_ACTIONS)[number];
 export type ShortcutMessage = { type: 'shortcut'; action: ShortcutAction };
 /** Uyku zamanlayıcısı radyoyu kapattı (web arayüzünü günceller) */
 export type SleepDoneMessage = { type: 'sleep:done' };
-export type NativeMessage = ShortcutMessage | SleepDoneMessage | AudioStateMessage | LinkMessage | RemoteMessage | AlarmStatusMessage | AlarmFireMessage | TipProductsMessage | TipResultMessage;
+/** Geçiş uyarıları kuruldu (count adet) ya da kurulamadı */
+export type IssStatusMessage = { type: 'iss:status'; ok: boolean; count: number; reason?: 'permission' | 'error'; quiet: boolean };
+export type NativeMessage = IssStatusMessage | ShortcutMessage | SleepDoneMessage | AudioStateMessage | LinkMessage | RemoteMessage | AlarmStatusMessage | AlarmFireMessage | TipProductsMessage | TipResultMessage;
 
 /** Gelen mesajı doğrular (WebView içeriği güvenilir olsa da yapı bozuksa sessizce yok sayılır). */
 export function parseWebMessage(raw: string): WebMessage | null {
@@ -111,6 +116,18 @@ export function parseWebMessage(raw: string): WebMessage | null {
     }
     case 'share':
       return typeof o.image === 'string' && typeof o.url === 'string' && typeof o.text === 'string' ? (o as unknown as ShareMessage) : null;
+    case 'iss:schedule': {
+      // En çok 8 geçiş, önümüzdeki 6 gün içinde; metinler kısaltılır, yeni nesne kurulur
+      if (!Array.isArray(o.passes)) return null;
+      const now = Date.now();
+      const passes = o.passes.slice(0, 8).flatMap((p: unknown) => {
+        const q = p as Record<string, unknown> | null;
+        if (!q || typeof q.at !== 'number' || !Number.isFinite(q.at) || q.at < now || q.at > now + 6 * 86_400_000) return [];
+        const title = cleanText(q.title, 120), body = cleanText(q.body, 200);
+        return title && body ? [{ at: Math.round(q.at), title, body }] : [];
+      });
+      return { type: 'iss:schedule', passes, quiet: o.quiet === true };
+    }
     case 'review:request':
       return { type: 'review:request' };
     case 'boot:ready':

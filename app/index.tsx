@@ -24,6 +24,7 @@ import { WebView, type WebViewMessageEvent, type WebViewProps } from 'react-nati
 
 import { NativeRadio } from '@/shell/NativeRadio';
 import { configureAlarm, isAlarmResponse, setAlarm } from '@/shell/Alarm';
+import { scheduleIssPasses } from '@/shell/IssAlerts';
 import { linkParams, parseWebMessage, type HapticName, type NativeMessage, type ShareMessage, type ShortcutAction } from '@/shell/bridge';
 import { ensureWidget, updateFromWeb } from '@/widgets/store';
 import { Tips } from '@/shell/Tips';
@@ -39,9 +40,10 @@ const SITE_URL = 'https://wglobe.app/app/';
 // (http) trafiğini engeller; orada izin verilene kadar yetenek bildirilmez.
 // sleep: uyku zamanlayıcısı yerelde sayılır (ekran kilitliyken de radyoyu kapatır); web yalnız arayüzü gösterir.
 // shortcuts: Siri / Kestirmeler eylemleri (wglobe://?a=…) bu kabukta tanımlı.
+// issNotify: Uzay İstasyonu geçiş uyarıları ('iss:schedule') yerel bildirim olarak kurulabilir.
 const SHELL_CAPS = Platform.OS === 'ios'
-  ? "window.__wglobeShell = Object.freeze({ v: 4, httpAudio: true, hls: true, sleep: true, shortcuts: true, review: true }); true;"
-  : "window.__wglobeShell = Object.freeze({ v: 4, httpAudio: false, hls: false, sleep: true, shortcuts: false, review: true }); true;";
+  ? "window.__wglobeShell = Object.freeze({ v: 4, httpAudio: true, hls: true, sleep: true, shortcuts: true, review: true, issNotify: true }); true;"
+  : "window.__wglobeShell = Object.freeze({ v: 4, httpAudio: false, hls: false, sleep: true, shortcuts: false, review: true, issNotify: true }); true;";
 // Yalnız bu adres ağacı uygulamanın içinde açılır ve yerel köprüye mesaj gönderebilir. Düz metin karşılaştırması
 // (startsWith) 'https://wglobe.app.kotu.com' gibi sahte adresleri de geçirirdi; kalıp ana makineyi kesin sınırlar.
 const SITE_RE = /^https:\/\/wglobe\.app(?:[/?#]|$)/;
@@ -243,6 +245,7 @@ export default function WGlobeShell() {
       case 'haptic': haptic(m.p); break;
       case 'share': void shareCard(m); break;
       case 'alarm:set': void setAlarm(m, toWeb); break;
+      case 'iss:schedule': void scheduleIssPasses(m, toWeb); break;
       case 'widget:update': void updateFromWeb(m); break;
       case 'tip:load': void tips.current?.load(); break;
       case 'tip:buy': void tips.current?.buy(m.id); break;

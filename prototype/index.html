@@ -274,64 +274,116 @@ svg.i.filled { fill: currentColor; }
 .ts-needle { position: absolute; left: 50%; top: 2px; bottom: 2px; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--accent); box-shadow: 0 0 10px rgba(156,203,255,0.6); pointer-events: none; }
 .ts-needle::before { content: ""; position: absolute; left: 50%; top: -3px; width: 8px; height: 8px; margin-left: -4px; border-radius: 4px; background: var(--accent); }
 #timeBtn[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); box-shadow: none; }
-/* ── Canlı Dünya (v99) ──────────────────────────────────────────
-   Panel: alttan 14 px, 320 ms e-enter; iner 180 ms e-exit (zaman şeridiyle aynı dil).
-   Depremler: büyüklük sırasıyla 28 ms aralık, 420 ms yaylı ölçek; taze (<3 sa) ya da M4.5+ olanlar halka yayar.
-   Renk = yaş: <1 sa sıcak mercan, <6 sa amber, sonra kum. ISS: buz mavisi, 2,4 sn nefes. */
-#liveBtn[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); box-shadow: none; }
+/* ── Gözlem modu (v99) ──────────────────────────────────────────
+   Anahtar: başparmak 260 ms yaylı kayar. Geçiş: radyo öğeleri 160 ms'de çekilir; küre 950 ms döner, renk 700 ms'de soğur;
+   ton katmanı 700 ms; panel 240 ms gecikmeyle 320 ms'de gelir, çipler 40 ms aralıkla. Dönüşte tersi (çıkışlar 180–200 ms).
+   Katman renkleri: deprem mercan, yanardağ köz, fırtına lila, kutup ışığı zümrüt, ISS buz mavisi. */
+.gmode { position: absolute; left: 16px; top: calc(var(--sat) + 8px); z-index: 10; display: flex; height: 44px; padding: 4px; border-radius: 22px;
+  background: var(--glass); box-shadow: inset 0 0 0 1px rgba(232,240,255,0.12), 0 10px 28px rgba(2,6,16,0.35); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+.gmode[hidden] { display: none !important; }
+#pane-globe.active .gmode { pointer-events: auto; }   /* #app varsayılanı pointer-events: none */
+.gm-thumb { position: absolute; left: 4px; top: 4px; bottom: 4px; width: calc(50% - 4px); border-radius: 18px; background: var(--accent); transition: transform 260ms var(--e-spring), background 260ms var(--e-standard); }
+.gmode[data-mode="watch"] .gm-thumb { transform: translateX(100%); background: #9FE6D6; }
+.gm-opt { position: relative; z-index: 1; flex: 1; min-width: 86px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 12px; border-radius: 18px; font-size: 13.5px; font-weight: 600; color: var(--fg-2); transition: color 200ms var(--e-standard); }
+.gm-opt.on { color: var(--accent-ink); }
+.gmode[data-mode="watch"] .gm-opt.on { color: #06221D; }
+#app[data-tab="globe"] .app-logo { opacity: 0; }
+html.desk .gmode { left: calc(var(--side) + 24px); }
+#pane-globe.watch-mode :is(#flightBtn, #shuffle, #timeBtn, .hint, #glChips, .search, .dsk-head, #pulseBar, #tStrip) { opacity: 0 !important; pointer-events: none !important; transition: opacity 160ms var(--e-exit) !important; }
+.map-stage::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; transition: opacity 700ms var(--e-inout);
+  background: radial-gradient(ellipse 75% 60% at 50% 46%, rgba(6,30,44,0) 45%, rgba(2,8,16,0.6) 100%), linear-gradient(180deg, rgba(18,64,82,0.16), rgba(8,30,48,0.2)); }
+.map-stage.watch::after { opacity: 1; }
+
 .lw-panel { position: absolute; left: 16px; right: 16px; bottom: calc(var(--stack-top) + 12px); z-index: 12; padding: 8px 8px 10px 16px; border-radius: 22px;
   background: var(--glass-strong); box-shadow: inset 0 0 0 1px var(--hair), 0 18px 40px rgba(0,0,0,0.45); opacity: 0; transform: translateY(14px);
   transition: opacity 180ms var(--e-exit), transform 180ms var(--e-exit); pointer-events: none; }
 .lw-panel[hidden] { display: none !important; }
-.lw-panel.in { opacity: 1; transform: none; pointer-events: auto; transition: opacity 320ms var(--e-enter), transform 320ms var(--e-enter); }
+.lw-panel.in { opacity: 1; transform: none; pointer-events: auto; transition: opacity 320ms var(--e-enter) 240ms, transform 320ms var(--e-enter) 240ms; }
 .lw-head { display: flex; align-items: center; gap: 12px; }
-.lw-dot { width: 9px; height: 9px; border-radius: 50%; flex: none; background: #FF9A6B; animation: pingA 1400ms var(--e-standard) infinite; }
+.lw-dot { width: 9px; height: 9px; border-radius: 50%; flex: none; background: #9FE6D6; animation: pingA 1400ms var(--e-standard) infinite; }
 .lw-panel.loading .lw-dot { animation: breathe 700ms var(--e-inout) infinite alternate; }
 .lw-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .lw-tx b { font-size: 14px; line-height: 18px; font-weight: 600; }
 .lw-tx span { font-size: 12.5px; line-height: 16px; color: var(--fg-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.lw-close { width: 36px; height: 36px; color: var(--fg-2); flex: none; }
-.lw-chips { display: flex; gap: 8px; margin-top: 8px; }
-.lw-chip { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 12px; border-radius: 16px; font-size: 12.5px; font-weight: 550; color: var(--fg-2);
+.lw-close { width: 36px; height: 36px; color: var(--fg-2); flex: none; transition: opacity 180ms var(--e-standard); }
+.lw-panel:not(.has-detail) .lw-close { opacity: 0; pointer-events: none; }
+.lw-chips { display: flex; gap: 8px; margin: 8px -8px 0 -16px; padding: 0 8px 2px 16px; overflow-x: auto; scrollbar-width: none; }
+.lw-chips::-webkit-scrollbar { display: none; }
+.lw-panel.in .lw-chip { animation: lwChipIn 320ms var(--e-enter) calc(320ms + var(--i) * 40ms) backwards; }
+@keyframes lwChipIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.lw-chip { flex: none; display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 12px; border-radius: 16px; font-size: 12.5px; font-weight: 550; color: var(--fg-2);
   background: rgba(232,240,255,0.05); box-shadow: inset 0 0 0 1px var(--hair); transition: background 180ms var(--e-standard), color 180ms var(--e-standard), box-shadow 180ms var(--e-standard), opacity 180ms var(--e-standard); }
 .lw-chip[aria-pressed="true"] { color: var(--fg); background: rgba(232,240,255,0.12); box-shadow: inset 0 0 0 1px rgba(232,240,255,0.28); }
 .lw-chip b { font: 600 11px/1 var(--mono); color: var(--fg-3); }
+.lw-chip b:empty { display: none; }
 .lw-chip.na { opacity: 0.42; pointer-events: none; }
-.lw-sw { width: 9px; height: 9px; border-radius: 50%; background: #FF9A6B; box-shadow: 0 0 8px rgba(255,154,107,0.7); transition: transform 180ms var(--e-spring); }
+.lw-sw { --sw: #FF9A6B; width: 9px; height: 9px; border-radius: 50%; background: var(--sw); box-shadow: 0 0 8px var(--sw); transition: transform 180ms var(--e-spring), background 180ms var(--e-standard), box-shadow 180ms var(--e-standard); }
+.lw-sw.v { --sw: #FF5A3C; } .lw-sw.s { --sw: #C9A8FF; } .lw-sw.a { --sw: #5BFFB4; } .lw-sw.i { --sw: #7FD8FF; }
 .lw-chip[aria-pressed="false"] .lw-sw { transform: scale(0.6); background: var(--fg-3); box-shadow: none; }
-.lw-detail { display: flex; align-items: center; gap: 12px; margin-top: 10px; padding: 10px 6px 2px 0; border-top: 1px solid var(--hair); }
+.lw-detail { margin-top: 10px; padding: 10px 6px 2px 0; border-top: 1px solid var(--hair); }
 .lw-detail.swap { animation: lwSwap 220ms var(--e-enter); }
 @keyframes lwSwap { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.lw-row { display: flex; align-items: center; gap: 12px; }
 .lw-d-ic { width: 40px; height: 40px; flex: none; border-radius: 20px; display: grid; place-items: center; font: 700 13px/1 var(--mono); color: #1A0F08; background: var(--col, #FF9A6B); }
 .lw-d-ic.iss { color: #DFF6FF; background: rgba(127,216,255,0.16); box-shadow: inset 0 0 0 1px rgba(127,216,255,0.45); }
+.lw-d-ic.volc { color: #FFE2D6; background: radial-gradient(circle at 50% 70%, #FF5A3C, #6E1A0E); }
+.lw-d-ic.storm { color: #F3E8FF; background: rgba(201,168,255,0.18); box-shadow: inset 0 0 0 1px rgba(201,168,255,0.5); }
+.lw-d-ic.storm.strong { background: rgba(255,140,220,0.22); box-shadow: inset 0 0 0 1px rgba(255,160,230,0.6); }
+.lw-d-ic.sky { color: #F4EFD8; background: radial-gradient(circle at 35% 30%, #2B3A6E, #0B1230); box-shadow: inset 0 0 0 1px rgba(200,210,255,0.25); }
 .lw-d-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .lw-d-tx b { font-size: 14px; line-height: 18px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lw-d-tx span { font-size: 12px; line-height: 16px; color: var(--fg-2); }
-.lw-go { flex: none; height: 34px; padding: 0 12px; border-radius: 17px; font-size: 12.5px; font-weight: 600; color: var(--accent-ink); background: var(--accent); }
-#pane-globe.lw-mode .search, #pane-globe.lw-mode .hint { opacity: 0 !important; pointer-events: none !important; transition: opacity 200ms var(--e-exit); }
+.lw-go { flex: none; display: inline-flex; align-items: center; gap: 5px; height: 34px; padding: 0 12px; border-radius: 17px; font-size: 12.5px; font-weight: 600; color: var(--accent-ink); background: var(--accent); }
+.sk-pl { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.sk-p { display: inline-flex; align-items: baseline; gap: 6px; height: 28px; padding: 0 10px; border-radius: 14px; background: rgba(232,240,255,0.06); box-shadow: inset 0 0 0 1px var(--hair); animation: lwChipIn 280ms var(--e-enter) calc(80ms + var(--i) * 40ms) backwards; line-height: 28px; }
+.sk-p b { font-size: 12.5px; font-weight: 600; } .sk-p small { font: 500 11px/1 var(--mono); color: var(--fg-2); }
+.sk-p.moon { background: rgba(244,239,216,0.08); box-shadow: inset 0 0 0 1px rgba(244,239,216,0.25); }
+.sk-none { margin: 10px 0 0; font-size: 12.5px; color: var(--fg-2); }
+.sk-iss { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 9px 8px 9px 10px; border-radius: 16px; background: rgba(127,216,255,0.07); box-shadow: inset 0 0 0 1px rgba(127,216,255,0.22); }
+.sk-ic { color: #BFEAFF; display: grid; flex: none; }
+.sk-iss .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.sk-iss b { font-size: 13px; font-weight: 600; } .sk-iss small { font-size: 11.5px; line-height: 15px; color: var(--fg-2); }
+.sk-bell { flex: none; display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 10px; border-radius: 15px; font-size: 12px; font-weight: 600; color: #DFF6FF; background: rgba(127,216,255,0.16); transition: background 180ms var(--e-standard), color 180ms var(--e-standard); }
+.sk-bell.on { color: #06221D; background: #9FE6D6; }
+.lw-panel.has-detail { max-height: calc(100% - var(--stack-top) - var(--sat) - 90px); overflow-y: auto; scrollbar-width: none; }
 html.desk .lw-panel { left: calc(var(--side) + 520px); right: 32px; bottom: 28px; }
 
 .mfx-lw { position: absolute; inset: 0; transition: opacity 200ms var(--e-exit); }
 .mfx-lw.out { opacity: 0; }
-.lw-q { transition: opacity 240ms var(--e-standard); }
-.mfx-lw.no-q .lw-q, .mfx-lw.no-i .lw-iss { opacity: 0; }
-.lw-q .in, .lw-iss .in { position: absolute; left: 0; top: 0; }
+.lw-q, .lw-v, .lw-s, .lw-iss { transition: opacity 240ms var(--e-standard); }
+.mfx-lw.no-q .lw-q, .mfx-lw.no-v .lw-v, .mfx-lw.no-s .lw-s, .mfx-lw.no-i .lw-iss { opacity: 0; }
+.lw-q .in, .lw-v .in, .lw-s .in, .lw-iss .in { position: absolute; left: 0; top: 0; }
 .lw-q .in { animation: lwIn 420ms var(--e-spring) calc(80ms + var(--i) * 28ms) backwards; }
 @keyframes lwIn { from { opacity: 0; transform: scale(0.2); } to { opacity: 1; transform: none; } }
 .lw-q b { position: absolute; left: calc(var(--c) * -1); top: calc(var(--c) * -1); width: calc(var(--c) * 2); height: calc(var(--c) * 2); border-radius: 50%;
   background: var(--col); opacity: var(--o); box-shadow: 0 0 0 1px rgba(8,12,22,0.55), 0 0 calc(var(--c) * 3) var(--col); transition: transform 180ms var(--e-spring), box-shadow 180ms var(--e-standard); }
 .lw-q u { position: absolute; left: calc(var(--r) * -0.55); top: calc(var(--r) * -0.55); width: calc(var(--r) * 1.1); height: calc(var(--r) * 1.1); border-radius: 50%;
   background: radial-gradient(closest-side, var(--col), transparent); opacity: calc(var(--o) * 0.22); }
-.lw-q i { position: absolute; left: calc(var(--r) * -1); top: calc(var(--r) * -1); width: calc(var(--r) * 2); height: calc(var(--r) * 2); border-radius: 50%;
-  border: 1.2px solid var(--col); opacity: 0; will-change: transform, opacity; }
+.lw-q i { position: absolute; left: calc(var(--r) * -1); top: calc(var(--r) * -1); width: calc(var(--r) * 2); height: calc(var(--r) * 2); border-radius: 50%; border: 1.2px solid var(--col); opacity: 0; will-change: transform, opacity; }
 .lw-q.ring i { animation: lwRing var(--sp) cubic-bezier(0.2, 0.6, 0.35, 1) infinite; }
 .lw-q.ring i:nth-child(2) { animation-delay: calc(var(--sp) * -0.5); }
 @keyframes lwRing { 0% { opacity: 0.8; transform: scale(0.22); } 100% { opacity: 0; transform: scale(1); } }
-/* En güçlüsü: açılışta bir kez, 1100 ms'lik şok dalgası (yarıçapın 1,8 katı) */
 .lw-q.hero u::after { content: ""; position: absolute; inset: -40%; border-radius: 50%; border: 1.6px solid var(--col); opacity: 0; animation: lwShock 1100ms cubic-bezier(0.1, 0.7, 0.3, 1) 240ms; }
 @keyframes lwShock { 0% { opacity: 0.9; transform: scale(0.15); } 100% { opacity: 0; transform: scale(1.8); } }
-.lw-q.sel b { transform: scale(1.45); box-shadow: 0 0 0 2px #FFFFFF, 0 0 calc(var(--c) * 4) var(--col); }
-.lw-iss { z-index: 2; transition: opacity 240ms var(--e-standard); }
+.lw-q.sel b, .lw-v.sel b { transform: scale(1.45); box-shadow: 0 0 0 2px #FFFFFF, 0 0 14px var(--col, #FF5A3C); }
+/* Yanardağ: köz — 3,2 sn'lik düzensiz nefes (her biri kendi fazında) */
+.lw-v .in { animation: lwIn 420ms var(--e-spring) calc(160ms + var(--i) * 36ms) backwards; }
+.lw-v b { position: absolute; left: -3.5px; top: -3.5px; width: 7px; height: 7px; border-radius: 2px; transform: rotate(45deg); background: #FF5A3C; box-shadow: 0 0 0 1px rgba(30,6,2,0.6), 0 0 10px #FF5A3C; transition: transform 180ms var(--e-spring); }
+.lw-v.sel b { transform: rotate(45deg) scale(1.45); }
+.lw-v u { position: absolute; left: -14px; top: -14px; width: 28px; height: 28px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,90,60,0.55), transparent); animation: lwEmber 3.2s var(--e-inout) var(--ph) infinite alternate; }
+@keyframes lwEmber { 0% { opacity: 0.35; transform: scale(0.75); } 60% { opacity: 0.9; transform: scale(1.05); } 100% { opacity: 0.55; transform: scale(0.9); } }
+/* Fırtına: sarmal, kuzeyde saat yönünün tersine, güneyde saat yönünde döner (gerçek dönüş yönü) */
+.lw-s .in { animation: lwIn 460ms var(--e-spring) calc(120ms + var(--i) * 60ms) backwards; }
+.lw-s b { position: absolute; left: -11px; top: -11px; width: 22px; height: 22px; display: grid; place-items: center; color: #F3E8FF; filter: drop-shadow(0 0 6px rgba(201,168,255,0.9)); }
+.lw-s b .i { animation: lwSpinN 6s linear infinite; }
+.lw-s.south b .i { animation-name: lwSpinS; }
+.lw-s.strong b { color: #FFD6F2; filter: drop-shadow(0 0 8px rgba(255,140,220,0.95)); }
+@keyframes lwSpinN { to { transform: rotate(-360deg); } }
+@keyframes lwSpinS { to { transform: rotate(360deg); } }
+.lw-s u { position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; border-radius: 50%; background: radial-gradient(closest-side, rgba(201,168,255,0.35), transparent); }
+.lw-s em { position: absolute; left: 14px; top: -7px; font: 700 10px/14px var(--mono); font-style: normal; letter-spacing: 0.04em; color: #EADCFF; text-shadow: 0 1px 4px rgba(0,0,0,0.7); white-space: nowrap; }
+.lw-s.sel b { transform: scale(1.3); }
+.lw-iss { z-index: 2; }
 .lw-iss .in { animation: lwIn 360ms var(--e-spring) 620ms backwards; }
 .lw-iss b { position: absolute; left: -5px; top: -5px; width: 10px; height: 10px; border-radius: 50%; background: #EAF9FF; box-shadow: 0 0 0 1.5px rgba(127,216,255,0.9), 0 0 14px #7FD8FF; transition: transform 180ms var(--e-spring); }
 .lw-iss s { position: absolute; left: -18px; top: -18px; width: 36px; height: 36px; border-radius: 50%; background: radial-gradient(closest-side, rgba(127,216,255,0.45), transparent); animation: lwBreath 2400ms var(--e-inout) infinite alternate; }
@@ -339,10 +391,11 @@ html.desk .lw-panel { left: calc(var(--side) + 520px); right: 32px; bottom: 28px
 .lw-iss em { position: absolute; left: 11px; top: -7px; font: 700 10px/14px var(--mono); letter-spacing: 0.08em; font-style: normal; color: #DFF6FF; text-shadow: 0 1px 4px rgba(0,0,0,0.7); }
 .lw-iss.sel b { transform: scale(1.35); }
 @media (prefers-reduced-motion: reduce) {
-  .lw-q .in, .lw-iss .in, .lw-detail.swap { animation: none; }
-  .lw-q.ring i, .lw-q.hero u::after, .lw-iss s { animation: none; }
+  .lw-q .in, .lw-v .in, .lw-s .in, .lw-iss .in, .lw-detail.swap, .lw-panel.in .lw-chip, .sk-p { animation: none; }
+  .lw-q.ring i, .lw-q.hero u::after, .lw-iss s, .lw-v u, .lw-s b .i { animation: none; }
   .lw-q.ring i:first-child { opacity: 0.4; transform: scale(0.6); }
   .lw-panel, .lw-panel.in { transition: opacity 120ms linear; transform: none; }
+  .gm-thumb, .map-stage::after { transition: none; }
 }
 
 @media (prefers-reduced-motion: reduce) { .tstrip, .tstrip.in { transition: opacity 120ms linear; transform: none; } }
@@ -2376,9 +2429,13 @@ html.desk .dv-top { top: 22px; } html.desk .dv-pl.me { top: 140px; } html.desk .
       <!-- UYGULAMA -->
       <section class="view" id="app" aria-label="wGlobe">
         <div class="pane" id="pane-globe">
+          <div class="gmode" id="gMode" role="radiogroup" aria-label="Küre modu" data-mode="radio" hidden>
+            <span class="gm-thumb" aria-hidden="true"></span>
+            <button type="button" class="gm-opt press on" data-mode="radio" role="radio" aria-checked="true"><span data-icon="radio" data-size="16"></span><span>Radyo</span></button>
+            <button type="button" class="gm-opt press" data-mode="watch" role="radio" aria-checked="false"><span data-icon="telescope" data-size="16"></span><span>Gözlem</span></button>
+          </div>
           <div class="topbar">
             
-            <button class="round glass press tight fly" id="liveBtn" aria-label="Canlı Dünya: depremler ve Uzay İstasyonu" aria-pressed="false" hidden><span data-icon="activity" data-size="20"></span></button>
             <button class="round glass press tight fly" id="timeBtn" aria-label="Zaman kaydırıcısı: dünyayı başka bir saatte gör" aria-pressed="false" hidden><span data-icon="clock" data-size="20"></span></button>
             <button class="round glass press tight fly" id="flightBtn" aria-label="Uçuş modu" aria-pressed="false"><span data-icon="plane" data-size="20"></span></button>
             <button class="round glass press tight shuffle fly" id="shuffle" aria-label="Rastgele şehir"><span class="rot" id="shuffleRot" data-icon="shuffle"></span></button>
@@ -2391,15 +2448,18 @@ html.desk .dv-top { top: 22px; } html.desk .dv-pl.me { top: 140px; } html.desk .
             </div>
             <div class="ts-track" id="tsTrack" role="slider" tabindex="0" aria-label="Saat" aria-valuemin="-12" aria-valuemax="12" aria-valuenow="0" aria-valuetext="Şimdi"><canvas id="tsRuler"></canvas><span class="ts-needle"></span></div>
           </div>
-          <div class="lw-panel" id="lwPanel" hidden role="region" aria-label="Canlı Dünya">
+          <div class="lw-panel" id="lwPanel" hidden role="region" aria-label="Gözlem">
             <div class="lw-head">
               <span class="lw-dot" aria-hidden="true"></span>
-              <div class="lw-tx" aria-live="polite"><b>Canlı Dünya</b><span id="lwSub" data-noi18n>Dünya taranıyor…</span></div>
-              <button class="round press tight lw-close" id="lwClose" type="button" aria-label="Canlı Dünya'yı kapat"><span data-icon="x" data-size="18"></span></button>
+              <div class="lw-tx" aria-live="polite"><b>Gözlem</b><span id="lwSub" data-noi18n>Dünya taranıyor…</span></div>
+              <button class="round press tight lw-close" id="lwClose" type="button" aria-label="Ayrıntıyı kapat"><span data-icon="x" data-size="18"></span></button>
             </div>
             <div class="lw-chips">
-              <button type="button" class="lw-chip press" data-lw="q" aria-pressed="true"><span class="lw-sw q" aria-hidden="true"></span><span>Depremler</span><b id="lwQn" data-noi18n></b></button>
-              <button type="button" class="lw-chip press" data-lw="i" aria-pressed="true"><span data-icon="satellite" data-size="15"></span><span>Uzay İstasyonu</span></button>
+              <button type="button" class="lw-chip press" data-lw="q" aria-pressed="true" style="--i:0"><span class="lw-sw q" aria-hidden="true"></span><span>Depremler</span><b data-noi18n></b></button>
+              <button type="button" class="lw-chip press" data-lw="v" aria-pressed="true" style="--i:1"><span class="lw-sw v" aria-hidden="true"></span><span>Yanardağlar</span><b data-noi18n></b></button>
+              <button type="button" class="lw-chip press" data-lw="s" aria-pressed="true" style="--i:2"><span class="lw-sw s" aria-hidden="true"></span><span>Fırtınalar</span><b data-noi18n></b></button>
+              <button type="button" class="lw-chip press" data-lw="a" aria-pressed="true" style="--i:3"><span class="lw-sw a" aria-hidden="true"></span><span>Kutup ışığı</span></button>
+              <button type="button" class="lw-chip press" data-lw="i" aria-pressed="true" style="--i:4"><span class="lw-sw i" aria-hidden="true"></span><span>Uzay İstasyonu</span></button>
             </div>
             <div class="lw-detail" id="lwDetail" hidden data-noi18n></div>
           </div>
@@ -2649,6 +2709,7 @@ html.desk .dv-top { top: 22px; } html.desk .dv-pl.me { top: 140px; } html.desk .
 <script src="lib/three.min.js"></script>
 <script src="lib/maplibre-gl-csp.js"></script>
 <script src="lib/topojson-client.min.js"></script>
+<script src="lib/satellite.min.js"></script>
 <script>
 (() => {
 'use strict';
@@ -3297,6 +3358,10 @@ const ICONS = {
   sparkles:'<path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/>',
   settings:'<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
   sunrise:'<path d="M12 2v8"/><path d="m4.93 10.93 1.41 1.41"/><path d="M2 18h2"/><path d="M20 18h2"/><path d="m19.07 10.93-1.41 1.41"/><path d="M22 22H2"/><path d="m8 6 4-4 4 4"/><path d="M16 18a4 4 0 0 0-8 0"/>',
+  storm:'<circle cx="12" cy="12" r="2.5"/><path d="M9.5 12a6.5 6.5 0 0 1 9.5-5.8"/><path d="M14.5 12a6.5 6.5 0 0 1-9.5 5.8"/><path d="M12 9.5a8 8 0 0 0-7-4"/><path d="M12 14.5a8 8 0 0 0 7 4"/>',
+  bell:'<path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/>',
+  'bell-ring':'<path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M22 8c0-2.3-.8-4.3-2-6"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/><path d="M4 2C2.8 3.7 2 5.7 2 8"/>',
+  telescope:'<path d="m10.065 12.493-6.18 1.318a.934.934 0 0 1-1.108-.702l-.537-2.15a1.07 1.07 0 0 1 .691-1.265l13.504-4.44"/><path d="m13.56 11.747 4.332-.924"/><path d="m16 21-3.105-6.21"/><path d="M16.485 5.94a2 2 0 0 1 1.455-2.425l1.09-.272a1 1 0 0 1 1.212.727l1.515 6.06a1 1 0 0 1-.727 1.213l-1.09.272a2 2 0 0 1-2.425-1.455z"/><path d="m6.158 8.633 1.114 4.456"/><path d="m8 21 3.105-6.21"/><circle cx="12" cy="13" r="2"/>',
   satellite:'<path d="M13 7 9 3 5 7l4 4"/><path d="m17 11 4 4-4 4-4-4"/><path d="m8 12 4 4 6-6-4-4Z"/><path d="m16 8 3-3"/><path d="M9 21a6 6 0 0 0-6-6"/>',
   activity:'<path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/>',
   route:'<circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/>',
@@ -5949,7 +6014,7 @@ const MapGlobe = (() => {
     if (src) { src.updateImage({ url: themeUrl, coordinates: WORLD }); map.setPaintProperty('theme', 'raster-opacity-transition', { duration: 500, delay: 80 }); map.setPaintProperty('theme', 'raster-opacity', themeOpacity()); }
     else {
       map.addSource('theme', { type: 'image', url: themeUrl, coordinates: WORLD });
-      map.addLayer({ id: 'theme', type: 'raster', source: 'theme', paint: { 'raster-opacity': themeOpacity(), 'raster-fade-duration': 0, 'raster-resampling': 'linear' } }, below('clouds', 'night'));
+      map.addLayer({ id: 'theme', type: 'raster', source: 'theme', paint: { 'raster-opacity': themeOpacity(), 'raster-fade-duration': 0, 'raster-resampling': 'linear' } }, below('clouds', 'night')); if (typeof watchOn !== 'undefined' && watchOn) applyGrade(0);
     }
     const done = () => setThemeReady();
     const onData = e => { if (e.sourceId === 'theme' && e.isSourceLoaded) { map.off('sourcedata', onData); done(); } };
@@ -6061,7 +6126,7 @@ const MapGlobe = (() => {
     if (!ready || !map) return;
     if (bmUrl && !map.getSource('bluemarble')) {
       map.addSource('bluemarble', { type: 'image', url: bmUrl, coordinates: WORLD });
-      map.addLayer({ id: 'bluemarble', type: 'raster', source: 'bluemarble', paint: { 'raster-opacity': bmOpacity(), 'raster-fade-duration': 0, 'raster-resampling': 'linear' } }, below('theme', 'clouds', 'night'));
+      map.addLayer({ id: 'bluemarble', type: 'raster', source: 'bluemarble', paint: { 'raster-opacity': bmOpacity(), 'raster-fade-duration': 0, 'raster-resampling': 'linear' } }, below('theme', 'clouds', 'night')); if (typeof watchOn !== 'undefined' && watchOn) applyGrade(0);
       map.setLayoutProperty('land', 'visibility', 'none');
       const done = () => { if (!bmReady) { bmReady = true; checkReady(); } };
       map.on('sourcedata', e => { if (e.sourceId === 'bluemarble' && e.isSourceLoaded) done(); }); setTimeout(done, 3000);
@@ -6069,7 +6134,7 @@ const MapGlobe = (() => {
     if (cloudUrl && !map.getSource('clouds')) {
       map.addSource('clouds', { type: 'image', url: cloudUrl, coordinates: WORLD });
       // Bulutlar küre ölçeğinde görünür, şehre yaklaştıkça (zoom 3 → 5,5) tamamen kaybolur.
-      map.addLayer({ id: 'clouds', type: 'raster', source: 'clouds', paint: { 'raster-opacity': ['interpolate', ['linear'], ['zoom'], 3, 1, 5.5, 0], 'raster-fade-duration': 0, 'raster-resampling': 'linear' } }, below('night'));
+      map.addLayer({ id: 'clouds', type: 'raster', source: 'clouds', paint: { 'raster-opacity': ['interpolate', ['linear'], ['zoom'], 3, 1, 5.5, 0], 'raster-fade-duration': 0, 'raster-resampling': 'linear' } }, below('night')); if (typeof watchOn !== 'undefined' && watchOn) applyGrade(0);
       paint(themeId);
       const done = () => { if (!cloudsReady) { cloudsReady = true; checkReady(); } };
       map.on('sourcedata', e => { if (e.sourceId === 'clouds' && e.isSourceLoaded) done(); }); setTimeout(done, 3000);
@@ -6220,7 +6285,7 @@ const MapGlobe = (() => {
         if (!map || imagery !== 'vector' || map.getSource('satellite')) return;
         satTiles = 0; satErrors = 0; satLastError = '';
         map.addSource('satellite', satSourceSpec());
-        map.addLayer(satLayerSpec(), map.getLayer('bluemarble') ? 'bluemarble' : below('theme', 'clouds', 'night', 'nightLive'));
+        map.addLayer(satLayerSpec(), map.getLayer('bluemarble') ? 'bluemarble' : below('theme', 'clouds', 'night', 'nightLive')); if (typeof watchOn !== 'undefined' && watchOn) applyGrade(0);
         paint(themeId);
         satWaiting = true; updateBadge();
         // Karolar yine gelmezse kuyruğu tıkamadan bırak, sonra yeniden dene
@@ -6315,8 +6380,11 @@ const MapGlobe = (() => {
       if (game) { lastTouch = Date.now(); userControl = true; if (game.onTap) game.onTap(ev.lngLat.lng, ev.lngLat.lat); return; }
       if (lw && !lw.off) {
         const hit = lwHit(ev.point);
-        if (hit) { lastTouch = Date.now(); userControl = true; if (lw.onPick) lw.onPick(hit); return; }
-        if (lw.onMiss) lw.onMiss();
+        lastTouch = Date.now(); userControl = true;
+        if (hit) { if (lw.onPick) lw.onPick(hit); return; }
+        tapRipple(ev.lngLat.lng, ev.lngLat.lat);
+        if (lw.onMiss) lw.onMiss(ev.lngLat);
+        return;
       }
       if (pulse && !pulse.off && pulse.onPick) {
         const q = ev.point, hit = pulse.items.filter(it => it.p && Math.hypot(it.p.x - q.x, it.p.y - q.y) < Math.max(20, (14 + 34 * it.w) * 0.75));
@@ -6565,14 +6633,14 @@ const MapGlobe = (() => {
   function fxActive() { waveSync(); fxPosition(); }
   function waveSync() {
     const s = state.status, mine = !!activeId && state.activeCityId === activeId;
-    const mode = !mine ? 'off' : s === 'playing' ? 'play' : (s === 'loading' || s === 'failover') ? 'busy' : 'off';
+    const mode = !mine || watchOn ? 'off' : s === 'playing' ? 'play' : (s === 'loading' || s === 'failover') ? 'busy' : 'off';
     const st = currentStation(), key = (st && st.uuid) || String(activeId);
     if (mode === 'play' && key !== waveBeatFor) { waveBeatFor = key; document.documentElement.style.setProperty('--wb', (640 + hash(key) % 280) + 'ms'); }
     if (mode === waveMode) return;
     waveMode = mode; clearTimeout(waveOffTimer);
     if (mode === 'off') { waveEl.classList.add('off'); waveOffTimer = setTimeout(() => waveEl.classList.remove('play', 'busy'), 220); }
     else { waveEl.classList.remove('off', mode === 'play' ? 'busy' : 'play'); waveEl.classList.add(mode); }
-    if (ready && map.getLayer('city-core')) map.setPaintProperty('city-core', 'circle-opacity', mode === 'play' ? 1 : mode === 'busy' ? 0.9 : 0.72);
+    if (ready && map.getLayer('city-core')) map.setPaintProperty('city-core', 'circle-opacity', watchOn ? 0.32 : mode === 'play' ? 1 : mode === 'busy' ? 0.9 : 0.72);
   }
   function tapRipple(lng, lat) { tapAt = [lng, lat]; tapEl.classList.remove('go'); void tapEl.offsetWidth; tapEl.classList.add('go'); fxPosition(); }
 
@@ -6880,17 +6948,17 @@ const MapGlobe = (() => {
     });
   }
 
-  // ── Canlı Dünya (v99): depremler DOM işareti (konum fxPosition'da), Uzay İstasyonu tuvalde yörünge izi + işaret.
-  //    Koreografi: işaretler büyüklük sırasıyla (en güçlüsü önce) 28 ms aralıkla 420 ms yaylı ölçekle gelir; en güçlüsü
-  //    bir kez şok dalgası yayar. ISS izi 700 ms'de çizilir, işaret iz bitince 360 ms'de oturur. Kapanış 200 ms. ──
+  // ── Gözlem modu (v99): deprem, yanardağ ve fırtına DOM işaretleri (konum fxPosition'da), fırtına izleri ve ISS
+  //    yörüngesi tuvalde, kutup ışığı haritada görüntü katmanı. Koreografi: her küme önem sırasıyla 28 ms aralıkla
+  //    420 ms yaylı ölçekle gelir; en güçlü deprem bir kez şok dalgası yayar. ISS izi 700 ms'de çizilir. Kapanış 200 ms. ──
   const lwEl = fx.querySelector('.mfx-lw');
   let lw = null, lwOffTimer = 0;
-  const LW_TRACK_MS = 700;
-  const lwTrackOn = () => !!(lw && !lw.off && lw.iss && lw.iss.coords && lw.layers.i);
-  const lwTrackDrawing = () => lwTrackOn() && performance.now() < lw.iss.drawT0 + LW_TRACK_MS + 40;
-  const unitV = (lat, lng) => unit(lat, lng);
+  const LW_TRACK_MS = 700, LW_KINDS = ['s', 'v', 'q'];   // çizim sırası: fırtına en altta, deprem en üstte
+  const lwTracksOn = () => !!(lw && !lw.off && ((lw.iss && lw.iss.coords && lw.layers.i) || (lw.layers.s && lw.sets.s.some(it => it.track))));
+  const lwTrackOn = lwTracksOn;
+  const lwTrackDrawing = () => lwTracksOn() && performance.now() < lw.drawT0 + LW_TRACK_MS + 40;
   function slerpLL(a, b, k) {
-    const A = unitV(a.lat, a.lng), B = unitV(b.lat, b.lng);
+    const A = unit(a.lat, a.lng), B = unit(b.lat, b.lng);
     const d = Math.acos(clamp(A[0] * B[0] + A[1] * B[1] + A[2] * B[2], -1, 1));
     if (d < 1e-6) return { lat: a.lat, lng: a.lng };
     const s = Math.sin(d), f = Math.sin((1 - k) * d) / s, g = Math.sin(k * d) / s;
@@ -6901,36 +6969,54 @@ const MapGlobe = (() => {
   function issAt(t) {
     const S = lw && lw.iss && lw.iss.samples; if (!S || S.length < 2) return null;
     if (t <= S[0].t) return S[0]; if (t >= S[S.length - 1].t) return S[S.length - 1];
-    for (let i = 1; i < S.length; i++) if (t <= S[i].t) { const a = S[i - 1], b = S[i]; return Object.assign(slerpLL(a, b, (t - a.t) / (b.t - a.t)), { alt: lerp(a.alt, b.alt, (t - a.t) / (b.t - a.t)), vel: lerp(a.vel, b.vel, (t - a.t) / (b.t - a.t)), vis: b.vis }); }
+    for (let i = 1; i < S.length; i++) if (t <= S[i].t) { const a = S[i - 1], b = S[i], k = (t - a.t) / (b.t - a.t); return Object.assign(slerpLL(a, b, k), { alt: lerp(a.alt, b.alt, k), vel: lerp(a.vel, b.vel, k), vis: b.vis }); }
     return null;
   }
-  function lwQuakeEl(q, i) {
+  function lwMarkEl(kind, q, i) {
     const el = document.createElement('span');
-    el.className = 'mfx-pt lw-q' + (q.ring ? ' ring' : '') + (i === 0 ? ' hero' : '');
-    el.style.cssText = `--r:${q.R}px;--c:${q.C}px;--i:${Math.min(i, 32)};--col:${q.col};--o:${q.o};--sp:${q.sp}s`;
-    el.innerHTML = '<span class="in"><i></i><i></i><u></u><b></b></span>';
+    if (kind === 'q') {
+      el.className = 'mfx-pt lw-q' + (q.ring ? ' ring' : '') + (i === 0 ? ' hero' : '');
+      el.style.cssText = `--r:${q.R}px;--c:${q.C}px;--i:${Math.min(i, 32)};--col:${q.col};--o:${q.o};--sp:${q.sp}s`;
+      el.innerHTML = '<span class="in"><i></i><i></i><u></u><b></b></span>';
+    } else if (kind === 'v') {
+      el.className = 'mfx-pt lw-v'; el.style.cssText = `--i:${Math.min(i, 24)};--ph:-${(i * 0.37 % 3).toFixed(2)}s`;
+      el.innerHTML = '<span class="in"><u></u><b></b></span>';
+    } else {
+      el.className = 'mfx-pt lw-s' + (q.lat < 0 ? ' south' : '') + (q.strong ? ' strong' : ''); el.style.cssText = `--i:${Math.min(i, 12)}`;
+      el.innerHTML = `<span class="in"><u></u><b>${icon('storm', 18)}</b><em>${esc(q.short || '')}</em></span>`;
+    }
     return el;
   }
   function lwPosition() {
-    lw.quakes.forEach(it => { it.p = fastPt(it.lng, it.lat); place(it.el, it.p); });
+    LW_KINDS.forEach(k => lw.sets[k].forEach(it => { it.p = fastPt(it.lng, it.lat); place(it.el, it.p); }));
     if (lw.iss && lw.iss.pos) { lw.iss.p = fastPt(lw.iss.pos.lng, lw.iss.pos.lat); place(lw.iss.el, lw.iss.p); }
   }
   function lwHit(q) {
     let best = null, bd = 1e9;
-    if (lw.layers.i && lw.iss && lw.iss.p) { const d = Math.hypot(lw.iss.p.x - q.x, lw.iss.p.y - q.y); if (d < 28) { best = { kind: 'iss' }; bd = d - 6; } }
-    if (lw.layers.q) lw.quakes.forEach(it => { if (!it.p) return; const d = Math.hypot(it.p.x - q.x, it.p.y - q.y); if (d < Math.max(18, it.R * 0.8) && d < bd) { bd = d; best = it; } });
+    const test = (it, r, bias) => { if (!it.p) return; const d = Math.hypot(it.p.x - q.x, it.p.y - q.y) - bias; if (d < r && d < bd) { bd = d; best = it; } };
+    if (lw.layers.i && lw.iss && lw.iss.p) test(Object.assign(lw.iss.hit || (lw.iss.hit = { kind: 'iss' }), { p: lw.iss.p }), 28, 6);
+    if (lw.layers.s) lw.sets.s.forEach(it => test(it, 26, 4));
+    if (lw.layers.v) lw.sets.v.forEach(it => test(it, 20, 2));
+    if (lw.layers.q) lw.sets.q.forEach(it => test(it, Math.max(18, it.R * 0.8), 0));
     return best;
   }
-  /** Yörünge izi: geçmiş düz ve sönerek, gelecek kesik; çizim açılışta 700 ms'de ilerler (ease-out) */
+  /** İzler: fırtınaların geçtiği yol (geçmiş düz) ve ISS yörüngesi (geçmiş düz, gelecek kesik). Açılışta 700 ms'de ilerler. */
   function lwDrawTrack(now) {
-    const I = lw.iss, t = Date.now(), k = reduceMotion.matches ? 1 : easeOutCubic(clamp((now - I.drawT0) / LW_TRACK_MS, 0, 1));
-    const n = I.coords.length, upto = Math.max(2, Math.round(n * k)), past = [], fut = [];
-    for (let j = 0; j < upto; j++) { const c = I.coords[j], p = fastPt(c.lng, c.lat); (c.t <= t ? past : fut).push(p); }
-    // Kesintisiz geçiş: geleceğin ilk noktası geçmişin sonuna bağlanır
-    if (past.length && fut.length) fut.unshift(past[past.length - 1]);
+    const k = reduceMotion.matches ? 1 : easeOutCubic(clamp((now - lw.drawT0) / LW_TRACK_MS, 0, 1));
     fxCtx.save();
-    strokePath(past, 6, '#7FD8FF', 0.14); strokePath(past, 1.5, '#D8F4FF', 0.62);
-    fxCtx.setLineDash([2, 6]); strokePath(fut, 1.4, '#D8F4FF', 0.42);
+    if (lw.layers.s) lw.sets.s.forEach(it => {
+      if (!it.track) return; const n = it.track.length, upto = Math.max(2, Math.round(n * k));
+      const pts = it.track.slice(0, upto).map(c => fastPt(c[0], c[1]));
+      strokePath(pts, 6, it.strong ? '#E7A6FF' : '#9FD8FF', 0.16); strokePath(pts, 1.4, '#F3E8FF', 0.6);
+    });
+    const I = lw.iss;
+    if (lw.layers.i && I && I.coords) {
+      const t = Date.now(), n = I.coords.length, upto = Math.max(2, Math.round(n * k)), past = [], fut = [];
+      for (let j = 0; j < upto; j++) { const c = I.coords[j]; (c.t <= t ? past : fut).push(fastPt(c.lng, c.lat)); }
+      if (past.length && fut.length) fut.unshift(past[past.length - 1]);   // kesintisiz geçiş
+      strokePath(past, 6, '#7FD8FF', 0.14); strokePath(past, 1.5, '#D8F4FF', 0.62);
+      fxCtx.setLineDash([2, 6]); strokePath(fut, 1.4, '#D8F4FF', 0.42);
+    }
     fxCtx.restore();
   }
   function lwIssTick() {
@@ -6940,9 +7026,8 @@ const MapGlobe = (() => {
   }
   function lwBuildIss() {
     const I = lw.iss, S = I.samples, out = [];
-    for (let i = 0; i < S.length - 1; i++) for (let j = 0; j < 12; j++) { const k = j / 12, p = slerpLL(S[i], S[i + 1], k); out.push({ lng: p.lng, lat: p.lat, t: S[i].t + (S[i + 1].t - S[i].t) * k }); }
+    for (let i = 0; i < S.length - 1; i++) for (let j = 0; j < 4; j++) { const k = j / 4, p = slerpLL(S[i], S[i + 1], k); out.push({ lng: p.lng, lat: p.lat, t: S[i].t + (S[i + 1].t - S[i].t) * k }); }
     const L = S[S.length - 1]; out.push({ lng: L.lng, lat: L.lat, t: L.t });
-    // Antimeridyen: boylamı sürekli yap (tuval çizgisi zaten ekran noktalarıyla çizilir; yalnız arka yüz kesintisi önemli)
     I.coords = out;
     if (!I.el) {
       I.el = document.createElement('span'); I.el.className = 'mfx-pt lw-iss';
@@ -6950,6 +7035,47 @@ const MapGlobe = (() => {
       lwEl.appendChild(I.el);
     }
     I.pos = issAt(Date.now());
+  }
+  // ── Kutup ışığı: NOAA OVATION ızgarası (1°, 0–100 olasılık) Mercator görüntüsüne çevrilir; gece katmanının üstünde
+  //    durur, yakınlaştıkça söner. Renk: olasılık arttıkça zümrüt yeşilinden camgöbeğine. ──
+  let auroraUrl = null;
+  function auroraBlob(grid) {
+    const M = 512, cv = document.createElement('canvas'); cv.width = cv.height = M;
+    const g = cv.getContext('2d'), img = g.createImageData(M, M), d = img.data;
+    const at = (lo, la) => { const x = ((Math.round(lo) % 360) + 360) % 360, y = clamp(Math.round(la) + 90, 0, 180); return grid[y * 360 + x] || 0; };
+    for (let y = 0; y < M; y++) {
+      const lat = Math.atan(Math.sinh(Math.PI * (1 - 2 * (y + 0.5) / M))) * R2D;
+      if (Math.abs(lat) < 35) continue;
+      for (let x = 0; x < M; x++) {
+        const lng = (x + 0.5) / M * 360 - 180;
+        // 2×2 komşu ortalaması: 1° basamakları yumuşasın
+        const v = (at(lng, lat) * 2 + at(lng + 1, lat) + at(lng - 1, lat) + at(lng, lat + 1) + at(lng, lat - 1)) / 6;
+        if (v < 3) continue;
+        const k = clamp((v - 3) / 45, 0, 1), o = (y * M + x) * 4;
+        d[o] = Math.round(70 + 40 * k); d[o + 1] = 255; d[o + 2] = Math.round(150 + 80 * k); d[o + 3] = Math.round(230 * Math.pow(k, 0.8));
+      }
+    }
+    g.putImageData(img, 0, 0);
+    return new Promise(res => cv.toBlob(b => res(b ? URL.createObjectURL(b) : null), 'image/png'));
+  }
+  function lwAuroraShow(on) {
+    if (!map || !map.getLayer('aurora')) return;
+    map.setPaintProperty('aurora', 'raster-opacity-transition', { duration: reduceMotion.matches ? 0 : 900, delay: 0 });
+    map.setPaintProperty('aurora', 'raster-opacity', on ? ['interpolate', ['linear'], ['zoom'], 3, 0.9, 5, 0] : 0);
+  }
+  // ── Gözlem görünümü: uydu katmanları soğuk ve sönük; radyo noktaları geri çekilir. MapLibre boya geçişi 700 ms. ──
+  let watchOn = false;
+  const GRADE = { 'raster-saturation': [0, -0.6], 'raster-brightness-max': [1, 0.74], 'raster-contrast': [0, 0.14] };
+  function applyGrade(ms) {
+    if (!map) return;
+    ['satellite', 'bluemarble', 'theme', 'clouds'].forEach(id => {
+      if (!map.getLayer(id)) return;
+      for (const k in GRADE) {
+        map.setPaintProperty(id, k + '-transition', { duration: ms, delay: 0 });
+        map.setPaintProperty(id, k, GRADE[k][watchOn ? 1 : 0]);
+      }
+    });
+    if (map.getLayer('city-core')) map.setPaintProperty('city-core', 'circle-opacity', watchOn ? 0.32 : (waveMode === 'play' ? 1 : 0.72));
   }
   const prefetched = new Set();
   /** Hedef görüntünün uydu karoları uçuşun ilk anında istenir; kamera vardığında tarayıcı önbelleğinden anında gelir. */
@@ -7115,57 +7241,89 @@ const MapGlobe = (() => {
       buildPulse(pulse.items); fxPosition();
       return true;
     },
-    /** Canlı Dünya: opts = { onPick(item | { kind: 'iss' }), onMiss } ile açılır; null → 200 ms'de söner */
+    /** Gözlem katmanları: opts = { onPick(item | { kind: 'iss' }), onMiss(lngLat) } ile açılır; null → 200 ms'de söner */
     liveWorld(opts) {
       if (!ready) return false;
       clearTimeout(lwOffTimer);
       if (!opts) {
         if (!lw || lw.off) return true;
-        const L = lw; L.off = 1; clearInterval(L.issTimer); lwEl.classList.add('out'); fxDirty = true; drawTrail(performance.now());
+        const L = lw; L.off = 1; clearInterval(L.issTimer); lwEl.classList.add('out'); lwAuroraShow(false); fxDirty = true; drawTrail(performance.now());
         lwOffTimer = setTimeout(() => { if (lw === L) { lw = null; lwEl.innerHTML = ''; lwEl.classList.remove('out'); fxDirty = true; drawTrail(performance.now()); } }, 220);
         return true;
       }
       if (lw) clearInterval(lw.issTimer);
-      lwEl.innerHTML = ''; lwEl.classList.remove('out', 'no-q', 'no-i');
-      lw = { quakes: [], iss: null, sel: null, layers: { q: true, i: true }, off: 0, onPick: opts.onPick, onMiss: opts.onMiss, issTimer: 0 };
+      lwEl.innerHTML = ''; lwEl.classList.remove('out', 'no-q', 'no-i', 'no-v', 'no-s');
+      lw = { sets: { q: [], v: [], s: [] }, iss: null, sel: null, layers: { q: true, v: true, s: true, a: true, i: true }, off: 0, onPick: opts.onPick, onMiss: opts.onMiss, issTimer: 0, drawT0: performance.now() };
       return true;
     },
-    /** Depremler: [{ id, lng, lat, mag, R, C, col, o, sp, ring }] büyükten küçüğe */
-    lwQuakes(list) {
+    /** Bir işaret kümesi: kind 'q' deprem, 'v' yanardağ, 's' fırtına; liste önem sırasında (ilk = en önemli) */
+    lwSet(kind, list) {
       if (!lw || lw.off) return;
-      lw.quakes.forEach(it => it.el.remove());
-      lw.quakes = list.map((q, i) => Object.assign({}, q, { el: lwQuakeEl(q, i) }));
-      const frag = document.createDocumentFragment(); lw.quakes.slice().reverse().forEach(it => frag.appendChild(it.el));   // en güçlüsü en üstte
-      lwEl.insertBefore(frag, lwEl.firstChild);
+      lw.sets[kind].forEach(it => it.el.remove());
+      lw.sets[kind] = list.map((q, i) => Object.assign({}, q, { kind, el: lwMarkEl(kind, q, i) }));
+      // DOM sırası: fırtına < yanardağ < deprem; her kümede en önemlisi en üstte
+      const frag = document.createDocumentFragment(); lw.sets[kind].slice().reverse().forEach(it => frag.appendChild(it.el));
+      const after = LW_KINDS.slice(LW_KINDS.indexOf(kind) + 1).map(k => lw.sets[k][0] && lw.sets[k][lw.sets[k].length - 1].el).find(Boolean);
+      lwEl.insertBefore(frag, after || (lw.iss && lw.iss.el) || null);
+      if (kind === 's') { lw.drawT0 = performance.now(); kickFx(); }
       if (lw.sel) this.lwSelect(lw.sel);
-      fxPosition();
+      fxPosition(); fxDirty = true; drawTrail(performance.now());
     },
+    lwQuakes(list) { this.lwSet('q', list); },
     /** Uzay İstasyonu: samples = [{ t, lat, lng, alt, vel, vis }] zamana göre sıralı; null → kaldır */
     lwIss(samples) {
       if (!lw || lw.off) return;
       clearInterval(lw.issTimer);
       if (!samples || samples.length < 2) { if (lw.iss && lw.iss.el) lw.iss.el.remove(); lw.iss = null; fxDirty = true; drawTrail(performance.now()); return; }
       const first = !lw.iss;
-      lw.iss = Object.assign(lw.iss || {}, { samples, drawT0: first ? performance.now() : (lw.iss.drawT0 || 0) });
+      lw.iss = Object.assign(lw.iss || {}, { samples });
+      if (first) lw.drawT0 = performance.now();
       lwBuildIss();
       lw.issTimer = setInterval(lwIssTick, 1000);
       fxPosition(); kickFx(); drawTrail(performance.now());
     },
+    /** Kutup ışığı ızgarası (181×360, satır = enlem −90…90, sütun = boylam 0…359); null → gizle */
+    async lwAurora(grid) {
+      if (!ready || !lw || lw.off) return;
+      if (!grid) { lwAuroraShow(false); return; }
+      const url = await auroraBlob(grid); if (!url || !lw || lw.off) { if (url) URL.revokeObjectURL(url); return; }
+      const old = auroraUrl; auroraUrl = url;
+      const src = map.getSource('aurora');
+      if (src) src.updateImage({ url, coordinates: WORLD });
+      else {
+        map.addSource('aurora', { type: 'image', url, coordinates: WORLD });
+        map.addLayer({ id: 'aurora', type: 'raster', source: 'aurora', paint: { 'raster-opacity': 0, 'raster-fade-duration': 0, 'raster-resampling': 'linear' } }, below('borders'));
+      }
+      lwAuroraShow(!!lw.layers.a);
+      if (old) setTimeout(() => URL.revokeObjectURL(old), 4000);
+    },
     issNow() { return lw && lw.iss ? issAt(Date.now()) : null; },
     /** Nokta şu an kürenin görünen yüzünde ve ekranın içinde mi */
-    onScreen(lng, lat) { if (!ready || !visible) return false; const p = fastPt(lng, lat); return !!p && p.x > 24 && p.y > 80 && p.x < fxW - 24 && p.y < fxH - 160; },
+    onScreen(lng, lat) { if (!ready || !visible) return false; const p = fastPt(lng, lat); return !!p && p.x > 24 && p.y > 80 && p.x < fxW - 24 && p.y < fxH - 220; },
     lwLayers(L) {
       if (!lw) return; Object.assign(lw.layers, L);
-      lwEl.classList.toggle('no-q', !lw.layers.q); lwEl.classList.toggle('no-i', !lw.layers.i);
-      if (lw.layers.i && lw.iss) lw.iss.drawT0 = performance.now();
+      ['q', 'v', 's', 'i'].forEach(k => lwEl.classList.toggle('no-' + k, !lw.layers[k]));
+      lwAuroraShow(!!lw.layers.a && !lw.off);
+      lw.drawT0 = performance.now();
       fxDirty = true; kickFx(); drawTrail(performance.now());
     },
     lwSelect(id) {
       if (!lw) return; lw.sel = id;
-      lw.quakes.forEach(it => it.el.classList.toggle('sel', it.id === id));
+      LW_KINDS.forEach(k => lw.sets[k].forEach(it => it.el.classList.toggle('sel', it.id === id)));
       if (lw.iss && lw.iss.el) lw.iss.el.classList.toggle('sel', id === 'iss');
     },
     get lwOn() { return !!(lw && !lw.off); },
+    /** Gözlem görünümü: renk derecelendirmesi (700 ms) ve kürenin yer değiştirir gibi dönüşü */
+    watch(on) {
+      watchOn = !!on; host.classList.toggle('watch', watchOn); if (!ready) return;
+      applyGrade(reduceMotion.matches ? 0 : 700); waveSync();
+      if (!visible) return;
+      const c = map.getCenter(), z = map.getZoom();
+      userControl = true; bottomPad = basePad.bottom; topPad = basePad.top; leftPad = basePad.left; rightPad = basePad.right;
+      map.stop();
+      map.easeTo({ center: [c.lng + (on ? 70 : -70), clamp(c.lat, -35, 45)], zoom: Math.min(z, on ? 1.35 : Math.max(z, 1.35)), pitch: 0, bearing: 0, padding: padding(), duration: reduceMotion.matches ? 0 : 950, easing: easeInOutCubic, essential: true });
+    },
+    get watching() { return watchOn; },
     get pulsing() { return !!(pulse && !pulse.off); },
     /** Dünyayı yukarıdan göster (nabız, gün doğumu): sheet kapalıyken yörüngeye çıkar */
     overview(lng, lat, zoom = 1.35) { if (!ready || !visible) return; userControl = true; bottomPad = basePad.bottom; topPad = basePad.top; leftPad = basePad.left; rightPad = basePad.right; flyTo(lng, lat, zoom, 0.9, 0, 0); },
@@ -7238,7 +7396,7 @@ const MapGlobe = (() => {
 // ═════════════════════════════════════════════════════════
 //  KÜRE SEKMESİ
 // ═════════════════════════════════════════════════════════
-function handleSelect(city) { if (cotdUI.open) closeCotd(false); state.interacted = true; $('#hint').classList.add('gone'); selectCity(city); openSheet(true); }
+function handleSelect(city) { if (LiveWorld && LiveWorld.isOpen) LiveWorld.close(true); if (cotdUI.open) closeCotd(false); state.interacted = true; $('#hint').classList.add('gone'); selectCity(city); openSheet(true); }
 let sheetDelay = null, zoomedCityId = null;
 function openSheet(open) {
   if (open && TimeScrub.isOpen) TimeScrub.close(false);
@@ -10732,6 +10890,7 @@ function onNativeMessage(raw) {
   // Uygulamanın kilit ekranı / kulaklık tuşu: sitedeki gibi ileri → dünyanın başka yeri, geri → bir önceki yer
   else if (m.type === 'alarm:status') onAlarmStatus(m);
   else if (m.type === 'alarm:fire') alarmFire();
+  else if (m.type === 'iss:status') LiveWorld.onIssStatus(m);
   else if (m.type === 'sleep:done') sleepFinished(true);
   else if (m.type === 'shortcut' && typeof m.action === 'string') runShortcut(m.action);
   else if (m.type === 'tip:products') TipJar.onProducts(m);
@@ -11199,36 +11358,185 @@ $('#pbClose').addEventListener('click', () => { vibrate(4); stopPulse(); });
 
 
 // ═════════════════════════════════════════════════════════
-//  CANLI DÜNYA (v99): kürede şu anki dünya — son 24 saatin depremleri (USGS) ve Uzay İstasyonu (wheretheiss.at)
+//  GÖKYÜZÜ (v99): Güneş, Ay ve beş parlak gezegen; P. Schlyter'in yörünge öğeleri (≈1–2′ doğruluk, cihazda)
 // ═════════════════════════════════════════════════════════
-// Veri sessizce gelir: panel önce "taranıyor" der, katmanlar hazır oldukça kendi koreografisiyle belirir.
-// Depremler 5 dk, ISS yörüngesi 4 dk önbellekte; panel açıkken dakikada bir tazelik denetlenir.
-// Ton: depremler gerçek olaylardır; dil sakin ve bilgilendirici kalır, ses ve kutlama efekti yoktur.
+const Sky = (() => {
+  const rev = x => x - Math.floor(x / 360) * 360, sd = x => Math.sin(x * D2R), cd = x => Math.cos(x * D2R);
+  const dayNum = t => t / 86400000 - 10956;   // 2000 Ocak 0,0 UT'den beri gün
+  const PL = {
+    mercury: d => [48.3313 + 3.24587e-5 * d, 7.0047 + 5.00e-8 * d, 29.1241 + 1.01444e-5 * d, 0.387098, 0.205635 + 5.59e-10 * d, 168.6562 + 4.0923344368 * d],
+    venus: d => [76.6799 + 2.46590e-5 * d, 3.3946 + 2.75e-8 * d, 54.8910 + 1.38374e-5 * d, 0.723330, 0.006773 - 1.302e-9 * d, 48.0052 + 1.6021302244 * d],
+    mars: d => [49.5574 + 2.11081e-5 * d, 1.8497 - 1.78e-8 * d, 286.5016 + 2.92961e-5 * d, 1.523688, 0.093405 + 2.516e-9 * d, 18.6021 + 0.5240207766 * d],
+    jupiter: d => [100.4542 + 2.76854e-5 * d, 1.3030 - 1.557e-7 * d, 273.8777 + 1.64505e-5 * d, 5.20256, 0.048498 + 4.469e-9 * d, 19.8950 + 0.0830853001 * d],
+    saturn: d => [113.6634 + 2.38980e-5 * d, 2.4886 - 1.081e-7 * d, 339.3939 + 2.97661e-5 * d, 9.55475, 0.055546 - 9.499e-9 * d, 316.9670 + 0.0334442282 * d],
+  };
+  const NAMES = { mercury: ['Merkür', 'Mercury'], venus: ['Venüs', 'Venus'], mars: ['Mars', 'Mars'], jupiter: ['Jüpiter', 'Jupiter'], saturn: ['Satürn', 'Saturn'], moon: ['Ay', 'Moon'] };
+  function kepler(M, e) { let E = M + e * R2D * sd(M) * (1 + e * cd(M)); for (let k = 0; k < 6; k++) E = E - (E - e * R2D * sd(E) - M) / (1 - e * cd(E)); return E; }
+  function sun(d) {
+    const w = 282.9404 + 4.70935e-5 * d, e = 0.016709 - 1.151e-9 * d, M = rev(356.0470 + 0.9856002585 * d);
+    const E = kepler(M, e), xv = cd(E) - e, yv = Math.sqrt(1 - e * e) * sd(E), v = Math.atan2(yv, xv) * R2D, r = Math.hypot(xv, yv), lon = rev(v + w);
+    return { lon, r, x: r * cd(lon), y: r * sd(lon), M, L: rev(M + w) };
+  }
+  const ecl = d => 23.4393 - 3.563e-7 * d;
+  function toEq(xg, yg, zg, d) { const o = ecl(d), xe = xg, ye = yg * cd(o) - zg * sd(o), ze = yg * sd(o) + zg * cd(o); return { ra: rev(Math.atan2(ye, xe) * R2D), dec: Math.atan2(ze, Math.hypot(xe, ye)) * R2D, dist: Math.hypot(xe, ye, ze) }; }
+  function planet(id, d, S) {
+    const [N, i, w, a, e, M0] = PL[id](d), M = rev(M0), E = kepler(M, e);
+    const xv = a * (cd(E) - e), yv = a * Math.sqrt(1 - e * e) * sd(E), v = Math.atan2(yv, xv) * R2D, r = Math.hypot(xv, yv), u = v + w;
+    const xh = r * (cd(N) * cd(u) - sd(N) * sd(u) * cd(i)), yh = r * (sd(N) * cd(u) + cd(N) * sd(u) * cd(i)), zh = r * sd(u) * sd(i);
+    return toEq(xh + S.x, yh + S.y, zh, d);
+  }
+  function moon(d, S) {
+    const N = 125.1228 - 0.0529538083 * d, i = 5.1454, w = 318.0634 + 0.1643573223 * d, a = 60.2666, e = 0.0549, M = rev(115.3654 + 13.0649929509 * d);
+    const E = kepler(M, e), xv = a * (cd(E) - e), yv = a * Math.sqrt(1 - e * e) * sd(E), v = Math.atan2(yv, xv) * R2D, r = Math.hypot(xv, yv), u = v + w;
+    const xh = r * (cd(N) * cd(u) - sd(N) * sd(u) * cd(i)), yh = r * (sd(N) * cd(u) + cd(N) * sd(u) * cd(i)), zh = r * sd(u) * sd(i);
+    let lon = Math.atan2(yh, xh) * R2D, lat = Math.atan2(zh, Math.hypot(xh, yh)) * R2D;
+    const Ms = S.M, Mm = M, Lm = rev(N + w + M), D = rev(Lm - S.L), F = rev(Lm - N);
+    lon += -1.274 * sd(Mm - 2 * D) + 0.658 * sd(2 * D) - 0.186 * sd(Ms) - 0.059 * sd(2 * Mm - 2 * D) - 0.057 * sd(Mm - 2 * D + Ms) + 0.053 * sd(Mm + 2 * D)
+      + 0.046 * sd(2 * D - Ms) + 0.041 * sd(Mm - Ms) - 0.035 * sd(D) - 0.031 * sd(Mm + Ms) - 0.015 * sd(2 * F - 2 * D) + 0.011 * sd(Mm - 4 * D);
+    lat += -0.173 * sd(F - 2 * D) - 0.055 * sd(Mm - F - 2 * D) - 0.046 * sd(Mm + F - 2 * D) + 0.033 * sd(F + 2 * D) + 0.017 * sd(2 * Mm + F);
+    const eq = toEq(r * cd(lon) * cd(lat), r * sd(lon) * cd(lat), r * sd(lat), d);
+    const elong = rev(lon - S.lon);
+    return Object.assign(eq, { r, illum: (1 - cd(elong)) / 2, waxing: elong < 180 });
+  }
+  /** Ufuk koordinatları: yükseklik ve azimut (kuzeyden saat yönünde), derece */
+  function horiz(eq, d, S, lat, lng) {
+    const ut = (d - Math.floor(d)) * 24, lst = rev(S.L + 180 + ut * 15 + lng), ha = lst - eq.ra;
+    const x = cd(ha) * cd(eq.dec), y = sd(ha) * cd(eq.dec), z = sd(eq.dec);
+    const xh = x * sd(lat) - z * cd(lat), zh = x * cd(lat) + z * sd(lat);
+    return { alt: Math.atan2(zh, Math.hypot(xh, y)) * R2D, az: rev(Math.atan2(y, xh) * R2D + 180) };
+  }
+  function sunAlt(t, lat, lng) { const d = dayNum(t), S = sun(d); return horiz(toEq(S.x, S.y, 0, d), d, S, lat, lng).alt; }
+  /** Güneşin yer merkezli birim vektörü (ekvator, gün tarihi): ISS gölge hesabı için */
+  function sunVec(t) { const d = dayNum(t), S = sun(d), q = toEq(S.x, S.y, 0, d); return [cd(q.dec) * cd(q.ra), cd(q.dec) * sd(q.ra), sd(q.dec)]; }
+  /** Gözlem anı: şu an karanlıksa şimdi; değilse bir sonraki astronomik alacakaranlık (−12°) + 30 dk */
+  function nightTime(lat, lng, now = Date.now()) {
+    if (sunAlt(now, lat, lng) < -12) return { t: now, now: true };
+    for (let t = now; t < now + 36 * 3600000; t += 10 * 60000) if (sunAlt(t, lat, lng) < -12) return { t: t + 30 * 60000, now: false };
+    return { t: null, now: false };   // kutup yazı: hiç kararmıyor
+  }
+  /** Bir yerden bir anda görünen gezegenler (yükseklik ≥ 8°, parlaklık sırası) ve Ay */
+  function at(t, lat, lng) {
+    const d = dayNum(t), S = sun(d), out = [];
+    ['venus', 'jupiter', 'mars', 'saturn', 'mercury'].forEach(id => { const h = horiz(planet(id, d, S), d, S, lat, lng); if (h.alt >= 8) out.push({ id, name: NAMES[id][EN ? 1 : 0], alt: h.alt, az: h.az }); });
+    const m = moon(d, S), mh = horiz(m, d, S, lat, lng);
+    mh.alt -= R2D * Math.asin(cd(mh.alt) / m.r);   // yüzey paralaksı (~1°)
+    return { planets: out, moon: { alt: mh.alt, az: mh.az, illum: m.illum, waxing: m.waxing, name: NAMES.moon[EN ? 1 : 0] } };
+  }
+  const DIRS = { tr: ['K', 'KD', 'D', 'GD', 'G', 'GB', 'B', 'KB'], en: ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'] };
+  const dir = az => DIRS[EN ? 'en' : 'tr'][Math.round(az / 45) % 8];
+  function phaseName(m) {
+    const p = m.illum;
+    if (p < 0.03) return EN ? 'New moon' : 'Yeni ay';
+    if (p > 0.97) return EN ? 'Full moon' : 'Dolunay';
+    if (Math.abs(p - 0.5) < 0.06) return m.waxing ? (EN ? 'First quarter' : 'İlk dördün') : (EN ? 'Last quarter' : 'Son dördün');
+    return p < 0.5 ? (m.waxing ? (EN ? 'Waxing crescent' : 'Büyüyen hilal') : (EN ? 'Waning crescent' : 'Küçülen hilal'))
+      : (m.waxing ? (EN ? 'Waxing gibbous' : 'Büyüyen ay') : (EN ? 'Waning gibbous' : 'Küçülen ay'));
+  }
+  return { at, nightTime, sunAlt, sunVec, dir, phaseName, _dayNum: dayNum };
+})();
+
+// ═════════════════════════════════════════════════════════
+//  UZAY İSTASYONU (v99): TLE + SGP4 (satellite.js) ile cihazda konum, yörünge izi ve görünür geçişler
+// ═════════════════════════════════════════════════════════
+// TLE günde iki kez tazelenir, 7 güne kadar kullanılabilir (cihazda saklanır): ağ olmasa da yörünge akar.
+const Iss = (() => {
+  const KEY = 'wglobe-iss-tle-v1', FRESH = 12 * 3600000, MAX_AGE = 7 * 86400000, RE = 6371;
+  const SOURCES = [
+    ['https://api.wheretheiss.at/v1/satellites/25544/tles', r => r.json().then(j => [j.line1, j.line2])],
+    ['https://celestrak.org/NORAD/elements/gp.php?CATNR=25544&FORMAT=TLE', r => r.text().then(t => { const L = t.split(/\r?\n/).map(x => x.trim()).filter(Boolean); return [L.find(x => x.startsWith('1 ')), L.find(x => x.startsWith('2 '))]; })],
+  ];
+  let tle = null, rec = null, inflight = null;
+  try { const c = JSON.parse(localStorage.getItem(KEY) || 'null'); if (c && c.l1 && c.l2 && Date.now() - c.at < MAX_AGE) tle = c; } catch (e) {}
+  const lib = () => typeof window.satellite !== 'undefined' ? window.satellite : null;
+  function setTle(l1, l2, at) {
+    const S = lib(); if (!S || !/^1 25544/.test(l1 || '') || !/^2 25544/.test(l2 || '')) return false;
+    const r = S.twoline2satrec(l1, l2); if (!r || r.error) return false;
+    tle = { l1, l2, at }; rec = r; return true;
+  }
+  if (tle) setTle(tle.l1, tle.l2, tle.at);
+  async function ensure() {
+    if (rec && tle && Date.now() - tle.at < FRESH) return true;
+    if (inflight) return inflight;
+    inflight = (async () => {
+      for (const [url, read] of SOURCES) {
+        try {
+          const ac = typeof AbortController !== 'undefined' ? new AbortController() : null, to = setTimeout(() => ac && ac.abort(), 8000);
+          const r = await fetch(url, { signal: ac ? ac.signal : undefined, cache: 'no-store' }); clearTimeout(to);
+          if (!r.ok) continue;
+          const [l1, l2] = await read(r);
+          if (setTle(l1, l2, Date.now())) { try { localStorage.setItem(KEY, JSON.stringify(tle)); } catch (e) {} return true; }
+        } catch (e) { /* sıradaki kaynak */ }
+      }
+      return !!rec;   // ağ yoksa eski (≤7 gün) TLE ile devam
+    })();
+    try { return await inflight; } finally { inflight = null; }
+  }
+  /** Gölgede mi: Dünya'nın silindirik gölgesi (Güneş yönünün tersinde, Dünya yarıçapı içinde) */
+  function inShadow(p, t) { const s = Sky.sunVec(t), dot = p.x * s[0] + p.y * s[1] + p.z * s[2]; if (dot > 0) return false; const px = p.x - dot * s[0], py = p.y - dot * s[1], pz = p.z - dot * s[2]; return Math.hypot(px, py, pz) < RE; }
+  function state(t) {
+    const S = lib(); if (!S || !rec) return null;
+    const date = new Date(t), pv = S.propagate(rec, date); if (!pv || !pv.position || typeof pv.position === 'boolean') return null;
+    const gd = S.eciToGeodetic(pv.position, S.gstime(date)), v = pv.velocity;
+    return { t, lat: S.degreesLat(gd.latitude), lng: S.degreesLong(gd.longitude), alt: gd.height, vel: Math.hypot(v.x, v.y, v.z) * 3600, vis: inShadow(pv.position, t) ? 'night' : 'day', eci: pv.position };
+  }
+  /** Yörünge izi örnekleri: −40 … +50 dk, 2 dk aralık */
+  function samples(now = Date.now()) { const out = []; for (let k = -20; k <= 25; k++) { const s = state(now + k * 120000); if (s) out.push(s); } return out.length > 2 ? out : null; }
+  /** Görünür geçişler: ISS ufkun 10° üstünde, güneş ışığında, gözlemci karanlıkta (Güneş −6° altında) */
+  const passCache = new Map();
+  function passes(lat, lng, days = 5, from = Date.now()) {
+    const S = lib(); if (!S || !rec) return [];
+    const key = `${lat.toFixed(2)},${lng.toFixed(2)},${tle.at},${Math.floor(from / 600000)}`; if (passCache.has(key)) return passCache.get(key);
+    const obs = { latitude: lat * D2R, longitude: lng * D2R, height: 0.1 }, out = []; let cur = null;
+    for (let t = from; t < from + days * 86400000; t += 30000) {
+      const date = new Date(t), pv = S.propagate(rec, date); if (!pv || !pv.position || typeof pv.position === 'boolean') continue;
+      const la = S.ecfToLookAngles(obs, S.eciToEcf(pv.position, S.gstime(date))), el = la.elevation * R2D;
+      if (el >= 10) {
+        if (!cur) cur = { start: t, end: t, maxEl: el, azStart: la.azimuth * R2D, azEnd: la.azimuth * R2D, visible: false };
+        cur.end = t; cur.azEnd = la.azimuth * R2D; if (el > cur.maxEl) cur.maxEl = el;
+        if (!cur.visible && !inShadow(pv.position, t) && Sky.sunAlt(t, lat, lng) < -6) cur.visible = true;
+      } else if (cur) { out.push(cur); cur = null; if (out.length > 40) break; }
+      else if (el < -25) t += 4 * 60000;   // ufkun çok altında: ileri atla (en hızlı yükseliş ~8 dk sürer)
+    }
+    if (cur) out.push(cur);
+    const vis = out.filter(p => p.visible);
+    if (passCache.size > 30) passCache.clear(); passCache.set(key, vis);
+    return vis;
+  }
+  return { ensure, state, samples, passes, get ok() { return !!rec; } };
+})();
+
+// ═════════════════════════════════════════════════════════
+//  GÖZLEM MODU (v99): küre sekmesinin ikinci yüzü — depremler (USGS), yanardağlar ve fırtınalar (NASA EONET),
+//  kutup ışığı (NOAA OVATION), Uzay İstasyonu (TLE + SGP4) ve dokunulan yerin gece gökyüzü
+// ═════════════════════════════════════════════════════════
+// Radyo ile karışmasın diye ayrı bir moddur: sol üstteki anahtar küreyi "yer değiştirir gibi" döndürür, renkler
+// soğur, radyo öğeleri çekilir. Gözlem'de dokunuş radyo çalmaz: olayı ya da o yerin gökyüzünü açar.
+// Ton: depremler, yanardağlar ve fırtınalar gerçek olaylardır; dil sakin ve bilgilendiricidir, kutlama efekti yoktur.
 var LiveWorld = (() => {
-  const panel = $('#lwPanel'), btn = $('#liveBtn'), sub = $('#lwSub'), detail = $('#lwDetail'), qn = $('#lwQn');
-  const QUAKE_URL = 'https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_day.geojson';
-  const ISS_URL = 'https://api.wheretheiss.at/v1/satellites/25544/positions?units=kilometers&timestamps=';
-  const Q_MAX = 80, Q_TTL = 5 * 60000, I_TTL = 4 * 60000, LAYER_KEY = 'wglobe-liveworld-v1';
-  let open = false, seq = 0, quakes = null, qAt = 0, qErr = false, iss = null, iAt = 0, iErr = false, sel = null, hideTimer = 0, refresh = 0, openedAt = 0;
-  let layers = { q: true, i: true };
-  try { const L = JSON.parse(localStorage.getItem(LAYER_KEY) || 'null'); if (L && typeof L === 'object') layers = { q: L.q !== false, i: L.i !== false }; } catch (e) {}
+  const pane = $('#pane-globe'), panel = $('#lwPanel'), sub = $('#lwSub'), detail = $('#lwDetail'), seg = $('#gMode');
+  const URLS = {
+    q: 'https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_day.geojson',
+    e: 'https://eonet.gsfc.nasa.gov/api/v3/events?status=open&category=volcanoes,severeStorms&days=60',
+    a: 'https://services.swpc.noaa.gov/json/ovation_aurora_latest.json',
+  };
+  const TTL = { q: 5 * 60000, e: 30 * 60000, a: 15 * 60000 }, Q_MAX = 80, LAYER_KEY = 'wglobe-liveworld-v2', WATCH_KEY = 'wglobe-iss-watch-v1';
+  const data = { q: null, v: null, s: null, a: null, i: null }, at = { q: 0, e: 0, a: 0 }, err = { q: false, e: false, a: false, i: false };
+  let open = false, seq = 0, sel = null, goTarget = null, refresh = 0, openedAt = 0, pushed = {}, aimed = false, skyFor = null;
+  let layers = { q: true, v: true, s: true, a: true, i: true };
+  try { const L = JSON.parse(localStorage.getItem(LAYER_KEY) || 'null'); if (L && typeof L === 'object') for (const k in layers) layers[k] = L[k] !== false; } catch (e) {}
   const nm = c => (EN && CITY_EN[c.id]) || c.name;
   const fmtN = n => Math.round(n).toLocaleString(LOC);
-  async function getJSON(url, ms = 9000) {
+  async function getJSON(url, ms = 10000) {
     const ac = typeof AbortController !== 'undefined' ? new AbortController() : null, t = setTimeout(() => ac && ac.abort(), ms);
     try { const r = await fetch(url, { signal: ac ? ac.signal : undefined, cache: 'no-store' }); if (!r.ok) throw new Error('HTTP ' + r.status); return await r.json(); }
     finally { clearTimeout(t); }
   }
-  function ago(ms) {
-    const m = Math.max(1, Math.round(ms / 60000));
-    if (m < 60) return EN ? `${m} min ago` : `${m} dk önce`;
-    const h = Math.round(m / 60); return EN ? `${h} h ago` : `${h} sa önce`;
-  }
-  /** Görsel kodlama: yarıçap ve çekirdek büyüklükle, renk yaşla; halka yalnız taze ya da güçlü olanlarda */
-  function shape(q, now) {
+  const ago = ms => { const m = Math.max(1, Math.round(ms / 60000)); if (m < 60) return EN ? `${m} min ago` : `${m} dk önce`; const h = Math.round(m / 60); if (h < 48) return EN ? `${h} h ago` : `${h} sa önce`; const d = Math.round(h / 24); return EN ? `${d} days ago` : `${d} gün önce`; };
+
+  // ── Veri ──
+  function shapeQuake(q, now) {
     const ageH = (now - q.time) / 3600000, m = clamp(q.mag - 2.5, 0, 6);
-    const col = ageH < 1 ? '#FF7A59' : ageH < 6 ? '#FFAA5E' : '#F2D3A0';
-    return Object.assign(q, { R: Math.round(clamp(10 + m * 7, 10, 44)), C: +clamp(2.2 + m * 0.85, 2.2, 6.5).toFixed(1), col, o: ageH < 6 ? 1 : 0.7,
+    return Object.assign(q, { R: Math.round(clamp(10 + m * 7, 10, 44)), C: +clamp(2.2 + m * 0.85, 2.2, 6.5).toFixed(1), col: ageH < 1 ? '#FF7A59' : ageH < 6 ? '#FFAA5E' : '#F2D3A0', o: ageH < 6 ? 1 : 0.7,
       ring: !reduceMotion.matches && (q.mag >= 4.5 || ageH < 3), sp: +(3.4 - Math.min(1.4, m * 0.4)).toFixed(2) });
   }
   function parseQuakes(j) {
@@ -11238,156 +11546,271 @@ var LiveWorld = (() => {
       if (!Array.isArray(g)) return null;
       const lng = +g[0], lat = +g[1], depth = +g[2], mag = +pr.mag, time = +pr.time;
       if (![lng, lat, mag, time].every(Number.isFinite) || Math.abs(lat) > 90 || Math.abs(lng) > 180) return null;
-      return { id: 'q' + String(f.id || time).replace(/[^\w-]/g, '').slice(0, 40), lng, lat, depth: Number.isFinite(depth) ? depth : null, mag, time,
-        place: typeof pr.place === 'string' ? pr.place.slice(0, 120) : '', tsunami: pr.tsunami === 1 };
-    }).filter(Boolean).filter(q => now - q.time < 26 * 3600000).sort((a, b) => b.mag - a.mag).slice(0, Q_MAX).map(q => shape(q, now));
+      return { id: 'q' + String(f.id || time).replace(/[^\w-]/g, '').slice(0, 40), lng, lat, depth: Number.isFinite(depth) ? depth : null, mag, time, place: typeof pr.place === 'string' ? pr.place.slice(0, 120) : '', tsunami: pr.tsunami === 1 };
+    }).filter(Boolean).filter(q => now - q.time < 26 * 3600000).sort((a, b) => b.mag - a.mag).slice(0, Q_MAX).map(q => shapeQuake(q, now));
   }
-  async function loadQuakes(my) {
-    if (quakes && Date.now() - qAt < Q_TTL) return quakes;
-    try { quakes = parseQuakes(await getJSON(QUAKE_URL)); qAt = Date.now(); qErr = false; }
-    catch (e) { qErr = !quakes; }
-    return quakes;
+  const STORM_RE = /^(super\s+)?(typhoon|hurricane|cyclone|tropical\s+(storm|cyclone|depression)|post-tropical\s+cyclone|subtropical\s+storm)\s+/i;
+  const STORM_TR = [[/^super typhoon\b/i, 'Süper tayfun'], [/^typhoon\b/i, 'Tayfun'], [/^hurricane\b/i, 'Kasırga'], [/^tropical storm\b/i, 'Tropik fırtına'], [/^tropical cyclone\b/i, 'Tropik siklon'],
+    [/^tropical depression\b/i, 'Tropik çöküntü'], [/^post-tropical cyclone\b/i, 'Tropik sonrası siklon'], [/^subtropical storm\b/i, 'Subtropik fırtına'], [/^cyclone\b/i, 'Siklon']];
+  const stormTitle = t => { if (EN) return t; for (const [re, tr] of STORM_TR) if (re.test(t)) return t.replace(re, tr); return t; };
+  function parseEonet(j) {
+    const now = Date.now(), v = [], s = [];
+    (j && Array.isArray(j.events) ? j.events : []).forEach(ev => {
+      const cat = ev && Array.isArray(ev.categories) && ev.categories[0] && ev.categories[0].id, geo = Array.isArray(ev.geometry) ? ev.geometry.filter(g => g && g.type === 'Point' && Array.isArray(g.coordinates)) : [];
+      if (!geo.length || typeof ev.title !== 'string') return;
+      const pts = geo.map(g => ({ lng: +g.coordinates[0], lat: +g.coordinates[1], t: Date.parse(g.date), mag: +g.magnitudeValue, unit: g.magnitudeUnit })).filter(p => Number.isFinite(p.lng) && Number.isFinite(p.lat) && Number.isFinite(p.t)).sort((a, b) => a.t - b.t);
+      if (!pts.length) return;
+      const last = pts[pts.length - 1], id = 'e' + String(ev.id || '').replace(/[^\w-]/g, '').slice(0, 40), title = ev.title.slice(0, 90);
+      if (cat === 'volcanoes') v.push({ id, lng: last.lng, lat: last.lat, time: last.t, title, name: title.replace(/\s*volcano\b/i, '').split(',')[0].trim(), where: (title.split(',').slice(1).join(',') || '').trim() });
+      else if (cat === 'severeStorms' && now - last.t < 4 * 86400000) {
+        const kts = Number.isFinite(last.mag) && /kts/i.test(last.unit || '') ? last.mag : null;
+        s.push({ id, lng: last.lng, lat: last.lat, time: last.t, title: stormTitle(title), short: title.replace(STORM_RE, '').slice(0, 18), kts, strong: kts !== null && kts >= 64, track: pts.length > 1 ? pts.map(p => [p.lng, p.lat]) : null });
+      }
+    });
+    v.sort((a, b) => b.time - a.time); s.sort((a, b) => (b.kts || 0) - (a.kts || 0));
+    return { v: v.slice(0, 40), s: s.slice(0, 12) };
   }
-  async function loadIss() {
-    if (iss && Date.now() - iAt < I_TTL) return iss;
-    // −40 … +50 dk, 10 dk aralık (API bir istekte en çok 10 zaman damgası alır): geçmiş iz + bir sonraki ~yarım yörünge
-    const t0 = Math.floor(Date.now() / 1000), ts = Array.from({ length: 10 }, (_, k) => t0 + (k - 4) * 600);
+  function parseAurora(j) {
+    const c = j && Array.isArray(j.coordinates) ? j.coordinates : null; if (!c || c.length < 1000) return null;
+    const g = new Uint8Array(181 * 360); let maxN = 0, maxS = 0;
+    for (const r of c) { if (!Array.isArray(r)) continue; const lo = Math.round(+r[0]), la = Math.round(+r[1]), v = clamp(Math.round(+r[2]) || 0, 0, 100); if (!(lo >= 0 && lo < 360 && la >= -90 && la <= 90)) continue; g[(la + 90) * 360 + lo] = v; if (la > 0) maxN = Math.max(maxN, v); else maxS = Math.max(maxS, v); }
+    return { grid: g, maxN, maxS };
+  }
+  const auroraAt = (lat, lng) => { const A = data.a; if (!A) return null; const lo = ((Math.round(lng) % 360) + 360) % 360, la = clamp(Math.round(lat), -90, 90); return A.grid[(la + 90) * 360 + lo]; };
+  async function load(kind, force) {
+    if (!force && data[kind === 'e' ? 'v' : kind] && Date.now() - at[kind] < TTL[kind]) return;
     try {
-      const j = await getJSON(ISS_URL + ts.join(','));
-      const S = (Array.isArray(j) ? j : []).map(r => ({ t: +r.timestamp * 1000, lat: +r.latitude, lng: +r.longitude, alt: +r.altitude, vel: +r.velocity, vis: r.visibility === 'eclipsed' ? 'night' : 'day' }))
-        .filter(r => [r.t, r.lat, r.lng, r.alt, r.vel].every(Number.isFinite)).sort((a, b) => a.t - b.t);
-      if (S.length >= 2) { iss = S; iAt = Date.now(); iErr = false; } else iErr = !iss;
-    } catch (e) { iErr = !iss; }
-    return iss;
+      if (kind === 'q') data.q = parseQuakes(await getJSON(URLS.q));
+      else if (kind === 'e') { const r = parseEonet(await getJSON(URLS.e)); data.v = r.v; data.s = r.s; }
+      else if (kind === 'a') data.a = parseAurora(await getJSON(URLS.a));
+      at[kind] = Date.now(); err[kind] = false;
+    } catch (e) { err[kind] = !data[kind === 'e' ? 'v' : kind]; }
   }
+  async function loadIss() { const ok = await Iss.ensure(); data.i = ok ? Iss.samples() : null; err.i = !data.i; }
+
+  // ── Panel ──
   function summary() {
     if (sel) return;
-    panel.classList.toggle('loading', (!quakes && !qErr) || (!iss && !iErr));
-    const parts = [];
-    if (quakes && quakes.length) parts.push(EN ? `${quakes.length} quakes in 24 h · strongest M${quakes[0].mag.toFixed(1)}` : `24 saatte ${quakes.length} deprem · en güçlüsü M${quakes[0].mag.toFixed(1)}`);
-    else if (quakes) parts.push(EN ? 'A quiet day: no M2.5+ quakes' : 'Sakin bir gün: M2.5+ deprem yok');
-    else if (qErr) parts.push(EN ? 'Quake data unavailable' : 'Deprem verisi alınamadı');
-    if (!parts.length) parts.push(EN ? 'Scanning the planet…' : 'Dünya taranıyor…');
-    sub.textContent = parts.join(' · ');
-    qn.textContent = quakes ? String(quakes.length) : '';
-    panel.querySelector('[data-lw="q"]').classList.toggle('na', !!qErr && !quakes);
-    panel.querySelector('[data-lw="i"]').classList.toggle('na', !!iErr && !iss);
+    panel.classList.toggle('loading', ['q', 'e', 'a'].some(k => !at[k] && !err[k]));
+    const P = [];
+    if (data.q) P.push(EN ? `${data.q.length} quakes` : `${data.q.length} deprem`);
+    if (data.v && data.v.length) P.push(EN ? `${data.v.length} volcanoes` : `${data.v.length} yanardağ`);
+    if (data.s && data.s.length) P.push(EN ? `${data.s.length} storms` : `${data.s.length} fırtına`);
+    sub.textContent = P.length ? P.join(' · ') + (EN ? ' · tap a place for its sky' : ' · bir yere dokun: gökyüzü') : (Object.values(err).every(Boolean) ? (EN ? 'No live data right now' : 'Şu an canlı veri alınamadı') : (EN ? 'Scanning the planet…' : 'Dünya taranıyor…'));
+    const cnt = { q: data.q && data.q.length, v: data.v && data.v.length, s: data.s && data.s.length };
+    panel.querySelectorAll('[data-lw]').forEach(b => {
+      const k = b.dataset.lw, n = b.querySelector('b'); if (n) n.textContent = cnt[k] ? String(cnt[k]) : '';
+      const none = k === 'v' || k === 's' ? (err.e || (at.e && !cnt[k])) : err[k];
+      b.classList.toggle('na', !!none && !(k === 'q' ? data.q : k === 'a' ? data.a : k === 'i' ? data.i : cnt[k]));
+    });
   }
   function syncChips() { panel.querySelectorAll('[data-lw]').forEach(b => b.setAttribute('aria-pressed', String(!!layers[b.dataset.lw]))); }
-  function issWhere(p) {
-    const c = nearestPlace(p.lat, p.lng), d = c ? kmBetween([p.lat, p.lng], [c.lat, c.lng]) : Infinity;
-    if (d < 700) return { text: EN ? `over ${nm(c)}` : `${nm(c)} üstünde`, city: c };
-    if (d < 1600) return { text: EN ? `off ${nm(c)}` : `${nm(c)} açıklarında`, city: c };
-    return { text: EN ? 'far from any city' : 'şehirlerden uzakta', city: null };
-  }
   function showDetail(html) {
     detail.innerHTML = html; hydrateIcons(detail);
     if (detail.hidden) detail.hidden = false;
     detail.classList.remove('swap'); void detail.offsetWidth; detail.classList.add('swap');
+    panel.classList.add('has-detail');
   }
+  function clearDetail() { sel = null; skyFor = null; goTarget = null; MapGlobe.lwSelect(null); detail.hidden = true; detail.innerHTML = ''; panel.classList.remove('has-detail'); summary(); }
   function goCity(c) {
     if (!c) return; const pl = asPlace(c);
-    close(false);
+    exit(false);
     if (state.activeCityId && state.activeCityId !== pl.id) travelBack.push(state.activeCityId);
     if (state.activeCityId === pl.id) state.activeCityId = null;
     MapGlobe.takeControl(); handleSelect(pl);
   }
-  let goTarget = null;
+  const cityBtn = label => `<button type="button" class="lw-go press" data-go-city><span data-icon="radio" data-size="15"></span>${label}</button>`;
+  function nearTo(lat, lng, max) { const c = nearestPlace(lat, lng), d = c ? kmBetween([lat, lng], [c.lat, c.lng]) : Infinity; return { c: d < max ? c : null, d, near: c }; }
   function pick(it) {
-    vibrate(8);
+    vibrate(8); skyFor = null;
     if (it.kind === 'iss') {
       const p = MapGlobe.issNow(); if (!p) return;
       sel = 'iss'; MapGlobe.lwSelect('iss');
-      const w = issWhere(p); goTarget = w.city;
-      const light = p.vis === 'night' ? (EN ? 'in Earth’s shadow' : 'Dünya’nın gölgesinde') : (EN ? 'in sunlight' : 'güneş ışığında');
+      const N = nearTo(p.lat, p.lng, 1600), w = N.c ? (N.d < 700 ? (EN ? `over ${nm(N.c)}` : `${nm(N.c)} üstünde`) : (EN ? `off ${nm(N.c)}` : `${nm(N.c)} açıklarında`)) : (EN ? 'far from any city' : 'şehirlerden uzakta');
+      goTarget = N.d < 700 ? N.c : null;
       sub.textContent = EN ? 'Orbits Earth every ~92 minutes' : 'Dünya’nın çevresini ~92 dakikada dolanıyor';
-      showDetail(`<div class="lw-d-ic iss">${icon('satellite', 18)}</div><div class="lw-d-tx"><b>${esc(EN ? 'Space Station ' : 'Uzay İstasyonu ')}${esc(w.text)}</b><span>${fmtN(p.vel)} ${EN ? 'km/h' : 'km/sa'} · ${fmtN(p.alt)} km ${EN ? 'up' : 'yükseklik'} · ${light}</span></div>${w.city ? `<button type="button" class="lw-go press" data-go-city>${EN ? 'Below it' : 'Altındaki şehir'}</button>` : ''}`);
+      showDetail(`<div class="lw-row"><div class="lw-d-ic iss">${icon('satellite', 18)}</div><div class="lw-d-tx"><b>${esc((EN ? 'Space Station ' : 'Uzay İstasyonu ') + w)}</b><span>${fmtN(p.vel)} ${EN ? 'km/h' : 'km/sa'} · ${fmtN(p.alt)} km · ${p.vis === 'night' ? (EN ? 'in Earth’s shadow' : 'Dünya’nın gölgesinde') : (EN ? 'in sunlight' : 'güneş ışığında')}</span></div>${goTarget ? cityBtn(EN ? 'Below' : 'Altındaki') : ''}</div>`);
       return;
     }
     sel = it.id; MapGlobe.lwSelect(it.id);
-    const c = nearestPlace(it.lat, it.lng), d = c ? kmBetween([it.lat, it.lng], [c.lat, c.lng]) : Infinity;
-    goTarget = d < 600 ? c : null;
-    // Yakınsa şehir adı; orta uzaklıkta şehir + mesafe (Türkçede ek uyumu gerekmesin diye "·" ile); çok uzaksa USGS bölge adı
-    const where = d < 250 ? (EN ? `Near ${nm(c)}` : `${nm(c)} yakınında`)
-      : d < 900 ? (EN ? `${fmtN(d)} km from ${nm(c)}` : `${nm(c)} · ${fmtN(d)} km`)
-      : (it.place || (EN ? 'Remote region' : 'Uzak bölge'));
-    const bits = [ago(Date.now() - it.time)]; if (it.depth !== null) bits.push(EN ? `${fmtN(it.depth)} km deep` : `${fmtN(it.depth)} km derinlik`);
-    if (it.tsunami) bits.push(EN ? 'tsunami bulletin' : 'tsunami bülteni');
-    sub.textContent = EN ? 'Magnitude, time and depth: USGS' : 'Büyüklük, zaman ve derinlik: USGS';
-    showDetail(`<div class="lw-d-ic" style="--col:${it.col}">${it.mag.toFixed(1)}</div><div class="lw-d-tx"><b>${esc(where)}</b><span>${esc(bits.join(' · '))}</span></div>${goTarget ? `<button type="button" class="lw-go press" data-go-city>${EN ? 'Nearest city' : 'En yakın şehir'}</button>` : ''}`);
+    if (it.kind === 'q') {
+      const N = nearTo(it.lat, it.lng, 900); goTarget = N.d < 600 ? N.c : null;
+      const where = N.d < 250 ? (EN ? `Near ${nm(N.c)}` : `${nm(N.c)} yakınında`) : N.c ? (EN ? `${fmtN(N.d)} km from ${nm(N.c)}` : `${nm(N.c)} · ${fmtN(N.d)} km`) : (it.place || (EN ? 'Remote region' : 'Uzak bölge'));
+      const bits = [ago(Date.now() - it.time)]; if (it.depth !== null) bits.push(EN ? `${fmtN(it.depth)} km deep` : `${fmtN(it.depth)} km derinlik`); if (it.tsunami) bits.push(EN ? 'tsunami bulletin' : 'tsunami bülteni');
+      sub.textContent = EN ? 'Earthquake · source: USGS' : 'Deprem · kaynak: USGS';
+      showDetail(`<div class="lw-row"><div class="lw-d-ic" style="--col:${it.col}">${it.mag.toFixed(1)}</div><div class="lw-d-tx"><b>${esc(where)}</b><span>${esc(bits.join(' · '))}</span></div>${goTarget ? cityBtn(EN ? 'Nearest' : 'En yakın') : ''}</div>`);
+    } else if (it.kind === 'v') {
+      const N = nearTo(it.lat, it.lng, 600); goTarget = N.c;
+      sub.textContent = EN ? 'Active volcano · source: NASA EONET' : 'Etkin yanardağ · kaynak: NASA EONET';
+      showDetail(`<div class="lw-row"><div class="lw-d-ic volc">${icon('mountain', 18)}</div><div class="lw-d-tx"><b>${esc(it.name)}</b><span>${esc([it.where, (EN ? 'last report ' : 'son bildirim ') + ago(Date.now() - it.time)].filter(Boolean).join(' · '))}</span></div>${goTarget ? cityBtn(EN ? 'Nearest' : 'En yakın') : ''}</div>`);
+    } else {
+      const N = nearTo(it.lat, it.lng, 600); goTarget = N.c;
+      const wind = it.kts !== null ? (EN ? `${fmtN(it.kts * 1.852)} km/h winds` : `${fmtN(it.kts * 1.852)} km/sa rüzgâr`) : '';
+      sub.textContent = EN ? 'Tropical storm · source: NASA EONET' : 'Tropik fırtına · kaynak: NASA EONET';
+      showDetail(`<div class="lw-row"><div class="lw-d-ic storm${it.strong ? ' strong' : ''}">${icon('storm', 18)}</div><div class="lw-d-tx"><b>${esc(it.title)}</b><span>${esc([wind, (EN ? 'updated ' : 'güncelleme ') + ago(Date.now() - it.time)].filter(Boolean).join(' · '))}</span></div>${goTarget ? cityBtn(EN ? 'Nearest' : 'En yakın') : ''}</div>`);
+    }
   }
-  detail.addEventListener('click', e => { if (e.target.closest('[data-go-city]')) { vibrate(6); goCity(goTarget); } });
+
+  // ── Gece gökyüzü kartı: dokunulan yer ya da aranan şehir ──
+  const watchCity = () => { try { const w = JSON.parse(localStorage.getItem(WATCH_KEY) || 'null'); return w && Number.isFinite(w.lat) && Number.isFinite(w.lng) ? w : null; } catch (e) { return null; } };
+  const canNotify = () => NATIVE && !!(window.__wglobeShell && window.__wglobeShell.issNotify === true);
+  function localClock(tz, t) { const z = zoned(tzOk(tz) ? tz : 'UTC', new Date(t)), n = zoned(tzOk(tz) ? tz : 'UTC', new Date()); const dd = Math.round((Date.UTC(z.y, z.mo - 1, z.d) - Date.UTC(n.y, n.mo - 1, n.d)) / 86400000); const day = dd === 0 ? (EN ? 'Today' : 'Bugün') : dd === 1 ? (EN ? 'Tomorrow' : 'Yarın') : new Intl.DateTimeFormat(LOC, { timeZone: tzOk(tz) ? tz : 'UTC', weekday: 'long' }).format(new Date(t)); return { day, hm: `${pad(z.h)}:${pad(z.mi)}` }; }
+  function inspect(lat, lng, label, tz, cityId) {
+    vibrate(6); sel = 'sky'; MapGlobe.lwSelect(null);
+    skyFor = { lat, lng, label, tz, cityId };
+    const N = nearTo(lat, lng, 300); goTarget = N.d < 60 ? N.c : null;
+    const night = Sky.nightTime(lat, lng), parts = [];
+    sub.textContent = EN ? 'Night sky · computed on this device' : 'Gece gökyüzü · cihazda hesaplandı';
+    let head, rows = '';
+    if (!night.t) {
+      head = EN ? 'No darkness tonight (polar summer)' : 'Bu gece kararmıyor (kutup yazı)';
+    } else {
+      const sky = Sky.at(night.t, lat, lng), clk = localClock(tz, night.t), m = sky.moon;
+      head = night.now ? (EN ? `Now · ${clk.hm}` : `Şimdi · ${clk.hm}`) : `${clk.day} ${clk.hm}`;
+      const pct = Math.round(m.illum * 100); parts.push(`${Sky.phaseName(m)} · ${EN ? pct + '%' : '%' + pct}`);
+      const items = sky.planets.map(p => ({ n: p.name, d: `${Sky.dir(p.az)} · ${Math.round(p.alt)}°` }));
+      if (m.alt > 2) items.push({ n: m.name, d: `${Sky.dir(m.az)} · ${Math.round(m.alt)}°`, moon: true });
+      rows = items.length ? `<div class="sk-pl">${items.map((x, i) => `<span class="sk-p${x.moon ? ' moon' : ''}" style="--i:${i}"><b>${esc(x.n)}</b><small>${esc(x.d)}</small></span>`).join('')}</div>`
+        : `<p class="sk-none">${EN ? 'No bright planet above the horizon then.' : 'O saatte ufukta parlak gezegen yok.'}</p>`;
+    }
+    const au = auroraAt(lat, lng);
+    if (au !== null && au >= 3 && Math.abs(lat) > 40) parts.push(EN ? `aurora chance ${au}%` : `kutup ışığı olasılığı %${au}`);
+    // ISS: bir sonraki görünür geçiş
+    let issRow = '';
+    if (Iss.ok) {
+      const ps = Iss.passes(lat, lng), w = watchCity(), on = !!(w && Math.abs(w.lat - lat) < 0.05 && Math.abs(w.lng - lng) < 0.05);
+      const bell = canNotify() ? `<button type="button" class="sk-bell press${on ? ' on' : ''}" data-iss-watch aria-pressed="${on}"><span data-icon="${on ? 'bell-ring' : 'bell'}" data-size="15"></span>${on ? (EN ? 'Notifying' : 'Haber verilecek') : (EN ? 'Notify me' : 'Haber ver')}</button>` : '';
+      if (ps.length) {
+        const p = ps[0], c = localClock(tz, p.start), dur = Math.max(1, Math.round((p.end - p.start) / 60000));
+        issRow = `<div class="sk-iss"><span class="sk-ic">${icon('satellite', 15)}</span><span class="tx"><b>${EN ? 'Space Station passes' : 'Uzay İstasyonu geçiyor'}</b><small>${esc(`${c.day} ${c.hm} · ${dur} ${EN ? 'min' : 'dk'} · ${Sky.dir(p.azStart)} → ${Sky.dir(p.azEnd)} · ${EN ? 'max' : 'en yüksek'} ${Math.round(p.maxEl)}°${p.maxEl >= 40 ? (EN ? ' · bright' : ' · parlak') : ''}`)}</small></span>${bell}</div>`;
+      } else issRow = `<div class="sk-iss"><span class="sk-ic">${icon('satellite', 15)}</span><span class="tx"><b>${EN ? 'Space Station' : 'Uzay İstasyonu'}</b><small>${EN ? 'No visible pass in the next 5 days' : 'Önümüzdeki 5 günde görünür geçiş yok'}</small></span>${bell}</div>`;
+    }
+    showDetail(`<div class="lw-row"><div class="lw-d-ic sky">${icon('moon', 18)}</div><div class="lw-d-tx"><b>${esc(label)}</b><span>${esc([head].concat(parts).join(' · '))}</span></div>${goTarget ? cityBtn(EN ? 'Listen' : 'Dinle') : ''}</div>${rows}${issRow}`);
+  }
+  function inspectSpot(ll) {
+    const lat = clamp(ll.lat, -89.9, 89.9), lng = ((ll.lng + 540) % 360) - 180;
+    const N = nearTo(lat, lng, Infinity), c = N.near ? asPlace(N.near) : null;
+    const label = !c ? `${Math.abs(lat).toFixed(1)}°${lat >= 0 ? (EN ? 'N' : 'K') : (EN ? 'S' : 'G')} ${Math.abs(lng).toFixed(1)}°${lng >= 0 ? (EN ? 'E' : 'D') : (EN ? 'W' : 'B')}`
+      : N.d <= 35 ? nm(c) : N.d <= 300 ? (EN ? `Near ${nm(c)}` : `${nm(c)} yakınları`) : (EN ? `${fmtN(N.d)} km from ${nm(c)}` : `${nm(c)} · ${fmtN(N.d)} km`);
+    inspect(lat, lng, label, c ? c.timezone : 'UTC', c && c.id);
+  }
+  function inspectCity(c) { if (!open || !c) return; MapGlobe.overview(c.lng, clamp(c.lat, -40, 50), Math.max(1.35, MapGlobe.map ? MapGlobe.map.getZoom() : 1.35)); inspect(c.lat, c.lng, nm(c), c.timezone, c.id); }
+
+  // ── "Tependen geçiyor": seçilen yer için önümüzdeki 5 günün görünür geçişleri yerel bildirim olur (uygulama kabuğu) ──
+  function scheduleIss(quiet) {
+    if (!canNotify()) return;
+    const w = watchCity();
+    if (!w) { nativePost({ type: 'iss:schedule', passes: [] }); return; }
+    Iss.ensure().then(ok => {
+      if (!ok) return;
+      const list = Iss.passes(w.lat, w.lng, 5).slice(0, 8).map(p => {
+        const c = localClock(w.tz, p.start), dur = Math.max(1, Math.round((p.end - p.start) / 60000));
+        return { at: p.start - 5 * 60000, title: EN ? `Space Station over ${w.label} in 5 min` : `Uzay İstasyonu 5 dk sonra ${w.label} üstünde`,
+          body: EN ? `Look ${Sky.dir(p.azStart)} at ${c.hm}: visible for ${dur} min, up to ${Math.round(p.maxEl)}°.` : `${c.hm}’de ${Sky.dir(p.azStart)} yönüne bak: ${dur} dk görünür, en çok ${Math.round(p.maxEl)}° yükselir.` };
+      }).filter(x => x.at > Date.now() + 60000);
+      nativePost({ type: 'iss:schedule', passes: list, quiet: !!quiet });
+    });
+  }
+  function onIssStatus(m) {
+    if (m.quiet) return;
+    if (!m.ok) { toast(m.reason === 'permission' ? (EN ? 'Allow notifications in Settings to get pass alerts' : 'Geçiş uyarıları için Ayarlar’dan bildirime izin ver') : (EN ? 'Could not set pass alerts' : 'Geçiş uyarısı kurulamadı')); return; }
+    toast(m.count ? (EN ? `${m.count} pass alerts set` : `${m.count} geçiş için haber verilecek`) : (EN ? 'Pass alerts off' : 'Geçiş uyarıları kapandı'));
+  }
+  detail.addEventListener('click', e => {
+    if (e.target.closest('[data-go-city]')) { vibrate(6); goCity(goTarget); return; }
+    const b = e.target.closest('[data-iss-watch]');
+    if (b && skyFor) {
+      vibrate(8);
+      const w = watchCity(), on = !!(w && Math.abs(w.lat - skyFor.lat) < 0.05 && Math.abs(w.lng - skyFor.lng) < 0.05);
+      try { if (on) localStorage.removeItem(WATCH_KEY); else localStorage.setItem(WATCH_KEY, JSON.stringify({ lat: skyFor.lat, lng: skyFor.lng, label: skyFor.label.slice(0, 40), tz: skyFor.tz })); } catch (err2) {}
+      scheduleIss(false); inspect(skyFor.lat, skyFor.lng, skyFor.label, skyFor.tz, skyFor.cityId);
+    }
+  });
+
+  // ── Akış ──
   function push(my) {
     if (my !== seq || !open) return;
-    // Kamera yörüngeye çıkarken işaretler hemen patlamasın: açılıştan en az 420 ms sonra sahneye girerler
-    let wait = Math.max(0, 420 - (performance.now() - openedAt));
-    // En güçlüsü (hero) görünmüyorsa kamera ona döner; işaretler kamera vardığında (≈700 ms) sahneye girer
-    if (quakes && quakes.length && !push.q && !push.aimed && layers.q) {
-      push.aimed = true; const h = quakes[0];
+    let wait = Math.max(0, 520 - (performance.now() - openedAt));
+    // En güçlü deprem görünmüyorsa kamera ona döner; işaretler kamera vardığında sahneye girer
+    if (data.q && data.q.length && !pushed.q && !aimed && layers.q) {
+      aimed = true; const h = data.q[0];
       if (!MapGlobe.onScreen(h.lng, h.lat)) { MapGlobe.overview(h.lng, clamp(h.lat, -40, 50), 1.35); wait = Math.max(wait, reduceMotion.matches ? 0 : 700); }
     }
     setTimeout(() => {
       if (my !== seq || !open) return;
-      if (quakes && !push.q) { push.q = true; MapGlobe.lwQuakes(quakes); }
-      if (iss && !push.i) { push.i = true; MapGlobe.lwIss(iss); }
+      if (data.s && !pushed.s) { pushed.s = true; MapGlobe.lwSet('s', data.s); }
+      if (data.v && !pushed.v) { pushed.v = true; MapGlobe.lwSet('v', data.v); }
+      if (data.q && !pushed.q) { pushed.q = true; MapGlobe.lwSet('q', data.q); }
+      if (data.i && !pushed.i) { pushed.i = true; MapGlobe.lwIss(data.i); }
+      if (data.a && !pushed.a) { pushed.a = true; MapGlobe.lwAurora(data.a.grid); }
       summary();
     }, wait);
   }
-  function load(my) {
-    loadQuakes().then(() => push(my), () => {}).finally(() => summary());
-    loadIss().then(() => push(my), () => {}).finally(() => summary());
+  function loadAll(my) {
+    [['q', () => load('q')], ['e', () => load('e')], ['a', () => load('a')], ['i', loadIss]].forEach(([, fn]) => fn().then(() => push(my), () => {}).finally(() => { if (my === seq) summary(); }));
   }
-  function show() {
+  function enter() {
     if (open) return;
-    if (!MapGlobe.ready || !MapGlobe.revealed) { toast(EN ? 'Live World needs the globe map' : 'Canlı Dünya için küre haritası gerekiyor'); return; }
+    if (!MapGlobe.ready || !MapGlobe.revealed) { toast(EN ? 'Watch mode needs the globe map' : 'Gözlem modu için küre haritası gerekiyor'); syncSeg(); return; }
     if (state.tab !== 'globe') setTab('globe');
     if (TimeScrub.isOpen) TimeScrub.close(true);
     stopPulse(); if (cotdUI.open) closeCotd(false); if (flight.on) stopFlight(false);
     if (state.sheetOpen) openSheet(false);
     Search.reset();
-    open = true; const my = ++seq; sel = null; goTarget = null; push.q = push.i = push.aimed = false; openedAt = performance.now();
-    clearTimeout(hideTimer);
-    detail.hidden = true; detail.innerHTML = '';
+    open = true; const my = ++seq; sel = null; skyFor = null; goTarget = null; pushed = {}; aimed = false; openedAt = performance.now();
+    detail.hidden = true; detail.innerHTML = ''; panel.classList.remove('has-detail');
+    syncSeg(); vibrate(6);
+    // Koreografi: radyo öğeleri 160 ms'de çekilir → küre döner ve soğur (950 / 700 ms) → panel 320 ms'de gelir (240 ms gecikme) →
+    // çipler 40 ms aralıkla → işaretler kamera vardıktan sonra önem sırasıyla
+    pane.classList.add('watch-mode', 'lw-mode');
     panel.hidden = false; void panel.offsetWidth; panel.classList.add('in');
-    btn.setAttribute('aria-pressed', 'true'); vibrate(6);
-    $('#pane-globe').classList.add('lw-mode');
     syncChips(); summary();
-    MapGlobe.liveWorld({ onPick: pick, onMiss: () => close(false) });
+    MapGlobe.liveWorld({ onPick: pick, onMiss: inspectSpot });
     MapGlobe.lwLayers(layers);
-    const m = MapGlobe.map; if (m && m.getZoom() > 2.2) { const c = m.getCenter(); MapGlobe.overview(c.lng, clamp(c.lat, -35, 45), 1.35); }
-    load(my);
+    MapGlobe.watch(true);
+    loadAll(my);
     clearInterval(refresh);
     refresh = setInterval(() => {
-      if (!open || document.hidden) return;
-      const my2 = seq;
-      if (Date.now() - qAt >= Q_TTL) loadQuakes().then(q => { if (my2 === seq && open && q) { MapGlobe.lwQuakes(q); summary(); } });
-      if (Date.now() - iAt >= I_TTL) loadIss().then(S => { if (my2 === seq && open && S) MapGlobe.lwIss(S); });
+      if (!open || document.hidden) return; const my2 = seq;
+      if (Date.now() - at.q >= TTL.q) load('q', true).then(() => { if (my2 === seq && open && data.q) { MapGlobe.lwSet('q', data.q); summary(); } });
+      if (Date.now() - at.e >= TTL.e) load('e', true).then(() => { if (my2 === seq && open) { if (data.v) MapGlobe.lwSet('v', data.v); if (data.s) MapGlobe.lwSet('s', data.s); summary(); } });
+      if (Date.now() - at.a >= TTL.a) load('a', true).then(() => { if (my2 === seq && open && data.a) MapGlobe.lwAurora(data.a.grid); });
+      if (Iss.ok) { data.i = Iss.samples(); if (data.i) MapGlobe.lwIss(data.i); }
     }, 60000);
   }
-  /** Kapat: işaretler 200 ms'de söner, panel 180 ms'de iner. instant: sekme değişti. */
-  function close(instant) {
+  /** Radyoya dön: işaretler 200 ms'de söner, panel 180 ms'de iner, küre geri döner ve ısınır; radyo öğeleri 320 ms'de gelir. */
+  function exit(instant) {
     if (!open) return;
-    open = false; seq++; sel = null; clearInterval(refresh);
+    open = false; seq++; sel = null; skyFor = null; clearInterval(refresh);
     MapGlobe.liveWorld(null);
-    btn.setAttribute('aria-pressed', 'false');
-    panel.classList.remove('in'); clearTimeout(hideTimer);
-    hideTimer = setTimeout(() => { if (!open) panel.hidden = true; }, instant ? 0 : 200);
-    $('#pane-globe').classList.remove('lw-mode');
+    MapGlobe.watch(false);
+    panel.classList.remove('in', 'has-detail');
+    setTimeout(() => { if (!open) panel.hidden = true; }, instant ? 0 : 200);
+    pane.classList.remove('watch-mode', 'lw-mode');
+    syncSeg();
   }
+  function syncSeg() {
+    seg.dataset.mode = open ? 'watch' : 'radio';
+    seg.querySelectorAll('[data-mode]').forEach(b => { const on = b.dataset.mode === seg.dataset.mode; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
+  }
+  seg.addEventListener('click', e => {
+    const b = e.target.closest('[data-mode]'); if (!b) return;
+    if (b.dataset.mode === 'watch' && !open) enter(); else if (b.dataset.mode === 'radio' && open) { vibrate(6); exit(false); }
+  });
   panel.querySelectorAll('[data-lw]').forEach(b => b.addEventListener('click', () => {
     const k = b.dataset.lw; layers[k] = !layers[k]; vibrate(4);
     try { localStorage.setItem(LAYER_KEY, JSON.stringify(layers)); } catch (e) {}
     syncChips(); MapGlobe.lwLayers(layers);
-    if (!layers[k] && ((k === 'i' && sel === 'iss') || (k === 'q' && sel && sel !== 'iss'))) { sel = null; MapGlobe.lwSelect(null); detail.hidden = true; summary(); }
+    if (!layers[k] && sel && sel !== 'sky' && (k === 'i' ? sel === 'iss' : (data[k] || []).some(x => x.id === sel))) clearDetail();
   }));
-  $('#lwClose').addEventListener('click', () => { vibrate(4); close(false); });
-  btn.addEventListener('click', () => open ? close(false) : show());
-  function sync() { btn.hidden = !(MapGlobe.available() && MapGlobe.revealed); }
-  setInterval(sync, 2000); sync();
-  return { show, close, get isOpen() { return open; }, _parse: parseQuakes };
+  $('#lwClose').addEventListener('click', () => { vibrate(4); clearDetail(); });
+  function sync() { seg.hidden = !(MapGlobe.available() && MapGlobe.revealed); }
+  setInterval(sync, 2000); sync(); syncSeg();
+  // Açılışta: izlenen yer varsa geçiş uyarılarını sessizce tazele (yalnız uygulama kabuğunda)
+  setTimeout(() => scheduleIss(true), 8000);
+  return { show: enter, close: exit, inspectCity, onIssStatus, get isOpen() { return open; }, _parse: parseQuakes, _eonet: parseEonet };
 })();
-
-if (EN) I18N.add({ 'Canlı Dünya': 'Live World', 'Canlı Dünya: depremler ve Uzay İstasyonu': 'Live World: earthquakes and the Space Station', "Canlı Dünya'yı kapat": 'Close Live World', 'Depremler': 'Earthquakes', 'Uzay İstasyonu': 'Space Station' });
+if (EN) I18N.add({ 'Gözlem': 'Watch', 'Radyo': 'Radio', 'Küre modu': 'Globe mode', 'Depremler': 'Earthquakes', 'Yanardağlar': 'Volcanoes', 'Fırtınalar': 'Storms', 'Kutup ışığı': 'Aurora', 'Uzay İstasyonu': 'Space Station', 'Ayrıntıyı kapat': 'Close details' });
 // ── Keşfet'teki anlar şeridi ──
 function renderMoments() { if (typeof Explore !== 'undefined' && Explore) Explore.moments(); }
 
@@ -12734,7 +13157,7 @@ var Radar = (() => {
 })();
 
 if (navigator.webdriver) window.__radar = Radar;
-if (navigator.webdriver) { window.__liveWorld = LiveWorld; window.__mapGlobe = MapGlobe; }   // Canlı Dünya testleri   // yalnız otomatik testlerde (tarayıcı otomasyonu) durum okunabilsin
+if (navigator.webdriver) { window.__liveWorld = LiveWorld; window.__mapGlobe = MapGlobe; window.__iss = Iss; window.__sky = Sky; }   // Canlı Dünya testleri   // yalnız otomatik testlerde (tarayıcı otomasyonu) durum okunabilsin
 // ═════════════════════════════════════════════════════════
 //  BAŞLAT
 // ═════════════════════════════════════════════════════════
