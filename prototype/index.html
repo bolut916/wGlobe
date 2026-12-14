@@ -398,6 +398,53 @@ html:not(.desk) .screen.lw-on { --tb-top: calc(var(--tb-b) + 54px); }
 .fl.on .fl-ret { animation: flFade 400ms var(--e-enter) 820ms backwards; }
 @keyframes flFade { from { opacity: 0; } }
 .fl-pane.fl-fail .fl::after { content: "WebGL"; position: absolute; inset: 0; display: grid; place-items: center; color: var(--fg-3); }
+/* (v102) Ay yüzeyi: kararma → başlık → 6,5 sn iniş → kontroller sırayla (kahraman: manzara) */
+.fl.sf-on > :not(.sf):not(canvas) { display: none !important; }
+.sf { position: absolute; inset: 0; z-index: 5; touch-action: none; --sf-b: calc(var(--sab) + 26px); }
+.sf[hidden] { display: none; }
+.sf-fade { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity 1200ms cubic-bezier(.33,0,.2,1); }
+.sf.sf-in .sf-fade { opacity: 1; transition: opacity 380ms cubic-bezier(.4,0,1,1); }
+.sf.sf-in.sf-desc .sf-fade, .sf.sf-in.sf-live .sf-fade { opacity: 0; transition: opacity 1400ms cubic-bezier(.2,0,.1,1); }
+.sf.sf-in.sf-out .sf-fade { opacity: 1; transition: opacity 1100ms cubic-bezier(.5,0,.9,.6); }
+.sf.sf-in.sf-flash .sf-fade { opacity: 0.55; transition: opacity 140ms cubic-bezier(.4,0,1,1); }
+.sf-title { position: absolute; left: 24px; right: 24px; top: 42%; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; pointer-events: none; opacity: 0; transform: translateY(10px); transition: opacity 500ms var(--e-exit), transform 600ms var(--e-exit); }
+.sf.sf-in.sf-black .sf-title { opacity: 1; transform: none; transition: opacity 520ms var(--e-enter) 240ms, transform 700ms var(--spring) 240ms; }
+.sf.sf-in.sf-desc .sf-title { opacity: 0; transform: translateY(-14px); transition: opacity 900ms var(--e-exit) 1500ms, transform 1200ms var(--e-exit) 1500ms; }
+.sf-title b { font-family: var(--display); font-size: 34px; line-height: 1.05; font-weight: 750; letter-spacing: -0.04em; color: #F2F4F8; }
+.sf-title small { font: 500 11.5px/1.3 var(--mono); letter-spacing: 0.06em; color: rgba(232,240,255,0.7); }
+.sf-title i { margin-top: 10px; font: 600 9.5px/1 var(--mono); font-style: normal; letter-spacing: 0.14em; color: #9FE6D6; text-transform: uppercase; animation: sfBreath 1600ms ease-in-out infinite; }
+.sf.sf-desc .sf-title i { visibility: hidden; }
+@keyframes sfBreath { 50% { opacity: 0.35; } }
+.sf-top { position: absolute; top: calc(var(--sat) + 8px); left: 12px; right: 12px; display: flex; align-items: center; gap: 8px; }
+.sf-back, .sf-time { flex: none; height: 44px; min-width: 44px; border-radius: 22px; display: grid; place-items: center; color: var(--fg); background: rgba(8,10,14,0.5); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: inset 0 0 0 1px rgba(232,240,255,0.12); }
+.sf-time { display: flex; gap: 6px; padding: 0 14px; font: 600 12.5px/1 var(--mono); }
+.sf-info { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; text-shadow: 0 1px 6px #000; }
+.sf-info b { font-size: 15px; font-weight: 650; } .sf-info small { font: 500 11px/1.2 var(--mono); color: var(--fg-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.sf-menu { position: absolute; top: calc(var(--sat) + 60px); right: 12px; display: flex; flex-direction: column; gap: 6px; }
+.sf-menu[hidden] { display: none; }
+.sf-mi { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 172px; padding: 10px 14px; border-radius: 16px; text-align: left; color: var(--fg); background: rgba(8,10,14,0.66); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: inset 0 0 0 1px rgba(232,240,255,0.1); animation: flIn 220ms var(--e-enter) calc(var(--i) * 40ms) backwards; }
+.sf-mi.on { box-shadow: inset 0 0 0 1.5px #9FE6D6; } .sf-mi b { font-size: 14px; font-weight: 650; } .sf-mi small { font-size: 11.5px; color: var(--fg-2); }
+.sf-chip { position: absolute; left: 50%; top: calc(var(--sat) + 64px); translate: -50% 0; transform: translateY(8px); opacity: 0; width: max-content; max-width: min(320px, calc(100% - 32px)); padding: 10px 16px; border-radius: 18px; text-align: center; pointer-events: none; background: rgba(8,10,14,0.6); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: inset 0 0 0 1px rgba(159,230,214,0.25); transition: opacity 220ms var(--e-exit), transform 220ms var(--e-exit); }
+.sf-chip.on { opacity: 1; transform: none; transition: opacity 260ms var(--e-enter), transform 320ms var(--spring); }
+.sf-chip b { display: block; font-size: 14.5px; font-weight: 650; } .sf-chip small { display: block; margin-top: 2px; font-size: 12px; color: var(--fg-2); }
+.sf-read { position: absolute; left: 50%; translate: -50% 0; bottom: calc(var(--sf-b) + 4px); display: flex; flex-direction: column; gap: 9px; align-items: center; text-align: center; pointer-events: none; }
+.sf-read span { display: flex; flex-direction: column; gap: 3px; }
+.sf-read i { font: 600 9px/1 var(--mono); font-style: normal; letter-spacing: 0.14em; color: rgba(159,230,214,0.85); }
+.sf-read b { font: 600 14px/17px var(--mono); color: var(--fg); text-shadow: 0 1px 6px #000; white-space: nowrap; }
+.sf-joy { position: absolute; left: 20px; bottom: var(--sf-b); width: 132px; height: 132px; border-radius: 50%; touch-action: none; background: radial-gradient(circle, rgba(232,240,255,0.04) 0 54%, rgba(232,240,255,0.09) 55% 100%); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: inset 0 0 0 1px rgba(232,240,255,0.16), 0 10px 30px rgba(0,0,0,0.35); }
+.sf-joy.on { box-shadow: inset 0 0 0 1.5px rgba(159,230,214,0.6), 0 10px 30px rgba(0,0,0,0.35); }
+.sf-knob { position: absolute; left: 50%; top: 50%; width: 50px; height: 50px; margin: -25px; border-radius: 50%; pointer-events: none; background: radial-gradient(circle at 40% 32%, rgba(250,252,255,0.95), rgba(170,188,220,0.82) 74%); box-shadow: 0 6px 18px rgba(0,0,0,0.45), inset 0 0 0 1px rgba(255,255,255,0.4); transition: transform 280ms var(--spring); }
+.sf-jump { position: absolute; right: 24px; bottom: calc(var(--sf-b) + 22px); width: 88px; height: 88px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: var(--fg); background: rgba(8,10,14,0.45); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: inset 0 0 0 1px rgba(232,240,255,0.16), 0 10px 30px rgba(0,0,0,0.35); }
+.sf-jump:active { scale: 0.92; }
+.sf-jump small { font: 600 9.5px/1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--fg-2); }
+.sf-top, .sf-read, .sf-joy, .sf-jump { opacity: 0; pointer-events: none; transform: translateY(14px); transition: opacity 200ms var(--e-exit), transform 220ms var(--e-exit), scale 120ms var(--e-standard); }
+.sf-top { transform: translateY(-10px); }
+.sf.sf-live .sf-top, .sf.sf-live .sf-read, .sf.sf-live .sf-joy, .sf.sf-live .sf-jump { opacity: 1; transform: none; transition: opacity 320ms var(--e-enter) var(--d, 0ms), transform 420ms var(--spring) var(--d, 0ms), scale 120ms var(--e-standard); }
+.sf.sf-live .sf-top, .sf.sf-live .sf-joy, .sf.sf-live .sf-jump { pointer-events: auto; }
+.sf.sf-live .sf-top { --d: 700ms; } .sf.sf-live .sf-read { --d: 790ms; } .sf.sf-live .sf-joy { --d: 880ms; } .sf.sf-live .sf-jump { --d: 940ms; }
+.fl-land { height: 52px; padding: 0 18px; border-radius: 26px; display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 700; color: #1A1406; background: #F2E6C9; box-shadow: 0 8px 24px rgba(242,230,201,0.24); animation: flIn 260ms var(--e-enter) backwards; }
+.fl-land[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { .sf *, .sf .sf-fade { transition-duration: 1ms !important; transition-delay: 0ms !important; animation: none !important; } }
 @media (prefers-reduced-motion: reduce) { .fl.on .fl-top, .fl.on .fl-joy, .fl.on .fl-thr, .fl.on .fl-read, .fl.on .fl-ret, .fl-pk { animation: none; } }
 #app.obs .tabbar .tab.tr, #app.obs .dsk-nav.tr { display: none; }
 #app.obs .tabbar .tab.tw { display: flex; } #app.obs .dsk-nav.tw { display: flex; }
@@ -3092,12 +3139,13 @@ html.desk .dv-top { top: 22px; } html.desk .dv-pl.me { top: 140px; } html.desk .
             <div class="fl-labels" id="flLabels" aria-hidden="true"></div>
             <div class="fl-ret" aria-hidden="true"></div>
             <div class="fl-mark" id="flMark" hidden aria-hidden="true"></div>
-            <div class="fl-top"><button type="button" class="fl-tgt press" id="flTgt" aria-expanded="false"><span class="fl-tk" id="flTgtK"></span><span class="r"><b id="flTgtName"></b><small id="flTgtSub"></small></span></button><button type="button" class="fl-go press" id="flGo"></button></div>
+            <div class="fl-top"><button type="button" class="fl-tgt press" id="flTgt" aria-expanded="false"><span class="fl-tk" id="flTgtK"></span><span class="r"><b id="flTgtName"></b><small id="flTgtSub"></small></span></button><button type="button" class="fl-go press" id="flGo"></button><button type="button" class="fl-land press" id="flLand" hidden></button></div>
             <div class="fl-pick" id="flPick" hidden></div>
             <div class="fl-chip" id="flChip" role="status"></div>
             <div class="fl-read" aria-live="off"><span><i id="flSpdK"></i><b id="flSpd"></b></span><span><i id="flAltK"></i><b id="flAlt"></b></span></div>
             <div class="fl-joy" id="flJoy"><span class="fl-knob"></span></div>
             <div class="fl-thr" id="flThr"><span class="fl-th-track"></span><span class="fl-th-zero"></span><span class="fl-th-fill"></span><span class="fl-th-h"><span class="fl-th-v"></span></span></div>
+            <div class="sf" id="sf" hidden></div>
           </div>
         </div>
         <div class="pane obs-pane" id="pane-cal">
@@ -3869,6 +3917,7 @@ const ICONS = {
   'log-out':'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/>',
   trash:'<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
   clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  land:'<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 20h16"/>',
   music:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
   plus:'<path d="M5 12h14"/><path d="M12 5v14"/>',
   mail:'<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
@@ -13963,7 +14012,7 @@ var Flight = (() => {
   // ── Kare ──
   const ease3 = k => k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2, smoother = k => k * k * k * (k * (k * 6 - 15) + 10);
   function step(now) {
-    raf = 0; if (!on) return;
+    raf = 0; if (!on || held) return;
     const dt = lastT ? Math.min(0.05, (now - lastT) / 1000) : 1 / 60; lastT = now;
     const t = Date.now(); positions(t);
     const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(ship.q);
@@ -14057,13 +14106,13 @@ var Flight = (() => {
     rel = dir.multiplyScalar(r); const S = T0.clone().add(rel);
     const v = S.distanceTo(ap.last) / Math.max(dt, 1e-3); ap.last = S.clone(); ap.spd = v;
     ship.ref = 'sun'; ship.p.copy(S); faceTo(T0, false, 1 - Math.exp(-dt / 0.1));
-    if (k >= 1) { reanchor(); ship.v.set(0, 0, 0); ship.wy = ship.wp = 0; const id = ap.id; ap = null; root.classList.remove('ap'); vibrate(8); idleAt = performance.now(); chipShow(T(`${nameOf(id)} · kontrol sende`, `${nameOf(id)} · you have control`), T('Joystick ile yaklaş, sağdaki kolla hızlan', 'Steer with the joystick, push the lever to speed up')); }
+    if (k >= 1) { reanchor(); ship.v.set(0, 0, 0); ship.wy = ship.wp = 0; const id = ap.id; ap = null; root.classList.remove('ap'); vibrate(8); idleAt = performance.now(); if (landAfter && id === 'moon') { landAfter = false; setTimeout(() => { if (on && !held) Surface.enter(); }, 450); } else chipShow(T(`${nameOf(id)} · kontrol sende`, `${nameOf(id)} · you have control`), T('Joystick ile yaklaş, sağdaki kolla hızlan', 'Steer with the joystick, push the lever to speed up')); }
     return reduceMotion.matches ? 0 : v;
   }
   function slerpV(a, b, k) { const d = clamp(a.dot(b), -1, 1), th = Math.acos(d); if (th < 1e-4) return a.clone(); const s = Math.sin(th); return a.clone().multiplyScalar(Math.sin((1 - k) * th) / s).add(b.clone().multiplyScalar(Math.sin(k * th) / s)); }
 
   // ── Göstergeler ──
-  const $f = s => root.querySelector(s), tgtB = $f('#flTgtName'), tgtS = $f('#flTgtSub'), goB = $f('#flGo'), spdEl = $f('#flSpd'), altEl = $f('#flAlt'), altK = $f('#flAltK'), mark = $f('#flMark'), chip = $f('#flChip'), pick = $f('#flPick');
+  const $f = s => root.querySelector(s), landB = $f('#flLand'), tgtB = $f('#flTgtName'), tgtS = $f('#flTgtSub'), goB = $f('#flGo'), spdEl = $f('#flSpd'), altEl = $f('#flAlt'), altK = $f('#flAltK'), mark = $f('#flMark'), chip = $f('#flChip'), pick = $f('#flPick');
   const nf = (x, dg = 0) => new Intl.NumberFormat(LOC, { maximumFractionDigits: dg, minimumFractionDigits: dg }).format(x);
   const kmTx = km => km < 1e4 ? `${nf(km)} km` : km < 1e6 ? `${nf(km / 1000, 0)} ${T('bin', 'k')} km` : km < 1e9 ? `${nf(km / 1e6, 1)} ${T('milyon', 'million')} km` : `${nf(km / 1e9, 2)} ${T('milyar', 'billion')} km`;
   const spdTx = v => v < 1 ? `${nf(v * 1000)} m/${T('sn', 's')}` : v < 1e4 ? `${nf(v, v < 10 ? 1 : 0)} km/${T('sn', 's')}` : `${nf(v / 299792.458, v < 3e5 ? 2 : 1)} c`;
@@ -14074,6 +14123,7 @@ var Flight = (() => {
     tgtB.textContent = nameOf(target); tgtS.textContent = kmTx(Math.max(0, dT));
     spdEl.textContent = spdTx(ap ? (ap.spd || 0) : ship.v.length()); altEl.textContent = kmTx(Math.max(0, nb.alt)); altK.textContent = T(`İRTİFA · ${nameOf(nb.id).toLocaleUpperCase('tr')}`, `ALTITUDE · ${nameOf(nb.id).toUpperCase()}`);
     goB.hidden = !!ap || dT < BOD[target].R * 4;
+    landB.hidden = !!ap || target !== 'moon' || !goB.hidden;
     // Arayüz sakinleşmesi: kontroller bırakılıp araç durunca sekme çubuğu geri gelir (0,9 sn)
     const moving = ap || joy.on || look || Math.abs(thr) > 0.01 || ship.v.length() > 0;
     if (moving) idleAt = now; else if (now - idleAt > 900) immerse(false);
@@ -14106,7 +14156,7 @@ var Flight = (() => {
 
   // ── Kontroller ──
   const joyEl = $f('#flJoy'), knob = $f('.fl-knob'), thrEl = $f('#flThr'), thrH = $f('.fl-th-h'), thrFill = $f('.fl-th-fill'), thrV = $f('.fl-th-v');
-  $f('#flTgtK').textContent = T('HEDEF', 'TARGET'); $f('#flSpdK').textContent = T('HIZ', 'SPEED'); goB.innerHTML = `${T('Git', 'Go')}${icon('chevron-right', 16)}`;
+  landB.innerHTML = `${icon('land', 16)}${T("Ay'a in", 'Land')}`; $f('#flTgtK').textContent = T('HEDEF', 'TARGET'); $f('#flSpdK').textContent = T('HIZ', 'SPEED'); goB.innerHTML = `${T('Git', 'Go')}${icon('chevron-right', 16)}`;
   $f('#flTgt').setAttribute('aria-label', T('Hedef seç', 'Choose target')); joyEl.setAttribute('aria-label', T('Yön kolu', 'Steering stick')); thrEl.setAttribute('aria-label', T('Gaz kolu', 'Throttle'));
   cv.setAttribute('aria-label', T('Uzay uçuşu', 'Space flight'));
   const curve = v => { const a = Math.abs(v), dz = 0.08; return a < dz ? 0 : Math.sign(v) * Math.pow((a - dz) / (1 - dz), 1.6); };
@@ -14141,6 +14191,7 @@ var Flight = (() => {
       look.vy = (e.clientX - lp.x) * f / dtm; look.vp = (e.clientY - lp.y) * f / dtm; lp.x = e.clientX; lp.y = e.clientY; lp.t = now; });
     ['pointerup', 'pointercancel'].forEach(n => cv.addEventListener(n, e => { if (lp && e.pointerId === lp.id) { lp = null; setTimeout(() => { if (!lp) look = null; }, 500); } }));
     goB.addEventListener('click', () => go(target));
+    landB.addEventListener('click', () => { vibrate(6); const S = shipHelio(); if (S.distanceTo(P.moon) - BOD.moon.R < 4e4) Surface.enter(); else { landAfter = true; target = 'moon'; go('moon'); } });
     $f('#flTgt').addEventListener('click', () => togglePick());
     pick.addEventListener('click', e => { const b = e.target.closest('[data-fl-t]'); if (!b) return; target = b.dataset.flT; vibrate(5); togglePick(false); hudT = 0;
       if (!ap) { goB.classList.remove('pulse'); void goB.offsetWidth; goB.classList.add('pulse'); } });
@@ -14153,8 +14204,16 @@ var Flight = (() => {
   }
 
   // ── Yaşam döngüsü ──
+  let held = false, landAfter = false;
+  /** Ay yüzeyi aynı WebGL bağlamını ödünç alır: uçuş döngüsü durur, dönüşte boyut ve piksel oranı geri gelir */
+  function hold(v) {
+    held = v; root.classList.toggle('sf-on', v);
+    if (v) { cancelAnimationFrame(raf); raf = 0; joyRelease(); look = null; if (!pick.hidden) togglePick(false); setThr(0, false); ship.v.set(0, 0, 0); }
+    else { if (renderer) renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1)); layout(); immerse(false); root.classList.remove('on'); void root.offsetWidth; root.classList.add('on'); if (on && !raf) { lastT = 0; raf = requestAnimationFrame(step); } }
+  }
   function active(v) {
     if (v === on) return;
+    if (held) { on = v; if (typeof Surface !== 'undefined') Surface.tab(v); return; }
     if (v) {
       if (!init()) { pane.classList.add('fl-fail'); return; }
       on = true; layout(); if (!started) { started = true; placeStart(Date.now()); setThr(0, false); }
@@ -14162,9 +14221,838 @@ var Flight = (() => {
       if (!raf) raf = requestAnimationFrame(step);
     } else { on = false; cancelAnimationFrame(raf); raf = 0; joyRelease(); look = null; immerse(false); if (!pick.hidden) togglePick(false); }
   }
-  document.addEventListener('visibilitychange', () => { if (document.hidden && on) { cancelAnimationFrame(raf); raf = 0; } else if (!document.hidden && on && !raf) { lastT = 0; raf = requestAnimationFrame(step); } });
-  return { active, go, get on() { return on; }, get state() { const S = on ? shipHelio() : null, nb = S ? nearest(S) : null; return { ref: ship.ref, target, ap: !!ap, thr, speed: ship.v.length(), near: nb && nb.id, alt: nb && nb.alt }; }, _setThr: v => setThr(v, false), _joy: (x, y) => { joy.x = x; joy.y = y; joy.on = !!(x || y); } };
+  document.addEventListener('visibilitychange', () => { if (held) return; if (document.hidden && on) { cancelAnimationFrame(raf); raf = 0; } else if (!document.hidden && on && !raf) { lastT = 0; raf = requestAnimationFrame(step); } });
+  return { active, go, hold, get gl() { return renderer; }, get held() { return held; }, get on() { return on; }, get state() { const S = on ? shipHelio() : null, nb = S ? nearest(S) : null; return { ref: ship.ref, target, ap: !!ap, thr, speed: ship.v.length(), near: nb && nb.id, alt: nb && nb.alt }; }, _setThr: v => setThr(v, false), _joy: (x, y) => { joy.x = x; joy.y = y; joy.on = !!(x || y); } };
 })();
+// ═════════════════════════════════════════════════════════
+//  AY YÜZEYİ (v102): Huzur Üssü, Apollo 11 iniş yeri. Her şey gerçek veri ya da ölçülmüş fizik:
+//  · Arazi: LRO LOLA + SELENE SLDEM2015 (512 piksel/derece ≈ 59 m), NASA PDS Geosciences. 19×19 km pencere +
+//    36×36 km kaba halka. LM noktası 0,67416°K 23,47314°D (LROC).
+//  · 59 m'nin altı (görülemeyen ayrıntı) istatistikle değil, ölçülmüş yasalarla üretilir ve deterministtir:
+//    krater sayısı Gault (1970) denge yoğunluğu N(>D)=10^-1,1·D^-2 /m²; taze krater biçimi d/D=0,2 (Pike 1977),
+//    kenar 0,036·D, ejekta r^-3 (McGetchin 1973); eskime topografik difüzyonla ∂h/∂t=κ∇²h (Fassett ve Thomson 2014,
+//    κ≈5,5 m²/My), dengede eskime hali τ=κt/R² [0, 0,5] arası düzgün dağılır; kaya boyutları Golombek ve Rapp (1997)
+//    üstel modeli (k=%1, taze ve regoliti (≈5 m) delen kraterlerin çevresinde blok tarlası); küçük ölçekli pürüz
+//    Hurst üstü H=0,85 olan kesirli Brown yüzeyi (LOLA pürüzlülük ölçümleri).
+//  · Işık: Güneş ve Dünya'nın gerçek konumu (Schlyter + IAU WGCCRE Ay yönelimi, JPL Horizons ile ≤0,03°),
+//    Hapke (1981/2002) yansıma modeli (karşı-yön parlaması dahil), güneş diskinin açısal boyutu kadar yumuşak gölgeler,
+//    Dünya ışığı (Lambert küre evre fonksiyonu, geometrik albedo 0,367), yıldızlar Hipparcos kataloğundan (≤7 kadir).
+//  · Beden: 1,62 m/s², astronot + A7L giysi + PLSS ≈ 165 kg, sürtünme sınırlı ivme, Froude benzerliğiyle yürüyüş ve
+//    sekme (Alexander 1989), giysi sertliğiyle sınırlı zıplama (Apollo 16 "zıplayarak selam" ≈ 0,4 m).
+// ═════════════════════════════════════════════════════════
+var Surface = (() => {
+  const root = $('#fl'), cv = $('#flCanvas'), ui = $('#sf');
+  if (!root || !cv || !ui || typeof THREE === 'undefined') return { enter() {}, get on() { return false; } };
+  const T = (tr, en) => EN ? en : tr;
+  // ── Sabitler ──
+  const RM = 1737400, GM = 4.9048695e12, G0 = GM / (RM * RM);            // m, m³/s², 1,625 m/s²
+  const SITE = { lat: 0.67416, lon: 23.47314 };
+  const PX = RM * Math.PI / 180 / 512, NA = 321, NB = 301, IA = 159.33008, JA = 160.74768, IB = 149.91504, JB = 150.12384;
+  const SUN_R_KM = 695700, EARTH_R_KM = 6371.0, AU = 149597870.7;
+  const HAPKE_W = [0.175, 0.160, 0.142], HAPKE_B = 0.25, HAPKE_B0 = 1.0, HAPKE_H = 0.06;   // Ti'ca zengin mare (Huzur Denizi)
+  const EARTH_P = 0.367;                                                  // Dünya geometrik albedosu
+  const D1N = 512, D1S = 0.25, D2N = 512, D2S = 2;                        // ayrıntı pencereleri: 128 m ve 1024 m
+  const D1H = D1N * D1S / 2, D2H = D2N * D2S / 2;
+
+  // ── Gök mekaniği: Sky ile aynı Schlyter öğeleri; Ay'ın gövde yönelimi IAU WGCCRE 2009 (13 periyodik terim) ──
+  const rev = x => x - Math.floor(x / 360) * 360, sd = x => Math.sin(x * D2R), cd = x => Math.cos(x * D2R);
+  function kepler(M, e) { let E = M + e * R2D * sd(M) * (1 + e * cd(M)); for (let k = 0; k < 6; k++) E = E - (E - e * R2D * sd(E) - M) / (1 - e * cd(E)); return E; }
+  function sunEl(d) { const w = 282.9404 + 4.70935e-5 * d, e = 0.016709 - 1.151e-9 * d, M = rev(356.0470 + 0.9856002585 * d);
+    const E = kepler(M, e), xv = cd(E) - e, yv = Math.sqrt(1 - e * e) * sd(E); return { lon: rev(Math.atan2(yv, xv) * R2D + w), r: Math.hypot(xv, yv), M, L: rev(M + w) }; }
+  function moonEl(d, S) {
+    const N = 125.1228 - 0.0529538083 * d, i = 5.1454, w = 318.0634 + 0.1643573223 * d, a = 60.2666, e = 0.0549, M = rev(115.3654 + 13.0649929509 * d);
+    const E = kepler(M, e), xv = a * (cd(E) - e), yv = a * Math.sqrt(1 - e * e) * sd(E), v = Math.atan2(yv, xv) * R2D, r = Math.hypot(xv, yv), u = v + w;
+    const xh = r * (cd(N) * cd(u) - sd(N) * sd(u) * cd(i)), yh = r * (sd(N) * cd(u) + cd(N) * sd(u) * cd(i)), zh = r * sd(u) * sd(i);
+    let lon = Math.atan2(yh, xh) * R2D, lat = Math.atan2(zh, Math.hypot(xh, yh)) * R2D;
+    const Ms = S.M, Mm = M, Lm = rev(N + w + M), D = rev(Lm - S.L), F = rev(Lm - N);
+    lon += -1.274 * sd(Mm - 2 * D) + 0.658 * sd(2 * D) - 0.186 * sd(Ms) - 0.059 * sd(2 * Mm - 2 * D) - 0.057 * sd(Mm - 2 * D + Ms) + 0.053 * sd(Mm + 2 * D)
+      + 0.046 * sd(2 * D - Ms) + 0.041 * sd(Mm - Ms) - 0.035 * sd(D) - 0.031 * sd(Mm + Ms) - 0.015 * sd(2 * F - 2 * D) + 0.011 * sd(Mm - 4 * D);
+    lat += -0.173 * sd(F - 2 * D) - 0.055 * sd(Mm - F - 2 * D) - 0.046 * sd(Mm + F - 2 * D) + 0.033 * sd(F + 2 * D) + 0.017 * sd(2 * Mm + F);
+    return { lon, lat, r: (r - 0.58 * cd(Mm - 2 * D) - 0.46 * cd(2 * D)) * 6378.14 };
+  }
+  /**
+   * t anında yerel çerçeve: dünya ekseni x=doğu, y=yukarı, z=güney (−z kuzey). ICRF→yerel matris (3×3, satır düzeni),
+   * Güneş ve Dünya yönleri (birim), uzaklıklar (km), Dünya'nın dönüşü (GMST) ve evresi.
+   */
+  function frame(t) {
+    const d = t / 86400000 - 10956, dJ = d - 1.5, T = dJ / 36525, S = sunEl(d), Mo = moonEl(d, S);
+    const pre = 1.396971 * T + 0.0003086 * T * T, e0 = 23.4392911;
+    const ecl = (lon, lat, r) => { lon -= pre; const x = r * cd(lat) * cd(lon), y = r * cd(lat) * sd(lon), z = r * sd(lat); return [x, y * cd(e0) - z * sd(e0), y * sd(e0) + z * cd(e0)]; };
+    const sG = ecl(S.lon, 0, S.r * AU), mG = ecl(Mo.lon, Mo.lat, Mo.r);
+    const E = [0, 125.045 - 0.0529921 * dJ, 250.089 - 0.1059842 * dJ, 260.008 + 13.0120009 * dJ, 176.625 + 13.3407154 * dJ, 357.529 + 0.9856003 * dJ, 311.589 + 26.4057084 * dJ,
+      134.963 + 13.0649930 * dJ, 276.617 + 0.3287146 * dJ, 34.226 + 1.7484877 * dJ, 15.134 - 0.1589763 * dJ, 119.743 + 0.0036096 * dJ, 239.961 + 0.1643573 * dJ, 25.053 + 12.9590088 * dJ];
+    const s = k => sd(E[k]), c = k => cd(E[k]);
+    const a0 = 269.9949 + 0.0031 * T - 3.8787 * s(1) - 0.1204 * s(2) + 0.0700 * s(3) - 0.0172 * s(4) + 0.0072 * s(6) - 0.0052 * s(10) + 0.0043 * s(13);
+    const d0 = 66.5392 + 0.0130 * T + 1.5419 * c(1) + 0.0239 * c(2) - 0.0278 * c(3) + 0.0068 * c(4) - 0.0029 * c(6) + 0.0009 * c(7) + 0.0008 * c(10) - 0.0009 * c(13);
+    const W = 38.3213 + 13.17635815 * dJ - 1.4e-12 * dJ * dJ + 3.5610 * s(1) + 0.1208 * s(2) - 0.0642 * s(3) + 0.0158 * s(4) + 0.0252 * s(5) - 0.0066 * s(6) - 0.0047 * s(7)
+      - 0.0046 * s(8) + 0.0028 * s(9) + 0.0052 * s(10) + 0.0040 * s(11) + 0.0019 * s(12) - 0.0044 * s(13);
+    const rz = (v, a) => [v[0] * cd(a) + v[1] * sd(a), -v[0] * sd(a) + v[1] * cd(a), v[2]], rx = (v, a) => [v[0], v[1] * cd(a) + v[2] * sd(a), -v[1] * sd(a) + v[2] * cd(a)];
+    const la = SITE.lat, lo = SITE.lon;
+    // ICRF → gövde (Rz(W)·Rx(90−δ0)·Rz(90+α0)) → doğu/kuzey/yukarı → three (x=doğu, y=yukarı, z=−kuzey)
+    const loc = v => { const b = rz(rx(rz(v, 90 + a0), 90 - d0), W);
+      const e = -sd(lo) * b[0] + cd(lo) * b[1], n = -sd(la) * cd(lo) * b[0] - sd(la) * sd(lo) * b[1] + cd(la) * b[2], u = cd(la) * cd(lo) * b[0] + cd(la) * sd(lo) * b[1] + sd(la) * b[2];
+      return [e, u, -n]; };
+    const Mx = [loc([1, 0, 0]), loc([0, 1, 0]), loc([0, 0, 1])];          // sütunlar
+    const site = [RM / 1000 * cd(la) * cd(lo), RM / 1000 * cd(la) * sd(lo), RM / 1000 * sd(la)];
+    // yerel (gövde) konum: ufuk düzleminde site yukarıda (0, R, 0); topo düzeltme yerelde y'den R çıkarmak
+    const sunL = loc([sG[0] - mG[0], sG[1] - mG[1], sG[2] - mG[2]]), earthL = loc([-mG[0], -mG[1], -mG[2]]);
+    const R = RM / 1000; sunL[1] -= R; earthL[1] -= R;
+    const nrm = v => { const l = Math.hypot(v[0], v[1], v[2]); return { v: [v[0] / l, v[1] / l, v[2] / l], d: l }; };
+    const sn = nrm(sunL), en = nrm(earthL);
+    // Dünya'nın evresi: Güneş–Dünya–Ay açısı; Dünya'dan bakınca Güneş yönü (yerel çerçevede)
+    const sunFromEarth = nrm(loc(sG)).v, moonFromEarth = nrm(loc(mG)).v;
+    const phaseE = Math.acos(clamp(sunFromEarth[0] * moonFromEarth[0] + sunFromEarth[1] * moonFromEarth[1] + sunFromEarth[2] * moonFromEarth[2], -1, 1));
+    const gmst = rev(280.46061837 + 360.98564736629 * (d - 1.5));
+    void site;
+    return { sun: sn.v, sunKm: sn.d, earth: en.v, earthKm: en.d, M: Mx, sunFromEarth, phaseE, gmst, loc };
+  }
+
+  // ── Arazi verisi ──
+  let demA = null, demB = null, gA = null, gB = null, ready = 0, loading = null;
+  function load() {
+    if (loading) return loading;
+    const get = u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.arrayBuffer(); });
+    loading = Promise.all([get('moon/a11-sldem.bin'), get('moon/a11-sldem-wide.bin'), get('moon/stars7.bin')]).then(([a, b, st]) => {
+      const ia = new Int16Array(a), ib = new Int16Array(b);
+      demA = new Float32Array(NA * NA); for (let k = 0; k < ia.length; k++) demA[k] = ia[k] / 100;
+      demB = new Float32Array(NB * NB); for (let k = 0; k < ib.length; k++) demB[k] = ib[k] / 10;
+      gA = grads(demA, NA, PX); gB = grads(demB, NB, 2 * PX); starBuf = st; ready = 1;
+    });
+    return loading;
+  }
+  /** Merkezi farklarla eğim (h, ∂h/∂x, ∂h/∂z, 0) */
+  function grads(h, N, s) {
+    const o = new Float32Array(N * N * 4);
+    for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+      const at = (ii, jj) => h[clamp(ii, 0, N - 1) * N + clamp(jj, 0, N - 1)], k = (i * N + j) * 4;
+      o[k] = h[i * N + j]; o[k + 1] = (at(i, j + 1) - at(i, j - 1)) / (2 * s); o[k + 2] = (at(i + 1, j) - at(i - 1, j)) / (2 * s);
+    }
+    return o;
+  }
+  const cr = (p0, p1, p2, p3, t) => p1 + 0.5 * t * (p2 - p0 + t * (2 * p0 - 5 * p1 + 4 * p2 - p3 + t * (3 * (p1 - p2) + p3 - p0)));
+  function bic(h, N, u, v) {
+    const j = Math.floor(u), i = Math.floor(v), tu = u - j, tv = v - i, r = [0, 0, 0, 0];
+    const at = (ii, jj) => h[clamp(ii, 0, N - 1) * N + clamp(jj, 0, N - 1)];
+    for (let k = 0; k < 4; k++) { const ii = i - 1 + k; r[k] = cr(at(ii, j - 1), at(ii, j), at(ii, j + 1), at(ii, j + 2), tu); }
+    return cr(r[0], r[1], r[2], r[3], tv);
+  }
+  const wAof = (u, v) => clamp(Math.min(u - 1, NA - 2 - u, v - 1, NA - 2 - v) / 12, 0, 1);
+  /** Gerçek arazi (SLDEM2015, bikübik) + Ay'ın eğriliği; x doğu, z güney (m) */
+  function demH(x, z) {
+    const u = x / PX + JA, v = z / PX + IA, w = wAof(u, v);
+    let h = 0;
+    if (w > 0) h = bic(demA, NA, u, v);
+    if (w < 1) { const hb = bic(demB, NB, x / (2 * PX) + JB, z / (2 * PX) + IB); h = h * w + hb * (1 - w); }
+    return h - (x * x + z * z) / (2 * RM);
+  }
+
+  // ── Ölçülmüş yasalarla ayrıntı: kraterler, kaya, pürüz ──
+  function hash3(a, b, c) { let h = Math.imul(a | 0, 0x27d4eb2d) ^ Math.imul(b | 0, 0x165667b1) ^ Math.imul(c | 0, 0x9e3779b1) ^ 0x5bd1e995;
+    h = Math.imul(h ^ (h >>> 15), 0x85ebca6b); h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35); return (h ^ (h >>> 16)) >>> 0; }
+  function prng(seed) { let s = seed >>> 0 || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
+  // Krater biçimi: R birimi; taze profil + difüzyonla eskime tablosu (çalışırken bir kez sayısal çözülür)
+  const LUT_NR = 101, LUT_DR = 0.025, LUT_NT = 33, TAU_MAX = 0.5;
+  let LUT = null;
+  function craterLUT() {
+    if (LUT) return LUT;
+    const RMAX = 6, M = Math.round(RMAX / LUT_DR) + 1, hr = 0.072, d0 = 0.4;
+    let h = new Float64Array(M), n = new Float64Array(M);
+    for (let i = 0; i < M; i++) { const r = i * LUT_DR; h[i] = r < 1 ? hr - d0 * (1 - r * r) : hr * Math.pow(r, -3); }
+    const dt = LUT_DR * LUT_DR * 0.2, per = Math.ceil(TAU_MAX / (LUT_NT - 1) / dt), dtt = TAU_MAX / (LUT_NT - 1) / per;
+    LUT = new Float32Array(LUT_NT * LUT_NR);
+    for (let l = 0; l < LUT_NT; l++) {
+      for (let i = 0; i < LUT_NR; i++) LUT[l * LUT_NR + i] = h[i];
+      for (let s = 0; s < per; s++) {
+        n[0] = h[0] + dtt * 4 * (h[1] - h[0]) / (LUT_DR * LUT_DR);
+        for (let i = 1; i < M - 1; i++) { const r = i * LUT_DR; n[i] = h[i] + dtt * ((h[i + 1] - 2 * h[i] + h[i - 1]) / (LUT_DR * LUT_DR) + (h[i + 1] - h[i - 1]) / (2 * LUT_DR * r)); }
+        n[M - 1] = h[M - 1]; const t = h; h = n; n = t;
+      }
+    }
+    return LUT;
+  }
+  function crProf(rho, tau) {   // R ile çarpılacak yükseklik
+    const L = LUT, ft = clamp(tau / TAU_MAX, 0, 1) * (LUT_NT - 1), lt = Math.min(LUT_NT - 2, Math.floor(ft)), at = ft - lt;
+    const fr = Math.min(rho / LUT_DR, LUT_NR - 1.001), lr = Math.floor(fr), ar = fr - lr;
+    const a = L[lt * LUT_NR + lr] * (1 - ar) + L[lt * LUT_NR + lr + 1] * ar, b = L[(lt + 1) * LUT_NR + lr] * (1 - ar) + L[(lt + 1) * LUT_NR + lr + 1] * ar;
+    return a * (1 - at) + b * at;
+  }
+  // Oktav o: çap [0,5·2^o, 2·0,5·2^o) m; hücre 4·Dmin; hücre başına Poisson(0,0596·16) krater (Gault dengesi)
+  const CR_LAM = 0.0794 * 0.75 * 16;
+  const crCache = new Map();
+  function cratersIn(o, ci, cj) {
+    const key = o * 1e12 + (ci + 5e5) * 1e6 + (cj + 5e5); let c = crCache.get(key); if (c) return c;
+    const Dlo = 0.5 * Math.pow(2, o), C = 4 * Dlo, r = prng(hash3(ci, cj, 101 + o));
+    let n = 0, p = Math.exp(-CR_LAM), s = p; const u = r(); while (u > s && n < 12) { n++; p *= CR_LAM / n; s += p; }
+    c = [];
+    for (let k = 0; k < n; k++) { const x = (ci + r()) * C, z = (cj + r()) * C, D = Dlo / Math.sqrt(1 - 0.75 * r()), tau = r() * TAU_MAX; c.push([x, z, D / 2, tau]); }
+    if (crCache.size > 400000) crCache.clear(); crCache.set(key, c); return c;
+  }
+  /** Gradyan gürültü (2B), tam sayı karma ile; [-1,1] civarı */
+  function gnoise(x, z, seed) {
+    const ix = Math.floor(x), iz = Math.floor(z), fx = x - ix, fz = z - iz;
+    const g = (a, b, dx, dz) => { const h = hash3(a, b, seed), an = h / 4294967296 * 6.283185307; return Math.cos(an) * dx + Math.sin(an) * dz; };
+    const ux = fx * fx * fx * (fx * (fx * 6 - 15) + 10), uz = fz * fz * fz * (fz * (fz * 6 - 15) + 10);
+    const a = g(ix, iz, fx, fz), b = g(ix + 1, iz, fx - 1, fz), c = g(ix, iz + 1, fx, fz - 1), dd = g(ix + 1, iz + 1, fx - 1, fz - 1);
+    return (a + (b - a) * ux + (c - a) * uz + (a - b - c + dd) * ux * uz) * 1.41;
+  }
+  const FBM_A = lam => 0.035 * Math.pow(lam, 0.85);     // genlik(λ), Hurst 0,85
+  /**
+   * Ayrıntı penceresi: N×N doku (RGBA: h, ∂h/∂x, ∂h/∂z, albedo artışı). Krater oktavları [o0,o1], fBm dalga boyları lams.
+   * Kraterler tek tek rasterleştirilir (etki yarıçapı 2,5R). Döndürür: üreteç (zaman dilimli).
+   */
+  function* genDetail(cx, cz, N, S, o0, o1, lams, out) {
+    LUT || craterLUT();
+    const h = new Float32Array(N * N), al = new Float32Array(N * N), x0 = cx - N * S / 2, z0 = cz - N * S / 2;
+    for (let o = o0; o <= o1; o++) {
+      const Dlo = 0.5 * Math.pow(2, o), C = 4 * Dlo, pad = 2.5 * Dlo;
+      const ci0 = Math.floor((x0 - pad) / C), ci1 = Math.floor((x0 + N * S + pad) / C), cj0 = Math.floor((z0 - pad) / C), cj1 = Math.floor((z0 + N * S + pad) / C);
+      for (let ci = ci0; ci <= ci1; ci++) {
+        for (let cj = cj0; cj <= cj1; cj++) for (const [x, z, R, tau] of cratersIn(o, ci, cj)) {
+          const rr = 2.5 * R, j0 = Math.max(0, Math.floor((x - rr - x0) / S)), j1 = Math.min(N - 1, Math.ceil((x + rr - x0) / S)), i0 = Math.max(0, Math.floor((z - rr - z0) / S)), i1 = Math.min(N - 1, Math.ceil((z + rr - z0) / S));
+          if (j0 > j1 || i0 > i1) continue;
+          const fresh = 0.45 * Math.exp(-tau / 0.006);
+          for (let i = i0; i <= i1; i++) { const dz = z0 + (i + 0.5) * S - z; for (let j = j0; j <= j1; j++) {
+            const dx = x0 + (j + 0.5) * S - x, rho = Math.sqrt(dx * dx + dz * dz) / R; if (rho >= 2.5) continue;
+            const tp = rho < 2 ? 1 : 1 - (rho - 2) * 2, k = i * N + j; h[k] += R * crProf(rho, tau) * tp * tp * (3 - 2 * tp);
+            if (fresh > 0.004) al[k] += fresh * Math.exp(-Math.max(0, rho - 0.9) * 2.2);
+          } }
+        }
+        yield;
+      }
+    }
+    for (let i = 0; i < N; i++) {
+      const z = z0 + (i + 0.5) * S;
+      for (let j = 0; j < N; j++) { const x = x0 + (j + 0.5) * S; let s = 0; for (let q = 0; q < lams.length; q++) { const L = lams[q]; s += FBM_A(L) * gnoise(x / L, z / L, 7 + q * 13 + Math.round(L * 8)); } h[i * N + j] += s; }
+      if ((i & 31) === 31) yield;
+    }
+    const o4 = out;
+    for (let i = 0; i < N; i++) { for (let j = 0; j < N; j++) {
+      const k = i * N + j, a = h[i * N + Math.min(N - 1, j + 1)] - h[i * N + Math.max(0, j - 1)], b = h[Math.min(N - 1, i + 1) * N + j] - h[Math.max(0, i - 1) * N + j];
+      const sx = (j === 0 || j === N - 1) ? S : 2 * S, sz = (i === 0 || i === N - 1) ? S : 2 * S;
+      o4[k * 4] = h[k]; o4[k * 4 + 1] = a / sx; o4[k * 4 + 2] = b / sz; o4[k * 4 + 3] = al[k];
+    } if ((i & 63) === 63) yield; }
+    return o4;
+  }
+  // Ayrıntı pencereleri (CPU tarafı: fizik bunlardan okur, GPU aynısını yarım-kesirli dokudan)
+  const D1 = { N: D1N, S: D1S, H: D1H, cx: 0, cz: 0, data: null, f0: 0.69, f1: 0.94, tex: null, sh: null, shTex: null, o: [0, 3], lams: [0.5, 1, 2, 4] };
+  const D2 = { N: D2N, S: D2S, H: D2H, cx: 0, cz: 0, data: null, f0: 0.69, f1: 0.94, tex: null, sh: null, shTex: null, o: [4, 6], lams: [8, 16, 32, 64] };
+  const ss = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+  function dW(W, x, z) { if (!W.data) return 0; return 1 - ss(W.H * W.f0, W.H * W.f1, Math.max(Math.abs(x - W.cx), Math.abs(z - W.cz))); }
+  function dS(W, x, z, ch) {   // bilineer, GPU dokusuyla aynı kural
+    const fx = (x - (W.cx - W.H)) / W.S - 0.5, fz = (z - (W.cz - W.H)) / W.S - 0.5, j = Math.floor(fx), i = Math.floor(fz), ax = fx - j, az = fz - i, N = W.N, d = W.data;
+    const at = (ii, jj) => d[(clamp(ii, 0, N - 1) * N + clamp(jj, 0, N - 1)) * 4 + ch];
+    return (at(i, j) * (1 - ax) + at(i, j + 1) * ax) * (1 - az) + (at(i + 1, j) * (1 - ax) + at(i + 1, j + 1) * ax) * az;
+  }
+  /** Zemin yüksekliği (m): fizik, kaya yerleşimi, iz ve toz bununla; görüntüyle aynı formül */
+  function groundH(x, z) { let h = demH(x, z); const w2 = dW(D2, x, z), w1 = dW(D1, x, z); if (w2 > 0) h += w2 * dS(D2, x, z, 0); if (w1 > 0) h += w1 * dS(D1, x, z, 0); return h; }
+  function groundN(x, z) { const e = 0.08, a = groundH(x + e, z) - groundH(x - e, z), b = groundH(x, z + e) - groundH(x, z - e); const n = new THREE.Vector3(-a / (2 * e), 1, -b / (2 * e)); return n.normalize(); }
+
+  // ── Ufuk (gölge) haritaları: her doku hücresinden ışık yönüne yürüyüp en yüksek engelin açısı ──
+  // Işık diskinin görünen kısmı bu açıyla analitik hesaplanır: Güneş 0,27° yarıçapında olduğu için gölge kenarı
+  // engelin uzaklığıyla genişler (fiziksel yarı gölge).
+  function* genHorizon(hArr, N, S, x0, z0, L, maxD, step0, growth, out) {
+    const lx = L[0], lz = L[2], lh = Math.hypot(lx, lz) || 1, dx = lx / lh, dz = lz / lh;
+    const at = (fx, fz) => { const j = Math.floor(fx), i = Math.floor(fz); if (j < 0 || i < 0 || j >= N - 1 || i >= N - 1) return NaN; const ax = fx - j, az = fz - i;
+      return (hArr[i * N + j] * (1 - ax) + hArr[i * N + j + 1] * ax) * (1 - az) + (hArr[(i + 1) * N + j] * (1 - ax) + hArr[(i + 1) * N + j + 1] * ax) * az; };
+    const steps = []; for (let s = step0; s < maxD; s *= growth) steps.push(s);
+    for (let i = 0; i < N; i++) {
+      for (let j = 0; j < N; j++) {
+        const h0 = hArr[i * N + j]; let best = -0.35;
+        for (let q = 0; q < steps.length; q++) { const s = steps[q], h = at(j + dx * s / S, i + dz * s / S); if (h !== h) break; const a = (h - h0) / s; if (a > best) best = a; }
+        out[i * N + j] = Math.atan(best);
+      }
+      if ((i & 15) === 15) yield;
+    }
+    void x0; void z0;
+    return out;
+  }
+
+  // ── Gölgelendiriciler ──
+  const GLSL_COMMON = `
+    uniform highp sampler2D uDemA, uDemB, uD1, uD2, uS0, uS1, uS2, uSM;
+    uniform vec4 uD1c, uD2c;            // merkez x, merkez z, yarı genişlik, solma başlangıç oranı
+    uniform vec3 uKey, uKeyE, uFillD, uFillE, uW; uniform float uKeyR, uExp, uBounce, uSMon, uSMnf, uSMr, uD1on, uD2on;
+    uniform mat4 uLVP; uniform vec2 uSMc;
+    const float PX=${PX.toFixed(6)}, RM=${RM.toFixed(1)}; const vec2 cA=vec2(${JA},${IA}), cB=vec2(${JB},${IB});
+    float hA(ivec2 p){ return texelFetch(uDemA, clamp(p,ivec2(0),ivec2(${NA - 1})),0).r; }
+    float hB(ivec2 p){ return texelFetch(uDemB, clamp(p,ivec2(0),ivec2(${NB - 1})),0).r; }
+    float crm(float p0,float p1,float p2,float p3,float t){ return p1+0.5*t*(p2-p0+t*(2.*p0-5.*p1+4.*p2-p3+t*(3.*(p1-p2)+p3-p0))); }
+    float bicA(vec2 uv){ vec2 f=floor(uv), t=uv-f; ivec2 b=ivec2(f); float r0,r1,r2,r3;
+      r0=crm(hA(b+ivec2(-1,-1)),hA(b+ivec2(0,-1)),hA(b+ivec2(1,-1)),hA(b+ivec2(2,-1)),t.x); r1=crm(hA(b+ivec2(-1,0)),hA(b),hA(b+ivec2(1,0)),hA(b+ivec2(2,0)),t.x);
+      r2=crm(hA(b+ivec2(-1,1)),hA(b+ivec2(0,1)),hA(b+ivec2(1,1)),hA(b+ivec2(2,1)),t.x); r3=crm(hA(b+ivec2(-1,2)),hA(b+ivec2(0,2)),hA(b+ivec2(1,2)),hA(b+ivec2(2,2)),t.x); return crm(r0,r1,r2,r3,t.y); }
+    float bicB(vec2 uv){ vec2 f=floor(uv), t=uv-f; ivec2 b=ivec2(f); float r0,r1,r2,r3;
+      r0=crm(hB(b+ivec2(-1,-1)),hB(b+ivec2(0,-1)),hB(b+ivec2(1,-1)),hB(b+ivec2(2,-1)),t.x); r1=crm(hB(b+ivec2(-1,0)),hB(b),hB(b+ivec2(1,0)),hB(b+ivec2(2,0)),t.x);
+      r2=crm(hB(b+ivec2(-1,1)),hB(b+ivec2(0,1)),hB(b+ivec2(1,1)),hB(b+ivec2(2,1)),t.x); r3=crm(hB(b+ivec2(-1,2)),hB(b+ivec2(0,2)),hB(b+ivec2(1,2)),hB(b+ivec2(2,2)),t.x); return crm(r0,r1,r2,r3,t.y); }
+    float wAof(vec2 u){ return clamp(min(min(u.x-1.,${NA - 2}.-u.x),min(u.y-1.,${NA - 2}.-u.y))/12.,0.,1.); }
+    float demH(vec2 p){ vec2 ua=p/PX+cA; float w=wAof(ua), h=0.; if(w>0.) h=bicA(ua); if(w<1.) h=mix(bicB(p/(2.*PX)+cB),h,w); return h-dot(p,p)/(2.*RM); }
+    vec2 gBil(highp sampler2D s,int N,vec2 uv){ vec2 f=floor(uv), t=uv-f; ivec2 b=ivec2(f), m=ivec2(N-1);
+      vec2 a=texelFetch(s,clamp(b,ivec2(0),m),0).gb, c=texelFetch(s,clamp(b+ivec2(1,0),ivec2(0),m),0).gb, d=texelFetch(s,clamp(b+ivec2(0,1),ivec2(0),m),0).gb, e=texelFetch(s,clamp(b+ivec2(1,1),ivec2(0),m),0).gb;
+      return mix(mix(a,c,t.x),mix(d,e,t.x),t.y); }
+    vec2 demG(vec2 p){ vec2 ua=p/PX+cA; float w=wAof(ua); vec2 g=vec2(0.); if(w>0.) g=gBil(uDemA,${NA},ua); if(w<1.) g=mix(gBil(uDemB,${NB},p/(2.*PX)+cB),g,w); return g-p/RM; }
+    float dWin(vec4 c,vec2 p){ return 1.-smoothstep(c.z*0.69,c.z*0.94,max(abs(p.x-c.x),abs(p.y-c.y))); }
+    vec2 dUV(vec4 c,vec2 p){ return (p-c.xy)/(2.*c.z)+0.5; }
+    float terrainH(vec2 p){ float h=demH(p); if(uD2on>0.){ float w=dWin(uD2c,p); if(w>0.) h+=w*texture(uD2,dUV(uD2c,p)).r; }
+      if(uD1on>0.){ float w=dWin(uD1c,p); if(w>0.) h+=w*texture(uD1,dUV(uD1c,p)).r; } return h; }
+  `;
+  const GLSL_SHADE = `
+    vec3 aces(vec3 x){ return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14),0.,1.); }
+    vec3 tone(vec3 c){ return pow(aces(c*uExp),vec3(1./2.2)); }
+    // Hapke: I/F = w/4 · μ0/(μ0+μ) · [(1+B(g))P(g) + H(μ0)H(μ) − 1]; HG tek lob b=0,25 geri saçılım; SHOE B0=1, h=0,06
+    vec3 hapke(float mu0,float mu,float cg,float B0,vec3 w){
+      float g=acos(clamp(cg,-1.,1.)); float P=(1.-0.0625)/pow(1.-0.5*cg+0.0625,1.5); float B=B0/(1.+tan(min(g,3.)*0.5)/0.06);
+      vec3 sq=sqrt(1.-w); vec3 H0=(1.+2.*mu0)/(1.+2.*mu0*sq), H1=(1.+2.*mu)/(1.+2.*mu*sq);
+      return w*0.25*mu0/(mu0+mu)*((1.+B)*P+H0*H1-1.); }
+    // Işık diskinin ufkun üstünde kalan oranı (dairesel kesit)
+    float diskVis(float hz){ float x=clamp((asin(clamp(uKey.y,-1.,1.))-hz)/uKeyR,-1.,1.); return 1.-(acos(x)-x*sqrt(1.-x*x))/3.14159265; }
+    float horizonAt(vec2 p){
+      float hz=-1.; vec2 ua=p/PX+cA; if(ua.x>0.&&ua.y>0.&&ua.x<${NA - 1}.&&ua.y<${NA - 1}.) hz=texture(uS0,(ua+0.5)/${NA}.).r;
+      if(uD2on>0.){ float w=dWin(uD2c,p); if(w>0.) hz=mix(hz,max(hz,texture(uS2,dUV(uD2c,p)).r),w); }
+      if(uD1on>0.){ float w=dWin(uD1c,p); if(w>0.) hz=mix(hz,max(hz,texture(uS1,dUV(uD1c,p)).r),w); }
+      return hz; }
+    // Nesne gölgeleri (kayalar, astronot): ışık yönünden derinlik haritası; yarı gölge = engel uzaklığı × tan(disk yarıçapı)
+    const vec2 PD[8]=vec2[8](vec2(-0.613,0.354),vec2(0.208,-0.784),vec2(0.802,0.402),vec2(-0.196,-0.214),vec2(-0.894,-0.312),vec2(0.493,0.115),vec2(0.077,0.928),vec2(-0.412,0.745));
+    float smVis(vec3 p){
+      if(uSMon<0.5) return 1.; if(max(abs(p.x-uSMc.x),abs(p.z-uSMc.y))>uSMr) return 1.;
+      vec4 q=uLVP*vec4(p,1.); vec3 c=q.xyz/q.w*0.5+0.5; if(c.x<0.||c.y<0.||c.x>1.||c.y>1.) return 1.;
+      float dr=c.z*uSMnf, bs=0., nb=0., tx=1./(2.*uSMr), r0=0.35*tx;
+      for(int k=0;k<8;k++){ float d=texture(uSM,c.xy+PD[k]*r0).r; if(d<0.9999 && d*uSMnf<dr-0.02){ bs+=d*uSMnf; nb+=1.; } }
+      if(nb<0.5) return 1.;
+      float pen=clamp((dr-bs/nb)*tan(uKeyR)*tx, 2.5/2048., 0.08), lit=0.;
+      float ra=fract(sin(dot(floor(p.xz*160.),vec2(12.9898,78.233)))*43758.5453)*6.2832; mat2 rot=mat2(cos(ra),sin(ra),-sin(ra),cos(ra));
+      for(int k=0;k<8;k++){ float d=texture(uSM,c.xy+rot*PD[k]*pen).r; lit+=(d>=0.9999||d*uSMnf>=dr-0.02)?1.:0.; }
+      return lit/8.; }
+    vec3 shadeRegolith(vec3 p,vec3 n,float alb,float B0,float vis){
+      vec3 v=normalize(cameraPosition-p); float mu=max(dot(n,v),0.03); vec3 w=min(uW*alb,vec3(0.9)); vec3 c=vec3(0.);
+      float mu0=dot(n,uKey); if(mu0>0. && vis>0.) c+=hapke(mu0,mu,dot(uKey,v),B0,w)*uKeyE*vis;
+      float mf=dot(n,uFillD); if(mf>0.) c+=hapke(mf,mu,dot(uFillD,v),B0,w)*uFillE;
+      c+=w*uBounce*(1.-n.y)*0.5;     // çevredeki aydınlık zeminden yansıyan ışık (görüş faktörü)
+      return c; }
+    float hh(vec2 p){ p=mod(p,512.); p=fract(p*vec2(0.1031,0.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x); }
+    vec3 noised(vec2 p){ vec2 i=floor(p), f=fract(p); vec2 u=f*f*f*(f*(f*6.-15.)+10.), du=30.*f*f*(f*(f-2.)+1.);
+      float a=hh(i),b=hh(i+vec2(1,0)),c=hh(i+vec2(0,1)),d=hh(i+vec2(1,1));
+      return vec3(a+(b-a)*u.x+(c-a)*u.y+(a-b-c+d)*u.x*u.y, du*(vec2(b-a,c-a)+(a-b-c+d)*u.yx)); }
+  `;
+  const TVS = `${GLSL_COMMON}
+    attribute vec2 aG; uniform float uLs, uLh; uniform vec2 uLc; varying vec3 vW;
+    void main(){ vec2 g=aG, wp=uLc+g*uLs; vec2 dc=abs(wp-cameraPosition.xz); float m=smoothstep(uLh*0.62,uLh*0.85,max(dc.x,dc.y));
+      wp-=mod(g,2.)*uLs*m; vW=vec3(wp.x,terrainH(wp),wp.y); gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.); }`;
+  const TFS = `${GLSL_COMMON}${GLSL_SHADE}
+    uniform vec2 uIc; uniform float uIn; varying vec3 vW;
+    void main(){
+      vec2 p=vW.xz; if(uIn>0. && max(abs(p.x-uIc.x),abs(p.y-uIc.y))<uIn) discard;
+      vec2 g=demG(p); float alb=1.;
+      if(uD2on>0.){ float w=dWin(uD2c,p); if(w>0.){ vec4 d=texture(uD2,dUV(uD2c,p)); g+=w*d.gb; alb*=1.+w*d.a; } }
+      if(uD1on>0.){ float w=dWin(uD1c,p); if(w>0.){ vec4 d=texture(uD1,dUV(uD1c,p)); g+=w*d.gb; alb*=1.+w*d.a; } }
+      // Çözülemeyen pürüz (Hapke θ̄≈20°): dalga boyu piksele inince söner
+      float px=max(length(fwidth(p)),1e-4); vec2 mg=vec2(0.); float am=0.;
+      for(int k=0;k<4;k++){ float L=0.32/pow(2.,float(k)), f=1.-smoothstep(0.3,0.9,px/L); if(f<=0.) break; vec3 nz=noised(p/L+float(k)*17.3);
+        mg+=nz.yz*(0.07+0.05*float(k))*f; am+=(nz.x-0.5)*0.06*f; }
+      vec3 n=normalize(vec3(-g.x-mg.x,1.,-g.y-mg.y)); alb*=1.+am;
+      float vis=diskVis(horizonAt(p))*smVis(vW);
+      gl_FragColor=vec4(tone(shadeRegolith(vW,n,alb,${HAPKE_B0.toFixed(2)},vis)),1.); }`;
+  // Kaya: aynı ışık; bazalt parçası (taze yüzey biraz daha parlak), hafif pürüzlü normal
+  const RVS2 = `varying vec3 vW; varying vec3 vN; varying vec3 vL;
+    void main(){ mat4 m=modelMatrix*instanceMatrix; vec4 w=m*vec4(position,1.); vW=w.xyz; vN=normalize(mat3(m)*normal); vL=position; gl_Position=projectionMatrix*viewMatrix*w; }`;
+  const RFS2 = `${GLSL_COMMON}${GLSL_SHADE}
+    varying vec3 vW; varying vec3 vN; varying vec3 vL;
+    void main(){ vec3 nz=noised(vL.xz*6.+vL.y*3.), nz2=noised(vL.zy*14.+5.); vec3 n=normalize(vN+vec3(nz.y,0.,nz.z)*0.18+vec3(nz2.y,nz2.z,0.)*0.08);
+      float alb=1.25+(nz.x-0.5)*0.35; float vis=diskVis(horizonAt(vW.xz))*smVis(vW);
+      gl_FragColor=vec4(tone(shadeRegolith(vW,n,alb,0.35,vis)),1.); }`;
+  // Ayak izi: sıkışmış regolit; peri-kalesi yapısı ezildiği için karşı-yön parlaması zayıflar (B0 düşer)
+  const FVS = `attribute float aA; varying vec3 vW; varying vec2 vUv; varying vec3 vN; varying vec3 vT; varying float vA;
+    void main(){ mat4 m=modelMatrix*instanceMatrix; vec4 w=m*vec4(position,1.); vW=w.xyz; vUv=uv; vN=normalize(mat3(m)*vec3(0.,1.,0.)); vT=normalize(mat3(m)*vec3(1.,0.,0.)); vA=aA;
+      gl_Position=projectionMatrix*viewMatrix*w; }`;
+  const FFS = `${GLSL_COMMON}${GLSL_SHADE}
+    uniform sampler2D uBoot; varying vec3 vW; varying vec2 vUv; varying vec3 vN; varying vec3 vT; varying float vA;
+    void main(){ vec4 b=texture(uBoot,vUv); if(b.a<0.02) discard; vec3 bt=normalize(cross(vN,vT));
+      vec2 d=(b.rg-0.5)*2.4; vec3 n=normalize(vN+vT*(-d.x)+bt*(d.y));
+      float vis=diskVis(horizonAt(vW.xz))*smVis(vW);
+      vec3 c=shadeRegolith(vW,n,1.0,mix(${HAPKE_B0.toFixed(2)},0.25,b.a),vis);
+      gl_FragColor=vec4(tone(c),b.a*vA); }`;
+  // Toz taneleri: balistik (havasız: süzülmez, tam parabol), küçük küreler gibi aydınlanır
+  const DVS = `${GLSL_COMMON}${GLSL_SHADE}
+    attribute float aS; uniform float uPx; varying vec3 vC;
+    void main(){ vec4 mv=viewMatrix*vec4(position,1.); gl_Position=projectionMatrix*mv; gl_PointSize=clamp(aS*uPx/-mv.z,1.,24.);
+      vec3 v=normalize(cameraPosition-position); float cg=dot(uKey,v); float ph=(1.-0.0625)/pow(1.-0.5*cg+0.0625,1.5)*0.25;
+      vec3 w=uW*1.2; float vis=diskVis(horizonAt(position.xz)); vC=tone(w*ph*uKeyE*vis*1.4+w*0.05*uFillE); }`;
+  const DFS = `varying vec3 vC; void main(){ vec2 q=gl_PointCoord-0.5; if(dot(q,q)>0.25) discard; gl_FragColor=vec4(vC,1.); }`;
+  // Gök: yıldızlar (Hipparcos), ICRF→yerel matrisle; parlaklık Güneş ışınımına göre gerçek oranında
+  const STVS = `attribute vec2 aMB; uniform mat3 uM; uniform float uExp, uPixSr, uPx; varying vec3 vC;
+    vec3 bv2rgb(float bv){ float t=4600.*(1./(0.92*bv+1.7)+1./(0.92*bv+0.62)); t=clamp(t,2500.,40000.)/100.;
+      float r=t<=66.?1.:clamp(1.292936*pow(t-60.,-0.1332047),0.,1.), g=t<=66.?clamp(0.39008*log(t)-0.63184,0.,1.):clamp(1.129890*pow(t-60.,-0.0755148),0.,1.), b=t>=66.?1.:(t<=19.?0.:clamp(0.543207*log(t-10.)-1.19625,0.,1.));
+      return pow(vec3(r,g,b),vec3(2.2)); }
+    void main(){ vec3 d=uM*position; gl_Position=projectionMatrix*modelViewMatrix*vec4(d*50.,1.); float m=aMB.x;
+      float e=pow(10.,-0.4*(m+26.74))*3.14159265/(uPixSr*4.5); vec3 c=bv2rgb(aMB.y)*e*uExp;
+      float lum=dot(c,vec3(0.3,0.6,0.1)); gl_PointSize=(2.2+clamp(log(max(lum,1e-6)*1.)*0.9,0.,5.))*uPx; vC=c; }`;
+  const STFS = `varying vec3 vC; vec3 aces(vec3 x){ return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14),0.,1.); }
+    void main(){ vec2 q=gl_PointCoord-0.5; float a=exp(-dot(q,q)*18.); vec3 c=pow(aces(vC*a),vec3(1./2.2)); if(max(c.r,max(c.g,c.b))<0.004) discard; gl_FragColor=vec4(c,1.); }`;
+  // Dünya: gündüz yansıtırlığı (doku), bulutlar, gece ışıkları, Rayleigh kenar ışıması; yerel çerçevede gerçek dönüş ve evre
+  const EVS = `varying vec2 vUv; varying vec3 vN; varying vec3 vW; void main(){ vUv=uv; vN=normalize(mat3(modelMatrix)*normal); vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`;
+  const EFS = `uniform sampler2D uDay, uCl, uNi; uniform vec3 uSunE; uniform float uExp, uClOff; varying vec2 vUv; varying vec3 vN; varying vec3 vW;
+    vec3 aces(vec3 x){ return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14),0.,1.); }
+    void main(){ vec3 n=normalize(vN), v=normalize(cameraPosition-vW); float mu0=dot(n,uSunE), mu=max(dot(n,v),0.);
+      vec3 a=pow(texture(uDay,vUv).rgb,vec3(2.2))*0.9; float cl=smoothstep(0.08,0.9,texture(uCl,vUv+vec2(uClOff,0.)).r);
+      vec3 alb=mix(a,vec3(0.78),cl*0.92); vec3 c=alb*max(mu0,0.);
+      float fr=pow(1.-mu,2.5); c+=vec3(0.16,0.32,0.72)*0.22*smoothstep(-0.2,0.4,mu0)*(0.35+fr*1.4);
+      vec3 nl=pow(texture(uNi,vUv).rrr,vec3(2.2))*vec3(1.,0.78,0.48)*0.0009*(1.-smoothstep(-0.12,0.05,mu0))*(1.-cl);
+      gl_FragColor=vec4(pow(aces((c+nl)*uExp),vec3(1./2.2)),1.); }`;
+
+  // ── Çalışma zamanı ──
+  let R = null, scene, cam, skyScene, skyCam, glareScene, U = null, levels = [], rockMeshes = [], earth, earthMat, sunDisk, glare, stars, starMat, starBuf = null;
+  let dust, dustGeo, prints, printA, astro, smRT, lightCam, depthMat, fl = false, tOff = 0, timeMode = 'now';
+  let on = false, raf = 0, lastT = 0, built = false, phase = 'off', ph0 = 0, F = null, fT = 0, keyDir = [0, 1, 0], keyIsSun = true;
+  const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+  function dataTex(arr, N, chans, half) {
+    const fmt = chans === 4 ? THREE.RGBAFormat : THREE.RedFormat;
+    const t = half ? new THREE.DataTexture(new Uint16Array(N * N * chans), N, N, fmt, THREE.HalfFloatType) : new THREE.DataTexture(arr || new Float32Array(N * N * chans), N, N, fmt, THREE.FloatType);
+    t.minFilter = t.magFilter = half ? THREE.LinearFilter : THREE.NearestFilter; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.generateMipmaps = false; t.needsUpdate = true; return t;
+  }
+  function setHalf(t, f32) { const d = t.image.data, h = THREE.DataUtils.toHalfFloat; for (let k = 0; k < f32.length; k++) d[k] = h(f32[k]); t.needsUpdate = true; }
+
+  function build() {
+    if (built) return true;
+    R = Flight.gl; if (!R || !R.capabilities.isWebGL2) return false;
+    scene = new THREE.Scene(); cam = new THREE.PerspectiveCamera(62, 1, 0.08, 40000); cam.layers.set(0); cam.layers.enable(2);
+    skyScene = new THREE.Scene(); skyCam = new THREE.PerspectiveCamera(62, 1, 0.1, 200); glareScene = new THREE.Scene();
+    const blank = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); blank.needsUpdate = true;
+    D1.tex = dataTex(null, D1N, 4, true); D2.tex = dataTex(null, D2N, 4, true); D1.shTex = dataTex(null, D1N, 1, true); D2.shTex = dataTex(null, D2N, 1, true);
+    const S0tex = dataTex(null, NA, 1, true);
+    smRT = new THREE.WebGLRenderTarget(2048, 2048, { depthBuffer: true }); smRT.depthTexture = new THREE.DepthTexture(2048, 2048, THREE.UnsignedIntType);
+    smRT.depthTexture.minFilter = smRT.depthTexture.magFilter = THREE.NearestFilter;
+    lightCam = new THREE.OrthographicCamera(-48, 48, 48, -48, 1, 600); lightCam.layers.set(0); lightCam.layers.enable(1);
+    depthMat = new THREE.MeshBasicMaterial({ colorWrite: false });
+    U = { uDemA: { value: dataTex(gA, NA, 4, false) }, uDemB: { value: dataTex(gB, NB, 4, false) }, uD1: { value: D1.tex }, uD2: { value: D2.tex },
+      uS0: { value: S0tex }, uS1: { value: D1.shTex }, uS2: { value: D2.shTex }, uSM: { value: smRT.depthTexture },
+      uD1c: { value: new THREE.Vector4(0, 0, D1H, 0) }, uD2c: { value: new THREE.Vector4(0, 0, D2H, 0) }, uD1on: { value: 0 }, uD2on: { value: 0 },
+      uKey: { value: V3(0, 1, 0) }, uKeyE: { value: V3(1, 1, 1) }, uKeyR: { value: 0.00465 }, uFillD: { value: V3(0, 1, 0) }, uFillE: { value: V3(0, 0, 0) },
+      uW: { value: V3(...HAPKE_W) }, uExp: { value: 2 }, uBounce: { value: 0 }, uSMon: { value: 0 }, uSMnf: { value: 599 }, uSMr: { value: 48 },
+      uLVP: { value: new THREE.Matrix4() }, uSMc: { value: new THREE.Vector2() } };
+    D0.tex = S0tex;
+    // Arazi: 12 iç içe ızgara (0,25 m → 512 m aralık), her biri kendi aralığına oturur; dış kenarda kaba ızgaraya biçim geçişi
+    const N = 96;
+    const pos = [], ag = [], idx = [];
+    for (let i = 0; i <= N; i++) for (let j = 0; j <= N; j++) { pos.push(j - N / 2, 0, i - N / 2); ag.push(j - N / 2, i - N / 2); }
+    for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { const a = i * (N + 1) + j, b = a + 1, c = a + N + 1, d = c + 1; idx.push(a, c, b, b, c, d); }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('aG', new THREE.Float32BufferAttribute(ag, 2)); geo.setIndex(idx);
+    for (let k = 0; k < 12; k++) {
+      const s = 0.25 * Math.pow(2, k), mat = new THREE.ShaderMaterial({ vertexShader: TVS, fragmentShader: TFS,
+        uniforms: Object.assign({}, U, { uLs: { value: s }, uLh: { value: N / 2 * s }, uLc: { value: new THREE.Vector2() }, uIc: { value: new THREE.Vector2() }, uIn: { value: 0 } }) });
+      const m = new THREE.Mesh(geo, mat); m.frustumCulled = false; m.renderOrder = k; m.layers.set(2); scene.add(m); levels.push({ m, s, half: N / 2 * s });
+    }
+    // Kayalar: düzensiz bazalt parçaları (6 biçim, iki ayrıntı düzeyi)
+    const rockMat = new THREE.ShaderMaterial({ vertexShader: RVS2, fragmentShader: RFS2, uniforms: U });
+    for (let v = 0; v < 6; v++) {
+      const g = new THREE.IcosahedronGeometry(0.5, v < 3 ? 0 : 1), p = g.attributes.position, r = prng(hash3(v, 77, 3));
+      const ax = [r() * 0.35 + 0.8, r() * 0.25 + 0.55, r() * 0.35 + 0.8];
+      const bumps = Array.from({ length: 5 }, () => [V3(r() - 0.5, r() - 0.5, r() - 0.5).normalize(), 0.12 + r() * 0.2]);
+      for (let k = 0; k < p.count; k++) { const q = V3(p.getX(k), p.getY(k), p.getZ(k)), d = q.clone().normalize(); let f = 1; bumps.forEach(([b, a]) => { f -= a * Math.max(0, d.dot(b) - 0.55) * 1.6; });
+        p.setXYZ(k, q.x * ax[0] * f, q.y * ax[1] * f, q.z * ax[2] * f); }
+      g.computeVertexNormals();
+      const im = new THREE.InstancedMesh(g, rockMat, v < 3 ? 1400 : 500); im.count = 0; im.frustumCulled = false; im.layers.set(0); scene.add(im); rockMeshes.push(im);
+    }
+    // Ayak izi (A7L dış bot tabanı: enine kabartmalar), sıkışmış regolit
+    prints = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.33, 0.14).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ vertexShader: FVS, fragmentShader: FFS, transparent: true, depthWrite: false,
+      polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, uniforms: Object.assign({}, U, { uBoot: { value: bootTex() } }) }), 600);
+    printA = new THREE.InstancedBufferAttribute(new Float32Array(600), 1); prints.geometry.setAttribute('aA', printA); prints.count = 0; prints.frustumCulled = false; prints.layers.set(2); prints.renderOrder = 20; scene.add(prints);
+    // Toz
+    dustGeo = new THREE.BufferGeometry(); dustGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(DUST_N * 3), 3)); dustGeo.setAttribute('aS', new THREE.BufferAttribute(new Float32Array(DUST_N), 1));
+    dust = new THREE.Points(dustGeo, new THREE.ShaderMaterial({ vertexShader: DVS, fragmentShader: DFS, uniforms: Object.assign({}, U, { uPx: { value: 400 } }) }));
+    dust.frustumCulled = false; dust.layers.set(2); dust.renderOrder = 30; scene.add(dust); dustGeo.setDrawRange(0, 0);
+    // Astronotun kendisi: yalnız gölgesi görünür (birinci şahıs); bacaklar yürüyüş evresiyle sallanır
+    astro = new THREE.Group(); const am = new THREE.MeshBasicMaterial();
+    const part = (g, x, y, z) => { const m = new THREE.Mesh(g, am); m.position.set(x, y, z); m.layers.set(1); astro.add(m); return m; };
+    part(new THREE.SphereGeometry(0.2, 16, 12), 0, 1.6, 0); part(new THREE.BoxGeometry(0.5, 0.62, 0.26), 0, 1.28, 0.24); part(new THREE.BoxGeometry(0.48, 0.62, 0.32), 0, 1.18, 0);
+    part(new THREE.BoxGeometry(0.34, 0.16, 0.14), 0, 1.0, -0.2);
+    const limb = (x, y, len, r) => { const p = new THREE.Group(); p.position.set(x, y, 0); const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 0.9, len, 10), am); m.position.y = -len / 2; m.layers.set(1); p.add(m); astro.add(p); return p; };
+    astro.userData = { legL: limb(-0.12, 0.88, 0.86, 0.09), legR: limb(0.12, 0.88, 0.86, 0.09), armL: limb(-0.31, 1.43, 0.66, 0.07), armR: limb(0.31, 1.43, 0.66, 0.07) };
+    astro.traverse(o => { o.layers.set(1); }); scene.add(astro);
+    // Gök
+    starMat = new THREE.ShaderMaterial({ vertexShader: STVS, fragmentShader: STFS, uniforms: { uM: { value: new THREE.Matrix3() }, uExp: U.uExp, uPixSr: { value: 1e-6 }, uPx: { value: 1 } }, depthWrite: false });
+    if (starBuf) { const dv = new DataView(starBuf), n = starBuf.byteLength / 6, P = new Float32Array(n * 3), MB = new Float32Array(n * 2);
+      for (let k = 0; k < n; k++) { const ra = dv.getUint16(k * 6, true) / 65535 * 360, de = dv.getInt16(k * 6 + 2, true) / 32767 * 90, m = dv.getUint8(k * 6 + 4) / 20 - 2, bv = dv.getUint8(k * 6 + 5) / 100 - 0.5;
+        P.set([cd(de) * cd(ra), cd(de) * sd(ra), sd(de)], k * 3); MB.set([m, bv], k * 2); }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('aMB', new THREE.BufferAttribute(MB, 2));
+      stars = new THREE.Points(g, starMat); stars.frustumCulled = false; skyScene.add(stars); }
+    earthMat = new THREE.ShaderMaterial({ vertexShader: EVS, fragmentShader: EFS, uniforms: { uDay: { value: blank }, uCl: { value: blank }, uNi: { value: blank }, uSunE: { value: V3(1, 0, 0) }, uExp: U.uExp, uClOff: { value: 0 } } });
+    earth = new THREE.Mesh(new THREE.SphereGeometry(1, 96, 64), earthMat); skyScene.add(earth);
+    const ld = new THREE.TextureLoader(), tl = (u, k, maxW) => ld.load(u, t => { const im = t.image; if (im && im.width > maxW) { const c = document.createElement('canvas'); c.width = maxW; c.height = Math.round(im.height * maxW / im.width); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); t.image = c; }
+      t.wrapS = THREE.RepeatWrapping; t.anisotropy = 4; t.needsUpdate = true; earthMat.uniforms[k].value = t; });
+    tl('earth-day.webp', 'uDay', 2048); tl('earth-clouds.jpg', 'uCl', 2048); tl('earth-lights.jpg', 'uNi', 1024);
+    sunDisk = new THREE.Sprite(new THREE.SpriteMaterial({ map: radial([[0, 1], [0.42, 1], [0.5, 0.0]]), color: 0xffffff, depthWrite: false, transparent: true })); skyScene.add(sunDisk);
+    // Göz içi saçılma (Stiles–Holladay: parlaklık ∝ E/θ²): Güneş görünürken her şeyin önünde
+    glare = new THREE.Sprite(new THREE.SpriteMaterial({ map: glareTex(), blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false, transparent: true })); glareScene.add(glare);
+    built = true; return true;
+  }
+  const D0 = { tex: null, arr: null };
+  function radial(stops) { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+    stops.forEach(([o, a]) => g.addColorStop(o, `rgba(255,255,255,${a})`)); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); }
+  function glareTex() { const N = 256, c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d'), im = x.createImageData(N, N);
+    for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { const r = Math.hypot(i - N / 2 + 0.5, j - N / 2 + 0.5) / (N / 2), th = Math.max(r * 20, 0.35), a = Math.min(1, 0.9 / (th * th)) * (1 - ss(0.7, 1, r));
+      const k = (i * N + j) * 4; im.data[k] = 255; im.data[k + 1] = 246; im.data[k + 2] = 232; im.data[k + 3] = Math.round(a * 255); }
+    x.putImageData(im, 0, 0); return new THREE.CanvasTexture(c); }
+  /** Bot tabanı: maske (A) + kabartma eğimi (RG); 128×56 */
+  function bootTex() {
+    const W = 128, H = 56, h = new Float32Array(W * H), m = new Float32Array(W * H);
+    for (let i = 0; i < H; i++) for (let j = 0; j < W; j++) {
+      const u = (j + 0.5) / W, v = (i + 0.5) / H, cx = u - 0.5, cy = (v - 0.5) * (0.46 + 0.1 * Math.cos(u * Math.PI)) / 0.46;
+      const ex = Math.max(0, Math.abs(cx) - 0.36) / 0.14, d = Math.sqrt(ex * ex + Math.pow(Math.abs(cy) / 0.43, 6)), inside = 1 - ss(0.82, 1.05, d);
+      const rib = ss(0.25, 0.45, Math.abs(Math.sin(u * Math.PI * 13))) * (Math.abs(cy) < 0.36 ? 1 : 0);
+      m[i * W + j] = inside; h[i * W + j] = -inside * (0.8 + 0.25 * rib);
+    }
+    const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), im = x.createImageData(W, H);
+    for (let i = 0; i < H; i++) for (let j = 0; j < W; j++) { const at = (ii, jj) => h[clamp(ii, 0, H - 1) * W + clamp(jj, 0, W - 1)], gx = (at(i, j + 1) - at(i, j - 1)) * 1.6, gy = (at(i + 1, j) - at(i - 1, j)) * 1.6, k = (i * W + j) * 4;
+      im.data[k] = Math.round(clamp(0.5 + gx * 0.5, 0, 1) * 255); im.data[k + 1] = Math.round(clamp(0.5 + gy * 0.5, 0, 1) * 255); im.data[k + 2] = 0; im.data[k + 3] = Math.round(clamp(m[i * W + j] * 1.15, 0, 1) * 255); }
+    x.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c); t.minFilter = THREE.LinearMipmapLinearFilter; return t;
+  }
+
+  // ── İş kuyruğu: ağır hesaplar kare başına süre bütçesiyle ──
+  const jobs = [];
+  function job(name, gen, done) { const i = jobs.findIndex(j => j.name === name); if (i >= 0) jobs.splice(i, 1); jobs.push({ name, gen, done }); }
+  function runJobs(budget) { const t0 = performance.now(); while (jobs.length && performance.now() - t0 < budget) { const j = jobs[0], r = j.gen.next(); if (r.done) { jobs.shift(); j.done(r.value); } } }
+  /** Ayrıntı penceresini (cx,cz)'ye taşı: üret → ufuk haritası → GPU'ya yükle (tek karede değişir) */
+  function relocate(W, cx, cz, then) {
+    const out = new Float32Array(W.N * W.N * 4);
+    job(W === D1 ? 'd1' : 'd2', genDetail(cx, cz, W.N, W.S, W.o[0], W.o[1], W.lams, out), data => {
+      const N = W.N, tot = new Float32Array(N * N), x0 = cx - W.H, z0 = cz - W.H;
+      job(W === D1 ? 'h1' : 'h2', (function* () {
+        for (let i = 0; i < N; i++) { for (let j = 0; j < N; j++) { const x = x0 + (j + 0.5) * W.S, z = z0 + (i + 0.5) * W.S;
+          let h = demH(x, z) + data[(i * N + j) * 4]; if (W === D1 && D2.data) h += dW(D2, x, z) * dS(D2, x, z, 0); tot[i * N + j] = h; } if ((i & 15) === 15) yield; }
+        const sh = new Float32Array(N * N);
+        yield* genHorizon(tot, N, W.S, x0, z0, keyDir, W === D1 ? 32 : 900, W.S, W === D1 ? 1.075 : 1.07, sh);
+        return sh;
+      })(), sh => {
+        W.data = data; W.cx = cx; W.cz = cz; W.tot = tot; W.sh = sh; W.key = keyDir.slice();
+        setHalf(W.tex, data); setHalf(W.shTex, sh);
+        const u = W === D1 ? U.uD1c : U.uD2c; u.value.set(cx, cz, W.H, 0); (W === D1 ? U.uD1on : U.uD2on).value = 1;
+        if (then) then();
+      });
+    });
+  }
+  /** Işık yönü değişince yalnız ufukları yeniden hesapla */
+  function reshadow() {
+    if (!D0.arr) { D0.arr = new Float32Array(NA * NA); for (let i = 0; i < NA; i++) for (let j = 0; j < NA; j++) { const x = (j - JA) * PX, z = (i - IA) * PX; D0.arr[i * NA + j] = demA[i * NA + j] - (x * x + z * z) / (2 * RM); } }
+    const k = keyDir.slice(), s0 = new Float32Array(NA * NA);
+    job('h0', genHorizon(D0.arr, NA, PX, 0, 0, k, 12000, PX, 1.06, s0), sh => { D0.sh = sh; setHalf(D0.tex, sh); });
+    [D2, D1].forEach(W => { if (!W.tot) return; const sh = new Float32Array(W.N * W.N);
+      job(W === D1 ? 'h1r' : 'h2r', genHorizon(W.tot, W.N, W.S, 0, 0, k, W === D1 ? 32 : 900, W.S, W === D1 ? 1.075 : 1.07, sh), s => { W.sh = s; W.key = k; setHalf(W.shTex, s); }); });
+  }
+
+  // ── Kaya yerleşimi (Golombek–Rapp): F_k(D)=k·e^(−qD), q=1,79+0,152/k ──
+  const RBINS = [[0.04, 0.08, 1, 18], [0.08, 0.16, 2, 36], [0.16, 0.32, 6, 75], [0.32, 0.64, 16, 220], [0.64, 1.28, 32, 300], [1.28, 2.56, 64, 300]];
+  const nCache = new Map();
+  function nRock(k, a, b) { const key = Math.round(k * 2000) + '|' + a; let v = nCache.get(key); if (v !== undefined) return v; const q = 1.79 + 0.152 / k; v = 0;
+    const n = 40, h = (b - a) / n; for (let i = 0; i <= n; i++) { const D = a + i * h, f = k * q * Math.exp(-q * D) / (Math.PI * D * D / 4); v += f * (i === 0 || i === n ? 0.5 : 1); } v *= h; nCache.set(key, v); return v; }
+  function kAt(x, z) {   // taze ve regoliti delen (D≥20 m) kraterlerin ejektasında blok bolluğu
+    let k = 0.01; for (let o = 5; o <= 6; o++) { const C = 4 * 0.5 * Math.pow(2, o), ci = Math.floor(x / C), cj = Math.floor(z / C);
+      for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const [cx, cz, Rr, tau] of cratersIn(o, ci + a, cj + b)) { if (Rr < 10) continue; const rho = Math.hypot(x - cx, z - cz) / Rr; if (rho > 2.5) continue;
+        k += 0.16 * Math.exp(-tau / 0.03) * (1 - ss(1.6, 2.5, rho)); } }
+    return Math.min(k, 0.3);
+  }
+  let rockAt = null, rocksNear = [];
+  function placeRocks(px, pz) {
+    rockAt = [px, pz]; const per = rockMeshes.map(() => []), near = [];
+    const mtx = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
+    RBINS.forEach(([a, b, C, rad], bi) => {
+      const ci0 = Math.floor((px - rad) / C), ci1 = Math.floor((px + rad) / C), cj0 = Math.floor((pz - rad) / C), cj1 = Math.floor((pz + rad) / C);
+      for (let ci = ci0; ci <= ci1; ci++) for (let cj = cj0; cj <= cj1; cj++) {
+        const cx = (ci + 0.5) * C, cz = (cj + 0.5) * C; if (Math.hypot(cx - px, cz - pz) > rad) continue;
+        const lam = nRock(bi >= 3 || C >= 6 ? kAt(cx, cz) : 0.01, a, b) * C * C, r = prng(hash3(ci, cj, 900 + bi));
+        let n = 0, p = Math.exp(-lam), s = p; const u = r(); while (u > s && n < 40) { n++; p *= lam / n; s += p; }
+        for (let k = 0; k < n; k++) {
+          const x = (ci + r()) * C, z = (cj + r()) * C, D = a * Math.pow(b / a, r()), v = (bi >= 2 ? 3 : 0) + Math.floor(r() * 3), y = groundH(x, z) - D * (0.12 + r() * 0.2);
+          e.set((r() - 0.5) * 0.6, r() * 6.283, (r() - 0.5) * 0.6); q.setFromEuler(e); mtx.compose(V3(x, y, z), q, V3(D, D, D));
+          if (per[v].length < rockMeshes[v].instanceMatrix.count) per[v].push(mtx.clone()); if (D > 0.3) near.push([x, z, D, y]);
+        }
+      }
+    });
+    per.forEach((L, v) => { const im = rockMeshes[v]; L.forEach((m, i) => im.setMatrixAt(i, m)); im.count = L.length; im.instanceMatrix.needsUpdate = true; });
+    rocksNear = near;
+  }
+
+  // ── Beden fiziği ──
+  const BODY = { m: 165, L: 0.9, eye: 1.62, mu: 0.6, vmax: 1.9, jump: 1.25 };   // kg, bacak (m), göz (m), sürtünme, en hızlı sekme, kalkış hızı (m/s)
+  const P = { x: 0, z: 0, y: 0, vx: 0, vz: 0, vy: 0, ground: true, yaw: Math.PI / 2, pitch: 0, ph: 0, gait: 'stand', bob: 0, dip: 0, dipV: 0, foot: 1, air0: 0, fr: 0 };
+  const joy = { x: 0, y: 0, on: false, id: -1 }, look = { id: -1, x: 0, y: 0, vy: 0, vp: 0 };
+  let jumpReq = false;
+  function physics(dt) {
+    const g = G0, n = groundN(P.x, P.z), slope = Math.acos(clamp(n.y, -1, 1));
+    const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw), rx = Math.cos(P.yaw), rz = -Math.sin(P.yaw);
+    const jm = Math.hypot(joy.x, joy.y), jx = jm > 1 ? joy.x / jm : joy.x, jy = jm > 1 ? joy.y / jm : joy.y;
+    let tvx = (fx * jy + rx * jx) * BODY.vmax, tvz = (fz * jy + rz * jx) * BODY.vmax;
+    // Yokuş: dik yukarı yavaş; 30°'den diki tutmaz (regolitin doğal yığılma açısı ≈ 35°)
+    const up = -(n.x * tvx + n.z * tvz) / Math.max(1e-3, Math.hypot(tvx, tvz) || 1); if (up > 0) { const k = clamp(1 - up * 2.2, 0.15, 1); tvx *= k; tvz *= k; }
+    if (P.ground) {
+      // Sürtünme sınırlı ivme: a ≤ μ·g·cosθ ≈ 0,97 m/s² (Dünya'da 5,9): Ay'da hızlanmak ve durmak uzun sürer
+      const amax = BODY.mu * g * Math.cos(slope), dvx = tvx - P.vx, dvz = tvz - P.vz, dv = Math.hypot(dvx, dvz), st = Math.min(dv, amax * dt);
+      if (dv > 1e-6) { P.vx += dvx / dv * st; P.vz += dvz / dv * st; }
+      if (slope > 30 * D2R) { P.vx += n.x * g * 0.5 * dt; P.vz += n.z * g * 0.5 * dt; }
+      if (jumpReq) { jumpReq = false; P.vy = BODY.jump; P.ground = false; P.airT = 0; P.jumpY = P.y; footfall(2, 0.7); vibrate(6); }
+    } else { P.vy -= g * dt; P.airT += dt; }
+    const nx = P.x + P.vx * dt, nz = P.z + P.vz * dt;
+    // Büyük kayalara takılma
+    let ox = nx, oz = nz; for (const [x, z, D, y] of rocksNear) { const d = Math.hypot(ox - x, oz - z), rr = D * 0.45 + 0.22; if (d < rr && y + D * 0.4 > P.y + 0.25) { ox = x + (ox - x) / (d || 1) * rr; oz = z + (oz - z) / (d || 1) * rr; } }
+    const lim = 8500; P.x = clamp(ox, -lim, lim); P.z = clamp(oz, -lim, lim);
+    const gh = groundH(P.x, P.z);
+    if (P.ground) P.y = gh;
+    else { P.y += P.vy * dt; if (P.y <= gh) { const iv = -P.vy; P.y = gh; P.vy = 0; P.ground = true; P.dipV -= iv * 0.55; footfall(3, Math.min(1.6, iv)); vibrate(8);
+      if (!seen.jump) { seen.jump = 1; const air = P.airT; tip(T(`Havada ${nf(air, 1)} sn kaldın`, `${nf(air, 1)} s in the air`), T(`Aynı zıplama Dünya'da ${nf(2 * BODY.jump / 9.81, 2)} sn sürerdi`, `The same jump on Earth would last ${nf(2 * BODY.jump / 9.81, 2)} s`)); } } }
+    // Yürüyüş/sekme: Froude benzerliği (Alexander 1989): adım uzunluğu λ = 2,3·L·Fr^0,3; Fr = v²/(gL)
+    const v = Math.hypot(P.vx, P.vz), Fr = v * v / (g * BODY.L); P.fr = Fr;
+    if (P.ground && v > 0.08) {
+      const stride = 2.3 * BODY.L * Math.pow(Fr, 0.3), f = v / (stride / 2); const prev = P.ph; P.ph = (P.ph + f * dt) % 1;
+      const lope = Fr > 0.5;
+      if (lope) { const beta = 0.38, Tp = 1 / f, tf = (1 - beta) * Tp, vz = g * tf / 2; P.bob = P.ph < beta ? -0.025 * Math.sin(Math.PI * P.ph / beta) : vz * (P.ph - beta) * Tp - g * Math.pow((P.ph - beta) * Tp, 2) / 2;
+        if (P.ph < prev) footfall(1, v); if (!seen.lope && v > 1.2) { seen.lope = 1; tip(T('Sekerek ilerliyorsun', 'You are loping'), T('Düşük çekimde yürümek yerine sekmek daha az yorar', 'In low gravity, hopping costs less than walking')); } }
+      else { const A = BODY.L * (1 - Math.cos(Math.asin(clamp(stride / 4 / BODY.L, 0, 0.9)))); P.bob = -A * (1 - Math.cos(2 * Math.PI * P.ph)) / 2; if ((prev < 0.5 && P.ph >= 0.5) || P.ph < prev) footfall(1, v); }
+    } else if (P.ground) P.bob *= Math.exp(-dt / 0.15);
+    // Diz yayı (iniş sönümü)
+    P.dipV += (-P.dip * 60 - P.dipV * 11) * dt; P.dip += P.dipV * dt; P.dip = clamp(P.dip, -0.35, 0.1);
+    return v;
+  }
+  function footfall(kind, v) {   // 1 adım, 2 kalkış, 3 iniş
+    const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw), rx = Math.cos(P.yaw), rz = -Math.sin(P.yaw);
+    const feet = kind === 1 ? [P.foot = -P.foot] : [-1, 1];
+    feet.forEach(sd => { const x = P.x + rx * 0.13 * sd + fx * (kind === 1 ? 0.25 : 0), z = P.z + rz * 0.13 * sd + fz * (kind === 1 ? 0.25 : 0);
+      addPrint(x, z, Math.atan2(P.vx || fx, P.vz || fz)); kick(x, z, kind === 1 ? Math.round(18 + v * 22) : kind === 2 ? 26 : Math.round(40 + v * 90), kind === 1 ? v : v * 0.8, kind); });
+  }
+  // Toz: havasız ortamda tam balistik; yere değince durur (regolit tanesi sekmez, gömülür)
+  const DUST_N = 1800, dP = new Float32Array(DUST_N * 3), dV = new Float32Array(DUST_N * 3), dG = new Float32Array(DUST_N), dSz = new Float32Array(DUST_N); let dN = 0;
+  function kick(x, z, n, v, kind) {
+    const gh = groundH(x, z), hx = P.vx, hz = P.vz, sp = Math.hypot(hx, hz), ux = sp > 0.05 ? hx / sp : 0, uz = sp > 0.05 ? hz / sp : 0;
+    for (let k = 0; k < n && dN < DUST_N; k++) {
+      const a = Math.random() * 6.283, el = (kind === 1 ? 0.35 : 0.25) + Math.random() * 0.75, s = (0.2 + Math.random() * (kind === 1 ? 0.9 : 1.1)) * (0.5 + 0.6 * v);
+      const dirx = Math.cos(a) * 0.7 + (kind === 1 ? ux * 0.9 : 0), dirz = Math.sin(a) * 0.7 + (kind === 1 ? uz * 0.9 : 0), dl = Math.hypot(dirx, dirz) || 1;
+      dP.set([x + (Math.random() - 0.5) * 0.18, gh + 0.01, z + (Math.random() - 0.5) * 0.18], dN * 3);
+      dV.set([dirx / dl * s * Math.cos(el), s * Math.sin(el), dirz / dl * s * Math.cos(el)], dN * 3); dG[dN] = gh - 0.02; dSz[dN] = 0.006 + Math.random() * 0.012; dN++;
+    }
+  }
+  function dustStep(dt) {
+    for (let k = 0; k < dN; k++) { dV[k * 3 + 1] -= G0 * dt; dP[k * 3] += dV[k * 3] * dt; dP[k * 3 + 1] += dV[k * 3 + 1] * dt; dP[k * 3 + 2] += dV[k * 3 + 2] * dt;
+      if (dP[k * 3 + 1] < dG[k]) { dN--; dP.copyWithin(k * 3, dN * 3, dN * 3 + 3); dV.copyWithin(k * 3, dN * 3, dN * 3 + 3); dG[k] = dG[dN]; dSz[k] = dSz[dN]; k--; } }
+    const pa = dustGeo.attributes.position, sa = dustGeo.attributes.aS; pa.array.set(dP.subarray(0, dN * 3)); sa.array.set(dSz.subarray(0, dN)); pa.needsUpdate = sa.needsUpdate = true; dustGeo.setDrawRange(0, dN);
+  }
+  let pN = 0;
+  function addPrint(x, z, yaw) {
+    const k = pN % 600, n = groundN(x, z), y = groundH(x, z) + 0.004, q = new THREE.Quaternion().setFromUnitVectors(V3(0, 1, 0), n).multiply(new THREE.Quaternion().setFromAxisAngle(V3(0, 1, 0), yaw + Math.PI / 2));
+    prints.setMatrixAt(k, new THREE.Matrix4().compose(V3(x, y, z), q, V3(1, 1, 1))); printA.array[k] = 1; pN++; prints.count = Math.min(pN, 600); prints.instanceMatrix.needsUpdate = true; printA.needsUpdate = true;
+  }
+
+  // ── Işık ve pozlama ──
+  const simT = () => Date.now() + tOff;
+  let E_sun = 1, E_earth = 0, sunVisCam = 1, expo = 2, earthDir = [0, 1, 0], lastKey = null;
+  function hapke1(mu0, mu, cg, B0, w) {   // CPU eşi (yeşil kanal), pozlama ölçümü için
+    const g = Math.acos(clamp(cg, -1, 1)), Pg = (1 - 0.0625) / Math.pow(1 - 0.5 * cg + 0.0625, 1.5), B = B0 / (1 + Math.tan(Math.min(g, 3) / 2) / HAPKE_H);
+    const sq = Math.sqrt(1 - w), H0 = (1 + 2 * mu0) / (1 + 2 * mu0 * sq), H1 = (1 + 2 * mu) / (1 + 2 * mu * sq);
+    return w * 0.25 * mu0 / (mu0 + mu) * ((1 + B) * Pg + H0 * H1 - 1);
+  }
+  function lights() {
+    F = frame(simT()); fT = performance.now();
+    const rAU = F.sunKm / AU; E_sun = 1 / (rAU * rAU);
+    const a = F.phaseE, phi = (Math.sin(a) + (Math.PI - a) * Math.cos(a)) / Math.PI, re = EARTH_R_KM / F.earthKm;
+    E_earth = E_sun * EARTH_P * re * re * phi; earthDir = F.earth;
+    const sunUp = F.sun[1] > -0.012;
+    keyIsSun = sunUp; const key = sunUp ? F.sun : F.earth;
+    U.uKey.value.set(...key); U.uKeyR.value = sunUp ? SUN_R_KM / F.sunKm : Math.asin(re);
+    if (sunUp) { U.uKeyE.value.set(1.0, 0.985, 0.955).multiplyScalar(E_sun); U.uFillD.value.set(...F.earth); U.uFillE.value.set(0.78, 0.92, 1.12).multiplyScalar(E_earth); }
+    else { U.uKeyE.value.set(0.78, 0.92, 1.12).multiplyScalar(E_earth); U.uFillE.value.set(0, 0, 0); }
+    const Ek = sunUp ? E_sun : E_earth; U.uBounce.value = Ek * Math.max(0, key[1]) * 0.09;
+    // Ufuk haritaları ışık 0,03°'den çok döndüyse yeniden
+    if (!lastKey || Math.acos(clamp(lastKey[0] * key[0] + lastKey[1] * key[1] + lastKey[2] * key[2], -1, 1)) > 0.0005) { lastKey = key.slice(); keyDir = key.slice(); if (D0.arr || demA) reshadow(); }
+  }
+  /** Görüntünün ortalama parlaklığı (I/F) → göz uyumu. Aydınlığa 0,4 sn'de, karanlığa 5 sn'de alışır */
+  function exposure(dt, fwd) {
+    const key = U.uKey.value, Ek = keyIsSun ? E_sun : E_earth, vf = cam.fov * D2R, hf = 2 * Math.atan(Math.tan(vf / 2) * cam.aspect);
+    const pitch = Math.asin(clamp(fwd.y, -1, 1)), yh = -Math.tan(pitch) / Math.tan(vf / 2), fg = clamp((yh + 1) / 2, 0, 1);
+    const v = V3(-fwd.x, 0.08, -fwd.z).normalize(), mu0 = Math.max(0, key.y), cg = key.x * v.x + key.y * v.y + key.z * v.z;
+    const Lg = mu0 > 0 ? hapke1(mu0, 0.08, cg, HAPKE_B0, HAPKE_W[1]) * Ek * sunVisCam : 0;
+    const Le = Math.max(0, hapke1(Math.max(0, earthDir[1]), 0.08, earthDir[0] * v.x + earthDir[1] * v.y + earthDir[2] * v.z, HAPKE_B0, HAPKE_W[1])) * E_earth;
+    let L = fg * (Lg + (keyIsSun ? Le : 0));
+    const inView = d => { const c = d[0] * fwd.x + d[1] * fwd.y + d[2] * fwd.z; return c > Math.cos(Math.min(vf, hf) / 2); };
+    if (keyIsSun && sunVisCam > 0 && inView(F.sun)) L += 46000 * E_sun * 6.8e-5 / (vf * hf) * 0.015 * sunVisCam;
+    if (inView(F.earth)) { const re = EARTH_R_KM / F.earthKm, lit = (1 + Math.cos(F.phaseE)) / 2; L += 0.3 * lit * E_sun * Math.PI * re * re / (vf * hf);
+      // Göz en parlak nesneyi de tartar: aydınlık Dünya (I/F ≈ 0,3, bulut ve okyanus) beyaza patlamasın
+      if (lit > 0.03) L = Math.max(L, 0.3 * E_sun * 0.22); }
+    const floor = keyIsSun && F.sun[1] > 0 ? Math.max(4e-6, 0.03 * 0.09 * F.sun[1] * E_sun) : 3e-6;
+    const target = 0.2 / Math.max(L, floor), k = target < expo ? 1 - Math.exp(-dt / 0.4) : 1 - Math.exp(-dt / 5);
+    expo = Math.exp(Math.log(expo) + (Math.log(target) - Math.log(expo)) * k); U.uExp.value = expo;
+  }
+  /** Kameranın bulunduğu yerde ışık diski ne kadar görünür (CPU, ufuk haritalarından) */
+  function visAt(x, z) {
+    let hz = -1; const sm = (arr, N, fx, fz) => { const j = Math.round(fx), i = Math.round(fz); return (j < 0 || i < 0 || j >= N || i >= N) ? -1 : arr[i * N + j]; };
+    if (D0.sh) hz = sm(D0.sh, NA, x / PX + JA, z / PX + IA);
+    [D2, D1].forEach(W => { if (W.sh && dW(W, x, z) > 0.5) hz = Math.max(hz, sm(W.sh, W.N, (x - (W.cx - W.H)) / W.S - 0.5, (z - (W.cz - W.H)) / W.S - 0.5)); });
+    const e = Math.asin(clamp(U.uKey.value.y, -1, 1)), x2 = clamp((e - hz) / U.uKeyR.value, -1, 1);
+    return 1 - (Math.acos(x2) - x2 * Math.sqrt(1 - x2 * x2)) / Math.PI;
+  }
+
+  // ── Kare ──
+  const SMR = 32, fwdV = new THREE.Vector3(), eul = new THREE.Euler(0, 0, 0, 'YXZ');
+  let descent = null, hudT = 0, perf = { n: 0, t: 0, pr: 1.5 }, seen = {}, earthLook = 0;
+  function step(now) {
+    raf = 0; if (!on) return;
+    const dt = lastT ? Math.min(0.05, (now - lastT) / 1000) : 1 / 60; lastT = now;
+    if (!F || now - fT > 500) lights();
+    runJobs(phase === 'title' ? 30 : 7);
+    if (phase === 'title' && readyAll && now - ph0 > 1900) startDescent(now);
+    let camX = P.x, camY = 0, camZ = P.z;
+    if (phase === 'descent' || phase === 'title') {
+      const d = descent || pathAt(0); camX = d.x; camY = d.y; camZ = d.z; P.yaw = d.yaw; P.pitch = d.pitch;
+      if (phase === 'descent') { const u = (now - descent.t0) / DESC_MS; Object.assign(descent, pathAt(Math.min(1, u))); if (u >= 1) touchdown(now); }
+    } else if (phase === 'walk' || phase === 'exit') {
+      if (phase === 'walk') {
+        if (look.id < 0) { P.yaw -= look.vy * dt; P.pitch = clamp(P.pitch - look.vp * dt, -1.35, 1.45); look.vy *= Math.exp(-dt / 0.12); look.vp *= Math.exp(-dt / 0.12); }
+        physics(dt);
+        if (D1.data && Math.max(Math.abs(P.x - D1.cx), Math.abs(P.z - D1.cz)) > 20 && !jobs.some(j => j.name === 'd1' || j.name === 'h1')) relocate(D1, Math.round(P.x / 8) * 8, Math.round(P.z / 8) * 8);
+        if (D2.data && Math.max(Math.abs(P.x - D2.cx), Math.abs(P.z - D2.cz)) > 150 && !jobs.some(j => j.name === 'd2' || j.name === 'h2')) relocate(D2, Math.round(P.x / 64) * 64, Math.round(P.z / 64) * 64);
+        if (rockAt && Math.hypot(P.x - rockAt[0], P.z - rockAt[1]) > 10 && !jobs.some(j => j.name.startsWith('d'))) placeRocks(P.x, P.z);
+      }
+      camY = P.y + BODY.eye + P.bob + P.dip;
+      if (phase === 'exit') { const u = clamp((now - ph0) / 1300, 0, 1); camY += 140 * u * u * u; P.pitch += (-0.5 - P.pitch) * Math.min(1, dt * 2); if (u >= 1) finishExit(); }
+    }
+    cam.position.set(camX, camY, camZ); eul.set(P.pitch, P.yaw, 0); cam.quaternion.setFromEuler(eul); skyCam.quaternion.copy(cam.quaternion);
+    fwdV.set(0, 0, -1).applyQuaternion(cam.quaternion);
+    sunVisCam = keyIsSun ? visAt(camX, camZ) : 1;
+    exposure(dt, fwdV);
+    render(now, camX, camZ);
+    dustStep(dt);
+    if (now - hudT > 250) { hudT = now; hud(); }
+    // Kendini ayarlayan çözünürlük: ağır karelerde piksel oranı düşer
+    perf.n++; perf.t += dt; if (perf.t > 2) { const ms = perf.t / perf.n * 1000; if (ms > 26 && perf.pr > 1) { perf.pr = Math.max(1, perf.pr - 0.25); sizeR(); } perf.n = 0; perf.t = 0; }
+    if (on) raf = requestAnimationFrame(step);
+  }
+  function sizeR() { const r = root.getBoundingClientRect(); R.setPixelRatio(Math.min(perf.pr, devicePixelRatio || 1)); R.setSize(r.width, r.height, false); cam.aspect = skyCam.aspect = r.width / r.height; cam.updateProjectionMatrix(); skyCam.updateProjectionMatrix(); }
+  function render(now, cx, cz) {
+    const r = root.getBoundingClientRect(); if (Math.abs(cam.aspect - r.width / r.height) > 1e-3) sizeR();
+    // Izgara düzeyleri: her biri kendi aralığının iki katına oturur
+    let pc = null;
+    levels.forEach((L, k) => { const s2 = L.s * 2, c = L.m.material.uniforms.uLc.value.set(Math.round(cx / s2) * s2, Math.round(cz / s2) * s2);
+      if (pc) { L.m.material.uniforms.uIc.value.copy(pc); L.m.material.uniforms.uIn.value = levels[k - 1].half * 0.8; } pc = c; });
+    // Gök
+    const M = F.M; starMat.uniforms.uM.value.set(M[0][0], M[1][0], M[2][0], M[0][1], M[1][1], M[2][1], M[0][2], M[1][2], M[2][2]);
+    const ph = R.getPixelRatio(), hpx = r.height * ph; starMat.uniforms.uPixSr.value = Math.pow(cam.fov * D2R / hpx, 2); starMat.uniforms.uPx.value = ph;
+    const ed = V3(...F.earth), eR = Math.asin(EARTH_R_KM / F.earthKm); earth.position.copy(ed).multiplyScalar(80); earth.scale.setScalar(80 * Math.tan(eR));
+    const th = F.gmst, lv = v => V3(M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1] * v[0] + M[1][1] * v[1] + M[2][1] * v[2], M[0][2] * v[0] + M[1][2] * v[1] + M[2][2] * v[2]);
+    const Gx = lv([cd(th), sd(th), 0]), Py = lv([0, 0, 1]), E90 = lv([-sd(th), cd(th), 0]);
+    earth.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(Gx, Py, E90.negate()));
+    earthMat.uniforms.uSunE.value.set(...F.sunFromEarth);
+    const sd3 = V3(...F.sun), sR = SUN_R_KM / F.sunKm; sunDisk.position.copy(sd3).multiplyScalar(100); sunDisk.scale.setScalar(2 * 100 * Math.tan(sR) / 0.84); sunDisk.visible = keyIsSun || F.sun[1] > -0.02;
+    glare.position.copy(sd3).multiplyScalar(100); glare.scale.setScalar(2 * 100 * Math.tan(20 * D2R)); glare.material.opacity = sunDisk.visible ? 0.5 * sunVisCam : 0;
+    // Nesne gölgeleri
+    const key = U.uKey.value;
+    if (key.y > -0.01 && phase !== 'title') {
+      astro.visible = phase === 'walk' || phase === 'exit'; astro.position.set(P.x, P.y + P.dip * 0.5, P.z); astro.rotation.y = P.yaw;
+      const sw = (P.gait === 'stand' ? 0 : 1) * Math.sin(P.ph * Math.PI * 2) * clamp(P.fr * 0.6, 0, 0.5), ud = astro.userData;
+      ud.legL.rotation.x = sw; ud.legR.rotation.x = -sw; ud.armL.rotation.x = -sw * 0.6; ud.armR.rotation.x = sw * 0.6;
+      const pc2 = V3(cx, P.y, cz); lightCam.position.copy(pc2).addScaledVector(key, 300); lightCam.up.set(Math.abs(key.y) > 0.95 ? 1 : 0, Math.abs(key.y) > 0.95 ? 0 : 1, 0); lightCam.lookAt(pc2);
+      // Gölge kutusu ışığın eğimine göre: yatayda ±SMR m, düşeyde zeminin ışıktan görünen kısalmış boyu + 4 m nesne yüksekliği (alçak Güneş'te 4-5 kat keskin)
+      const se = Math.max(0.017, Math.abs(key.y)), vh = Math.min(SMR, SMR * se + 4 * Math.sqrt(1 - se * se)); lightCam.left = -SMR; lightCam.right = SMR; lightCam.top = vh; lightCam.bottom = -vh;
+      lightCam.updateMatrixWorld(); lightCam.updateProjectionMatrix(); U.uSMr.value = SMR;
+      U.uLVP.value.multiplyMatrices(lightCam.projectionMatrix, lightCam.matrixWorldInverse); U.uSMnf.value = lightCam.far - lightCam.near; U.uSMc.value.set(cx, cz); U.uSMon.value = 1;
+      R.setRenderTarget(smRT); R.clear(); scene.overrideMaterial = depthMat; R.render(scene, lightCam); scene.overrideMaterial = null; R.setRenderTarget(null);
+    } else U.uSMon.value = 0;
+    dust.material.uniforms.uPx.value = r.height * ph / (2 * Math.tan(cam.fov * D2R / 2));
+    R.clear(); R.render(skyScene, skyCam); R.clearDepth(); R.render(scene, cam);
+    if (glare.material.opacity > 0.01) R.render(glareScene, skyCam);
+  }
+
+  // ── İniş koreografisi: doğudan batıya (Apollo 11 gibi Güneş arkada), 160 m'den yere 6,5 sn ──
+  const DESC_MS = 6500, X0 = 560, A0 = 150;
+  const pathAt = u => { const e = 1 - u, x = X0 * Math.pow(e, 1.8), a = BODY.eye + (A0 - BODY.eye) * Math.pow(e, 2.4), gy = groundH(x, 0);
+    const pitch = -Math.atan2(a - BODY.eye + 6 * e, x + 60) * 0.95; return { x, y: gy + a, z: 0, yaw: Math.PI / 2, pitch }; };
+  let readyAll = false;
+  function startDescent(now) { phase = 'descent'; descent = Object.assign({ t0: now }, pathAt(0)); ui.classList.remove('sf-black'); ui.classList.add('sf-desc'); }
+  function touchdown(now) {
+    phase = 'walk'; P.x = 0; P.z = 0; P.y = groundH(0, 0); P.vx = P.vz = P.vy = 0; P.ground = true; P.yaw = Math.PI / 2; P.pitch = descent.pitch; P.dipV = -0.55;
+    kick(0, 0, 140, 1.0, 3); footfall(3, 0.6); vibrate(12); ui.classList.remove('sf-desc'); ui.classList.add('sf-live'); descent = null; ph0 = now;
+    setTimeout(() => { if (on && !seen.arrive) { seen.arrive = 1; tip(T('Huzur Üssü · Ay', 'Tranquility Base · Moon'), T(`Ağırlığın Dünya'dakinin 1/6'sı · ${nf(G0, 2)} m/s²`, `You weigh 1/6 of your Earth weight · ${nf(G0, 2)} m/s²`)); } }, 900);
+    // Şu anki gerçek ışık durumu: Ay günü 29,5 Dünya günü sürer; gün doğumu/gece ise söyle, seçenek göster
+    setTimeout(() => { if (!on || phase !== 'walk' || timeMode !== 'now' || seen.light) return; seen.light = 1; const e = Math.asin(clamp(F.sun[1], -1, 1)) * R2D;
+      if (e < 0) tip(T('Burada şu an gece', 'It is night here right now'), T("Zemini yalnız Dünya ışığı aydınlatıyor · saat menüsünden 'Öğle'yi seç", "Only earthlight lights the ground · pick 'Noon' from the clock menu"));
+      else if (e < 8) tip(T(`Güneş ufkun ${nf(e, 1)}° üstünde`, `The Sun is ${nf(e, 1)}° above the horizon`), T(`Ay günü 29,5 gün sürer: burada sabah · gölgeler uzun`, `A lunar day lasts 29.5 days: it is morning here · long shadows`)); }, 5200);
+  }
+
+  // ── Arayüz ──
+  const nf = (x, dg = 0) => new Intl.NumberFormat(LOC, { maximumFractionDigits: dg, minimumFractionDigits: dg }).format(x);
+  const $s = s => ui.querySelector(s);
+  ui.innerHTML = `<div class="sf-fade"></div>
+    <div class="sf-title"><b>${esc(T('Huzur Üssü', 'Tranquility Base'))}</b><small>${esc(T('Ay · Huzur Denizi · 0,674° K  23,473° D', 'Moon · Sea of Tranquility · 0.674° N  23.473° E'))}</small><i>${esc(T('LRO yükseklik verisi yükleniyor', 'Loading LRO elevation data'))}</i></div>
+    <div class="sf-top"><button type="button" class="sf-back press" id="sfBack" aria-label="${esc(T('Yörüngeye dön', 'Back to orbit'))}">${icon('chevron-left', 20)}</button>
+      <div class="sf-info"><b>${esc(T('Huzur Üssü', 'Tranquility Base'))}</b><small id="sfSub"></small></div>
+      <button type="button" class="sf-time press" id="sfTime" aria-haspopup="true">${icon('clock', 16)}<span id="sfTimeL"></span></button></div>
+    <div class="sf-menu" id="sfMenu" hidden></div>
+    <div class="sf-chip" id="sfChip" role="status"></div>
+    <div class="sf-read"><span><i>${esc(T('YERÇEKİMİ', 'GRAVITY'))}</i><b>${nf(G0, 2)} m/s²</b></span><span><i>${esc(T('YÜZEY', 'SURFACE'))}</i><b id="sfTemp"></b></span><span><i id="sfSunK"></i><b id="sfSun"></b></span></div>
+    <div class="sf-joy" id="sfJoy" aria-label="${esc(T('Yürüme kolu', 'Walk stick'))}"><span class="sf-knob"></span></div>
+    <button type="button" class="sf-jump press" id="sfJump" aria-label="${esc(T('Zıpla', 'Jump'))}">${icon('chevron-up', 22)}<small>${esc(T('Zıpla', 'Jump'))}</small></button>`;
+  const chipEl = $s('#sfChip'), joyEl = $s('#sfJoy'), knob = $s('.sf-knob'), menu = $s('#sfMenu');
+  let chipTm = 0;
+  function tip(a, b) { chipEl.innerHTML = `<b>${esc(a)}</b>${b ? `<small>${esc(b)}</small>` : ''}`; chipEl.classList.remove('on'); void chipEl.offsetWidth; chipEl.classList.add('on'); clearTimeout(chipTm); chipTm = setTimeout(() => chipEl.classList.remove('on'), 3600); }
+  function hud() {
+    if (!F) return;
+    const e = Math.asin(clamp(F.sun[1], -1, 1)) * R2D, az = rev(Math.atan2(F.sun[0], -F.sun[2]) * R2D);
+    // Yüzey sıcaklığı: gündüz ışınım dengesi T=(S(1−A)sin e/(εσ))^¼ (A=0,12, ε=0,95); gece Diviner ölçümlerine göre ≈95–120 K
+    const S = 1361 * E_sun, Tk = e > 0 ? Math.pow(S * 0.88 * Math.sin(e * D2R) / (0.95 * 5.670e-8), 0.25) : 100;
+    $s('#sfTemp').textContent = `${e > 0 ? '' : '≈ '}${nf(Tk - 273.15)} °C`;
+    const dirs = T(['K', 'KD', 'D', 'GD', 'G', 'GB', 'B', 'KB'], ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'])[Math.round(az / 45) % 8];
+    $s('#sfSunK').textContent = T('GÜNEŞ', 'SUN'); $s('#sfSun').textContent = `${nf(e, 1)}° · ${dirs}`;
+    $s('#sfSub').textContent = T(`Dünya ${nf(F.earthKm)} km · ışık ${nf(F.earthKm / 299792.458, 2)} sn`, `Earth ${nf(F.earthKm)} km · light ${nf(F.earthKm / 299792.458, 2)} s`);
+    $s('#sfTimeL').textContent = timeMode === 'now' ? T('Şimdi', 'Now') : timeMode === 'a11' ? '1969' : T('Öğle', 'Noon');
+    // Keşifler: Dünya'ya bakınca, Güneş'e bakınca (bir kez)
+    if (phase === 'walk') {
+      const ce = fwdV.x * F.earth[0] + fwdV.y * F.earth[1] + fwdV.z * F.earth[2]; earthLook = ce > Math.cos(9 * D2R) ? earthLook + 1 : 0;
+      if (earthLook > 2 && !seen.earth) { seen.earth = 1; tip(T(`Dünya · ${nf(F.earthKm)} km`, `Earth · ${nf(F.earthKm)} km`), T(`Işığı sana ${nf(F.earthKm / 299792.458, 2)} sn'de ulaşıyor · gökte hep aynı yerde durur`, `Its light reaches you in ${nf(F.earthKm / 299792.458, 2)} s · it never moves in this sky`)); }
+      const cs = fwdV.x * F.sun[0] + fwdV.y * F.sun[1] + fwdV.z * F.sun[2];
+      if (keyIsSun && cs > Math.cos(14 * D2R) && !seen.sun) { seen.sun = 1; tip(T('Gündüz ama gök kapkara', 'Daytime, yet the sky is black'), T('Hava yok: ışığı saçıp gökyüzünü boyayacak bir şey yok', 'No air to scatter sunlight and paint the sky')); }
+    }
+  }
+  // Zaman: şimdi / bu Ay gününün öğlesi / Apollo 11 inişi (20 Temmuz 1969 20:17:40 UTC)
+  function noonOffset() { const now = Date.now(); let best = 0, be = -2; for (let h = -360; h <= 360; h += 2) { const f = frame(now + h * 3600000); if (f.sun[1] > be) { be = f.sun[1]; best = h; } }
+    let lo = best - 2, hi = best + 2; for (let k = 0; k < 20; k++) { const a = lo + (hi - lo) / 3, b = hi - (hi - lo) / 3; if (frame(now + a * 3600000).sun[1] > frame(now + b * 3600000).sun[1]) hi = b; else lo = a; } return (lo + hi) / 2 * 3600000; }
+  function setTime(m) { timeMode = m; tOff = m === 'now' ? 0 : m === 'a11' ? Date.UTC(1969, 6, 20, 20, 17, 40) - Date.now() : noonOffset(); menu.hidden = true; ui.classList.add('sf-flash'); setTimeout(() => ui.classList.remove('sf-flash'), 420); lights(); hud();
+    if (m === 'a11') tip(T('20 Temmuz 1969 · 20:17 UTC', '20 July 1969 · 20:17 UTC'), T(`Kartal indiğinde Güneş ${nf(Math.asin(F.sun[1]) * R2D, 1)}° yüksekteydi`, `When the Eagle landed the Sun stood ${nf(Math.asin(F.sun[1]) * R2D, 1)}° high`)); }
+  $s('#sfTime').addEventListener('click', () => { menu.innerHTML = [['now', T('Şimdi', 'Now'), T('Gerçek zaman', 'Real time')], ['noon', T('Öğle', 'Noon'), T('Bu Ay gününün öğlesi', 'Midday of this lunar day')], ['a11', '1969', T('Apollo 11 inişi', 'Apollo 11 landing')]]
+    .map(([k, a, b], i) => `<button type="button" class="sf-mi press${timeMode === k ? ' on' : ''}" data-m="${k}" style="--i:${i}"><b>${esc(a)}</b><small>${esc(b)}</small></button>`).join(''); menu.hidden = !menu.hidden; });
+  menu.addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b) { vibrate(5); setTime(b.dataset.m); } });
+  $s('#sfBack').addEventListener('click', () => exit());
+  const jumpB = $s('#sfJump');
+  jumpB.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (phase === 'walk' && P.ground) jumpReq = true; });
+  const curve = v => { const a = Math.abs(v), dz = 0.08; return a < dz ? 0 : Math.sign(v) * Math.pow((a - dz) / (1 - dz), 1.4); };
+  const joyRelease = () => { joy.on = false; joy.x = joy.y = 0; knob.style.transition = ''; knob.style.transform = ''; joyEl.classList.remove('on'); };
+  joyEl.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); joyEl.setPointerCapture(e.pointerId); joy.on = true; joy.id = e.pointerId; joyEl.classList.add('on'); knob.style.transition = 'none'; joyMove(e); });
+  const joyMove = e => { if (!joy.on || e.pointerId !== joy.id) return; const r = joyEl.getBoundingClientRect(), Rr = r.width / 2 - 14;
+    let dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2); const L = Math.hypot(dx, dy); if (L > Rr) { dx *= Rr / L; dy *= Rr / L; }
+    knob.style.transform = `translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px)`; joy.x = curve(dx / Rr); joy.y = curve(-dy / Rr); };
+  joyEl.addEventListener('pointermove', joyMove);
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => joyEl.addEventListener(n, e => { if (e.pointerId === joy.id) joyRelease(); }));
+  // Boş yerde sürükleme: bakış (parmağı 1:1 izler, bırakınca kısa atalet)
+  ui.addEventListener('pointerdown', e => { if (phase !== 'walk' || e.target.closest('button, .sf-joy, .sf-menu')) return; if (!menu.hidden) menu.hidden = true; ui.setPointerCapture(e.pointerId); look.id = e.pointerId; look.x = e.clientX; look.y = e.clientY; look.t = performance.now(); look.vy = look.vp = 0; });
+  ui.addEventListener('pointermove', e => { if (e.pointerId !== look.id) return; const r = root.getBoundingClientRect(), f = 2 * Math.tan(cam.fov * D2R / 2) / r.height, now = performance.now(), dts = Math.max(8, now - look.t) / 1000;
+    const dx = (e.clientX - look.x) * f, dy = (e.clientY - look.y) * f; P.yaw += dx; P.pitch = clamp(P.pitch + dy, -1.35, 1.45); look.vy = -dx / dts; look.vp = -dy / dts; look.x = e.clientX; look.y = e.clientY; look.t = now; });
+  ['pointerup', 'pointercancel'].forEach(n => ui.addEventListener(n, e => { if (e.pointerId === look.id) look.id = -1; }));
+
+  // ── Giriş / çıkış ──
+  async function enter() {
+    if (on) return; on = true; phase = 'title'; ph0 = performance.now(); readyAll = false; seen = Object.assign({}, seen);
+    Flight.hold(true); ui.hidden = false; ui.className = 'sf sf-black'; void ui.offsetWidth; ui.classList.add('sf-in'); $('#app').classList.add('fl-imm', 'sf-imm');
+    try { await load(); } catch (e) { toast(T('Ay verisi yüklenemedi', 'Could not load Moon data')); return quit(); }
+    if (!on) return;
+    if (!build()) { toast(T('Bu cihaz Ay yüzeyini çizemiyor (WebGL 2 gerekli)', 'This device cannot draw the surface (WebGL 2 required)')); return quit(); }
+    perf.pr = Math.min(1.5, devicePixelRatio || 1); sizeR();
+    lights(); reshadow();
+    relocate(D2, 256, 0, () => relocate(D1, 0, 0, () => { placeRocks(0, 0); readyAll = true; }));
+    lastT = 0; if (!raf) raf = requestAnimationFrame(step);
+  }
+  function exit() { if (phase !== 'walk') return; phase = 'exit'; ph0 = performance.now(); ui.classList.remove('sf-live'); ui.classList.add('sf-out'); joyRelease(); vibrate(6); }
+  function finishExit() { quit(); }
+  function quit() { on = false; cancelAnimationFrame(raf); raf = 0; phase = 'off'; ui.hidden = true; ui.className = 'sf'; menu.hidden = true; $('#app').classList.remove('fl-imm', 'sf-imm'); dN = 0; Flight.hold(false); }
+  /** Sekme değişince dur/sürdür */
+  function tab(v) { if (!on) return; if (!v) { cancelAnimationFrame(raf); raf = 0; joyRelease(); } else if (!raf) { lastT = 0; raf = requestAnimationFrame(step); } }
+  document.addEventListener('visibilitychange', () => { if (!on) return; if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } else if (!raf && Flight.on) { lastT = 0; raf = requestAnimationFrame(step); } });
+  return { enter, exit, tab, get on() { return on; }, get state() { return { phase, x: P.x, z: P.z, y: P.y, ground: P.ground, v: Math.hypot(P.vx, P.vz), vy: P.vy, exp: expo, sun: F && F.sun, earth: F && F.earth, jobs: jobs.length, ready: readyAll, prints: pN, dust: dN, d1: D1.data ? [D1.cx, D1.cz] : null }; },
+    _joy: (x, y) => { joy.x = x; joy.y = y; }, _look: (yaw, pitch) => { P.yaw = yaw; P.pitch = pitch; }, _jump: () => { if (P.ground) jumpReq = true; }, _time: m => setTime(m), _groundH: groundH };
+})();
+if (navigator.webdriver) window.__surface = Surface;
+
 var SkyAR = (() => {
   const tx = (tr, en) => EN ? en : tr, FOV = 62 * D2R;
   const eInOut = k => k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
