@@ -309,7 +309,7 @@ html.desk .gmode { left: calc(var(--side) + 24px); }
 #pvCanvas:active { cursor: grabbing; }
 #pane-globe.pv-open :is(.gmode, .topbar, .search, .hint, #glChips, .dsk-head, .live-dock) { opacity: 0 !important; pointer-events: none !important; transition: opacity 200ms var(--e-exit) !important; }
 #screen.pv-on .map-credit { opacity: 0; transition: opacity 200ms var(--e-exit); }
-#screen.pv-on #mini { opacity: 0; translate: 0 14px; pointer-events: none !important; transition: opacity 200ms var(--e-exit), translate 200ms var(--e-exit); }
+#screen.lw-on #mini, #screen.pv-on #mini { opacity: 0; translate: 0 14px; pointer-events: none !important; transition: opacity 200ms var(--e-exit), translate 200ms var(--e-exit); }
 #screen #mini { transition: transform 220ms var(--spring), opacity 280ms var(--e-enter), translate 320ms var(--e-enter); }
 .lw-panel.pv-hide { opacity: 0 !important; transform: translateY(16px) !important; pointer-events: none !important; transition: opacity 200ms var(--e-exit), transform 200ms var(--e-exit) !important; }
 .lw-rail { position: absolute; right: 16px; top: calc(var(--sat) + 8px); z-index: 12; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; pointer-events: none; }
@@ -1167,6 +1167,7 @@ html.desk .gl-chips { display: none !important; }
   --dock-solid: #1A2338; --dock-glass: rgba(26,35,56,0.62); --dock-rim: rgba(232,240,255,0.16); }
 @supports (transition-timing-function: linear(0, 1)) { .screen { --spring: linear(0, 0.038, 0.1303, 0.2509, 0.381, 0.5082, 0.6243, 0.7253, 0.8094, 0.8767, 0.9285, 0.9668, 0.9936, 1.0113, 1.0218, 1.027, 1.0284, 1.0273, 1.0246, 1.0212, 1.0175, 1.0139, 1.0106, 1.0078, 1.0054, 1.0035, 1.002, 1); --spring-soft: linear(0, 0.0402, 0.1349, 0.2549, 0.3808, 0.501, 0.6089, 0.7016, 0.7784, 0.8402, 0.8885, 0.9252, 0.9525, 0.9721, 0.9858, 0.9949, 1.0006, 1.004, 1.0057, 1.0063, 1.0061, 1.0056, 1.0049, 1.0041, 1.0033, 1.0026, 1.002, 1); } }
 .screen.has-mini { --stack-top: calc(var(--tb-top) + 56px); }
+.screen.lw-on.has-mini { --stack-top: var(--tb-top); }
 /* (v97) Alt perde: kaydırılan içerik oynatıcı ve sekme kapsülünün camına ulaşmadan koyulaşarak söner (camın arkasında yazı okunmaz).
    Küre sekmesinde kapalı: küre ve harita altta özgür kalır. Yalnız opaklık geçer (200 ms), düzen hesabı yok. */
 .dock-scrim { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--stack-top) + 44px); pointer-events: none;
@@ -2013,7 +2014,7 @@ html.desk .map-credit { right: 14px; bottom: 10px; }
 html.desk .stage { padding: 0; gap: 0; }
 html.desk .phone { width: 100%; height: 100%; border-radius: 0; padding: 0; box-shadow: none; background: var(--bg); overflow: hidden; }
 html.desk .screen { border-radius: 0; --sat: 0px; --sab: 0px; }
-html.desk .screen, html.desk .screen.has-mini { --stack-top: 28px; }
+html.desk .screen, html.desk .screen.has-mini, html.desk .screen.lw-on.has-mini { --stack-top: 28px; }
 html.desk .notch, html.desk .statusbar, html.desk .notes { display: none; }
 html.desk .app-logo, html.desk .tabbar, html.desk .tb-sbg, html.desk #hint { display: none !important; }
 
@@ -5671,6 +5672,8 @@ addEventListener('pagehide', () => flushListen(true));
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushListen(true); });
 function setStatus(s) { trackListen(s); state.status = s; MapGlobe.syncStatus(); renderLive(); renderSheetDynamic(); dkSync(); profileSync(); mediaSync(); flightSync(); if (npHook) npHook(); if (s === 'playing') cotdCheck(); }
 async function startAttempt(i, isFailover) {
+  // Gözlem modu radyodan bağımsız: orada hiçbir yoldan (kilit ekranı, bildirim, alarm) yayın başlamaz
+  if (typeof LiveWorld !== 'undefined' && LiveWorld.isOpen) { attemptToken++; if (['loading', 'failover', 'playing'].includes(state.status)) setStatus('paused'); return; }
   const city = CITY[state.activeCityId]; if (!city) { setStatus('error'); return; }
   const token = ++attemptToken; clearTimeout(startTimer);
   setStatus(isFailover ? 'failover' : 'loading');
@@ -13791,7 +13794,7 @@ var LiveWorld = (() => {
     if (state.activeCityId === pl.id) state.activeCityId = null;
     MapGlobe.takeControl(); handleSelect(pl);
   }
-  const cityBtn = label => `<button type="button" class="lw-go press" data-go-city><span data-icon="radio" data-size="15"></span>${label}</button>`;
+  const cityBtn = () => '';   // Gözlem radyodan bağımsız: ayrıntı kartlarında "Dinle / En yakın radyo" düğmesi yok
   function nearTo(lat, lng, max) { const c = nearestPlace(lat, lng), d = c ? kmBetween([lat, lng], [c.lat, c.lng]) : Infinity; return { c: d < max ? c : null, d, near: c }; }
   function pick(it) {
     vibrate(8); skyFor = null; if (eclFor) { eclFor = null; MapGlobe.lwEclipse(null); }
@@ -14111,6 +14114,9 @@ var LiveWorld = (() => {
     syncSeg(); vibrate(6);
     // Koreografi: radyo öğeleri 160 ms'de çekilir → küre döner ve soğur (950 / 700 ms) → panel 320 ms'de gelir (240 ms gecikme) →
     // çipler 40 ms aralıkla → işaretler kamera vardıktan sonra önem sırasıyla
+    // Radyo susar (ses 300 ms'de kısılır), mini oynatıcı 200 ms'de aşağı kayıp söner; panel boşalan yere iner
+    if (['playing', 'loading', 'failover'].includes(state.status)) pause();
+    $('#screen').classList.add('lw-on');
     pane.classList.add('watch-mode', 'lw-mode');
     panel.hidden = false; rail.hidden = false; void panel.offsetWidth; panel.classList.add('in'); rail.classList.add('in'); $('#screen').classList.add('credit-watch');
     // İlk üç girişte düğmelerin adları 2,6 sn görünür (sonra yalnız ikon)
@@ -14141,7 +14147,7 @@ var LiveWorld = (() => {
     MapGlobe.watch(false);
     panel.classList.remove('in', 'has-detail'); closeLayers(true); clearTimeout(rail._tip); rail.classList.remove('in', 'tips'); $('#screen').classList.remove('credit-watch');
     setTimeout(() => { if (!open) { panel.hidden = true; rail.hidden = true; } }, instant ? 0 : 200);
-    pane.classList.remove('watch-mode', 'lw-mode');
+    pane.classList.remove('watch-mode', 'lw-mode'); $('#screen').classList.remove('lw-on');
     syncSeg();
   }
   function syncSeg() {
@@ -15542,6 +15548,7 @@ var Radar = (() => {
 })();
 
 if (navigator.webdriver) window.__radar = Radar;
+if (navigator.webdriver) window.__radio = { play, pause, select: id => handleSelect(CITY[id] || Object.values(CITY)[0]), get status() { return state.status; } };
 if (navigator.webdriver) { window.__liveWorld = LiveWorld; window.__mapGlobe = MapGlobe; window.__iss = Iss; window.__sky = Sky; window.__planet = PlanetView; }   // Canlı Dünya testleri   // yalnız otomatik testlerde (tarayıcı otomasyonu) durum okunabilsin
 // ═════════════════════════════════════════════════════════
 //  BAŞLAT
