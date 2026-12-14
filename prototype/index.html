@@ -313,6 +313,7 @@ html.desk .gmode { left: calc(var(--side) + 24px); }
 #screen #mini { transition: transform 220ms var(--spring), opacity 280ms var(--e-enter), translate 320ms var(--e-enter); }
 .lw-panel.pv-hide { opacity: 0 !important; transform: translateY(16px) !important; pointer-events: none !important; transition: opacity 200ms var(--e-exit), transform 200ms var(--e-exit) !important; }
 .lw-chip.lw-go { color: var(--fg); background: rgba(234,215,162,0.12); box-shadow: inset 0 0 0 1px rgba(234,215,162,0.35); }
+.lw-chip.lw-ar { background: rgba(127,216,255,0.13); box-shadow: inset 0 0 0 1px rgba(150,215,255,0.4); }
 /* Arayüz yalnız varışta gelir (.ui): geri tuşu → seçici (40 ms aralık) → kart. Ayrılırken hepsi 160 ms'de birlikte çekilir. */
 .pv-top { position: absolute; left: 0; right: 0; top: calc(var(--sat) + 8px); height: 44px; display: flex; align-items: center; gap: 8px; padding-left: 16px; }
 html.desk .pv-top { padding-left: calc(var(--side) + 24px); }
@@ -2724,6 +2725,7 @@ html.desk .dv-top { top: 22px; } html.desk .dv-pl.me { top: 140px; } html.desk .
               <button class="round press tight lw-close" id="lwClose" type="button" aria-label="Ayrıntıyı kapat"><span data-icon="x" data-size="18"></span></button>
             </div>
             <div class="lw-chips">
+              <button type="button" class="lw-chip lw-go lw-ar press" data-sky-ar-open style="--i:0"><span data-icon="skyar" data-size="15"></span><span>Gökyüzüne tut</span></button>
               <button type="button" class="lw-chip press" data-lw="q" aria-pressed="true" style="--i:0"><span class="lw-sw q" aria-hidden="true"></span><span>Depremler</span><b data-noi18n></b></button>
               <button type="button" class="lw-chip press" data-lw="v" aria-pressed="true" style="--i:1"><span class="lw-sw v" aria-hidden="true"></span><span>Yanardağlar</span><b data-noi18n></b></button>
               <button type="button" class="lw-chip press" data-lw="s" aria-pressed="true" style="--i:2"><span class="lw-sw s" aria-hidden="true"></span><span>Fırtınalar</span><b data-noi18n></b></button>
@@ -14112,13 +14114,23 @@ var LiveWorld = (() => {
     if (!layers[k] && sel && sel !== 'sky' && sel !== 'ecl' && (k === 'i' ? sel === 'iss' : (data[k] || []).some(x => x.id === sel))) clearDetail();
   }));
   $('#lwClose').addEventListener('click', () => { vibrate(4); clearDetail(); });
+  // Gökyüzüne tut (panelden doğrudan): seçili yer; yoksa cihazın saat dilimindeki şehir; o da yoksa son dinlenen şehir
+  $('[data-sky-ar-open]').addEventListener('click', e => {
+    let p = skyFor;
+    if (!p) {
+      let tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (_) {}
+      const all = Object.values(CITY), c = all.find(x => x.timezone === tz && x.id === state.lastCityId) || all.find(x => x.timezone === tz) || CITY[state.lastCityId] || all[0];
+      if (c) p = { lat: c.lat, lng: c.lng, label: nm(c), tz: c.timezone, cityId: c.id };
+    }
+    if (p) SkyAR.show(p, e.currentTarget);
+  });
   function sync() { seg.hidden = !(MapGlobe.available() && MapGlobe.revealed); }
   setInterval(sync, 2000); sync(); syncSeg();
   // Açılışta: izlenen yer varsa geçiş uyarılarını sessizce tazele (yalnız uygulama kabuğunda)
   setTimeout(() => { if (canNotify() && watchCity()) load('k').finally(() => scheduleIss(true)); }, 8000);
   return { show: enter, close: exit, inspectCity, onIssStatus, get isOpen() { return open; }, _parse: parseQuakes, _eonet: parseEonet, _kp: parseKp, _ecl: showEclipse };
 })();
-if (EN) I18N.add({ 'Gözlem': 'Watch', 'Radyo': 'Radio', 'Küre modu': 'Globe mode', 'Depremler': 'Earthquakes', 'Yanardağlar': 'Volcanoes', 'Fırtınalar': 'Storms', 'Kutup ışığı': 'Aurora', 'Uzay İstasyonu': 'Space Station', 'Ayrıntıyı kapat': 'Close details', 'Yangınlar': 'Wildfires', 'Altın saat': 'Golden hour', 'Gezegenler': 'Planets' });
+if (EN) I18N.add({ 'Gözlem': 'Watch', 'Radyo': 'Radio', 'Küre modu': 'Globe mode', 'Depremler': 'Earthquakes', 'Yanardağlar': 'Volcanoes', 'Fırtınalar': 'Storms', 'Kutup ışığı': 'Aurora', 'Uzay İstasyonu': 'Space Station', 'Ayrıntıyı kapat': 'Close details', 'Yangınlar': 'Wildfires', 'Altın saat': 'Golden hour', 'Gezegenler': 'Planets', 'Gökyüzüne tut': 'Sky view' });
 // ── Keşfet'teki anlar şeridi ──
 function renderMoments() { if (typeof Explore !== 'undefined' && Explore) Explore.moments(); }
 
