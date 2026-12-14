@@ -318,7 +318,9 @@ html.desk .gmode { left: calc(var(--side) + 24px); }
 .lw-chip b:empty { display: none; }
 .lw-chip.na { opacity: 0.42; pointer-events: none; }
 .lw-sw { --sw: #FF9A6B; width: 9px; height: 9px; border-radius: 50%; background: var(--sw); box-shadow: 0 0 8px var(--sw); transition: transform 180ms var(--e-spring), background 180ms var(--e-standard), box-shadow 180ms var(--e-standard); }
-.lw-sw.v { --sw: #FF5A3C; } .lw-sw.s { --sw: #C9A8FF; } .lw-sw.a { --sw: #5BFFB4; } .lw-sw.i { --sw: #7FD8FF; }
+.lw-sw.v { --sw: #FF5A3C; } .lw-sw.s { --sw: #C9A8FF; } .lw-sw.a { --sw: #5BFFB4; } .lw-sw.i { --sw: #7FD8FF; } .lw-sw.f { --sw: #FFB347; }
+.lw-sw.g { --sw: #FFC872; background: linear-gradient(90deg, #FFC872 50%, #7FA0FF 50%); }
+.lw-chip.storm-on b { color: #5BFFB4; }
 .lw-chip[aria-pressed="false"] .lw-sw { transform: scale(0.6); background: var(--fg-3); box-shadow: none; }
 .lw-detail { margin-top: 10px; padding: 10px 6px 2px 0; border-top: 1px solid var(--hair); }
 .lw-detail.swap { animation: lwSwap 220ms var(--e-enter); }
@@ -329,6 +331,10 @@ html.desk .gmode { left: calc(var(--side) + 24px); }
 .lw-d-ic.volc { color: #FFE2D6; background: radial-gradient(circle at 50% 70%, #FF5A3C, #6E1A0E); }
 .lw-d-ic.storm { color: #F3E8FF; background: rgba(201,168,255,0.18); box-shadow: inset 0 0 0 1px rgba(201,168,255,0.5); }
 .lw-d-ic.storm.strong { background: rgba(255,140,220,0.22); box-shadow: inset 0 0 0 1px rgba(255,160,230,0.6); }
+.lw-d-ic.fire { color: #FFF1DC; background: radial-gradient(circle at 50% 75%, #FFB347, #A3360B); }
+.lw-d-ic.ecl { color: #0B0E1A; background: radial-gradient(circle, #0B0E1A 42%, #FFE2A0 46%, rgba(255,210,140,0.35) 62%, rgba(255,210,140,0) 72%), #141A30; box-shadow: inset 0 0 0 1px rgba(255,226,160,0.4); }
+.lw-d-ic.ecl .i { opacity: 0; }
+.lw-d-ic.ecl.lunar { background: radial-gradient(circle at 42% 40%, #E27A55, #6E2414 70%), #1A0E10; box-shadow: inset 0 0 0 1px rgba(226,122,85,0.5); }
 .lw-d-ic.sky { color: #F4EFD8; background: radial-gradient(circle at 35% 30%, #2B3A6E, #0B1230); box-shadow: inset 0 0 0 1px rgba(200,210,255,0.25); }
 .lw-d-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .lw-d-tx b { font-size: 14px; line-height: 18px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -339,7 +345,20 @@ html.desk .gmode { left: calc(var(--side) + 24px); }
 .sk-p b { font-size: 12.5px; font-weight: 600; } .sk-p small { font: 500 11px/1 var(--mono); color: var(--fg-2); }
 .sk-p.moon { background: rgba(244,239,216,0.08); box-shadow: inset 0 0 0 1px rgba(244,239,216,0.25); }
 .sk-none { margin: 10px 0 0; font-size: 12.5px; color: var(--fg-2); }
-.sk-iss { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 9px 8px 9px 10px; border-radius: 16px; background: rgba(127,216,255,0.07); box-shadow: inset 0 0 0 1px rgba(127,216,255,0.22); }
+.sk-iss { display: flex; align-items: center; gap: 10px; margin-top: 8px; padding: 9px 8px 9px 10px; border-radius: 16px; background: rgba(127,216,255,0.07); box-shadow: inset 0 0 0 1px rgba(127,216,255,0.22);
+  animation: lwChipIn 280ms var(--e-enter) calc(140ms + var(--i, 0) * 50ms) backwards; }
+/* Satır renkleri katmanlarla aynı dil: meteor lila-beyaz, kutup ışığı zümrüt, tutulma altın, uyarı nötr */
+.sk-iss.met { background: rgba(214,196,255,0.07); box-shadow: inset 0 0 0 1px rgba(214,196,255,0.24); } .sk-iss.met .sk-ic { color: #E4D8FF; }
+.sk-iss.kp { background: rgba(91,255,180,0.07); box-shadow: inset 0 0 0 1px rgba(91,255,180,0.26); } .sk-iss.kp .sk-ic { color: #8DFFCB; }
+.sk-iss.ecl { background: rgba(255,214,140,0.07); box-shadow: inset 0 0 0 1px rgba(255,214,140,0.26); } .sk-iss.ecl .sk-ic { color: #FFE2A0; }
+.sk-iss.sk-alert { background: rgba(232,240,255,0.04); box-shadow: inset 0 0 0 1px var(--hair); } .sk-iss.sk-alert .sk-ic { color: var(--fg-2); }
+.sk-bell.ecl { color: #2A1A04; background: #FFD98A; }
+.sk-tw { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 10px 2px 2px; font-size: 12px; color: var(--fg-2); animation: lwChipIn 280ms var(--e-enter) calc(140ms + var(--i, 0) * 50ms) backwards; }
+.sk-tw span { display: inline-flex; align-items: center; gap: 6px; } .sk-tw b { font: 600 11.5px/1 var(--mono); color: var(--fg); }
+.sk-tw i { width: 14px; height: 4px; border-radius: 2px; background: linear-gradient(90deg, rgba(255,200,114,0.2), #FFC872); }
+.sk-tw .b i { background: linear-gradient(90deg, rgba(127,160,255,0.2), #7FA0FF); }
+.sk-none.warn { display: flex; align-items: center; gap: 6px; color: #FFD98A; }
+.lw-back { display: inline-flex; align-items: center; gap: 4px; height: 32px; margin-top: 8px; padding: 0 12px 0 8px; border-radius: 16px; font-size: 12.5px; font-weight: 600; color: var(--fg); background: rgba(232,240,255,0.08); }
 .sk-ic { color: #BFEAFF; display: grid; flex: none; }
 .sk-iss .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .sk-iss b { font-size: 13px; font-weight: 600; } .sk-iss small { font-size: 11.5px; line-height: 15px; color: var(--fg-2); }
@@ -350,9 +369,18 @@ html.desk .lw-panel { left: calc(var(--side) + 520px); right: 32px; bottom: 28px
 
 .mfx-lw { position: absolute; inset: 0; transition: opacity 200ms var(--e-exit); }
 .mfx-lw.out { opacity: 0; }
-.lw-q, .lw-v, .lw-s, .lw-iss { transition: opacity 240ms var(--e-standard); }
-.mfx-lw.no-q .lw-q, .mfx-lw.no-v .lw-v, .mfx-lw.no-s .lw-s, .mfx-lw.no-i .lw-iss { opacity: 0; }
-.lw-q .in, .lw-v .in, .lw-s .in, .lw-iss .in { position: absolute; left: 0; top: 0; }
+.mfx-lw.dim { opacity: 0.28; transition: opacity 300ms var(--e-standard); }
+.lw-q, .lw-v, .lw-s, .lw-f, .lw-iss { transition: opacity 240ms var(--e-standard); }
+.mfx-lw.no-q .lw-q, .mfx-lw.no-v .lw-v, .mfx-lw.no-s .lw-s, .mfx-lw.no-f .lw-f, .mfx-lw.no-i .lw-iss { opacity: 0; }
+.lw-q .in, .lw-v .in, .lw-s .in, .lw-f .in, .lw-iss .in { position: absolute; left: 0; top: 0; }
+/* Yangın: hızlı, düzensiz titreşim (1,7 sn) — yanardağın yavaş nefesinden ayrışır. Fırtınalardan sonra, yanardağlardan önce sahneye girer. */
+.lw-f .in { animation: lwIn 380ms var(--e-spring) calc(200ms + var(--i) * 18ms) backwards; }
+.lw-f b { position: absolute; left: -2.5px; top: -2.5px; width: 5px; height: 5px; border-radius: 50%; background: #FFD27A; box-shadow: 0 0 0 1px rgba(40,12,0,0.55), 0 0 7px #FF8A2A; transition: transform 180ms var(--e-spring); }
+.lw-f.big b { left: -3.5px; top: -3.5px; width: 7px; height: 7px; }
+.lw-f.sel b { transform: scale(1.6); box-shadow: 0 0 0 2px #FFFFFF, 0 0 12px #FF8A2A; }
+.lw-f u { position: absolute; left: -10px; top: -10px; width: 20px; height: 20px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,138,42,0.62), transparent); animation: lwFlicker 1.7s linear var(--ph) infinite; }
+.lw-f.big u { left: -14px; top: -14px; width: 28px; height: 28px; }
+@keyframes lwFlicker { 0% { opacity: 0.45; transform: scale(0.82); } 18% { opacity: 0.92; transform: scale(1.04); } 31% { opacity: 0.6; transform: scale(0.94); } 47% { opacity: 1; transform: scale(1.12); } 63% { opacity: 0.55; transform: scale(0.9); } 80% { opacity: 0.85; transform: scale(1); } 100% { opacity: 0.45; transform: scale(0.82); } }
 .lw-q .in { animation: lwIn 420ms var(--e-spring) calc(80ms + var(--i) * 28ms) backwards; }
 @keyframes lwIn { from { opacity: 0; transform: scale(0.2); } to { opacity: 1; transform: none; } }
 .lw-q b { position: absolute; left: calc(var(--c) * -1); top: calc(var(--c) * -1); width: calc(var(--c) * 2); height: calc(var(--c) * 2); border-radius: 50%;
@@ -391,8 +419,8 @@ html.desk .lw-panel { left: calc(var(--side) + 520px); right: 32px; bottom: 28px
 .lw-iss em { position: absolute; left: 11px; top: -7px; font: 700 10px/14px var(--mono); letter-spacing: 0.08em; font-style: normal; color: #DFF6FF; text-shadow: 0 1px 4px rgba(0,0,0,0.7); }
 .lw-iss.sel b { transform: scale(1.35); }
 @media (prefers-reduced-motion: reduce) {
-  .lw-q .in, .lw-v .in, .lw-s .in, .lw-iss .in, .lw-detail.swap, .lw-panel.in .lw-chip, .sk-p { animation: none; }
-  .lw-q.ring i, .lw-q.hero u::after, .lw-iss s, .lw-v u, .lw-s b .i { animation: none; }
+  .lw-q .in, .lw-v .in, .lw-s .in, .lw-f .in, .lw-iss .in, .lw-detail.swap, .lw-panel.in .lw-chip, .sk-p, .sk-iss, .sk-tw { animation: none; }
+  .lw-q.ring i, .lw-q.hero u::after, .lw-iss s, .lw-v u, .lw-f u, .lw-s b .i { animation: none; }
   .lw-q.ring i:first-child { opacity: 0.4; transform: scale(0.6); }
   .lw-panel, .lw-panel.in { transition: opacity 120ms linear; transform: none; }
   .gm-thumb, .map-stage::after { transition: none; }
@@ -2458,8 +2486,10 @@ html.desk .dv-top { top: 22px; } html.desk .dv-pl.me { top: 140px; } html.desk .
               <button type="button" class="lw-chip press" data-lw="q" aria-pressed="true" style="--i:0"><span class="lw-sw q" aria-hidden="true"></span><span>Depremler</span><b data-noi18n></b></button>
               <button type="button" class="lw-chip press" data-lw="v" aria-pressed="true" style="--i:1"><span class="lw-sw v" aria-hidden="true"></span><span>Yanardağlar</span><b data-noi18n></b></button>
               <button type="button" class="lw-chip press" data-lw="s" aria-pressed="true" style="--i:2"><span class="lw-sw s" aria-hidden="true"></span><span>Fırtınalar</span><b data-noi18n></b></button>
-              <button type="button" class="lw-chip press" data-lw="a" aria-pressed="true" style="--i:3"><span class="lw-sw a" aria-hidden="true"></span><span>Kutup ışığı</span></button>
-              <button type="button" class="lw-chip press" data-lw="i" aria-pressed="true" style="--i:4"><span class="lw-sw i" aria-hidden="true"></span><span>Uzay İstasyonu</span></button>
+              <button type="button" class="lw-chip press" data-lw="f" aria-pressed="true" style="--i:3"><span class="lw-sw f" aria-hidden="true"></span><span>Yangınlar</span><b data-noi18n></b></button>
+              <button type="button" class="lw-chip press" data-lw="a" aria-pressed="true" style="--i:4"><span class="lw-sw a" aria-hidden="true"></span><span>Kutup ışığı</span><b data-noi18n></b></button>
+              <button type="button" class="lw-chip press" data-lw="g" aria-pressed="true" style="--i:5"><span class="lw-sw g" aria-hidden="true"></span><span>Altın saat</span></button>
+              <button type="button" class="lw-chip press" data-lw="i" aria-pressed="true" style="--i:6"><span class="lw-sw i" aria-hidden="true"></span><span>Uzay İstasyonu</span></button>
             </div>
             <div class="lw-detail" id="lwDetail" hidden data-noi18n></div>
           </div>
@@ -3361,6 +3391,8 @@ const ICONS = {
   storm:'<circle cx="12" cy="12" r="2.5"/><path d="M9.5 12a6.5 6.5 0 0 1 9.5-5.8"/><path d="M14.5 12a6.5 6.5 0 0 1-9.5 5.8"/><path d="M12 9.5a8 8 0 0 0-7-4"/><path d="M12 14.5a8 8 0 0 0 7 4"/>',
   bell:'<path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/>',
   'bell-ring':'<path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M22 8c0-2.3-.8-4.3-2-6"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/><path d="M4 2C2.8 3.7 2 5.7 2 8"/>',
+  meteor:'<path d="M3 21l8-8"/><path d="M6.5 21.5l6-6"/><path d="M2.5 17.5l6-6"/><circle cx="16" cy="8" r="5"/>',
+  eclipse:'<circle cx="12" cy="12" r="5.2" fill="currentColor" stroke="none"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/>',
   telescope:'<path d="m10.065 12.493-6.18 1.318a.934.934 0 0 1-1.108-.702l-.537-2.15a1.07 1.07 0 0 1 .691-1.265l13.504-4.44"/><path d="m13.56 11.747 4.332-.924"/><path d="m16 21-3.105-6.21"/><path d="M16.485 5.94a2 2 0 0 1 1.455-2.425l1.09-.272a1 1 0 0 1 1.212.727l1.515 6.06a1 1 0 0 1-.727 1.213l-1.09.272a2 2 0 0 1-2.425-1.455z"/><path d="m6.158 8.633 1.114 4.456"/><path d="m8 21 3.105-6.21"/><circle cx="12" cy="13" r="2"/>',
   satellite:'<path d="M13 7 9 3 5 7l4 4"/><path d="m17 11 4 4-4 4-4-4"/><path d="m8 12 4 4 6-6-4-4Z"/><path d="m16 8 3-3"/><path d="M9 21a6 6 0 0 0-6-6"/>',
   activity:'<path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/>',
@@ -6697,6 +6729,7 @@ const MapGlobe = (() => {
     live.prog = Math.max(live.prog, clamp(p, 0, 1));
     if (live.prog >= 0.999 && !flying) finishLive();
   }
+  const strokePathRaw = (...a) => strokePath(...a);
   function strokePath(pts, width, color, alpha) {
     fxCtx.globalAlpha = alpha; fxCtx.strokeStyle = color; fxCtx.lineWidth = width; fxCtx.beginPath();
     let pen = false; pts.forEach(p => { if (!p) { pen = false; return; } if (pen) fxCtx.lineTo(p.x, p.y); else { fxCtx.moveTo(p.x, p.y); pen = true; } });
@@ -6953,7 +6986,7 @@ const MapGlobe = (() => {
   //    420 ms yaylı ölçekle gelir; en güçlü deprem bir kez şok dalgası yayar. ISS izi 700 ms'de çizilir. Kapanış 200 ms. ──
   const lwEl = fx.querySelector('.mfx-lw');
   let lw = null, lwOffTimer = 0;
-  const LW_TRACK_MS = 700, LW_KINDS = ['s', 'v', 'q'];   // çizim sırası: fırtına en altta, deprem en üstte
+  const LW_TRACK_MS = 700, LW_KINDS = ['s', 'f', 'v', 'q'];   // çizim sırası: fırtına en altta, yangın, yanardağ, deprem en üstte
   const lwTracksOn = () => !!(lw && !lw.off && ((lw.iss && lw.iss.coords && lw.layers.i) || (lw.layers.s && lw.sets.s.some(it => it.track))));
   const lwTrackOn = lwTracksOn;
   const lwTrackDrawing = () => lwTracksOn() && performance.now() < lw.drawT0 + LW_TRACK_MS + 40;
@@ -6978,6 +7011,9 @@ const MapGlobe = (() => {
       el.className = 'mfx-pt lw-q' + (q.ring ? ' ring' : '') + (i === 0 ? ' hero' : '');
       el.style.cssText = `--r:${q.R}px;--c:${q.C}px;--i:${Math.min(i, 32)};--col:${q.col};--o:${q.o};--sp:${q.sp}s`;
       el.innerHTML = '<span class="in"><i></i><i></i><u></u><b></b></span>';
+    } else if (kind === 'f') {
+      el.className = 'mfx-pt lw-f' + (q.big ? ' big' : ''); el.style.cssText = `--i:${Math.min(i, 40)};--ph:-${(i * 0.29 % 1.7).toFixed(2)}s`;
+      el.innerHTML = '<span class="in"><u></u><b></b></span>';
     } else if (kind === 'v') {
       el.className = 'mfx-pt lw-v'; el.style.cssText = `--i:${Math.min(i, 24)};--ph:-${(i * 0.37 % 3).toFixed(2)}s`;
       el.innerHTML = '<span class="in"><u></u><b></b></span>';
@@ -6997,6 +7033,7 @@ const MapGlobe = (() => {
     if (lw.layers.i && lw.iss && lw.iss.p) test(Object.assign(lw.iss.hit || (lw.iss.hit = { kind: 'iss' }), { p: lw.iss.p }), 28, 6);
     if (lw.layers.s) lw.sets.s.forEach(it => test(it, 26, 4));
     if (lw.layers.v) lw.sets.v.forEach(it => test(it, 20, 2));
+    if (lw.layers.f) lw.sets.f.forEach(it => test(it, 16, 1));
     if (lw.layers.q) lw.sets.q.forEach(it => test(it, Math.max(18, it.R * 0.8), 0));
     return best;
   }
@@ -7004,6 +7041,7 @@ const MapGlobe = (() => {
   function lwDrawTrack(now) {
     const k = reduceMotion.matches ? 1 : easeOutCubic(clamp((now - lw.drawT0) / LW_TRACK_MS, 0, 1));
     fxCtx.save();
+    const dim = lwEl.classList.contains('dim') ? 0.28 : 1, strokePath = (p, w, c, a) => strokePathRaw(p, w, c, a * dim);
     if (lw.layers.s) lw.sets.s.forEach(it => {
       if (!it.track) return; const n = it.track.length, upto = Math.max(2, Math.round(n * k));
       const pts = it.track.slice(0, upto).map(c => fastPt(c[0], c[1]));
@@ -7062,6 +7100,76 @@ const MapGlobe = (() => {
     if (!map || !map.getLayer('aurora')) return;
     map.setPaintProperty('aurora', 'raster-opacity-transition', { duration: reduceMotion.matches ? 0 : 900, delay: 0 });
     map.setPaintProperty('aurora', 'raster-opacity', on ? ['interpolate', ['linear'], ['zoom'], 3, 0.9, 5, 0] : 0);
+  }
+  // ── Altın saat / mavi saat şeridi: Güneş +6° … −4° sıcak kehribar, −4° … −6° mavi. Gece-gündüz çizgisiyle birlikte kayar;
+  //    2 dakikada bir yeniden çizilir. Kenarlar 1°'lik yumuşak geçişle (sert bant görünmesin). ──
+  let twiUrl = null;
+  const band = (x, a, b, soft) => clamp((x - a) / soft + 0.5, 0, 1) * clamp((b - x) / soft + 0.5, 0, 1);
+  function twilightBlob() {
+    const M = 256, cv = document.createElement('canvas'); cv.width = cv.height = M;
+    const g = cv.getContext('2d'), img = g.createImageData(M, M), d = img.data, ss = subsolar(new Date());
+    const sl = Math.sin(ss.lat * D2R), cl = Math.cos(ss.lat * D2R);
+    for (let y = 0; y < M; y++) {
+      const lat = Math.atan(Math.sinh(Math.PI * (1 - 2 * (y + 0.5) / M))), sa = Math.sin(lat), ca = Math.cos(lat);
+      for (let x = 0; x < M; x++) {
+        const lng = ((x + 0.5) / M * 360 - 180) * D2R, alt = Math.asin(clamp(sa * sl + ca * cl * Math.cos(lng - ss.lng * D2R), -1, 1)) * R2D;
+        if (alt > 7.5 || alt < -7) continue;
+        const wg = band(alt, -4, 6, 1.6), wb = band(alt, -6, -4, 0.9), o = (y * M + x) * 4;
+        if (wg >= wb) { d[o] = 255; d[o + 1] = Math.round(176 + 30 * (alt + 4) / 10); d[o + 2] = 96; d[o + 3] = Math.round(120 * wg); }
+        else { d[o] = 96; d[o + 1] = 140; d[o + 2] = 255; d[o + 3] = Math.round(110 * wb); }
+      }
+    }
+    g.putImageData(img, 0, 0);
+    return new Promise(res => cv.toBlob(b => res(b ? URL.createObjectURL(b) : null), 'image/png'));
+  }
+  async function lwTwilightDraw() {
+    if (!map || !lw || lw.off) return;
+    const url = await twilightBlob(); if (!url || !lw || lw.off) { if (url) URL.revokeObjectURL(url); return; }
+    const old = twiUrl; twiUrl = url;
+    const src = map.getSource('twilight');
+    if (src) src.updateImage({ url, coordinates: WORLD });
+    else {
+      map.addSource('twilight', { type: 'image', url, coordinates: WORLD });
+      map.addLayer({ id: 'twilight', type: 'raster', source: 'twilight', paint: { 'raster-opacity': 0, 'raster-fade-duration': 0, 'raster-resampling': 'linear' } }, below('aurora', 'borders'));
+    }
+    lwTwilightShow(!!lw.layers.g);
+    if (old) setTimeout(() => URL.revokeObjectURL(old), 4000);
+  }
+  function lwTwilightShow(on) {
+    if (!map || !map.getLayer('twilight')) return;
+    map.setPaintProperty('twilight', 'raster-opacity-transition', { duration: reduceMotion.matches ? 0 : 900, delay: 0 });
+    map.setPaintProperty('twilight', 'raster-opacity', on ? ['interpolate', ['linear'], ['zoom'], 3, 1, 6, 0.25] : 0);
+  }
+  // ── Tutulma haritası: Güneş tutulmasında örtülme gölgesi (mor-mavi örtü, %25'lik eş örtülme çizgileri, tam/halkalı şerit altın),
+  //    Ay tutulmasında Ay'ın ufkun üstünde olduğu yarıküre kızıl. Izgara 2°; görüntüde ikili doğrusal ara değer. ──
+  let eclUrl = null, eclTimer = 0;
+  function eclipseBlob(E) {
+    const M = 512, cv = document.createElement('canvas'); cv.width = cv.height = M;
+    const g = cv.getContext('2d'), img = g.createImageData(M, M), d = img.data, G = E.grid, W = E.W, H = E.H, F = E.fine;
+    const val = (lat, lng) => {
+      const fy = clamp((88 - lat) / 2, 0, H - 1), fx = (((lng + 179) / 2) % W + W) % W, y0 = Math.min(H - 2, Math.floor(fy)), x0 = Math.floor(fx), ky = fy - y0, kx = fx - x0;
+      const sub = F && F.get(y0 * W + x0);
+      if (sub) { const sy = ky * 4, sx = kx * 4, a = Math.min(3, Math.floor(sy)), b = Math.min(3, Math.floor(sx)), u = sy - a, v = sx - b;
+        return (sub[a * 5 + b] * (1 - v) + sub[a * 5 + b + 1] * v) * (1 - u) + (sub[(a + 1) * 5 + b] * (1 - v) + sub[(a + 1) * 5 + b + 1] * v) * u; }
+      const y1 = y0 + 1, x1 = (x0 + 1) % W;
+      return (G[y0 * W + x0] * (1 - kx) + G[y0 * W + x1] * kx) * (1 - ky) + (G[y1 * W + x0] * (1 - kx) + G[y1 * W + x1] * kx) * ky;
+    };
+    const V = new Float32Array(M * M);
+    for (let y = 0; y < M; y++) { const lat = Math.atan(Math.sinh(Math.PI * (1 - 2 * (y + 0.5) / M))) * R2D; for (let x = 0; x < M; x++) V[y * M + x] = val(lat, (x + 0.5) / M * 360 - 180); }
+    const solar = E.type === 'solar', lvl = v => Math.floor(v * 4 + 1e-6);
+    for (let y = 0; y < M; y++) for (let x = 0; x < M; x++) {
+      const k = y * M + x, v = V[k]; if (v < 0.01) continue;
+      const o = k * 4;
+      if (!solar) { d[o] = 226; d[o + 1] = 92; d[o + 2] = 62; d[o + 3] = Math.round(58 * v); continue; }   // Ay ufukta: ince kızıl tül
+      const core = clamp((v - 0.982) / 0.014, 0, 1);   // tam/halkalı şerit: yumuşak kenarlı altın
+      // Eş örtülme çizgisi: komşu pikselle %25'lik basamak değişiyorsa (1 px, kesintisiz)
+      const iso = v > 0.1 && v < 0.97 && ((x + 1 < M && lvl(V[k + 1]) !== lvl(v)) || (y + 1 < M && lvl(V[k + M]) !== lvl(v)));
+      let r = 96, gg = 116, bb = 190, al = 90 * Math.pow(v, 1.1);   // gölge: soğuk mor-mavi örtü, örtülme arttıkça koyulaşır
+      if (iso) { r = 206; gg = 214; bb = 255; al = 105; }
+      d[o] = Math.round(r + (255 - r) * core); d[o + 1] = Math.round(gg + (226 - gg) * core); d[o + 2] = Math.round(bb + (160 - bb) * core); d[o + 3] = Math.round(al + (235 - al) * core);
+    }
+    g.putImageData(img, 0, 0);
+    return new Promise(res => cv.toBlob(b => res(b ? URL.createObjectURL(b) : null), 'image/png'));
   }
   // ── Gözlem görünümü: uydu katmanları soğuk ve sönük; radyo noktaları geri çekilir. MapLibre boya geçişi 700 ms. ──
   let watchOn = false;
@@ -7247,13 +7355,14 @@ const MapGlobe = (() => {
       clearTimeout(lwOffTimer);
       if (!opts) {
         if (!lw || lw.off) return true;
-        const L = lw; L.off = 1; clearInterval(L.issTimer); lwEl.classList.add('out'); lwAuroraShow(false); fxDirty = true; drawTrail(performance.now());
+        const L = lw; L.off = 1; clearInterval(L.issTimer); clearInterval(L.twiTimer); lwEl.classList.add('out'); lwAuroraShow(false); lwTwilightShow(false); this.lwEclipse(null); fxDirty = true; drawTrail(performance.now());
         lwOffTimer = setTimeout(() => { if (lw === L) { lw = null; lwEl.innerHTML = ''; lwEl.classList.remove('out'); fxDirty = true; drawTrail(performance.now()); } }, 220);
         return true;
       }
-      if (lw) clearInterval(lw.issTimer);
-      lwEl.innerHTML = ''; lwEl.classList.remove('out', 'no-q', 'no-i', 'no-v', 'no-s');
-      lw = { sets: { q: [], v: [], s: [] }, iss: null, sel: null, layers: { q: true, v: true, s: true, a: true, i: true }, off: 0, onPick: opts.onPick, onMiss: opts.onMiss, issTimer: 0, drawT0: performance.now() };
+      if (lw) { clearInterval(lw.issTimer); clearInterval(lw.twiTimer); }
+      lwEl.innerHTML = ''; lwEl.classList.remove('out', 'no-q', 'no-i', 'no-v', 'no-s', 'no-f');
+      lw = { sets: { q: [], v: [], s: [], f: [] }, iss: null, sel: null, layers: { q: true, v: true, s: true, f: true, a: true, i: true, g: true }, off: 0, onPick: opts.onPick, onMiss: opts.onMiss, issTimer: 0, twiTimer: 0, drawT0: performance.now() };
+      lwTwilightDraw(); lw.twiTimer = setInterval(lwTwilightDraw, 120000);
       return true;
     },
     /** Bir işaret kümesi: kind 'q' deprem, 'v' yanardağ, 's' fırtına; liste önem sırasında (ilk = en önemli) */
@@ -7298,12 +7407,38 @@ const MapGlobe = (() => {
       if (old) setTimeout(() => URL.revokeObjectURL(old), 4000);
     },
     issNow() { return lw && lw.iss ? issAt(Date.now()) : null; },
+    /** Tutulma haritası: E = Sky.solarMap / lunarMap sonucu + { type }; null → 300 ms'de söner */
+    async lwEclipse(E) {
+      if (!ready || !map) return;
+      clearTimeout(eclTimer);
+      if (!E) {
+        lwEl.classList.remove('dim'); lwAuroraShow(!!(lw && !lw.off && lw.layers.a)); lwTwilightShow(!!(lw && !lw.off && lw.layers.g));
+        if (!map.getLayer('eclipse')) return;
+        map.setPaintProperty('eclipse', 'raster-opacity-transition', { duration: reduceMotion.matches ? 0 : 300, delay: 0 });
+        map.setPaintProperty('eclipse', 'raster-opacity', 0);
+        return;
+      }
+      if (!lw || lw.off) return;
+      lwEl.classList.add('dim'); lwAuroraShow(false); lwTwilightShow(false); fxDirty = true; drawTrail(performance.now());   // olay öne çıksın: diğer işaretler soluklaşır
+      const url = await eclipseBlob(E); if (!url || !lw || lw.off) { if (url) URL.revokeObjectURL(url); return; }
+      const old = eclUrl; eclUrl = url;
+      const src = map.getSource('eclipse');
+      if (src) src.updateImage({ url, coordinates: WORLD });
+      else {
+        map.addSource('eclipse', { type: 'image', url, coordinates: WORLD });
+        map.addLayer({ id: 'eclipse', type: 'raster', source: 'eclipse', paint: { 'raster-opacity': 0, 'raster-fade-duration': 0, 'raster-resampling': 'linear' } }, below('borders'));
+      }
+      map.setPaintProperty('eclipse', 'raster-opacity-transition', { duration: 0, delay: 0 }); map.setPaintProperty('eclipse', 'raster-opacity', 0);
+      // Kamera yola çıkınca gölge 900 ms'de belirir (önce yer, sonra olay)
+      eclTimer = setTimeout(() => { if (!map.getLayer('eclipse')) return; map.setPaintProperty('eclipse', 'raster-opacity-transition', { duration: reduceMotion.matches ? 0 : 900, delay: 0 }); map.setPaintProperty('eclipse', 'raster-opacity', 0.92); }, reduceMotion.matches ? 0 : 380);
+      if (old) setTimeout(() => URL.revokeObjectURL(old), 4000);
+    },
     /** Nokta şu an kürenin görünen yüzünde ve ekranın içinde mi */
     onScreen(lng, lat) { if (!ready || !visible) return false; const p = fastPt(lng, lat); return !!p && p.x > 24 && p.y > 80 && p.x < fxW - 24 && p.y < fxH - 220; },
     lwLayers(L) {
       if (!lw) return; Object.assign(lw.layers, L);
-      ['q', 'v', 's', 'i'].forEach(k => lwEl.classList.toggle('no-' + k, !lw.layers[k]));
-      lwAuroraShow(!!lw.layers.a && !lw.off);
+      ['q', 'v', 's', 'f', 'i'].forEach(k => lwEl.classList.toggle('no-' + k, !lw.layers[k]));
+      lwAuroraShow(!!lw.layers.a && !lw.off); lwTwilightShow(!!lw.layers.g && !lw.off);
       lw.drawT0 = performance.now();
       fxDirty = true; kickFx(); drawTrail(performance.now());
     },
@@ -11396,7 +11531,7 @@ const Sky = (() => {
     lat += -0.173 * sd(F - 2 * D) - 0.055 * sd(Mm - F - 2 * D) - 0.046 * sd(Mm + F - 2 * D) + 0.033 * sd(F + 2 * D) + 0.017 * sd(2 * Mm + F);
     const eq = toEq(r * cd(lon) * cd(lat), r * sd(lon) * cd(lat), r * sd(lat), d);
     const elong = rev(lon - S.lon);
-    return Object.assign(eq, { r, illum: (1 - cd(elong)) / 2, waxing: elong < 180 });
+    return Object.assign(eq, { r, illum: (1 - cd(elong)) / 2, waxing: elong < 180, elon: rev(lon), elat: lat });
   }
   /** Ufuk koordinatları: yükseklik ve azimut (kuzeyden saat yönünde), derece */
   function horiz(eq, d, S, lat, lng) {
@@ -11432,7 +11567,244 @@ const Sky = (() => {
     return p < 0.5 ? (m.waxing ? (EN ? 'Waxing crescent' : 'Büyüyen hilal') : (EN ? 'Waning crescent' : 'Küçülen hilal'))
       : (m.waxing ? (EN ? 'Waxing gibbous' : 'Büyüyen ay') : (EN ? 'Waning gibbous' : 'Küçülen ay'));
   }
-  return { at, nightTime, sunAlt, sunVec, dir, phaseName, _dayNum: dayNum };
+  /** Herhangi bir gök noktasının (sağ açıklık / dik açıklık, derece) yerel yükseklik ve azimutu */
+  function altAz(ra, dec, t, lat, lng) { const d = dayNum(t); return horiz({ ra, dec }, d, sun(d), lat, lng); }
+
+  // ── Altın saat / mavi saat: Güneş +6° … −4° (sıcak, yumuşak ışık) ve −4° … −6° (mavi saat). 2 dk adımlı tarama. ──
+  function twilight(lat, lng, now = Date.now()) {
+    const segs = []; let cur = null;
+    for (let t = now - 2 * 3600000; t < now + 30 * 3600000; t += 120000) {
+      const a = sunAlt(t, lat, lng), k = a <= 6 && a > -4 ? 'g' : a <= -4 && a > -6 ? 'b' : null;
+      if (cur && cur.k === k) cur.end = t;
+      else { if (cur && cur.k) segs.push(cur); cur = { k, start: t, end: t, rising: k ? sunAlt(t + 600000, lat, lng) > a : false }; }
+    }
+    if (cur && cur.k) segs.push(cur);
+    const gi = segs.findIndex(x => x.k === 'g' && x.end > now && x.end - x.start < 20 * 3600000);
+    if (gi < 0) return null;
+    const g = segs[gi], b = g.rising ? segs[gi - 1] : segs[gi + 1];
+    return { golden: g, blue: b && b.k === 'b' && Math.abs((g.rising ? b.end : b.start) - (g.rising ? g.start : g.end)) <= 240000 ? b : null, morning: g.rising };
+  }
+
+  // ── Meteor yağmurları (IMO takvimi, yaklaşık): tepe ayı/günü/saati (UT), etkinlik penceresi (gün), radyant, ZHR, hız ──
+  const SHOWERS = [
+    { id: 'QUA', tr: 'Quadrantidler', en: 'Quadrantids', m: 1, d: 3, h: 22, b: 6, a: 8, ra: 230, dec: 49, zhr: 110, v: 41 },
+    { id: 'LYR', tr: 'Liridler', en: 'Lyrids', m: 4, d: 22, h: 18, b: 8, a: 8, ra: 271, dec: 34, zhr: 18, v: 49 },
+    { id: 'ETA', tr: 'Eta Akuaridler', en: 'Eta Aquariids', m: 5, d: 6, h: 8, b: 17, a: 22, ra: 338, dec: -1, zhr: 50, v: 66 },
+    { id: 'SDA', tr: 'Delta Akuaridler', en: 'Delta Aquariids', m: 7, d: 31, h: 12, b: 19, a: 23, ra: 340, dec: -16, zhr: 25, v: 41 },
+    { id: 'PER', tr: 'Perseidler', en: 'Perseids', m: 8, d: 13, h: 1, b: 27, a: 11, ra: 48, dec: 58, zhr: 100, v: 59 },
+    { id: 'ORI', tr: 'Orionidler', en: 'Orionids', m: 10, d: 21, h: 12, b: 19, a: 17, ra: 95, dec: 16, zhr: 20, v: 66 },
+    { id: 'LEO', tr: 'Leonidler', en: 'Leonids', m: 11, d: 17, h: 12, b: 11, a: 13, ra: 152, dec: 22, zhr: 15, v: 71 },
+    { id: 'GEM', tr: 'Geminidler', en: 'Geminids', m: 12, d: 14, h: 7, b: 10, a: 6, ra: 112, dec: 33, zhr: 150, v: 35 },
+    { id: 'URS', tr: 'Ursidler', en: 'Ursids', m: 12, d: 22, h: 9, b: 5, a: 4, ra: 217, dec: 76, zhr: 10, v: 33 },
+  ];
+  const peakOf = (sh, t) => { const y = new Date(t).getUTCFullYear(); return [y - 1, y, y + 1].map(Y => Date.UTC(Y, sh.m - 1, sh.d, sh.h)).sort((p, q) => Math.abs(p - t) - Math.abs(q - t))[0]; };
+  /**
+   * Bu yerden öne çıkan meteor yağmuru: etkin olan ya da tepesi 7 gün içinde olan. Tepe gecesinde (ya da bu gece) karanlıkta
+   * radyantın en yüksek olduğu an ve kabaca saatlik sayı (karanlık gökyüzü, ZHR × sin(radyant yüksekliği) × tepeden uzaklık × Ay).
+   */
+  function meteors(lat, lng, now = Date.now()) {
+    let best = null;
+    SHOWERS.forEach(sh => {
+      const pk = peakOf(sh, now), dd = (now - pk) / 86400000;
+      if (dd < -7 || dd > sh.a) return;
+      const score = sh.zhr * Math.pow(2, -Math.abs(dd));
+      if (!best || score > best.score) best = { sh, pk, dd, score };
+    });
+    if (!best) return null;
+    const { sh, pk } = best, from = Math.max(now, pk - 16 * 3600000), to = Math.max(from + 24 * 3600000, pk + 14 * 3600000);
+    let top = null;
+    for (let t = from; t < to; t += 10 * 60000) {
+      if (sunAlt(t, lat, lng) > -12) continue;
+      const h = altAz(sh.ra, sh.dec, t, lat, lng); if (h.alt < 10) continue;
+      const d = dayNum(t), S = sun(d), m = moon(d, S), mh = horiz(m, d, S, lat, lng);
+      const moonK = mh.alt > 0 ? 1 - 0.55 * m.illum : 1, rate = sh.zhr * sd(h.alt) * Math.pow(2, -Math.abs(t - pk) / 86400000) * moonK;
+      if (!top || rate > top.rate) top = { t, rate, alt: h.alt, az: h.az, moonUp: mh.alt > 0, moonIllum: m.illum };
+    }
+    return { id: sh.id, name: EN ? sh.en : sh.tr, peak: pk, v: sh.v, zhr: sh.zhr, daysToPeak: (pk - now) / 86400000, best: top };
+  }
+
+  // ── Tutulmalar: önümüzdeki aylardaki yeni ay / dolunaylardan Güneş ve Ay tutulmalarını bulur (cihazda, yaklaşık) ──
+  // Ay konumu Schlyter'in düzeltmeleriyle ~1–2′ doğrulukta: tam tutulma şeridinin yeri ±150 km kayabilir.
+  const AU_RE = 23454.8, K_MOON = 0.272488, SUN_R = 0.0046524, DT = 69.2e3, FLAT = 0.99664719;   // 1 AU (Dünya yarıçapı), Ay/Dünya, Güneş yarıçapı (AU), ΔT (ms), kutup basıklığı
+  // Tutulma için daha doğru Ay ve Güneş (Meeus, Astronomical Algorithms bölüm 47 ve 25; ELP-2000/82'nin en büyük terimleri):
+  // Ay ~10″, Güneş ~0,01° (ışık sapmasıyla görünen konum). Saat: TT = UT + ΔT; yıldız zamanı UT ile.
+  const LUN_LR = [[0,0,1,0,6288774,-20905355],[2,0,-1,0,1274027,-3699111],[2,0,0,0,658314,-2955968],[0,0,2,0,213618,-569925],[0,1,0,0,-185116,48888],[0,0,0,2,-114332,-3149],
+    [2,0,-2,0,58793,246158],[2,-1,-1,0,57066,-152138],[2,0,1,0,53322,-170733],[2,-1,0,0,45758,-204586],[0,1,-1,0,-40923,-129620],[1,0,0,0,-34720,108743],[0,1,1,0,-30383,104755],
+    [2,0,0,-2,15327,10321],[0,0,1,2,-12528,0],[0,0,1,-2,10980,79661],[4,0,-1,0,10675,-34782],[0,0,3,0,10034,-23210],[4,0,-2,0,8548,-21636],[2,1,-1,0,-7888,24208],[2,1,0,0,-6766,30824],
+    [1,0,-1,0,-5163,-8379],[1,1,0,0,4987,-16675],[2,-1,1,0,4036,-12831],[2,0,2,0,3994,-10445],[4,0,0,0,3861,-11650],[2,0,-3,0,3665,14403],[0,1,-2,0,-2689,-7003],[2,0,-1,2,-2602,0],
+    [2,-1,-2,0,2390,10056],[1,0,1,0,-2348,6322],[2,-2,0,0,2236,-9884],[0,1,2,0,-2120,5751],[0,2,0,0,-2069,0],[2,-2,-1,0,2048,-4950],[2,0,1,-2,-1773,4130],[2,0,0,2,-1595,0],
+    [4,-1,-1,0,1215,-3958],[0,0,2,2,-1110,0],[3,0,-1,0,-892,3258],[2,1,1,0,-810,2616],[4,-1,-2,0,759,-1897],[0,2,-1,0,-713,-2117],[2,2,-1,0,-700,2354],[2,1,-2,0,691,0],[2,-1,0,-2,596,0],
+    [4,0,1,0,549,-1423],[0,0,4,0,537,-1117],[4,-1,0,0,520,-1571],[1,0,-2,0,-487,-1739],[2,1,0,-2,-399,0],[0,0,2,-2,-381,-4421],[1,1,1,0,351,0],[3,0,-2,0,-340,0],[4,0,-3,0,330,0],
+    [2,-1,2,0,327,0],[0,2,1,0,-323,1165],[1,1,-1,0,299,0],[2,0,3,0,294,0],[2,0,-1,-2,0,8752]];
+  const LUN_B = [[0,0,0,1,5128122],[0,0,1,1,280602],[0,0,1,-1,277693],[2,0,0,-1,173237],[2,0,-1,1,55413],[2,0,-1,-1,46271],[2,0,0,1,32573],[0,0,2,1,17198],[2,0,1,-1,9266],[0,0,2,-1,8822],
+    [2,-1,0,-1,8216],[2,0,-2,-1,4324],[2,0,1,1,4200],[2,1,0,-1,-3359],[2,-1,-1,1,2463],[2,-1,0,1,2211],[2,-1,-1,-1,2065],[0,1,-1,-1,-1870],[4,0,-1,-1,1828],[0,1,0,1,-1794],[0,0,0,3,-1749],
+    [0,1,-1,1,-1565],[1,0,0,1,-1491],[0,1,1,1,-1475],[0,1,1,-1,-1410],[0,1,0,-1,-1344],[1,0,0,-1,-1335],[0,0,3,1,1107],[4,0,0,-1,1021],[4,0,-1,1,833]];
+  function precise(t) {
+    const T = ((t + DT) / 86400000 + 2440587.5 - 2451545) / 36525, T2 = T * T, T3 = T2 * T, T4 = T3 * T;
+    const Lp = 218.3164477 + 481267.88123421 * T - 0.0015786 * T2 + T3 / 538841 - T4 / 65194000;
+    const D = 297.8501921 + 445267.1114034 * T - 0.0018819 * T2 + T3 / 545868 - T4 / 113065000;
+    const M = 357.5291092 + 35999.0502909 * T - 0.0001536 * T2 + T3 / 24490000;
+    const Mp = 134.9633964 + 477198.8675055 * T + 0.0087414 * T2 + T3 / 69699 - T4 / 14712000;
+    const F = 93.2720950 + 483202.0175233 * T - 0.0036539 * T2 - T3 / 3526000 + T4 / 863310000;
+    const A1 = 119.75 + 131.849 * T, A2 = 53.09 + 479264.290 * T, A3 = 313.45 + 481266.484 * T, E = 1 - 0.002516 * T - 0.0000074 * T2;
+    let sl = 0, sr = 0, sb = 0;
+    for (const [d, m, mp, f, l, r] of LUN_LR) { const e = m === 0 ? 1 : Math.abs(m) === 1 ? E : E * E, arg = d * D + m * M + mp * Mp + f * F; sl += l * e * sd(arg); sr += r * e * cd(arg); }
+    for (const [d, m, mp, f, b] of LUN_B) { const e = m === 0 ? 1 : Math.abs(m) === 1 ? E : E * E; sb += b * e * sd(d * D + m * M + mp * Mp + f * F); }
+    sl += 3958 * sd(A1) + 1962 * sd(Lp - F) + 318 * sd(A2);
+    sb += -2235 * sd(Lp) + 382 * sd(A3) + 175 * sd(A1 - F) + 175 * sd(A1 + F) + 127 * sd(Lp - Mp) - 115 * sd(Lp + Mp);
+    const mlon = rev(Lp + sl / 1e6), mlat = sb / 1e6, mr = (385000.56 + sr / 1000) / 6378.14;
+    // Güneş (görünen): ortalama boylam + merkez denklemi − ışık sapması
+    const L0 = 280.46646 + 36000.76983 * T + 0.0003032 * T2, Ms = 357.52911 + 35999.05029 * T - 0.0001537 * T2, ec = 0.016708634 - 0.000042037 * T;
+    const C = (1.914602 - 0.004817 * T - 0.000014 * T2) * sd(Ms) + (0.019993 - 0.000101 * T) * sd(2 * Ms) + 0.000289 * sd(3 * Ms);
+    const slon = rev(L0 + C - 0.00569), sr2 = 1.000001018 * (1 - ec * ec) / (1 + ec * cd(Ms + C));
+    const eps = 23.439291 - 0.0130042 * T;
+    const eq = (lon, lat) => { const x = cd(lat) * cd(lon), y = cd(lat) * sd(lon), z = sd(lat); return { ra: rev(Math.atan2(y * cd(eps) - z * sd(eps), x) * R2D), dec: Math.asin(clamp(y * sd(eps) + z * cd(eps), -1, 1)) * R2D }; };
+    const jd = t / 86400000 + 2440587.5, Tu = (jd - 2451545) / 36525;
+    const gst = rev(280.46061837 + 360.98564736629 * (jd - 2451545) + 0.000387933 * Tu * Tu);
+    return { m: Object.assign(eq(mlon, mlat), { r: mr, elon: mlon, elat: mlat }), s: Object.assign(eq(slon, 0), { dist: sr2, lon: slon }), gst };
+  }
+  function geo(t) {
+    const P = precise(t), m = P.m, s = P.s;
+    const v = (q, r) => [r * cd(q.dec) * cd(q.ra), r * cd(q.dec) * sd(q.ra), r * sd(q.dec)];
+    return { m, s, M: v(m, m.r), Sv: v(s, s.dist * AU_RE), rs: s.dist, gst: P.gst };
+  }
+  /** Yerel ufuk yüksekliği (precise ile tutarlı yıldız zamanı) */
+  function altOf(q, gst, lat, lng) { const ha = gst + lng - q.ra; return Math.asin(clamp(sd(lat) * sd(q.dec) + cd(lat) * cd(q.dec) * cd(ha), -1, 1)) * R2D; }
+  /** Jeodezik enlemden yer merkezli gözlemci vektörü bileşenleri (Dünya yarıçapı birimi): [ρ cos φ′, ρ sin φ′] */
+  function obsLat(lat) { const u = Math.atan(FLAT * Math.tan(lat * D2R)); return [Math.cos(u), FLAT * Math.sin(u)]; }
+  const elongAt = t => { const P = precise(t); return ((P.m.elon - P.s.lon) % 360 + 540) % 360 - 180; };
+  function syzygy(t0, target) {   // elongasyonun target (0 yeni ay, 180 dolunay) olduğu an, t0 civarında (±2 gün)
+    const f = t => ((elongAt(t) - target) % 360 + 540) % 360 - 180;
+    let a = t0 - 2 * 86400000, b = t0 + 2 * 86400000;
+    if (Math.sign(f(a)) === Math.sign(f(b))) return null;
+    for (let k = 0; k < 40; k++) { const c = (a + b) / 2; if (Math.sign(f(c)) === Math.sign(f(a))) a = c; else b = c; }
+    return (a + b) / 2;
+  }
+  /** İki disk: Güneş yarıçapı rs, Ay yarıçapı rm, merkezler arası d (radyan) → Güneş diskinin örtülen oranı */
+  function overlap(d, rs, rm) {
+    if (d >= rs + rm) return 0;
+    if (d <= Math.abs(rm - rs)) return rm >= rs ? 1 : (rm * rm) / (rs * rs);
+    const a1 = Math.acos(clamp((d * d + rs * rs - rm * rm) / (2 * d * rs), -1, 1)), a2 = Math.acos(clamp((d * d + rm * rm - rs * rs) / (2 * d * rm), -1, 1));
+    const A = rs * rs * a1 + rm * rm * a2 - 0.5 * Math.sqrt(Math.max(0, (-d + rs + rm) * (d + rs - rm) * (d - rs + rm) * (d + rs + rm)));
+    return A / (Math.PI * rs * rs);
+  }
+  /** Gözlemci (lat, lng) için g anındaki örtülme: { o (0–1), up (Güneş ufkun üstünde), total, annular } */
+  function obscAt(g, cl, sl, lng) {
+    const th = (g.gst + lng) * D2R, ox = cl * Math.cos(th), oy = cl * Math.sin(th), oz = sl;
+    const sx = g.Sv[0] - ox, sy = g.Sv[1] - oy, sz = g.Sv[2] - oz, mx = g.M[0] - ox, my = g.M[1] - oy, mz = g.M[2] - oz;
+    const ls = Math.hypot(sx, sy, sz), lm = Math.hypot(mx, my, mz);
+    const up = (ox * sx + oy * sy + oz * sz) / ls > -0.009;
+    const dd = Math.acos(clamp((sx * mx + sy * my + sz * mz) / (ls * lm), -1, 1)), rs = SUN_R * AU_RE / ls, rm = Math.asin(K_MOON / lm);
+    const o = overlap(dd, rs, rm);
+    return { o, up, total: o >= 1 && rm >= rs, annular: dd <= rs - rm };
+  }
+  /** Bir yerden Güneş tutulması: en büyük an, örtülme, başlangıç/bitiş (Güneş ufkun üstündeyken) */
+  function solarLocal(ev, lat, lng) {
+    const [cl, sl] = obsLat(lat); let best = null, start = null, end = null;
+    const step = (t, fine) => { const r = obscAt(geo(t), cl, sl, lng); if (r.o > 0 && r.up) { if (!fine) { if (start === null) start = t; end = t; } if (!best || r.o > best.o) best = Object.assign(r, { t }); } };
+    for (let t = ev.t - 4 * 3600000; t <= ev.t + 4 * 3600000; t += 120000) step(t, false);
+    if (best) { const c = best.t; for (let t = c - 120000; t <= c + 120000; t += 10000) step(t, true); }
+    return best ? { o: best.o, t: best.t, total: best.total, annular: best.annular, start, end } : null;
+  }
+  /** Ay tutulması: Ay'ın gölge merkezine en yakın anı ve gölge türü (yarı gölge / parçalı / tam) */
+  function lunarAt(tF) {
+    const sep = g => { const m = g.m, ar = rev(g.s.ra + 180), ad = -g.s.dec; return Math.acos(clamp(sd(m.dec) * sd(ad) + cd(m.dec) * cd(ad) * cd(m.ra - ar), -1, 1)) * R2D; };
+    let best = null;
+    for (let t = tF - 5 * 3600000; t <= tF + 5 * 3600000; t += 60000) {
+      const g = geo(t), dist = sep(g);
+      const pm = Math.asin(1 / g.m.r) * R2D, sm = Math.asin(K_MOON / g.m.r) * R2D, ps = 8.794 / 3600 / g.s.dist, ss = 0.2666 / g.s.dist;
+      const U = 1.02 * (pm + ps - ss), P = 1.02 * (pm + ps + ss);
+      if (!best || dist < best.dist) best = { t, dist, U, P, sm };
+    }
+    const b = best, umb = (b.U + b.sm - b.dist) / (2 * b.sm), pen = (b.P + b.sm - b.dist) / (2 * b.sm);
+    if (pen <= 0) return null;
+    const kind = umb >= 1 ? 'total' : umb > 0 ? 'partial' : 'penumbral';
+    // Görünürlük için evre aralığı: gölgeye giriş/çıkış (parçalı ve tamda tam gölge, yoksa yarı gölge)
+    const lim = kind === 'penumbral' ? b.P + b.sm : b.U + b.sm, inside = t => sep(geo(t)) < lim;
+    let s0 = b.t, s1 = b.t; while (inside(s0 - 60000) && s0 > b.t - 4 * 3600000) s0 -= 60000; while (inside(s1 + 60000) && s1 < b.t + 4 * 3600000) s1 += 60000;
+    return { type: 'lunar', kind, t: b.t, mag: kind === 'penumbral' ? pen : umb, start: s0, end: s1 };
+  }
+  /** Bir yerden Ay tutulması: evre süresince Ay ufkun üstünde mi; en iyi görünen an */
+  function lunarLocal(ev, lat, lng) {
+    const alt = t => { const g = geo(t); return altOf(g.m, g.gst, lat, lng) - 0.95; };   // yaklaşık paralaks
+    if (alt(ev.t) > 3) return { t: ev.t, alt: alt(ev.t), full: true };
+    let bestT = null, bestD = Infinity;
+    for (let t = ev.start; t <= ev.end; t += 300000) if (alt(t) > 3 && Math.abs(t - ev.t) < bestD) { bestD = Math.abs(t - ev.t); bestT = t; }
+    return bestT === null ? null : { t: bestT, alt: alt(bestT), full: false };
+  }
+  let eclCache = null;
+  /** Önümüzdeki ~26 ayın tutulmaları (Güneş: { type:'solar', t }, Ay: lunarAt sonucu), zamana göre */
+  function eclipses(now = Date.now()) {
+    const key = Math.floor(now / (6 * 3600000));
+    if (eclCache && eclCache.key === key) return eclCache.list;
+    const out = []; let prev = elongAt(now - 86400000);
+    for (let t = now - 86400000; t < now + 800 * 86400000; t += 86400000) {
+      const e = elongAt(t);
+      if (prev < 0 && e >= 0 && e - prev < 90) {   // yeni ay
+        const tN = syzygy(t, 0); if (tN) { const g = geo(tN); if (Math.abs(g.m.elat) < 1.6) out.push({ type: 'solar', t: tN }); }
+      }
+      if (prev > 0 && prev < 180 && (e < 0 || e < prev)) {   // dolunay (+180 → −180 geçişi)
+        const tF = syzygy(t, 180); if (tF) { const g = geo(tF); if (Math.abs(g.m.elat) < 1.65) { const L = lunarAt(tF); if (L) out.push(L); } }
+      }
+      prev = e;
+    }
+    out.sort((a, b) => a.t - b.t);
+    const list = out.filter(e => (e.end || e.t + 4 * 3600000) > now);
+    eclCache = { key, list };
+    return list;
+  }
+  /**
+   * Güneş tutulmasının dünya haritası: 2°'lik ızgarada her noktanın en büyük örtülmesi (Güneş ufkun üstündeyken).
+   * 6 dk adım; örtülmesi yüksek noktalar 30 sn adımla inceltilir. ~1 M basit işlem (telefon: ~100 ms).
+   */
+  function solarMap(ev) {
+    const W = 180, H = 89, grid = new Float32Array(W * H), tbest = new Float64Array(W * H), steps = [];
+    for (let t = ev.t - 4 * 3600000; t <= ev.t + 4 * 3600000; t += 360000) steps.push(geo(t));
+    const cache = new Map(), fine = t => { let g = cache.get(t); if (!g) { g = geo(t); cache.set(t, g); } return g; };
+    const rows = []; for (let j = 0; j < H; j++) rows.push(obsLat(88 - j * 2));
+    let max = { o: 0 };
+    for (let j = 0; j < H; j++) {
+      const [cl, sl] = rows[j];
+      for (let i = 0; i < W; i++) {
+        const lng = -179 + i * 2; let m = 0, mt = 0;
+        // Haritada halka şeridi de "merkezde" sayılır (1): örtülme orada %86–93'te kalır ama yol altınla çizilmeli
+        for (let k = 0; k < steps.length; k++) { const r = obscAt(steps[k], cl, sl, lng), o = r.annular ? 1 : r.o; if (r.up && o > m) { m = o; mt = k; } }
+        // İnceltme: 6 dk adımın kaçırdığı tepe (eş örtülme çizgileri dalgalanmasın) — 1 dk, yüksek örtülmede 30 sn
+        if (m > 0.02) { const t0 = ev.t - 4 * 3600000 + mt * 360000, st = m > 0.8 ? 30000 : 60000; for (let t = t0 - 360000; t <= t0 + 360000; t += st) { const r = obscAt(fine(t), cl, sl, lng), o = r.annular ? 1 : r.o; if (r.up && o > m) m = o; } }
+        grid[j * W + i] = m; tbest[j * W + i] = ev.t - 4 * 3600000 + mt * 360000;
+        const dt = Math.abs(mt * 360000 - 4 * 3600000);   // eşit örtülmede (tam tutulma şeridi) en büyük ana en yakın nokta
+        if (m > max.o + 1e-4 || (m > max.o - 1e-4 && dt < max.dt)) max = { o: m, lat: 88 - j * 2, lng, dt };
+      }
+    }
+    const L = max.o > 0 ? solarLocal(ev, max.lat, max.lng) : null;
+    const kind = L && L.total ? 'total' : L && L.annular ? 'annular' : 'partial';
+    delete max.dt;
+    // Tam/halkalı şeridin çevresi: köşelerinden biri ≥ %90 olan 2°'lik hücreler 0,5° ile yeniden örneklenir (şerit ~250 km: kenarı yumuşak çıksın)
+    const fineMap = new Map(), mcache = new Map(), at = t => { const k = Math.round(t / 60000); let g = mcache.get(k); if (!g) { g = geo(k * 60000); mcache.set(k, g); } return g; };
+    if (kind !== 'partial') for (let j = 0; j < H - 1; j++) for (let i = 0; i < W; i++) {
+      const i1 = (i + 1) % W, c = [j * W + i, j * W + i1, (j + 1) * W + i, (j + 1) * W + i1]; if (!c.some(k => grid[k] >= (kind === 'annular' ? 0.8 : 0.9))) continue;
+      const tc = tbest[c.reduce((a, k) => grid[k] > grid[a] ? k : a, c[0])], sub = new Float32Array(25);
+      for (let y = 0; y < 5; y++) { const [cl, sl] = obsLat(88 - j * 2 - y * 0.5); for (let x = 0; x < 5; x++) {
+        const lng = -179 + i * 2 + x * 0.5; let m = 0;
+        for (let t = tc - 8 * 60000; t <= tc + 8 * 60000; t += 60000) { const r = obscAt(at(t), cl, sl, lng), o = r.annular ? 1 : r.o; if (r.up && o > m) m = o; }
+        sub[y * 5 + x] = m; } }
+      fineMap.set(j * W + i, sub);
+    }
+    return { grid, W, H, kind, fine: fineMap, max: Object.assign(max, L ? { t: L.t } : {}) };
+  }
+  /** Ay tutulmasının görünürlük haritası: 1 = en büyük anda Ay ufkun üstünde, 0.5 = yalnız bir evresi görünür */
+  function lunarMap(ev) {
+    const W = 180, H = 89, grid = new Float32Array(W * H), ts = [ev.start, (ev.start + ev.t) / 2, ev.t, (ev.t + ev.end) / 2, ev.end].map(geo);
+    for (let j = 0; j < H; j++) { const la = 88 - j * 2; for (let i = 0; i < W; i++) { const lng = -179 + i * 2;
+      const up = ts.map(g => altOf(g.m, g.gst, la, lng) > 0); grid[j * W + i] = up[2] ? 1 : up.some(Boolean) ? 0.5 : 0; } }
+    const g = ts[2], sub = { lat: g.m.dec, lng: ((g.m.ra - g.gst + 540) % 360) - 180 };
+    return { grid, W, H, kind: ev.kind, max: { lat: sub.lat, lng: sub.lng, t: ev.t } };
+  }
+
+  // ── Jeomanyetik enlem (eğik dipol; kuzey jeomanyetik kutbu ~80,8°K 72,7°B, 2025) ──
+  function geomagLat(lat, lng) { const pl = 80.8, pn = -72.7; return Math.asin(clamp(sd(lat) * sd(pl) + cd(lat) * cd(pl) * cd(lng - pn), -1, 1)) * R2D; }
+
+  return { at, nightTime, sunAlt, sunVec, dir, phaseName, altAz, twilight, meteors, eclipses, solarLocal, lunarLocal, solarMap, lunarMap, geomagLat, _dayNum: dayNum };
 })();
 
 // ═════════════════════════════════════════════════════════
@@ -11516,13 +11888,14 @@ var LiveWorld = (() => {
   const pane = $('#pane-globe'), panel = $('#lwPanel'), sub = $('#lwSub'), detail = $('#lwDetail'), seg = $('#gMode');
   const URLS = {
     q: 'https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_day.geojson',
-    e: 'https://eonet.gsfc.nasa.gov/api/v3/events?status=open&category=volcanoes,severeStorms&days=60',
+    e: 'https://eonet.gsfc.nasa.gov/api/v3/events?status=open&category=volcanoes,severeStorms,wildfires&days=60',
     a: 'https://services.swpc.noaa.gov/json/ovation_aurora_latest.json',
+    k: 'https://services.swpc.noaa.gov/products/noaa-planetary-k-index-forecast.json',
   };
-  const TTL = { q: 5 * 60000, e: 30 * 60000, a: 15 * 60000 }, Q_MAX = 80, LAYER_KEY = 'wglobe-liveworld-v2', WATCH_KEY = 'wglobe-iss-watch-v1';
-  const data = { q: null, v: null, s: null, a: null, i: null }, at = { q: 0, e: 0, a: 0 }, err = { q: false, e: false, a: false, i: false };
-  let open = false, seq = 0, sel = null, goTarget = null, refresh = 0, openedAt = 0, pushed = {}, aimed = false, skyFor = null;
-  let layers = { q: true, v: true, s: true, a: true, i: true };
+  const TTL = { q: 5 * 60000, e: 30 * 60000, a: 15 * 60000, k: 60 * 60000 }, Q_MAX = 80, F_MAX = 80, LAYER_KEY = 'wglobe-liveworld-v2', WATCH_KEY = 'wglobe-iss-watch-v1';
+  const data = { q: null, v: null, s: null, f: null, a: null, i: null, k: null }, at = { q: 0, e: 0, a: 0, k: 0 }, err = { q: false, e: false, a: false, i: false, k: false };
+  let open = false, seq = 0, sel = null, goTarget = null, refresh = 0, openedAt = 0, pushed = {}, aimed = false, skyFor = null, eclFor = null;
+  let layers = { q: true, v: true, s: true, f: true, a: true, g: true, i: true };
   try { const L = JSON.parse(localStorage.getItem(LAYER_KEY) || 'null'); if (L && typeof L === 'object') for (const k in layers) layers[k] = L[k] !== false; } catch (e) {}
   const nm = c => (EN && CITY_EN[c.id]) || c.name;
   const fmtN = n => Math.round(n).toLocaleString(LOC);
@@ -11553,8 +11926,9 @@ var LiveWorld = (() => {
   const STORM_TR = [[/^super typhoon\b/i, 'Süper tayfun'], [/^typhoon\b/i, 'Tayfun'], [/^hurricane\b/i, 'Kasırga'], [/^tropical storm\b/i, 'Tropik fırtına'], [/^tropical cyclone\b/i, 'Tropik siklon'],
     [/^tropical depression\b/i, 'Tropik çöküntü'], [/^post-tropical cyclone\b/i, 'Tropik sonrası siklon'], [/^subtropical storm\b/i, 'Subtropik fırtına'], [/^cyclone\b/i, 'Siklon']];
   const stormTitle = t => { if (EN) return t; for (const [re, tr] of STORM_TR) if (re.test(t)) return t.replace(re, tr); return t; };
+  const FIRE_RE = /^(wildfires?|wild\s?fire|prescribed\s+(fire|burn)|rx\s+fire)\s*[-–:]?\s*(in\s+|near\s+)?/i;
   function parseEonet(j) {
-    const now = Date.now(), v = [], s = [];
+    const now = Date.now(), v = [], s = [], f = [];
     (j && Array.isArray(j.events) ? j.events : []).forEach(ev => {
       const cat = ev && Array.isArray(ev.categories) && ev.categories[0] && ev.categories[0].id, geo = Array.isArray(ev.geometry) ? ev.geometry.filter(g => g && g.type === 'Point' && Array.isArray(g.coordinates)) : [];
       if (!geo.length || typeof ev.title !== 'string') return;
@@ -11565,10 +11939,14 @@ var LiveWorld = (() => {
       else if (cat === 'severeStorms' && now - last.t < 4 * 86400000) {
         const kts = Number.isFinite(last.mag) && /kts/i.test(last.unit || '') ? last.mag : null;
         s.push({ id, lng: last.lng, lat: last.lat, time: last.t, title: stormTitle(title), short: title.replace(STORM_RE, '').slice(0, 18), kts, strong: kts !== null && kts >= 64, track: pts.length > 1 ? pts.map(p => [p.lng, p.lat]) : null });
+      } else if (cat === 'wildfires' && now - last.t < 10 * 86400000) {
+        const acres = Number.isFinite(last.mag) && /acre/i.test(last.unit || '') ? last.mag : null, ha = acres !== null ? acres * 0.4047 : null;
+        const rx = /prescribed|^rx\b/i.test(title), clean = title.replace(FIRE_RE, '').trim() || title, parts = clean.split(',');
+        f.push({ id, lng: last.lng, lat: last.lat, time: last.t, name: parts[0].trim().slice(0, 48), where: parts.slice(1).join(',').trim().slice(0, 48), ha, rx, big: ha !== null && ha >= 4000 });
       }
     });
-    v.sort((a, b) => b.time - a.time); s.sort((a, b) => (b.kts || 0) - (a.kts || 0));
-    return { v: v.slice(0, 40), s: s.slice(0, 12) };
+    v.sort((a, b) => b.time - a.time); s.sort((a, b) => (b.kts || 0) - (a.kts || 0)); f.sort((a, b) => ((b.ha || 0) - (a.ha || 0)) || (b.time - a.time));
+    return { v: v.slice(0, 40), s: s.slice(0, 12), f: f.slice(0, F_MAX) };
   }
   function parseAurora(j) {
     const c = j && Array.isArray(j.coordinates) ? j.coordinates : null; if (!c || c.length < 1000) return null;
@@ -11576,13 +11954,42 @@ var LiveWorld = (() => {
     for (const r of c) { if (!Array.isArray(r)) continue; const lo = Math.round(+r[0]), la = Math.round(+r[1]), v = clamp(Math.round(+r[2]) || 0, 0, 100); if (!(lo >= 0 && lo < 360 && la >= -90 && la <= 90)) continue; g[(la + 90) * 360 + lo] = v; if (la > 0) maxN = Math.max(maxN, v); else maxS = Math.max(maxS, v); }
     return { grid: g, maxN, maxS };
   }
+  /** NOAA 3 günlük Kp tahmini: eski biçim (başlık satırlı diziler) ya da yeni biçim (nesneler) */
+  function parseKp(j) {
+    if (!Array.isArray(j) || j.length < 2) return null;
+    let rows;
+    if (Array.isArray(j[0])) { const h = j[0].map(x => String(x).toLowerCase()), it = h.indexOf('time_tag'), ik = h.indexOf('kp'), io = h.indexOf('observed'); if (it < 0 || ik < 0) return null; rows = j.slice(1).map(r => ({ tt: r[it], kp: r[ik], ob: io >= 0 ? r[io] : '' })); }
+    else rows = j.map(r => r && typeof r === 'object' ? { tt: r.time_tag, kp: r.kp !== undefined ? r.kp : r.Kp, ob: r.observed } : {});
+    const now = Date.now(), out = rows.map(r => ({ t: Date.parse(String(r.tt || '').replace(' ', 'T') + (/Z|[+-]\d\d:?\d\d$/.test(String(r.tt || '')) ? '' : 'Z')), kp: +r.kp, pred: !/observed/i.test(String(r.ob || '')) }))
+      .filter(r => Number.isFinite(r.t) && Number.isFinite(r.kp) && r.kp >= 0 && r.kp <= 9 && r.t > now - 3 * 3600000 && r.t < now + 3.2 * 86400000).sort((a, b) => a.t - b.t);
+    return out.length ? out : null;
+  }
+  const kpMax = hours => data.k ? data.k.filter(r => r.t < Date.now() + hours * 3600000).reduce((m, r) => Math.max(m, r.kp), 0) : 0;
+  const kpTx = kp => 'Kp ' + kp.toLocaleString(LOC, { maximumFractionDigits: 1 });
+  const gLevel = kp => Math.round(kp) >= 5 ? Math.min(5, Math.round(kp) - 4) : 0;
+  /**
+   * Bu yerden kutup ışığı görünebilir mi: Kp tahmininden kutup ışığı kuşağının ekvatora en yakın sınırı (jeomanyetik ~66,5° − 2,05·Kp);
+   * sınırın 5° berisine kadar ufukta alçakta görülebilir. Yalnız karanlık saatler (Güneş −12° altında).
+   */
+  function auroraOutlook(lat, lng) {
+    if (!data.k) return null;
+    const gm = Sky.geomagLat(lat, lng), am = Math.abs(gm); let best = null;
+    for (const r of data.k) {   // 72 saatin karanlık dilimlerinden en güçlüsü (eşitse en erkeni)
+      if (r.t + 3 * 3600000 < Date.now()) continue;
+      const mid = Math.max(Date.now(), r.t + 1.5 * 3600000); if (Sky.sunAlt(mid, lat, lng) > -12) continue;
+      const B = 66.5 - 2.05 * r.kp;
+      if (am >= B - 5 && (!best || r.kp > best.kp + 0.01)) best = { t: Math.max(Date.now(), r.t), kp: r.kp, over: am >= B, north: gm > 0 };
+    }
+    return best;
+  }
   const auroraAt = (lat, lng) => { const A = data.a; if (!A) return null; const lo = ((Math.round(lng) % 360) + 360) % 360, la = clamp(Math.round(lat), -90, 90); return A.grid[(la + 90) * 360 + lo]; };
   async function load(kind, force) {
     if (!force && data[kind === 'e' ? 'v' : kind] && Date.now() - at[kind] < TTL[kind]) return;
     try {
       if (kind === 'q') data.q = parseQuakes(await getJSON(URLS.q));
-      else if (kind === 'e') { const r = parseEonet(await getJSON(URLS.e)); data.v = r.v; data.s = r.s; }
+      else if (kind === 'e') { const r = parseEonet(await getJSON(URLS.e)); data.v = r.v; data.s = r.s; data.f = r.f; }
       else if (kind === 'a') data.a = parseAurora(await getJSON(URLS.a));
+      else if (kind === 'k') data.k = parseKp(await getJSON(URLS.k));
       at[kind] = Date.now(); err[kind] = false;
     } catch (e) { err[kind] = !data[kind === 'e' ? 'v' : kind]; }
   }
@@ -11596,11 +12003,15 @@ var LiveWorld = (() => {
     if (data.q) P.push(EN ? `${data.q.length} quakes` : `${data.q.length} deprem`);
     if (data.v && data.v.length) P.push(EN ? `${data.v.length} volcanoes` : `${data.v.length} yanardağ`);
     if (data.s && data.s.length) P.push(EN ? `${data.s.length} storms` : `${data.s.length} fırtına`);
+    if (data.f && data.f.length) P.push(EN ? `${data.f.length} wildfires` : `${data.f.length} yangın`);
+    const G = gLevel(kpMax(24)); if (G) P.unshift(EN ? `Solar storm G${G}` : `Güneş fırtınası G${G}`);
     sub.textContent = P.length ? P.join(' · ') + (EN ? ' · tap a place for its sky' : ' · bir yere dokun: gökyüzü') : (Object.values(err).every(Boolean) ? (EN ? 'No live data right now' : 'Şu an canlı veri alınamadı') : (EN ? 'Scanning the planet…' : 'Dünya taranıyor…'));
-    const cnt = { q: data.q && data.q.length, v: data.v && data.v.length, s: data.s && data.s.length };
+    const cnt = { q: data.q && data.q.length, v: data.v && data.v.length, s: data.s && data.s.length, f: data.f && data.f.length, a: G ? 'G' + G : '' };
     panel.querySelectorAll('[data-lw]').forEach(b => {
       const k = b.dataset.lw, n = b.querySelector('b'); if (n) n.textContent = cnt[k] ? String(cnt[k]) : '';
-      const none = k === 'v' || k === 's' ? (err.e || (at.e && !cnt[k])) : err[k];
+      b.classList.toggle('storm-on', k === 'a' && !!G);
+      if (k === 'g') return;   // altın saat cihazda hesaplanır: hep var
+      const none = k === 'v' || k === 's' || k === 'f' ? (err.e || (at.e && !cnt[k])) : err[k];
       b.classList.toggle('na', !!none && !(k === 'q' ? data.q : k === 'a' ? data.a : k === 'i' ? data.i : cnt[k]));
     });
   }
@@ -11611,7 +12022,7 @@ var LiveWorld = (() => {
     detail.classList.remove('swap'); void detail.offsetWidth; detail.classList.add('swap');
     panel.classList.add('has-detail');
   }
-  function clearDetail() { sel = null; skyFor = null; goTarget = null; MapGlobe.lwSelect(null); detail.hidden = true; detail.innerHTML = ''; panel.classList.remove('has-detail'); summary(); }
+  function clearDetail() { sel = null; skyFor = null; eclFor = null; goTarget = null; MapGlobe.lwSelect(null); MapGlobe.lwEclipse(null); detail.hidden = true; detail.innerHTML = ''; panel.classList.remove('has-detail'); summary(); }
   function goCity(c) {
     if (!c) return; const pl = asPlace(c);
     exit(false);
@@ -11622,7 +12033,7 @@ var LiveWorld = (() => {
   const cityBtn = label => `<button type="button" class="lw-go press" data-go-city><span data-icon="radio" data-size="15"></span>${label}</button>`;
   function nearTo(lat, lng, max) { const c = nearestPlace(lat, lng), d = c ? kmBetween([lat, lng], [c.lat, c.lng]) : Infinity; return { c: d < max ? c : null, d, near: c }; }
   function pick(it) {
-    vibrate(8); skyFor = null;
+    vibrate(8); skyFor = null; if (eclFor) { eclFor = null; MapGlobe.lwEclipse(null); }
     if (it.kind === 'iss') {
       const p = MapGlobe.issNow(); if (!p) return;
       sel = 'iss'; MapGlobe.lwSelect('iss');
@@ -11639,6 +12050,11 @@ var LiveWorld = (() => {
       const bits = [ago(Date.now() - it.time)]; if (it.depth !== null) bits.push(EN ? `${fmtN(it.depth)} km deep` : `${fmtN(it.depth)} km derinlik`); if (it.tsunami) bits.push(EN ? 'tsunami bulletin' : 'tsunami bülteni');
       sub.textContent = EN ? 'Earthquake · source: USGS' : 'Deprem · kaynak: USGS';
       showDetail(`<div class="lw-row"><div class="lw-d-ic" style="--col:${it.col}">${it.mag.toFixed(1)}</div><div class="lw-d-tx"><b>${esc(where)}</b><span>${esc(bits.join(' · '))}</span></div>${goTarget ? cityBtn(EN ? 'Nearest' : 'En yakın') : ''}</div>`);
+    } else if (it.kind === 'f') {
+      const N = nearTo(it.lat, it.lng, 600); goTarget = N.c;
+      const area = it.ha !== null ? (it.ha >= 1 ? (EN ? `${fmtN(it.ha)} ha burned` : `${fmtN(it.ha)} ha alan`) : '') : '';
+      sub.textContent = it.rx ? (EN ? 'Prescribed burn · source: NASA EONET' : 'Kontrollü yakma · kaynak: NASA EONET') : (EN ? 'Wildfire · source: NASA EONET' : 'Orman yangını · kaynak: NASA EONET');
+      showDetail(`<div class="lw-row"><div class="lw-d-ic fire">${icon('flame', 18)}</div><div class="lw-d-tx"><b>${esc(it.name)}</b><span>${esc([it.where, area, (EN ? 'last report ' : 'son bildirim ') + ago(Date.now() - it.time)].filter(Boolean).join(' · '))}</span></div>${goTarget ? cityBtn(EN ? 'Nearest' : 'En yakın') : ''}</div>`);
     } else if (it.kind === 'v') {
       const N = nearTo(it.lat, it.lng, 600); goTarget = N.c;
       sub.textContent = EN ? 'Active volcano · source: NASA EONET' : 'Etkin yanardağ · kaynak: NASA EONET';
@@ -11655,19 +12071,39 @@ var LiveWorld = (() => {
   const watchCity = () => { try { const w = JSON.parse(localStorage.getItem(WATCH_KEY) || 'null'); return w && Number.isFinite(w.lat) && Number.isFinite(w.lng) ? w : null; } catch (e) { return null; } };
   const canNotify = () => NATIVE && !!(window.__wglobeShell && window.__wglobeShell.issNotify === true);
   function localClock(tz, t) { const z = zoned(tzOk(tz) ? tz : 'UTC', new Date(t)), n = zoned(tzOk(tz) ? tz : 'UTC', new Date()); const dd = Math.round((Date.UTC(z.y, z.mo - 1, z.d) - Date.UTC(n.y, n.mo - 1, n.d)) / 86400000); const day = dd === 0 ? (EN ? 'Today' : 'Bugün') : dd === 1 ? (EN ? 'Tomorrow' : 'Yarın') : new Intl.DateTimeFormat(LOC, { timeZone: tzOk(tz) ? tz : 'UTC', weekday: 'long' }).format(new Date(t)); return { day, hm: `${pad(z.h)}:${pad(z.mi)}` }; }
+  const fmtDate = (tz, t, withYear) => new Intl.DateTimeFormat(LOC, Object.assign({ timeZone: tzOk(tz) ? tz : 'UTC', day: 'numeric', month: 'long' }, withYear ? { year: 'numeric' } : {})).format(new Date(t));
+  const inMonths = t => { const d = (t - Date.now()) / 86400000; if (d < 1.5) return ''; if (d < 45) return EN ? `in ${Math.round(d)} days` : `${Math.round(d)} gün sonra`; const m = Math.round(d / 30.4); return m < 24 ? (EN ? `in ${m} months` : `${m} ay sonra`) : (EN ? `in ${Math.round(m / 12)} years` : `${Math.round(m / 12)} yıl sonra`); };
+  const pctTx = p => EN ? `${p}%` : `%${p}`;
+  /** Bu yerden görünecek bir sonraki tutulma (Güneş: en az %5 örtülme; Ay: tam ya da parçalı, ya da büyük yarı gölge) */
+  const eclLocalCache = new Map();
+  function nextEclipse(lat, lng) {
+    const key = `${lat.toFixed(1)},${lng.toFixed(1)},${Math.floor(Date.now() / 3600000)}`; if (eclLocalCache.has(key)) return eclLocalCache.get(key);
+    let res = null;
+    for (const ev of Sky.eclipses()) {
+      if (ev.type === 'solar') { const L = Sky.solarLocal(ev, lat, lng); if (L && L.o >= 0.05 && L.end > Date.now()) { res = { ev, L }; break; } }
+      else if (ev.kind !== 'penumbral') { const L = Sky.lunarLocal(ev, lat, lng); if (L && ev.end > Date.now()) { res = { ev, L }; break; } }   // yarı gölge: gözle zor fark edilir, gösterilmez
+    }
+    if (eclLocalCache.size > 40) eclLocalCache.clear(); eclLocalCache.set(key, res);
+    return res;
+  }
+  const eclName = (ev, L) => ev.type === 'solar'
+    ? (L && L.total ? (EN ? 'Total solar eclipse' : 'Tam Güneş tutulması') : L && L.annular ? (EN ? 'Annular solar eclipse' : 'Halkalı Güneş tutulması') : (EN ? 'Partial solar eclipse' : 'Parçalı Güneş tutulması'))
+    : (ev.kind === 'total' ? (EN ? 'Total lunar eclipse' : 'Tam Ay tutulması') : ev.kind === 'partial' ? (EN ? 'Partial lunar eclipse' : 'Parçalı Ay tutulması') : (EN ? 'Penumbral lunar eclipse' : 'Yarı gölgeli Ay tutulması'));
+  // Kartın satırları: ana satır → gezegenler → bu gece (meteor, kutup ışığı, ISS) → yakında (tutulma) → altın saat → uyarı. 50 ms aralıkla girer.
+  const skRow = (cls, ic, title, small, extra, i) => `<div class="sk-iss ${cls}" style="--i:${i}"><span class="sk-ic">${icon(ic, 15)}</span><span class="tx"><b>${esc(title)}</b><small>${esc(small)}</small></span>${extra || ''}</div>`;
   function inspect(lat, lng, label, tz, cityId) {
-    vibrate(6); sel = 'sky'; MapGlobe.lwSelect(null);
+    vibrate(6); sel = 'sky'; MapGlobe.lwSelect(null); if (eclFor) { eclFor = null; MapGlobe.lwEclipse(null); }
     skyFor = { lat, lng, label, tz, cityId };
     const N = nearTo(lat, lng, 300); goTarget = N.d < 60 ? N.c : null;
     const night = Sky.nightTime(lat, lng), parts = [];
     sub.textContent = EN ? 'Night sky · computed on this device' : 'Gece gökyüzü · cihazda hesaplandı';
-    let head, rows = '';
+    let head, rows = '', ri = 0;
     if (!night.t) {
       head = EN ? 'No darkness tonight (polar summer)' : 'Bu gece kararmıyor (kutup yazı)';
     } else {
       const sky = Sky.at(night.t, lat, lng), clk = localClock(tz, night.t), m = sky.moon;
       head = night.now ? (EN ? `Now · ${clk.hm}` : `Şimdi · ${clk.hm}`) : `${clk.day} ${clk.hm}`;
-      const pct = Math.round(m.illum * 100); parts.push(`${Sky.phaseName(m)} · ${EN ? pct + '%' : '%' + pct}`);
+      const pct = Math.round(m.illum * 100); parts.push(`${Sky.phaseName(m)} · ${pctTx(pct)}`);
       const items = sky.planets.map(p => ({ n: p.name, d: `${Sky.dir(p.az)} · ${Math.round(p.alt)}°` }));
       if (m.alt > 2) items.push({ n: m.name, d: `${Sky.dir(m.az)} · ${Math.round(m.alt)}°`, moon: true });
       rows = items.length ? `<div class="sk-pl">${items.map((x, i) => `<span class="sk-p${x.moon ? ' moon' : ''}" style="--i:${i}"><b>${esc(x.n)}</b><small>${esc(x.d)}</small></span>`).join('')}</div>`
@@ -11675,17 +12111,85 @@ var LiveWorld = (() => {
     }
     const au = auroraAt(lat, lng);
     if (au !== null && au >= 3 && Math.abs(lat) > 40) parts.push(EN ? `aurora chance ${au}%` : `kutup ışığı olasılığı %${au}`);
+    // Meteor yağmuru
+    const met = Sky.meteors(lat, lng);
+    if (met) {
+      const dp = met.daysToPeak, tag = Math.abs(dp) < 1 ? (EN ? ' · peak' : ' · zirve') : dp >= 1 ? (EN ? ` · peak in ${Math.round(dp)} d` : ` · zirveye ${Math.round(dp)} gün`) : '';
+      let small;
+      if (met.best && met.best.rate >= 3) {
+        const c = localClock(tz, met.best.t), r = Math.round(met.best.rate / 5) * 5 || Math.round(met.best.rate);
+        small = `${c.day} ${c.hm} ${EN ? 'best' : 'en iyi an'} · ${EN ? `~${r}/hour in dark skies` : `karanlıkta saatte ~${r}`} · ${Sky.dir(met.best.az)}` + (met.best.moonUp && met.best.moonIllum > 0.5 ? (EN ? ' · bright Moon' : ' · Ay parlak') : '');
+      } else small = EN ? 'Radiant stays too low from here' : 'Radyant buradan yeterince yükselmiyor';
+      rows += skRow('met', 'meteor', (EN ? `${met.name} meteor shower` : `${met.name} meteor yağmuru`) + tag, small, '', ri++);
+    }
+    // Kutup ışığı tahmini (Kp)
+    const ao = auroraOutlook(lat, lng), kmx = kpMax(72);
+    if (ao) {
+      const c = localClock(tz, ao.t), d = ao.north ? (EN ? 'N' : 'K') : (EN ? 'S' : 'G');
+      rows += skRow('kp', 'sparkles', EN ? 'Aurora may be visible' : 'Kutup ışığı görülebilir', `${c.day} ${c.hm} · ${kpTx(ao.kp)} · ` + (ao.over ? (EN ? 'possibly overhead' : 'tepede bile olabilir') : (EN ? `low on the ${d} horizon` : `${d} ufkunda alçakta`)), '', ri++);
+    } else if (gLevel(kmx)) {
+      rows += skRow('kp', 'sparkles', EN ? `Solar storm (G${gLevel(kmx)})` : `Güneş fırtınası (G${gLevel(kmx)})`, EN ? `${kpTx(kmx)} expected · too far from the aurora belt here` : `${kpTx(kmx)} bekleniyor · burası kuşağa uzak, görülmesi zor`, '', ri++);
+    }
     // ISS: bir sonraki görünür geçiş
-    let issRow = '';
     if (Iss.ok) {
-      const ps = Iss.passes(lat, lng), w = watchCity(), on = !!(w && Math.abs(w.lat - lat) < 0.05 && Math.abs(w.lng - lng) < 0.05);
-      const bell = canNotify() ? `<button type="button" class="sk-bell press${on ? ' on' : ''}" data-iss-watch aria-pressed="${on}"><span data-icon="${on ? 'bell-ring' : 'bell'}" data-size="15"></span>${on ? (EN ? 'Notifying' : 'Haber verilecek') : (EN ? 'Notify me' : 'Haber ver')}</button>` : '';
+      const ps = Iss.passes(lat, lng);
       if (ps.length) {
         const p = ps[0], c = localClock(tz, p.start), dur = Math.max(1, Math.round((p.end - p.start) / 60000));
-        issRow = `<div class="sk-iss"><span class="sk-ic">${icon('satellite', 15)}</span><span class="tx"><b>${EN ? 'Space Station passes' : 'Uzay İstasyonu geçiyor'}</b><small>${esc(`${c.day} ${c.hm} · ${dur} ${EN ? 'min' : 'dk'} · ${Sky.dir(p.azStart)} → ${Sky.dir(p.azEnd)} · ${EN ? 'max' : 'en yüksek'} ${Math.round(p.maxEl)}°${p.maxEl >= 40 ? (EN ? ' · bright' : ' · parlak') : ''}`)}</small></span>${bell}</div>`;
-      } else issRow = `<div class="sk-iss"><span class="sk-ic">${icon('satellite', 15)}</span><span class="tx"><b>${EN ? 'Space Station' : 'Uzay İstasyonu'}</b><small>${EN ? 'No visible pass in the next 5 days' : 'Önümüzdeki 5 günde görünür geçiş yok'}</small></span>${bell}</div>`;
+        rows += skRow('', 'satellite', EN ? 'Space Station passes' : 'Uzay İstasyonu geçiyor', `${c.day} ${c.hm} · ${dur} ${EN ? 'min' : 'dk'} · ${Sky.dir(p.azStart)} → ${Sky.dir(p.azEnd)} · ${EN ? 'max' : 'en yüksek'} ${Math.round(p.maxEl)}°${p.maxEl >= 40 ? (EN ? ' · bright' : ' · parlak') : ''}`, '', ri++);
+      } else rows += skRow('', 'satellite', EN ? 'Space Station' : 'Uzay İstasyonu', EN ? 'No visible pass in the next 5 days' : 'Önümüzdeki 5 günde görünür geçiş yok', '', ri++);
     }
-    showDetail(`<div class="lw-row"><div class="lw-d-ic sky">${icon('moon', 18)}</div><div class="lw-d-tx"><b>${esc(label)}</b><span>${esc([head].concat(parts).join(' · '))}</span></div>${goTarget ? cityBtn(EN ? 'Listen' : 'Dinle') : ''}</div>${rows}${issRow}`);
+    // Tutulma: buradan görünecek bir sonraki
+    const ne = nextEclipse(lat, lng);
+    if (ne) {
+      const { ev, L } = ne, c = localClock(tz, L.t), when = `${fmtDate(tz, L.t, true)} ${c.hm}`, rel = inMonths(L.t);
+      const small = ev.type === 'solar' ? `${when} · ${L.total ? (EN ? 'totality' : 'tam tutulma') : (EN ? `${Math.round(L.o * 100)}% covered` : `${pctTx(Math.round(L.o * 100))} örtülür`)}${rel ? ' · ' + rel : ''}`
+        : `${when} · ${L.full ? (EN ? 'Moon up at maximum' : 'en büyük anda Ay ufukta') : (EN ? 'partly visible' : 'kısmen görünür')}${rel ? ' · ' + rel : ''}`;
+      rows += skRow('ecl', 'eclipse', eclName(ev, L), small, `<button type="button" class="sk-bell ecl press" data-ecl="${ev.t}">${EN ? 'Map' : 'Haritada'}</button>`, ri++);
+    }
+    // Altın saat / mavi saat
+    const tw = Sky.twilight(lat, lng);
+    if (tw) {
+      const hm = t => localClock(tz, t).hm, g = tw.golden, bl = tw.blue, now = Date.now();
+      const gTx = (g.start <= now ? (EN ? 'now–' : 'şimdi–') : `${localClock(tz, g.start).day === (EN ? 'Today' : 'Bugün') ? '' : localClock(tz, g.start).day + ' '}${hm(g.start)}–`) + hm(g.end);
+      rows += `<div class="sk-tw" style="--i:${ri++}"><span class="g"><i></i>${EN ? (tw.morning ? 'Morning golden hour' : 'Golden hour') : (tw.morning ? 'Sabah altın saati' : 'Altın saat')} <b>${esc(gTx)}</b></span>${bl ? `<span class="b"><i></i>${EN ? 'Blue hour' : 'Mavi saat'} <b>${esc(hm(bl.start) + '–' + hm(bl.end))}</b></span>` : ''}</div>`;
+    }
+    // Uyarı: bu yer için gök olayları bildirimi (uygulama kabuğu)
+    if (canNotify()) {
+      const w = watchCity(), on = !!(w && Math.abs(w.lat - lat) < 0.05 && Math.abs(w.lng - lng) < 0.05);
+      rows += `<div class="sk-iss sk-alert" style="--i:${ri++}"><span class="sk-ic">${icon(on ? 'bell-ring' : 'bell', 15)}</span><span class="tx"><b>${on ? (EN ? 'Alerts on for this place' : 'Bu yer için uyarılar açık') : (EN ? 'Sky alerts for this place' : 'Bu yer için gök uyarıları')}</b><small>${EN ? 'Station passes · meteor peaks · eclipses · aurora' : 'İstasyon geçişi · meteor zirvesi · tutulma · kutup ışığı'}</small></span><button type="button" class="sk-bell press${on ? ' on' : ''}" data-iss-watch aria-pressed="${on}">${on ? (EN ? 'On' : 'Açık') : (EN ? 'Notify me' : 'Haber ver')}</button></div>`;
+    }
+    showDetail(`<div class="lw-row"><div class="lw-d-ic sky">${icon('moon', 18)}</div><div class="lw-d-tx"><b>${esc(label)}</b><span>${esc([head].concat(parts).join(' · '))}</span></div>${goTarget ? cityBtn(EN ? 'Listen' : 'Dinle') : ''}</div>${rows}`);
+  }
+  /**
+   * Tutulma haritası: kamera en büyük tutulma noktasına döner (950 ms), gölge 380 ms sonra 900 ms'de belirir.
+   * Kart: tür, tarih, tam tutulma şeridindeki şehirler; "Gökyüzüne dön" önceki karta götürür.
+   */
+  function showEclipse(t) {
+    const ev = Sky.eclipses().find(e => Math.abs(e.t - t) < 60000); if (!ev) return;
+    vibrate(8); const back = skyFor, ztz = back ? back.tz : 'UTC'; sel = 'ecl'; eclFor = { ev, back };
+    sub.textContent = EN ? 'Eclipse map · approximate, computed on this device' : 'Tutulma haritası · yaklaşık, cihazda hesaplandı';
+    const L0 = back ? (ev.type === 'solar' ? Sky.solarLocal(ev, back.lat, back.lng) : Sky.lunarLocal(ev, back.lat, back.lng)) : null;
+    showDetail(`<div class="lw-row"><div class="lw-d-ic ecl${ev.type === 'lunar' ? ' lunar' : ''}">${icon('eclipse', 18)}</div><div class="lw-d-tx"><b>${esc(ev.type === 'solar' ? (EN ? 'Solar eclipse' : 'Güneş tutulması') : eclName(ev))}</b><span>${esc(fmtDate(ztz, ev.t, true))} · ${EN ? 'drawing the shadow…' : 'gölge çiziliyor…'}</span></div></div>`);
+    setTimeout(() => {
+      if (!eclFor || eclFor.ev !== ev) return;
+      const M = ev.type === 'solar' ? Sky.solarMap(ev) : Sky.lunarMap(ev);
+      MapGlobe.overview(M.max.lng, clamp(M.max.lat, -45, 55), 1.35);
+      MapGlobe.lwEclipse(Object.assign(M, { type: ev.type }));
+      let line;
+      if (ev.type === 'solar') {
+        const val = (la, lo) => { const j = clamp(Math.round((88 - la) / 2), 0, M.H - 1), i = ((Math.round((lo + 179) / 2) % M.W) + M.W) % M.W; return M.grid[j * M.W + i]; };
+        // Aday şehirler ızgaradan (≥ %97), karar her biri için kesin yerel hesapla
+        const inPath = M.kind === 'partial' ? [] : CITIES.filter(c => val(c.lat, c.lng) >= 0.97).map(c => ({ c, L: Sky.solarLocal(ev, c.lat, c.lng) }))
+          .filter(x => x.L && (x.L.total || x.L.annular)).sort((a, b) => b.L.o - a.L.o).slice(0, 3).map(x => nm(x.c));
+        const kindTx = M.kind === 'total' ? (EN ? 'Total solar eclipse' : 'Tam Güneş tutulması') : M.kind === 'annular' ? (EN ? 'Annular solar eclipse' : 'Halkalı Güneş tutulması') : (EN ? 'Partial solar eclipse' : 'Parçalı Güneş tutulması');
+        const here = back && L0 ? (EN ? `${back.label}: ${L0.total ? 'totality' : Math.round(L0.o * 100) + '%'}` : `${back.label}: ${L0.total ? 'tam tutulma' : pctTx(Math.round(L0.o * 100))}`) : '';
+        line = { b: `${kindTx} · ${fmtDate(ztz, ev.t, true)}`, s: [inPath.length ? (EN ? 'Path of ' + (M.kind === 'total' ? 'totality' : 'the ring') + ': ' : (M.kind === 'total' ? 'Tam tutulma şeridinde: ' : 'Halka şeridinde: ')) + inPath.join(', ') : '', here, EN ? 'lines every 25%' : 'çizgiler %25 aralıkla'].filter(Boolean).join(' · ') };
+      } else {
+        const here = back && L0 ? `${back.label}: ${localClock(back.tz, L0.t).hm}` : (back ? (EN ? `${back.label}: not visible` : `${back.label}: görünmüyor`) : '');
+        line = { b: `${eclName(ev)} · ${fmtDate(ztz, ev.t, true)}`, s: [EN ? 'Red: Moon above the horizon at maximum' : 'Kızıl bölge: en büyük anda Ay ufkun üstünde', here].filter(Boolean).join(' · ') };
+      }
+      showDetail(`<div class="lw-row"><div class="lw-d-ic ecl${ev.type === 'lunar' ? ' lunar' : ''}">${icon('eclipse', 18)}</div><div class="lw-d-tx"><b>${esc(line.b)}</b><span>${esc(line.s)}</span></div></div>${ev.type === 'solar' ? `<p class="sk-none warn">${icon('alert', 13)} ${EN ? 'Never look at the Sun without certified eclipse glasses.' : 'Güneşe sertifikalı tutulma gözlüğü olmadan asla bakma.'}</p>` : ''}${back ? `<button type="button" class="lw-back press" data-ecl-back>${icon('chevron-left', 15)}${EN ? 'Back to the sky' : 'Gökyüzüne dön'}</button>` : ''}`);
+    }, reduceMotion.matches ? 0 : 60);
   }
   function inspectSpot(ll) {
     const lat = clamp(ll.lat, -89.9, 89.9), lng = ((ll.lng + 540) % 360) - 180;
@@ -11701,23 +12205,42 @@ var LiveWorld = (() => {
     if (!canNotify()) return;
     const w = watchCity();
     if (!w) { nativePost({ type: 'iss:schedule', passes: [] }); return; }
-    Iss.ensure().then(ok => {
-      if (!ok) return;
-      const list = Iss.passes(w.lat, w.lng, 5).slice(0, 8).map(p => {
+    Iss.ensure().then(async ok => {
+      const now = Date.now(), lim = now + 5.9 * 86400000, out = [];
+      if (ok) Iss.passes(w.lat, w.lng, 5).slice(0, 5).forEach(p => {
         const c = localClock(w.tz, p.start), dur = Math.max(1, Math.round((p.end - p.start) / 60000));
-        return { at: p.start - 5 * 60000, title: EN ? `Space Station over ${w.label} in 5 min` : `Uzay İstasyonu 5 dk sonra ${w.label} üstünde`,
-          body: EN ? `Look ${Sky.dir(p.azStart)} at ${c.hm}: visible for ${dur} min, up to ${Math.round(p.maxEl)}°.` : `${c.hm}’de ${Sky.dir(p.azStart)} yönüne bak: ${dur} dk görünür, en çok ${Math.round(p.maxEl)}° yükselir.` };
-      }).filter(x => x.at > Date.now() + 60000);
+        out.push({ at: p.start - 5 * 60000, title: EN ? `Space Station over ${w.label} in 5 min` : `Uzay İstasyonu 5 dk sonra ${w.label} üstünde`,
+          body: EN ? `Look ${Sky.dir(p.azStart)} at ${c.hm}: visible for ${dur} min, up to ${Math.round(p.maxEl)}°.` : `${c.hm}’de ${Sky.dir(p.azStart)} yönüne bak: ${dur} dk görünür, en çok ${Math.round(p.maxEl)}° yükselir.` });
+      });
+      const met = Sky.meteors(w.lat, w.lng);
+      if (met && met.best && met.best.rate >= 15 && met.best.t < lim) {
+        const c = localClock(w.tz, met.best.t), r = Math.round(met.best.rate / 5) * 5;
+        out.push({ at: met.best.t - 60 * 60000, title: EN ? `${met.name} meteor shower tonight` : `Bu gece ${met.name} meteor yağmuru`, body: EN ? `Best around ${c.hm}: up to ~${r} meteors an hour in dark skies. Look ${Sky.dir(met.best.az)}.` : `En iyi an ${c.hm} civarı: karanlıkta saatte ~${r} meteor. ${Sky.dir(met.best.az)} yönüne bak.` });
+      }
+      const ne = nextEclipse(w.lat, w.lng);
+      if (ne && ne.L.t < lim) {
+        const { ev, L } = ne, c = localClock(w.tz, L.t);
+        if (ev.type === 'solar') out.push({ at: (L.start || L.t) - 15 * 60000, title: EN ? `${eclName(ev, L)} in 15 min` : `${eclName(ev, L)} 15 dk sonra başlıyor`, body: EN ? `Maximum at ${c.hm} (${Math.round(L.o * 100)}%). Never look at the Sun without eclipse glasses.` : `En büyük an ${c.hm} (${pctTx(Math.round(L.o * 100))}). Güneşe tutulma gözlüğü olmadan bakma.` });
+        else out.push({ at: L.t - 30 * 60000, title: EN ? `${eclName(ev)} tonight` : `Bu gece ${eclName(ev)}`, body: EN ? `Best seen around ${c.hm}.` : `En iyi ${c.hm} civarı görünür.` });
+      }
+      const ao = auroraOutlook(w.lat, w.lng);
+      if (ao && ao.t < lim) {
+        const d = ao.north ? (EN ? 'north' : 'kuzey') : (EN ? 'south' : 'güney');
+        out.push({ at: Math.max(now + 2 * 60000, ao.t), title: EN ? `Aurora may be visible from ${w.label}` : `${w.label}’dan kutup ışığı görülebilir`, body: EN ? `${kpTx(ao.kp)} expected. Find a dark spot and look ${d}.` : `${kpTx(ao.kp)} bekleniyor. Karanlık bir yere geç, ${d} ufkuna bak.` });
+      }
+      const list = out.filter(x => x.at > now + 60000 && x.at < lim).sort((a, b) => a.at - b.at).slice(0, 8);
       nativePost({ type: 'iss:schedule', passes: list, quiet: !!quiet });
     });
   }
   function onIssStatus(m) {
     if (m.quiet) return;
-    if (!m.ok) { toast(m.reason === 'permission' ? (EN ? 'Allow notifications in Settings to get pass alerts' : 'Geçiş uyarıları için Ayarlar’dan bildirime izin ver') : (EN ? 'Could not set pass alerts' : 'Geçiş uyarısı kurulamadı')); return; }
-    toast(m.count ? (EN ? `${m.count} pass alerts set` : `${m.count} geçiş için haber verilecek`) : (EN ? 'Pass alerts off' : 'Geçiş uyarıları kapandı'));
+    if (!m.ok) { toast(m.reason === 'permission' ? (EN ? 'Allow notifications in Settings to get sky alerts' : 'Gök uyarıları için Ayarlar’dan bildirime izin ver') : (EN ? 'Could not set sky alerts' : 'Gök uyarıları kurulamadı')); return; }
+    toast(m.count ? (EN ? `${m.count} sky alerts set` : `${m.count} gök olayı için haber verilecek`) : (watchCity() ? (EN ? 'Alerts on · nothing in the next 6 days yet' : 'Uyarılar açık · 6 gün içinde henüz olay yok') : (EN ? 'Sky alerts off' : 'Gök uyarıları kapandı')));
   }
   detail.addEventListener('click', e => {
     if (e.target.closest('[data-go-city]')) { vibrate(6); goCity(goTarget); return; }
+    const ec = e.target.closest('[data-ecl]'); if (ec) { showEclipse(+ec.dataset.ecl); return; }
+    if (e.target.closest('[data-ecl-back]')) { const bk = eclFor && eclFor.back; vibrate(4); if (bk) { MapGlobe.overview(bk.lng, clamp(bk.lat, -40, 50), 1.35); inspect(bk.lat, bk.lng, bk.label, bk.tz, bk.cityId); } return; }
     const b = e.target.closest('[data-iss-watch]');
     if (b && skyFor) {
       vibrate(8);
@@ -11739,6 +12262,7 @@ var LiveWorld = (() => {
     setTimeout(() => {
       if (my !== seq || !open) return;
       if (data.s && !pushed.s) { pushed.s = true; MapGlobe.lwSet('s', data.s); }
+      if (data.f && !pushed.f) { pushed.f = true; MapGlobe.lwSet('f', data.f); }
       if (data.v && !pushed.v) { pushed.v = true; MapGlobe.lwSet('v', data.v); }
       if (data.q && !pushed.q) { pushed.q = true; MapGlobe.lwSet('q', data.q); }
       if (data.i && !pushed.i) { pushed.i = true; MapGlobe.lwIss(data.i); }
@@ -11747,7 +12271,7 @@ var LiveWorld = (() => {
     }, wait);
   }
   function loadAll(my) {
-    [['q', () => load('q')], ['e', () => load('e')], ['a', () => load('a')], ['i', loadIss]].forEach(([, fn]) => fn().then(() => push(my), () => {}).finally(() => { if (my === seq) summary(); }));
+    [['q', () => load('q')], ['e', () => load('e')], ['a', () => load('a')], ['k', () => load('k')], ['i', loadIss]].forEach(([, fn]) => fn().then(() => push(my), () => {}).finally(() => { if (my === seq) summary(); }));
   }
   function enter() {
     if (open) return;
@@ -11773,7 +12297,8 @@ var LiveWorld = (() => {
     refresh = setInterval(() => {
       if (!open || document.hidden) return; const my2 = seq;
       if (Date.now() - at.q >= TTL.q) load('q', true).then(() => { if (my2 === seq && open && data.q) { MapGlobe.lwSet('q', data.q); summary(); } });
-      if (Date.now() - at.e >= TTL.e) load('e', true).then(() => { if (my2 === seq && open) { if (data.v) MapGlobe.lwSet('v', data.v); if (data.s) MapGlobe.lwSet('s', data.s); summary(); } });
+      if (Date.now() - at.e >= TTL.e) load('e', true).then(() => { if (my2 === seq && open) { if (data.v) MapGlobe.lwSet('v', data.v); if (data.s) MapGlobe.lwSet('s', data.s); if (data.f) MapGlobe.lwSet('f', data.f); summary(); } });
+      if (Date.now() - at.k >= TTL.k) load('k', true).then(() => { if (my2 === seq && open) summary(); });
       if (Date.now() - at.a >= TTL.a) load('a', true).then(() => { if (my2 === seq && open && data.a) MapGlobe.lwAurora(data.a.grid); });
       if (Iss.ok) { data.i = Iss.samples(); if (data.i) MapGlobe.lwIss(data.i); }
     }, 60000);
@@ -11781,7 +12306,7 @@ var LiveWorld = (() => {
   /** Radyoya dön: işaretler 200 ms'de söner, panel 180 ms'de iner, küre geri döner ve ısınır; radyo öğeleri 320 ms'de gelir. */
   function exit(instant) {
     if (!open) return;
-    open = false; seq++; sel = null; skyFor = null; clearInterval(refresh);
+    open = false; seq++; sel = null; skyFor = null; eclFor = null; clearInterval(refresh);
     MapGlobe.liveWorld(null);
     MapGlobe.watch(false);
     panel.classList.remove('in', 'has-detail');
@@ -11801,16 +12326,16 @@ var LiveWorld = (() => {
     const k = b.dataset.lw; layers[k] = !layers[k]; vibrate(4);
     try { localStorage.setItem(LAYER_KEY, JSON.stringify(layers)); } catch (e) {}
     syncChips(); MapGlobe.lwLayers(layers);
-    if (!layers[k] && sel && sel !== 'sky' && (k === 'i' ? sel === 'iss' : (data[k] || []).some(x => x.id === sel))) clearDetail();
+    if (!layers[k] && sel && sel !== 'sky' && sel !== 'ecl' && (k === 'i' ? sel === 'iss' : (data[k] || []).some(x => x.id === sel))) clearDetail();
   }));
   $('#lwClose').addEventListener('click', () => { vibrate(4); clearDetail(); });
   function sync() { seg.hidden = !(MapGlobe.available() && MapGlobe.revealed); }
   setInterval(sync, 2000); sync(); syncSeg();
   // Açılışta: izlenen yer varsa geçiş uyarılarını sessizce tazele (yalnız uygulama kabuğunda)
-  setTimeout(() => scheduleIss(true), 8000);
-  return { show: enter, close: exit, inspectCity, onIssStatus, get isOpen() { return open; }, _parse: parseQuakes, _eonet: parseEonet };
+  setTimeout(() => { if (canNotify() && watchCity()) load('k').finally(() => scheduleIss(true)); }, 8000);
+  return { show: enter, close: exit, inspectCity, onIssStatus, get isOpen() { return open; }, _parse: parseQuakes, _eonet: parseEonet, _kp: parseKp, _ecl: showEclipse };
 })();
-if (EN) I18N.add({ 'Gözlem': 'Watch', 'Radyo': 'Radio', 'Küre modu': 'Globe mode', 'Depremler': 'Earthquakes', 'Yanardağlar': 'Volcanoes', 'Fırtınalar': 'Storms', 'Kutup ışığı': 'Aurora', 'Uzay İstasyonu': 'Space Station', 'Ayrıntıyı kapat': 'Close details' });
+if (EN) I18N.add({ 'Gözlem': 'Watch', 'Radyo': 'Radio', 'Küre modu': 'Globe mode', 'Depremler': 'Earthquakes', 'Yanardağlar': 'Volcanoes', 'Fırtınalar': 'Storms', 'Kutup ışığı': 'Aurora', 'Uzay İstasyonu': 'Space Station', 'Ayrıntıyı kapat': 'Close details', 'Yangınlar': 'Wildfires', 'Altın saat': 'Golden hour' });
 // ── Keşfet'teki anlar şeridi ──
 function renderMoments() { if (typeof Explore !== 'undefined' && Explore) Explore.moments(); }
 
