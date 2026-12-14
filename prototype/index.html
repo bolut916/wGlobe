@@ -359,6 +359,28 @@ html.desk .pv-card { left: auto; right: 24px; width: 380px; bottom: 28px; }
 .pv-x { position: absolute; right: -6px; top: -4px; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 18px; color: var(--fg-2); }
 .pv-credit { margin: 6px 8px 0; font-size: 9.5px; line-height: 1.3; color: var(--fg-3, rgba(232,240,255,.45)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pv-card.open .pv-credit { white-space: normal; }
+/* Araç çubuğu (kartın hemen üstü): ışık modu + Venüs katmanı. Kayan başparmak 260 ms yay; kart açılınca 160 ms'de çekilir. */
+.pv-tools { position: absolute; left: 16px; right: 16px; display: flex; justify-content: center; gap: 8px; pointer-events: none; opacity: 0; transform: translateY(8px); transition: opacity 160ms var(--e-exit), transform 160ms var(--e-exit); }
+.pv-stage.ui .pv-tools { opacity: 1; transform: none; transition: opacity 260ms var(--e-enter) 300ms, transform 320ms var(--e-enter) 300ms; }
+.pv-stage.ui.card-open .pv-tools { opacity: 0; transform: translateY(8px); transition: opacity 140ms var(--e-exit), transform 140ms var(--e-exit); }
+.pv-stage.ui:not(.card-open) .pv-seg { pointer-events: auto; }
+.pv-seg { position: relative; display: grid; grid-template-columns: 1fr 1fr; height: 32px; padding: 3px; border-radius: 16px; background: rgba(10,16,32,0.6); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: inset 0 0 0 1px var(--hair); }
+.pv-seg[hidden] { display: none; }
+.pv-seg button { position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 0 11px; border-radius: 13px; font: 600 11.5px/1 inherit; font-family: inherit; color: var(--fg-2); white-space: nowrap; transition: color 180ms var(--e-standard); }
+.pv-seg button.on { color: #0A1020; }
+.pv-seg-th { position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px); border-radius: 13px; background: #EAF0FF; box-shadow: 0 2px 10px rgba(0,0,0,0.25); transition: transform 260ms var(--e-spring); }
+.pv-seg[data-v="real"] .pv-seg-th, .pv-seg[data-v="surface"] .pv-seg-th { transform: translateX(100%); }
+#pvLayer .pv-seg-th { background: #F1D9A6; }
+/* Bölge adları (deniz, ova, kuşak): noktasız, büyük harf, geniş aralık — harita dili */
+.pv-mk.flip { flex-direction: row-reverse; padding: 0 11px 0 6px; }
+.pv-mk.area { margin: -11px 0 0 0; padding: 0; min-height: 22px; }
+.pv-mk.area i { display: none; }
+.pv-mk.area span { transform: translateX(-50%); font-size: 9.5px; font-weight: 650; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(255,246,230,0.86); text-shadow: 0 1px 2px rgba(0,0,0,0.95), 0 0 10px rgba(0,0,0,0.7); }
+.pv-mk.area.dim { opacity: 0; pointer-events: none; }
+.pv-mk.area.sel span { color: #FFE7B3; }
+.pv-mk.band span { color: rgba(255,236,210,0.9); }
+.pv-mk.ring i { width: 6px; height: 6px; }
+.pv-site em { display: block; margin-top: 4px; font: 500 11px/1.3 var(--mono); font-style: normal; color: var(--fg-3, rgba(232,240,255,.5)); }
 /* Yer işaretleri: varışta 30 ms aralıkla "pıt" diye belirir */
 .pv-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; opacity: 0; transition: opacity 150ms var(--e-exit); }
 .pv-stage.ui .pv-labels { opacity: 1; transition: opacity 200ms var(--e-enter); }
@@ -2544,6 +2566,7 @@ html.desk .dv-top { top: 22px; } html.desk .dv-pl.me { top: 140px; } html.desk .
             <canvas id="pvCanvas" aria-hidden="true"></canvas>
             <div class="pv-labels" id="pvLabels"></div>
             <div class="pv-top" id="pvTop"><button type="button" class="pv-back press" id="pvBack"></button><div class="pv-pick" id="pvPick" role="tablist"></div></div>
+            <div class="pv-tools" id="pvTools"><div class="pv-seg" id="pvLayer" role="radiogroup" hidden></div><div class="pv-seg" id="pvLight" role="radiogroup"></div></div>
             <div class="pv-card" id="pvCard" aria-live="polite" data-noi18n></div>
           </div>
           <div class="gmode" id="gMode" role="radiogroup" aria-label="Küre modu" data-mode="radio" hidden>
@@ -12015,40 +12038,105 @@ var PlanetView = (() => {
   const BODIES = {
     moon: { tr: 'Ay', en: 'Moon', tex: 'planets/moon.webp', hd: 1, sw: '#D9D6CE', limb: 0.1, soft: [-0.015, 0.06], lam: 0.45, bump: 3.2 },
     mercury: { tr: 'Merkür', en: 'Mercury', tex: 'planets/mercury.webp', hd: 1, sw: '#B9AFA4', pole: [281.0103, 61.4155, 329.5988, 6.1385108], limb: 0.1, soft: [-0.015, 0.06], lam: 0.5, bump: 3.2 },
-    venus: { tr: 'Venüs', en: 'Venus', tex: 'planets/venus.webp', sw: '#F1D9A6', pole: [272.76, 67.16, 160.20, -1.4813688], atmo: [1.0, 0.86, 0.6], atmoK: 0.55, limb: 0.3, soft: [-0.12, 0.25], lam: 0.85, bump: 0 },
+    venus: { tr: 'Venüs', en: 'Venus', tex: 'planets/venus.webp', texS: 'planets/venus-surface.webp', sw: '#F1D9A6', pole: [272.76, 67.16, 160.20, -1.4813688], atmo: [1.0, 0.86, 0.6], atmoK: 0.55, limb: 0.3, soft: [-0.12, 0.25], lam: 0.85, bump: 0 },
     mars: { tr: 'Mars', en: 'Mars', tex: 'planets/mars.webp', hd: 1, sw: '#E2794A', pole: [317.68143, 52.8865, 176.63, 350.89198226], atmo: [1.0, 0.62, 0.45], atmoK: 0.35, limb: 0.15, soft: [-0.04, 0.12], lam: 0.75, bump: 1.6 },
     jupiter: { tr: 'Jüpiter', en: 'Jupiter', tex: 'planets/jupiter.webp', hd: 1, sw: '#E6C49A', pole: [268.056595, 64.495303, 284.95, 870.536], limb: 0.5, soft: [-0.06, 0.16], lam: 0.8, bump: 0, flat: 0.935 },
     saturn: { tr: 'Satürn', en: 'Saturn', tex: 'planets/saturn.webp', hd: 1, sw: '#EAD7A2', pole: [40.589, 83.537, 38.90, 810.7939024], limb: 0.45, soft: [-0.06, 0.16], lam: 0.8, bump: 0, flat: 0.902, ring: true },
   };
   const ORDER = ['moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn'];
+  const DIAM = { moon: 3474, mercury: 4879, venus: 12104, mars: 6779, jupiter: 139820, saturn: 116460 };
   const T = (tr, en) => EN ? en : tr;
   $('#pvBack').innerHTML = `${icon('chevron-left', 18)}<span>${T('Dünya', 'Earth')}</span>`; $('#pvBack').setAttribute('aria-label', T('Dünya’ya dön', 'Back to Earth'));
   picker.setAttribute('aria-label', T('Gök cismi seç', 'Choose a world'));
   picker.innerHTML = ORDER.map((id, i) => `<button type="button" class="pv-pill press" role="tab" data-pv="${id}" style="--i:${i};--sw:${BODIES[id].sw}" aria-selected="false"><i></i><span>${T(BODIES[id].tr, BODIES[id].en)}</span></button>`).join('');
-  // Yer işaretleri (gezegen merkezli enlem, doğu boylamı). Tarihler ve olgular kamuya açık görev bilgileri.
+  // Öğretici katman: gezegen merkezli enlem, doğu boylamı (dokular üstünde tek tek doğrulandı).
+  // k: area (noktasız, harf aralıklı ad: deniz/ova/bölge), feat (krater/dağ), site (iniş), rover (çalışan araç), band (Jüpiter kuşağı), ring (Satürn halkası)
+  // t: 1 her zaman, 2 yaklaşınca, 3 çok yaklaşınca görünür. layer: yalnız o katmanda (Venüs yüzeyi).
+  const F = (id, k, t, lat, lng, ntr, nen, dtr, den, x) => Object.assign({ id, k, t, lat, lng, n: T(ntr, nen), latin: ntr === nen, d: () => T(dtr, den) }, x || {});
+  const MARE = T(' · “Deniz” denen koyu alanlar su değil, milyarlarca yıl önce donmuş lav ovalarıdır', ' · The dark “seas” are not water but lava plains frozen billions of years ago');
   const SITES = {
     moon: [
-      { id: 'a11', lat: 0.674, lng: 23.473, n: 'Apollo 11', d: () => T('20 Temmuz 1969 · Neil Armstrong ve Buzz Aldrin: Ay’da ilk adım', 'July 20, 1969 · Neil Armstrong and Buzz Aldrin: first steps on the Moon'), k: 'site' },
-      { id: 'a12', lat: -3.012, lng: -23.422, n: 'Apollo 12', d: () => T('Kasım 1969 · Okyanus Fırtınaları', 'November 1969 · Ocean of Storms'), k: 'site' },
-      { id: 'a14', lat: -3.645, lng: -17.471, n: 'Apollo 14', d: () => T('Şubat 1971 · Fra Mauro', 'February 1971 · Fra Mauro'), k: 'site' },
-      { id: 'a15', lat: 26.132, lng: 3.634, n: 'Apollo 15', d: () => T('Temmuz 1971 · ilk Ay aracı', 'July 1971 · first lunar rover'), k: 'site' },
-      { id: 'a16', lat: -8.973, lng: 15.5, n: 'Apollo 16', d: () => T('Nisan 1972 · Descartes yaylası', 'April 1972 · Descartes Highlands'), k: 'site' },
-      { id: 'a17', lat: 20.191, lng: 30.772, n: 'Apollo 17', d: () => T('Aralık 1972 · Ay’a son insanlı iniş', 'December 1972 · last crewed landing'), k: 'site' },
-      { id: 'ce4', lat: -45.44, lng: 177.6, n: 'Chang’e 4', d: () => T('Ocak 2019 · uzak yüze ilk iniş', 'January 2019 · first landing on the far side'), k: 'site' },
-      { id: 'tyc', lat: -43.31, lng: -11.36, n: 'Tycho', d: () => T('85 km’lik genç krater; dolunayda ışınları görülür', '85 km young crater; rays visible at full moon'), k: 'feat' },
+      F('pro', 'area', 1, 18.4, -57.4, 'Fırtınalar Okyanusu', 'Ocean of Storms', 'Ay’ın en büyük lav ovası, 2.500 km’den geniş' + MARE, 'The Moon’s largest lava plain, over 2,500 km across' + MARE),
+      F('imb', 'area', 1, 32.8, -15.6, 'Yağmurlar Denizi', 'Sea of Rains', '1.100 km çaplı dev bir çarpma havzası; sonradan lavla doldu', 'A 1,100 km impact basin later flooded by lava'),
+      F('ser', 'area', 1, 28.0, 17.5, 'Huzur Denizi', 'Sea of Serenity', '~670 km çaplı lav havzası; Apollo 17 kıyısına indi', '~670 km lava basin; Apollo 17 landed on its edge'),
+      F('tra', 'area', 1, 8.5, 31.4, 'Sükûnet Denizi', 'Sea of Tranquility', 'Apollo 11’in indiği lav ovası (1969)', 'The lava plain where Apollo 11 landed (1969)'),
+      F('cri', 'area', 1, 17.0, 59.1, 'Krizler Denizi', 'Sea of Crises', '~550 km; çevresinden ayrı duran yuvarlak bir lav havzası', '~550 km; a round lava basin standing on its own'),
+      F('fec', 'area', 2, -7.8, 51.3, 'Bereket Denizi', 'Sea of Fertility', 'Luna 16 buradan Dünya’ya toprak getirdi (1970)', 'Luna 16 returned soil from here (1970)'),
+      F('nec', 'area', 2, -15.2, 35.5, 'Nektar Denizi', 'Sea of Nectar', '~340 km; yaşı ölçülmüş en eski havzalardan', '~340 km; one of the oldest dated basins'),
+      F('nub', 'area', 2, -21.3, -16.6, 'Bulutlar Denizi', 'Sea of Clouds', 'Güney yarıkürede geniş bir lav ovası', 'A broad lava plain in the south'),
+      F('hum', 'area', 2, -24.5, -38.6, 'Nemler Denizi', 'Sea of Moisture', '~390 km çaplı yuvarlak lav havzası', '~390 km round lava basin'),
+      F('fri', 'area', 2, 56.0, 1.4, 'Soğuk Denizi', 'Sea of Cold', 'Kuzeyde ince uzun bir lav şeridi', 'A long thin lava belt in the north'),
+      F('spa', 'area', 1, -53, -169, 'Güney Kutbu–Aitken Havzası', 'South Pole–Aitken Basin', 'Güneş Sistemi’nin en büyük çarpma havzalarından: ~2.500 km çap, ~8 km derinlik', 'One of the largest impact basins in the Solar System: ~2,500 km wide, ~8 km deep'),
+      F('mos', 'area', 2, 27.3, 147.9, 'Moskova Denizi', 'Sea of Moscow', 'Uzak yüzdeki birkaç denizden biri; uzak yüz neredeyse tamamen dağlıktır', 'One of few seas on the far side, which is almost all highlands'),
+      F('tyc', 'feat', 1, -43.31, -11.36, 'Tycho', 'Tycho', '85 km, genç (~100 milyon yıl) bir krater; ışınları dolunayda çıplak gözle seçilir', '85 km young (~100 million years) crater; its rays show at full moon'),
+      F('cop', 'feat', 1, 9.62, -20.08, 'Kopernik', 'Copernicus', '93 km; ışınları dürbünle bile görülür', '93 km; its rays show even in binoculars'),
+      F('kep', 'feat', 2, 8.1, -38.0, 'Kepler', 'Kepler', '32 km, parlak ışınlı krater', '32 km bright-rayed crater'),
+      F('ari', 'feat', 2, 23.7, -47.4, 'Aristarkus', 'Aristarchus', 'Ay’ın en parlak noktası; 40 km', 'The brightest spot on the Moon; 40 km'),
+      F('pla', 'feat', 2, 51.6, -9.4, 'Platon', 'Plato', '101 km, lavla dolmuş düz ve koyu tabanlı krater', '101 km crater with a flat, dark lava floor'),
+      F('cla', 'feat', 2, -58.6, -14.7, 'Clavius', 'Clavius', '225 km; içinde küçülen bir krater dizisi var', '225 km; a curving chain of craters inside'),
+      F('tsi', 'feat', 2, -20.4, 129.1, 'Tsiolkovski', 'Tsiolkovskiy', 'Uzak yüzde, koyu lavla dolu 185 km krater', '185 km far-side crater flooded with dark lava'),
+      F('a11', 'site', 1, 0.674, 23.473, 'Apollo 11', 'Apollo 11', '20 Temmuz 1969 · Neil Armstrong ve Buzz Aldrin: Ay’da ilk adım', 'July 20, 1969 · Neil Armstrong and Buzz Aldrin: first steps on the Moon'),
+      F('a12', 'site', 2, -3.012, -23.422, 'Apollo 12', 'Apollo 12', 'Kasım 1969 · Fırtınalar Okyanusu', 'November 1969 · Ocean of Storms'),
+      F('a14', 'site', 3, -3.645, -17.471, 'Apollo 14', 'Apollo 14', 'Şubat 1971 · Fra Mauro', 'February 1971 · Fra Mauro'),
+      F('a15', 'site', 2, 26.132, 3.634, 'Apollo 15', 'Apollo 15', 'Temmuz 1971 · ilk Ay aracı', 'July 1971 · first lunar rover'),
+      F('a16', 'site', 3, -8.973, 15.5, 'Apollo 16', 'Apollo 16', 'Nisan 1972 · Descartes yaylası', 'April 1972 · Descartes Highlands'),
+      F('a17', 'site', 2, 20.191, 30.772, 'Apollo 17', 'Apollo 17', 'Aralık 1972 · Ay’a son insanlı iniş', 'December 1972 · last crewed landing'),
+      F('ce4', 'site', 1, -45.44, 177.6, 'Chang’e 4', 'Chang’e 4', 'Ocak 2019 · uzak yüze ilk iniş', 'January 2019 · first landing on the far side'),
     ],
-    mercury: [{ id: 'cal', lat: 30.5, lng: 170.2, n: 'Caloris', d: () => T('1.500 km’lik çarpma havzası', '1,500 km impact basin'), k: 'feat' }],
-    venus: [],
+    mercury: [
+      F('cal', 'area', 1, 30.5, 170.2, 'Caloris Havzası', 'Caloris Basin', '1.550 km çaplı dev çarpma havzası; çarpmanın şoku gezegenin öbür yüzünü bile kırıştırdı', '1,550 km impact basin; the shock even wrinkled the opposite side of the planet'),
+      F('rem', 'area', 2, -32.9, 87.9, 'Rembrandt', 'Rembrandt', '~715 km çarpma havzası', '~715 km impact basin'),
+      F('bee', 'area', 2, -20.8, -124.2, 'Beethoven', 'Beethoven', '~630 km eski havza', '~630 km old basin'),
+      F('rac', 'feat', 2, 27.6, 57.6, 'Rachmaninoff', 'Rachmaninoff', 'İçinde genç lav ovası olan çift halkalı krater', 'Double-ring crater with a young lava floor'),
+      F('hok', 'feat', 1, 57.8, 16.8, 'Hokusai', 'Hokusai', 'Binlerce km uzanan parlak ışınlı genç krater', 'Young crater with bright rays stretching thousands of km'),
+      F('kui', 'feat', 2, -11.3, -31.5, 'Kuiper', 'Kuiper', 'Parlak, genç bir krater', 'A bright young crater'),
+      F('tol', 'feat', 3, -16.2, -164.7, 'Tolstoj', 'Tolstoj', '~400 km, çok eski bir havza', '~400 km, very old basin'),
+    ],
+    venus: [
+      F('ish', 'area', 1, 70.4, 27.5, 'Ishtar Terra', 'Ishtar Terra', 'Avustralya büyüklüğünde bir yayla kıtası', 'A highland continent the size of Australia', { layer: 'surface' }),
+      F('max', 'feat', 1, 65.2, 3.3, 'Maxwell Dağları', 'Maxwell Montes', 'Venüs’ün en yüksek dağları: ~11 km', 'Venus’s highest mountains: ~11 km', { layer: 'surface' }),
+      F('aph', 'area', 1, -5.8, 104.8, 'Aphrodite Terra', 'Aphrodite Terra', 'Ekvatorda Afrika büyüklüğünde bir yayla', 'An equatorial highland the size of Africa', { layer: 'surface' }),
+      F('bet', 'area', 2, 25.3, -77, 'Beta Regio', 'Beta Regio', 'Yanardağlarla örülü bir yükselti', 'A volcanic rise', { layer: 'surface' }),
+      F('atl', 'area', 2, 9, -160, 'Atla Regio', 'Atla Regio', 'Dev kalkan yanardağların olduğu bölge', 'Region of giant shield volcanoes', { layer: 'surface' }),
+      F('alp', 'area', 2, -22, 4.8, 'Alpha Regio', 'Alpha Regio', 'Radarla haritası çıkarılan ilk Venüs bölgesi', 'The first Venus region mapped by radar', { layer: 'surface' }),
+      F('v7', 'site', 2, -5, -9, 'Venera 7', 'Venera 7', '1970 · başka bir gezegene ilk yumuşak iniş', '1970 · first soft landing on another planet', { layer: 'surface' }),
+      F('v13', 'site', 2, -7.5, -56.5, 'Venera 13', 'Venera 13', '1982 · Venüs yüzeyinden ilk renkli fotoğraflar; 127 dakika dayandı', '1982 · first colour photos from the surface; survived 127 minutes', { layer: 'surface' }),
+    ],
     mars: [
-      { id: 'per', lat: 18.44, lng: 77.45, n: 'Perseverance', land: Date.UTC(2021, 1, 18, 20, 55), d: () => T('Jezero krateri · eski bir göl yatağında yaşam izi arıyor', 'Jezero crater · searching an ancient lake bed for signs of life'), k: 'rover' },
-      { id: 'cur', lat: -4.59, lng: 137.44, n: 'Curiosity', land: Date.UTC(2012, 7, 6, 5, 18), d: () => T('Gale krateri · Sharp Dağı’na tırmanıyor', 'Gale crater · climbing Mount Sharp'), k: 'rover' },
-      { id: 'zhu', lat: 25.07, lng: 109.93, n: 'Zhurong', d: () => T('Utopia Planitia · 2021’de indi, 2022’den beri uykuda', 'Utopia Planitia · landed 2021, dormant since 2022'), k: 'site' },
-      { id: 'oly', lat: 18.65, lng: -133.8, n: 'Olympus Mons', d: () => T('Güneş Sistemi’nin en yüksek yanardağı · ~22 km', 'Tallest volcano in the Solar System · ~22 km'), k: 'feat' },
-      { id: 'val', lat: -13.9, lng: -59.2, n: 'Valles Marineris', d: () => T('4.000 km uzunluğunda kanyon sistemi', '4,000 km long canyon system'), k: 'feat' },
-      { id: 'hel', lat: -42.4, lng: 70.5, n: 'Hellas', d: () => T('Dev çarpma havzası · ~7 km derinlik', 'Giant impact basin · ~7 km deep'), k: 'feat' },
+      F('oly', 'feat', 1, 18.65, -133.8, 'Olympus Mons', 'Olympus Mons', 'Güneş Sistemi’nin en yüksek yanardağı: ~22 km, Everest’in 2,5 katı', 'Tallest volcano in the Solar System: ~22 km, 2.5× Everest'),
+      F('ars', 'feat', 2, -8.3, -120.1, 'Arsia Mons', 'Arsia Mons', 'Tharsis’teki üç dev yanardağdan biri', 'One of the three giant Tharsis volcanoes'),
+      F('pav', 'feat', 2, 0.8, -113.4, 'Pavonis Mons', 'Pavonis Mons', 'Tharsis’teki üç dev yanardağdan biri', 'One of the three giant Tharsis volcanoes'),
+      F('asc', 'feat', 2, 11.8, -104.5, 'Ascraeus Mons', 'Ascraeus Mons', 'Tharsis’teki üç dev yanardağdan biri', 'One of the three giant Tharsis volcanoes'),
+      F('ely', 'feat', 2, 25.0, 147.2, 'Elysium Mons', 'Elysium Mons', '~12,6 km yükseklikte yanardağ', 'A volcano ~12.6 km high'),
+      F('val', 'area', 1, -13.9, -59.2, 'Valles Marineris', 'Valles Marineris', '4.000 km uzunluk, 7 km’ye varan derinlik: ABD’yi baştan başa kesecek bir kanyon', '4,000 km long, up to 7 km deep: a canyon that would span the USA'),
+      F('hel', 'area', 1, -42.4, 70.5, 'Hellas Havzası', 'Hellas Basin', '2.300 km çap, ~7 km derinlik; Mars’ın en alçak yeri', '2,300 km wide, ~7 km deep; the lowest place on Mars'),
+      F('syr', 'area', 1, 8.4, 69.5, 'Syrtis Major', 'Syrtis Major', 'Teleskopla görülen ilk Mars ayrıntısı (Huygens, 1659); koyu bazalt', 'The first Mars feature seen by telescope (Huygens, 1659); dark basalt'),
+      F('arg', 'area', 2, -49.7, -43.4, 'Argyre Havzası', 'Argyre Basin', '~1.800 km çaplı çarpma havzası', '~1,800 km impact basin'),
+      F('uto', 'area', 2, 46.7, 117.5, 'Utopia Planitia', 'Utopia Planitia', 'Dev kuzey ovası; Viking 2 ve Zhurong buraya indi', 'Vast northern plain; Viking 2 and Zhurong landed here'),
+      F('aci', 'area', 2, 46.7, -22, 'Acidalia Planitia', 'Acidalia Planitia', 'Kuzeyde geniş, koyu bir ova', 'A broad dark northern plain'),
+      F('chr', 'area', 3, 28.4, -40.2, 'Chryse Planitia', 'Chryse Planitia', 'Viking 1 iniş bölgesi (1976)', 'Viking 1 landing region (1976)'),
+      F('ara', 'area', 2, 21, 6, 'Arabia Terra', 'Arabia Terra', 'Kraterlerle dolu, çok eski yaylalar', 'Ancient, heavily cratered highlands'),
+      F('npc', 'area', 1, 85, 0, 'Kuzey kutup başlığı', 'North polar cap', 'Su buzu; kışın üstüne donmuş karbondioksit yağar', 'Water ice; frozen carbon dioxide settles on it in winter'),
+      F('spc', 'area', 2, -86, 0, 'Güney kutup başlığı', 'South polar cap', 'Su buzu ve kalıcı karbondioksit buzu', 'Water ice under a permanent carbon dioxide cap'),
+      F('per', 'rover', 1, 18.44, 77.45, 'Perseverance', 'Perseverance', 'Jezero krateri · eski bir göl yatağında yaşam izi arıyor', 'Jezero crater · searching an ancient lake bed for signs of life', { land: Date.UTC(2021, 1, 18, 20, 55) }),
+      F('cur', 'rover', 1, -4.59, 137.44, 'Curiosity', 'Curiosity', 'Gale krateri · Sharp Dağı’na tırmanıyor', 'Gale crater · climbing Mount Sharp', { land: Date.UTC(2012, 7, 6, 5, 18) }),
+      F('zhu', 'site', 2, 25.07, 109.93, 'Zhurong', 'Zhurong', 'Utopia Planitia · 2021’de indi, 2022’den beri uykuda', 'Utopia Planitia · landed 2021, dormant since 2022'),
+      F('vk1', 'site', 3, 22.27, -47.95, 'Viking 1', 'Viking 1', '1976 · Mars’tan ilk yüzey fotoğrafları', '1976 · first photos from the surface of Mars'),
     ],
-    jupiter: [{ id: 'grs', lat: -20, lng: -48, n: T('Büyük Kırmızı Leke', 'Great Red Spot'), d: () => T('Dünya’dan büyük, yüzyıllardır süren bir fırtına (yeri haritada temsilîdir)', 'A storm larger than Earth, raging for centuries (position illustrative)'), k: 'feat' }],
-    saturn: [{ id: 'hex', lat: 78, lng: 0, n: T('Altıgen', 'Hexagon'), d: () => T('Kuzey kutbunda altı köşeli dev bir jet akımı', 'A six-sided jet stream around the north pole'), k: 'feat' }],
+    jupiter: [
+      F('grs', 'feat', 1, -22, -48, 'Büyük Kırmızı Leke', 'Great Red Spot', 'Dünya’dan geniş, en az 190 yıldır gözlenen bir fırtına (yeri temsilîdir)', 'A storm wider than Earth, watched for at least 190 years (position illustrative)'),
+      F('ez', 'band', 1, 0, 0, 'Ekvator Bölgesi', 'Equatorial Zone', 'Açık renkli “bölgeler” yükselen, koyu “kuşaklar” alçalan gazdır', 'Light “zones” are rising gas, dark “belts” sinking gas'),
+      F('neb', 'band', 1, 15, 0, 'Kuzey Ekvator Kuşağı', 'North Equatorial Belt', 'Koyu, alçalan gaz şeridi; rüzgârlar 500 km/sa’e varır', 'Dark band of sinking gas; winds reach 500 km/h'),
+      F('seb', 'band', 2, -16, 0, 'Güney Ekvator Kuşağı', 'South Equatorial Belt', 'Büyük Kırmızı Leke bu kuşağın kenarında döner', 'The Great Red Spot spins on its edge'),
+      F('npr', 'band', 3, 62, 0, 'Kuzey kutup bölgesi', 'North polar region', 'Juno sondası kutuplarda siklon kümeleri buldu', 'Juno found clusters of cyclones at the poles'),
+    ],
+    saturn: [
+      F('hex', 'feat', 1, 78, 0, 'Altıgen', 'Hexagon', 'Kuzey kutbunda altı köşeli dev bir jet akımı; her kenarı Dünya’dan geniş', 'A six-sided jet stream at the north pole; each side wider than Earth'),
+      F('rb', 'ring', 1, 0, 0, 'B halkası', 'B ring', 'En parlak ve en yoğun halka', 'The brightest, densest ring', { r: 1.74, side: 1 }),
+      F('rcd', 'ring', 1, 0, 0, 'Cassini Bölümü', 'Cassini Division', '4.800 km’lik boşluk; Mimas uydusunun çekimi açık tutar', 'A 4,800 km gap kept open by the moon Mimas', { r: 1.99, side: -1 }),
+      F('ra', 'ring', 2, 0, 0, 'A halkası', 'A ring', 'Dış ana halka; içinde Encke boşluğu var', 'The outer main ring, with the Encke gap', { r: 2.15, side: 1 }),
+      F('rc', 'ring', 2, 0, 0, 'C halkası', 'C ring', 'Soluk, yarı saydam iç halka', 'The faint, translucent inner ring', { r: 1.38, side: -1 }),
+    ],
   };
   const FACTS = {
     moon: () => [T('Bir gün = 29,5 Dünya günü', 'A day = 29.5 Earth days'), T('Gündüz 120 °C · gece −130 °C', 'Day 120 °C · night −130 °C'), T('Yerçekimi Dünya’nın 1/6’sı', 'Gravity 1/6 of Earth’s')],
@@ -12058,9 +12146,9 @@ var PlanetView = (() => {
     jupiter: () => [T('Bir gün 9 sa 56 dk', 'A day is 9 h 56 min'), T('Dünya’nın 318 katı kütle', '318 Earth masses')],
     saturn: () => [T('Bir gün 10 sa 33 dk', 'A day is 10 h 33 min'), T('Suda yüzecek kadar az yoğun', 'Less dense than water')],
   };
-  const JMOONS = [['Io', 163.8069, 203.4058646, 1.45], ['Europa', 358.4140, 101.2916335, 1.7], ['Ganymede', 5.7176, 50.2345180, 2.0], ['Callisto', 224.8092, 21.4879800, 2.3]];
+  const JMOONS = [['Io', 163.8069, 203.4058646, 1.22], ['Europa', 358.4140, 101.2916335, 1.38], ['Ganymede', 5.7176, 50.2345180, 1.56], ['Callisto', 224.8092, 21.4879800, 1.75]];
   // Kadraj yarıçapı (gezegen yarıçapı = 1): Satürn'de halkalar, Jüpiter'de uydular sığar
-  const FIT = { moon: 1, mercury: 1, venus: 1, mars: 1, jupiter: 2.1, saturn: 2.35 }, FOV = 30, TAN = Math.tan(FOV / 2 * D2R);
+  const FIT = { moon: 1, mercury: 1, venus: 1, mars: 1, jupiter: 1.55, saturn: 2.3 }, FOV = 30, TAN = Math.tan(FOV / 2 * D2R);
 
   // ── Gök mekaniği ──
   const sd = x => Math.sin(x * D2R), cd = x => Math.cos(x * D2R), rev = x => x - Math.floor(x / 360) * 360;
@@ -12095,12 +12183,13 @@ var PlanetView = (() => {
   // ── Işık: nesne uzayında Güneş ve kamera; dokudan kabartma; Lambert + yumuşak gün-gece çizgisi; kenar kararması; atmosfer halesi ──
   const VS = 'varying vec3 vN; varying vec2 vUv; varying vec3 vP; void main(){ vN = normal; vUv = uv; vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }';
   const FS = `uniform sampler2D uTex; uniform sampler2D uRingTex; uniform vec3 uSun; uniform vec3 uCam; uniform vec3 uAtmo; uniform float uAtmoK; uniform float uLimb; uniform float uFade; uniform float uRing;
-    uniform float uBump; uniform vec2 uSoft; uniform float uLam; uniform sampler2D uNight; uniform float uNightK;
+    uniform float uBump; uniform vec2 uSoft; uniform float uLam; uniform sampler2D uNight; uniform float uNightK; uniform sampler2D uTex2; uniform float uMix;
     varying vec3 vN; varying vec2 vUv; varying vec3 vP;
     float lum(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
     void main(){
       vec3 N0 = normalize(vN), N = N0;
       vec3 tx = texture2D(uTex, vUv).rgb;
+      if (uMix > 0.001) tx = mix(tx, texture2D(uTex2, vUv).rgb, uMix);   // Venüs: bulutlar ↔ radar yüzeyi
       if (uBump > 0.0) {
         vec2 e = vec2(1.0 / 2048.0, 1.0 / 1024.0);
         float h0 = lum(tx), hx = lum(texture2D(uTex, vUv + vec2(e.x, 0.0)).rgb), hy = lum(texture2D(uTex, vUv + vec2(0.0, e.y)).rgb);
@@ -12139,21 +12228,48 @@ var PlanetView = (() => {
     texCache[url] = t; return t;
   }
   /** 2K hemen; 4K arka planda iner, hazır olunca (gezegen hâlâ seçiliyse) yerini alır */
-  function bodyTex(id) {
-    const b = BODIES[id], lo = tex(b.tex);
-    if (b.hd) { const hi = tex(b.tex.replace('.webp', '-hd.webp'), t => { if (cur === id) mat.uniforms.uTex.value = t; }); if (hi.ok) return hi; }
+  function bodyTex(id, url = BODIES[id].tex, slot = 'uTex', hd = BODIES[id].hd) {
+    const lo = tex(url);
+    if (hd) { const hi = tex(url.replace('.webp', '-hd.webp'), t => { if (cur === id) mat.uniforms[slot].value = t; }); if (hi.ok) return hi; }
     return lo;
   }
+  // ── Işık modu: "Tam görünüm" (yüzeyin tamamı, ışık kameranın sol üstünden ~28°) ya da "Şu anki ışık" (gerçek evre) ──
+  const LIGHT_KEY = 'wg.pv.light';
+  let lightMode = (() => { try { return localStorage.getItem(LIGHT_KEY) === 'real' ? 'real' : 'full'; } catch (e) { return 'full'; } })();
+  let lightK = lightMode === 'full' ? 1 : 0, venusLayer = 'clouds', mixK = 0, tierNow = 1;
+  const sunReal = new THREE.Vector3(1, 0, 0), anims = {};
+  /** Küçük zamanlı değer animasyonu (ışık geçişi, Venüs katmanı): eInOut, süre ms */
+  function animate(key, from, to, dur, set) { anims[key] = { from, to, dur, t0: performance.now(), set }; kick(); }
+  const tools = $('#pvTools'), segLight = $('#pvLight'), segLayer = $('#pvLayer');
+  segLight.setAttribute('aria-label', T('Işık', 'Lighting'));
+  segLight.innerHTML = `<span class="pv-seg-th" aria-hidden="true"></span><button type="button" class="press" role="radio" data-light="full" title="${T('Tüm yüz aydınlık: ayrıntıyı görmek için', 'Whole face lit, to see detail')}">${icon('sun', 14)}<span>${T('Aydınlık', 'Lit')}</span></button><button type="button" class="press" role="radio" data-light="real" title="${T('Güneş şu an nereden vuruyorsa', 'Lit as the Sun lights it right now')}">${icon('moon', 14)}<span>${T('Gerçek', 'Real')}</span></button>`;
+  segLayer.setAttribute('aria-label', T('Katman', 'Layer'));
+  segLayer.innerHTML = `<span class="pv-seg-th" aria-hidden="true"></span><button type="button" class="press" role="radio" data-layer="clouds"><span>${T('Bulut', 'Clouds')}</span></button><button type="button" class="press" role="radio" data-layer="surface"><span>${T('Yüzey', 'Surface')}</span></button>`;
+  function syncSeg(el, attr, val) { el.dataset.v = val; el.querySelectorAll(`[data-${attr}]`).forEach(b => { const on = b.dataset[attr] === val; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); }); }
+  syncSeg(segLight, 'light', lightMode); syncSeg(segLayer, 'layer', venusLayer);
+  segLight.addEventListener('click', e => {
+    const b = e.target.closest('[data-light]'); if (!b || b.dataset.light === lightMode) return;
+    vibrate(5); lightMode = b.dataset.light; syncSeg(segLight, 'light', lightMode); try { localStorage.setItem(LIGHT_KEY, lightMode); } catch (err) {}
+    // Güneş ışığı yüzeyin üstünden kayarak yeni yerine gider: gün-gece çizgisi süpürür (700 ms, yavaş giriş-çıkış)
+    animate('light', lightK, lightMode === 'full' ? 1 : 0, reduceMotion.matches ? 0 : 700, v => { lightK = v; });
+  });
+  segLayer.addEventListener('click', e => {
+    const b = e.target.closest('[data-layer]'); if (!b || b.dataset.layer === venusLayer || cur !== 'venus') return;
+    vibrate(5); venusLayer = b.dataset.layer; syncSeg(segLayer, 'layer', venusLayer);
+    mat.uniforms.uTex2.value = bodyTex('venus', BODIES.venus.texS, 'uTex2', 1);
+    // Bulutlar 650 ms'de çözülür, altından radar yüzeyi çıkar (ya da tersi)
+    animate('mix', mixK, venusLayer === 'surface' ? 1 : 0, reduceMotion.matches ? 0 : 650, v => { mixK = v; mat.uniforms.uMix.value = v; });
+  });
   function makeMat() {
     return new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, transparent: true, uniforms: {
       uTex: { value: blank }, uRingTex: { value: blank }, uSun: { value: new THREE.Vector3(1, 0, 0) }, uCam: { value: new THREE.Vector3() }, uAtmo: { value: new THREE.Vector3() }, uAtmoK: { value: 0 },
-      uLimb: { value: 0 }, uFade: { value: 0 }, uRing: { value: 0 }, uBump: { value: 0 }, uSoft: { value: new THREE.Vector2(-0.05, 0.2) }, uLam: { value: 0.8 }, uNight: { value: blank }, uNightK: { value: 0 } } });
+      uLimb: { value: 0 }, uFade: { value: 0 }, uRing: { value: 0 }, uBump: { value: 0 }, uSoft: { value: new THREE.Vector2(-0.05, 0.2) }, uLam: { value: 0.8 }, uNight: { value: blank }, uNightK: { value: 0 }, uTex2: { value: blank }, uMix: { value: 0 } } });
   }
   const WN = 640, WDEPTH = 260;
   function init() {
     if (renderer) return true;
     try { renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, powerPreference: 'high-performance' }); } catch (e) { return false; }
-    renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1)); renderer.setClearColor(0x000000, 0);
+    renderer.setPixelRatio(Math.min(3, devicePixelRatio || 1)); renderer.setClearColor(0x000000, 0);
     scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(FOV, 1, 0.05, 400); camera.position.set(0, 0, camZ);
     blank = new THREE.DataTexture(new Uint8Array([0, 0, 0, 0]), 1, 1); blank.needsUpdate = true;
     root = new THREE.Group(); scene.add(root);
@@ -12186,8 +12302,10 @@ var PlanetView = (() => {
   function layout() {
     const w = stage.clientWidth || 390, h = stage.clientHeight || 844;
     renderer.setSize(w, h, false); camera.aspect = w / h;
-    const top = topRow.offsetTop + topRow.offsetHeight + 8, cardTop = card.classList.contains('open') ? (L.cardTop || h * 0.8) : card.offsetTop;
-    L = { w, h, cardTop, cy: (top + cardTop) / 2, r: Math.max(70, Math.min(w * 0.43, (cardTop - top) * 0.47)) };
+    const ct = card.classList.contains('open') ? (L.cardTop || h * 0.8) : card.offsetTop;
+    tools.style.bottom = `${Math.round(h - ct + 8)}px`;
+    const top = topRow.offsetTop + topRow.offsetHeight + 8, cardTop = ct - tools.offsetHeight - 14;
+    L = { w, h, cardTop: ct, cy: (top + cardTop) / 2, r: Math.max(70, Math.min(w * 0.43, (cardTop - top) * 0.47)) };
     camera.setViewOffset(w, h, 0, Math.round(h / 2 - L.cy), w, h); camera.updateProjectionMatrix();
   }
   /** r px'lik bir yarıçapı ekranda kaplamak için yarıçapı F olan kürenin kameraya uzaklığı */
@@ -12282,9 +12400,15 @@ var PlanetView = (() => {
       camera.position.z = camZ;
     }
     if (!open && !fl) return;
+    for (const k in anims) { const A = anims[k], u = A.dur ? clamp((now - A.t0) / A.dur, 0, 1) : 1; A.set(A.from + (A.to - A.from) * eInOut(u)); if (u >= 1) delete anims[k]; }
     rot.x = clamp(rot.x, -1.4, 1.4);
     root.rotation.set(rot.x, rot.y, 0, 'XYZ'); stars.rotation.set(rot.x * 0.12, rot.y * 0.12, 0);
     scene.updateMatrixWorld();
+    { // Güneş yönü (nesne uzayı): gerçek yön ile "tam görünüm" ışığı arasında karışım
+      const fw = camera.position.clone().sub(root.position).normalize().add(new THREE.Vector3(-0.42, 0.3, 0)).normalize().applyQuaternion(root.quaternion.clone().invert());
+      const v = sunReal.clone().lerp(fw, lightK); if (v.lengthSq() < 1e-4) v.copy(fw); mat.uniforms.uSun.value.copy(v.normalize());
+      if (cur) { const zk = (fitZ(cur) - 1) / Math.max(0.05, camZ - 1); tierNow = zk >= 1.7 ? 3 : zk >= 1.25 ? 2 : 1; }
+    }
     const camW = camera.position.clone(), inv = new THREE.Matrix4().copy(mesh.matrixWorld).invert(), cpos = camW.clone().applyMatrix4(inv);
     mat.uniforms.uCam.value.copy(cpos); ringMat.uniforms.uCam.value.copy(camW.clone().applyMatrix4(new THREE.Matrix4().copy(root.matrixWorld).invert()));
     if (earthG.visible) earthMat.uniforms.uCam.value.copy(camW.clone().applyMatrix4(new THREE.Matrix4().copy(earthMesh.matrixWorld).invert()));
@@ -12295,22 +12419,30 @@ var PlanetView = (() => {
   // ── Etiketler: gezegene sabit noktalar ekrana izdüşer; arka yüzde söner; çakışan adlar gizlenir ──
   const tmpV = new THREE.Vector3(), tmpN = new THREE.Vector3();
   function placeLabels() {
-    const w = L.w, h = L.h;
+    const w = L.w, h = L.h, rinv = root.quaternion.clone().invert(), camL = camera.position.clone().sub(root.position).applyQuaternion(rinv);
     marks.forEach(m => {
-      if (m.obj) m.obj.getWorldPosition(tmpV); else tmpV.copy(m.v).applyMatrix4(mesh.matrixWorld);
-      let vis;
-      if (m.obj) {
+      const s0 = m.s; let vis;
+      if (s0.k === 'ring') {
+        // halka adı: halkanın görüş doğrultusuna dik ucunda (ansa) — en geniş göründüğü yer, gezegen onu hiç örtmez
+        const n = Math.hypot(camL.x, camL.z) || 1; tmpV.set(camL.z / n * s0.side * s0.r, 0, -camL.x / n * s0.side * s0.r).applyMatrix4(root.matrixWorld); vis = true;
+      } else if (m.obj) {
+        m.obj.getWorldPosition(tmpV);
         const to = tmpV.clone().sub(camera.position), Ln = to.length(); to.normalize();
         const c0 = root.position.clone().sub(camera.position), b = c0.dot(to), disc = b * b - (c0.lengthSq() - 1);
         vis = !(disc > 0 && b - Math.sqrt(disc) > 0 && b - Math.sqrt(disc) < Ln);
-      } else { tmpN.copy(m.v).normalize().transformDirection(mesh.matrixWorld); vis = tmpN.dot(camera.position.clone().sub(tmpV).normalize()) > 0.12; }
+      } else { tmpV.copy(m.v).applyMatrix4(mesh.matrixWorld); tmpN.copy(m.v).normalize().transformDirection(mesh.matrixWorld); vis = tmpN.dot(camera.position.clone().sub(tmpV).normalize()) > m.minDot; }
+      vis = vis && (s0.t || 1) <= tierNow && (!s0.layer || mixK > 0.6);
       const p = tmpV.clone().project(camera); m.x = (p.x + 1) / 2 * w; m.y = (1 - p.y) / 2 * h; m.vis = vis;
-      m.el.style.transform = `translate3d(${m.x.toFixed(1)}px,${m.y.toFixed(1)}px,0)`; m.el.classList.toggle('off', !vis);
+      // Sağ kenara yakın ad, noktanın soluna geçer (Ganymede ekrandan taşmasın)
+      const wd = m.w || (m.w = m.el.offsetWidth || 80); m.flip = !m.area && m.x + wd - 15 > w - 6; m.el.classList.toggle('flip', m.flip);
+      const ax = m.area ? clamp(m.x, wd / 2 + 6, w - wd / 2 - 6) : m.flip ? m.x - wd + 30 : m.x; // bölge adı ekrandan taşmaz
+      m.el.style.transform = `translate3d(${ax.toFixed(1)}px,${m.y.toFixed(1)}px,0)`; m.el.classList.toggle('off', !vis);
     });
+    // Çakışma: seçili → önemli (kademe 1) → sonrakiler; üstüne binen adın yalnız noktası kalır (bölge adları tümden gizlenir)
     const shown = [];
-    [...marks].sort((a, b) => (b.s.id === sel) - (a.s.id === sel)).forEach(m => {
+    marks.map((m, i) => [m, i]).sort(([a, i], [b, j]) => ((b.s.id === sel) - (a.s.id === sel)) || ((a.s.t || 1) - (b.s.t || 1)) || i - j).forEach(([m]) => {
       if (!m.vis) { m.el.classList.remove('dim'); return; }
-      const wd = m.w || (m.w = m.el.offsetWidth || 80), r = { l: m.x - 4, r: m.x + wd - 14, t: m.y - 9, b: m.y + 9 };
+      const wd = m.w || (m.w = m.el.offsetWidth || 80), r = m.area ? { l: m.x - wd / 2 - 4, r: m.x + wd / 2 + 4, t: m.y - 9, b: m.y + 9 } : m.flip ? { l: m.x - wd + 14, r: m.x + 4, t: m.y - 10, b: m.y + 10 } : { l: m.x - 4, r: m.x + wd - 14, t: m.y - 10, b: m.y + 10 };
       const hit = shown.some(o => r.l < o.r && r.r > o.l && r.t < o.b && r.b > o.t); m.el.classList.toggle('dim', hit); if (!hit) shown.push(r);
     });
   }
@@ -12340,7 +12472,10 @@ var PlanetView = (() => {
     const b = BODIES[id], g = geometry(id, t); cur = id; sel = null;
     mat.uniforms.uTex.value = bodyTex(id);
     if (b.ring) mat.uniforms.uRingTex.value = tex('planets/saturn-ring.webp');
-    mat.uniforms.uSun.value.copy(latLngToVec3(g.sun.lat, g.sun.lng)).normalize();
+    sunReal.copy(latLngToVec3(g.sun.lat, g.sun.lng)).normalize();
+    mixK = id === 'venus' && venusLayer === 'surface' ? 1 : 0; mat.uniforms.uMix.value = mixK; delete anims.mix;
+    if (mixK) mat.uniforms.uTex2.value = bodyTex('venus', BODIES.venus.texS, 'uTex2', 1);
+    segLayer.hidden = id !== 'venus';
     mat.uniforms.uAtmo.value.set(...(b.atmo || [0, 0, 0])); mat.uniforms.uAtmoK.value = b.atmoK || 0; mat.uniforms.uLimb.value = b.limb || 0; mat.uniforms.uRing.value = b.ring ? 1 : 0;
     mat.uniforms.uBump.value = b.bump || 0; mat.uniforms.uSoft.value.set(...b.soft); mat.uniforms.uLam.value = b.lam;
     mesh.scale.set(1, b.flat || 1, 1); ringMesh.visible = !!b.ring;
@@ -12356,17 +12491,21 @@ var PlanetView = (() => {
         addMark({ id: 'm' + i, n, k: 'moon', d: () => T('Galile uydusu · konumu yaklaşık, uzaklıklar ölçekli değil', 'Galilean moon · approximate position, distances not to scale') }, null, m, i);
       });
     }
-    (SITES[id] || []).forEach((s, i) => addMark(s, latLngToVec3(s.lat, s.lng, 1.004), null, i));
+    (SITES[id] || []).forEach((s, i) => {
+      if (s.k === 'ring') addMark(s, null, null, i);
+      else if (s.k === 'band') [0, 120, 240].forEach(o => addMark(s, latLngToVec3(s.lat, s.lng + o, 1.004), null, i, 0.5));   // kuşak adı: hangi yüz dönükse orada
+      else addMark(s, latLngToVec3(s.lat, s.lng, 1.004), null, i);
+    });
     picker.querySelectorAll('[data-pv]').forEach(x => { const on = x.dataset.pv === id; x.classList.toggle('on', on); x.setAttribute('aria-selected', String(on)); if (on) x.scrollIntoView({ inline: 'center', block: 'nearest', behavior: reduceMotion.matches ? 'auto' : 'smooth' }); });
     renderCard(g, t);
     return g;
   }
   let tgtRot = { x: 0, y: 0 };
-  function addMark(s, v, obj, i) {
-    const el = document.createElement('button'); el.type = 'button'; el.className = 'pv-mk press ' + s.k; el.style.setProperty('--i', i);
-    el.innerHTML = `<i></i><span>${esc(s.n)}</span>`;
+  function addMark(s, v, obj, i, minDot = 0.12) {
+    const el = document.createElement('button'); el.type = 'button'; el.className = 'pv-mk press ' + (s.k === 'band' ? 'area band' : s.k === 'ring' ? 'feat ring' : s.k); el.style.setProperty('--i', i);
+    el.innerHTML = `<i></i><span${s.latin ? ' lang="en"' : ''}>${esc(s.n)}</span>`; // Latince ad: Türkçe büyük harf İ üretmesin (SYRTIS, CALORIS)
     el.addEventListener('click', () => { vibrate(6); pickSite(s); });
-    labels.appendChild(el); marks.push({ s, v, obj, el });
+    labels.appendChild(el); marks.push({ s, v, obj, el, minDot, area: s.k === 'area' || s.k === 'band' });
   }
   // ── Kart: kısa hâli (ad, uzaklık, tek satır) her zaman; dokununca ayrıntılar açılır ──
   const kmTx = km => Math.round(km).toLocaleString(LOC) + ' km';
@@ -12385,7 +12524,8 @@ var PlanetView = (() => {
   }
   let extraTx = '';
   function renderCard(g, t) {
-    const b = BODIES[cur], km = cur === 'moon' ? g.B.distKm : g.B.distAU * 149597870.7, facts = FACTS[cur]();
+    const b = BODIES[cur], km = cur === 'moon' ? g.B.distKm : g.B.distAU * 149597870.7, rE = DIAM[cur] / 12742;
+    const facts = [T(`Çap ${DIAM[cur].toLocaleString(LOC)} km · Dünya’nın ${rE < 1 ? rE.toFixed(2).replace('.', ',') : Math.round(rE)} katı`, `${DIAM[cur].toLocaleString(LOC)} km across · ${rE < 1 ? rE.toFixed(2) : Math.round(rE)}× Earth`)].concat(FACTS[cur]());
     let extra = '';
     if (cur === 'moon') extra = `${Sky.phaseName({ illum: g.B.illum, waxing: g.B.waxing })} · ${EN ? Math.round(g.B.illum * 100) + '%' : '%' + Math.round(g.B.illum * 100)} ${T('aydınlık', 'lit')}`;
     if (cur === 'mars') { const m = marsTime(t); extra = T(`Kuzey yarıkürede ${marsSeason(m.Ls)} (Ls ${Math.round(m.Ls)}°)`, `Northern ${marsSeason(m.Ls)} (Ls ${Math.round(m.Ls)}°)`); }
@@ -12393,7 +12533,7 @@ var PlanetView = (() => {
     if (cur === 'jupiter') extra = T('Dört büyük uydusu çevresinde', 'Its four large moons around it');
     if (cur === 'venus' || cur === 'mercury') { const ph = (1 + latLngToVec3(g.sun.lat, g.sun.lng).normalize().dot(latLngToVec3(g.earth.lat, g.earth.lng).normalize())) / 2; extra = T(`Dünya’dan %${Math.round(ph * 100)} aydınlık görünüyor`, `${Math.round(ph * 100)}% lit as seen from Earth`); }
     extraTx = extra;
-    card.classList.remove('open');
+    card.classList.remove('open'); stage.classList.remove('card-open');
     card.innerHTML = `<button type="button" class="pv-head press" data-pv-more aria-expanded="false"><span class="pv-dot" style="--sw:${b.sw}"></span><span class="pv-tx"><b>${esc(T(b.tr, b.en))}</b><span>${esc(`${kmTx(km)} · ${T('ışık', 'light')} ${lightTx(km)}${T('’de gelir', ' away')}`)}</span></span><span class="pv-chev" aria-hidden="true">${icon('chevron-up', 18)}</span></button>
       <div class="pv-body" id="pvBody">${extra ? `<p class="pv-extra">${esc(extra)}</p>` : ''}</div>
       <div class="pv-more"><div class="pv-more-in"><div class="pv-facts">${facts.map((f, i) => `<span style="--i:${i}">${esc(f)}</span>`).join('')}</div>
@@ -12402,24 +12542,26 @@ var PlanetView = (() => {
     hydrateIcons(card);
     card.classList.remove('swap'); void card.offsetWidth; card.classList.add('swap');
   }
+  const coordTx = (lat, lng) => `${Math.abs(lat).toFixed(1).replace('.', EN ? '.' : ',')}° ${lat >= 0 ? T('K', 'N') : T('G', 'S')} · ${Math.abs(lng).toFixed(1).replace('.', EN ? '.' : ',')}° ${lng >= 0 ? T('D', 'E') : T('B', 'W')}`;
   function pickSite(s) {
     sel = s.id; marks.forEach(m => m.el.classList.toggle('sel', m.s.id === s.id));
-    let line = s.d();
+    let line = s.d(); const meta = [];
+    if (!['moon', 'ring', 'band'].includes(s.k) && !(cur === 'jupiter')) meta.push(coordTx(s.lat, s.lng));
     if (cur === 'mars' && s.k !== 'moon') {
       const Lc = marsLocal(s.lng, Date.now()), day = Lc.ltst >= 6 && Lc.ltst < 18;
-      line += ' · ' + T(`yerel saat ${hm(Lc.ltst)} (${day ? 'gündüz' : 'gece'})`, `local time ${hm(Lc.ltst)} (${day ? 'day' : 'night'})`);
-      if (s.land) { const sol = Math.floor(Lc.m.msd + s.lng / 360) - Math.floor(marsTime(s.land).msd + s.lng / 360); line += ' · ' + `Sol ${sol.toLocaleString(LOC)}`; }
-    } else if (cur === 'moon') {
-      const g = geometry('moon', Date.now()), lit = latLngToVec3(s.lat, s.lng).normalize().dot(latLngToVec3(g.sun.lat, g.sun.lng).normalize()) > 0;
-      line += ' · ' + (lit ? T('şu an gündüz', 'daylight now') : T('şu an gece', 'night now'));
+      meta.push(T(`yerel saat ${hm(Lc.ltst)} (${day ? 'gündüz' : 'gece'})`, `local time ${hm(Lc.ltst)} (${day ? 'day' : 'night'})`));
+      if (s.land) meta.push(`Sol ${(Math.floor(Lc.m.msd + s.lng / 360) - Math.floor(marsTime(s.land).msd + s.lng / 360)).toLocaleString(LOC)}`);
+    } else if (cur === 'moon' || cur === 'mercury') {
+      const g = geometry(cur, Date.now()), lit = latLngToVec3(s.lat, s.lng).normalize().dot(latLngToVec3(g.sun.lat, g.sun.lng).normalize()) > 0;
+      meta.push(lit ? T('şu an gündüz', 'daylight now') : T('şu an gece', 'night now'));
     }
     const body = $('#pvBody'); if (!body) return;
-    body.innerHTML = `<div class="pv-site"><b>${esc(s.n)}</b><small>${esc(line)}</small><button type="button" class="pv-x press" data-pv-x aria-label="${T('Kapat', 'Close')}">${icon('x', 15)}</button></div>`;
+    body.innerHTML = `<div class="pv-site"><b>${esc(s.n)}</b><small>${esc(line)}</small>${meta.length ? `<em>${esc(meta.join(' · '))}</em>` : ''}<button type="button" class="pv-x press" data-pv-x aria-label="${T('Kapat', 'Close')}">${icon('x', 15)}</button></div>`;
     hydrateIcons(body); body.classList.remove('swap'); void body.offsetWidth; body.classList.add('swap');
   }
   card.addEventListener('click', e => {
     if (e.target.closest('[data-pv-x]')) { vibrate(4); sel = null; marks.forEach(m => m.el.classList.remove('sel')); const body = $('#pvBody'); body.innerHTML = extraTx ? `<p class="pv-extra">${esc(extraTx)}</p>` : ''; body.classList.remove('swap'); void body.offsetWidth; body.classList.add('swap'); return; }
-    const h = e.target.closest('[data-pv-more]'); if (h) { vibrate(4); const o = card.classList.toggle('open'); h.setAttribute('aria-expanded', String(o)); }
+    const h = e.target.closest('[data-pv-more]'); if (h) { vibrate(4); const o = card.classList.toggle('open'); stage.classList.toggle('card-open', o); h.setAttribute('aria-expanded', String(o)); }
   });
 
   // ── Akış ──
@@ -12472,7 +12614,7 @@ var PlanetView = (() => {
   picker.addEventListener('click', e => { const b = e.target.closest('[data-pv]'); if (b) switchTo(b.dataset.pv); });
   $('#pvBack').addEventListener('click', () => { if (!fl) close(false); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && (open || fl)) kick(); });
-  return { show, close, get isOpen() { return open; }, get flying() { return !!fl; }, get current() { return cur; }, _geo: geometry, _mars: marsTime, _L: () => L, ORDER, BODIES };
+  return { show, close, get isOpen() { return open; }, get flying() { return !!fl; }, get current() { return cur; }, _geo: geometry, _mars: marsTime, _L: () => L, _tier: () => tierNow, ORDER, BODIES };
 })();
 
 // ═════════════════════════════════════════════════════════
