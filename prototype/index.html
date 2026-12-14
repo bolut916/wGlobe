@@ -350,8 +350,6 @@ html:not(.desk) .screen.lw-on { --tb-top: calc(var(--tb-b) + 54px); }
 .fl-top { position: absolute; top: calc(var(--sat) + 8px); left: 16px; right: 16px; display: flex; justify-content: center; gap: 8px; }
 .fl-tgt { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px; min-width: 168px; height: 52px; padding: 0 18px; border-radius: 26px; text-align: left; color: var(--fg);
   background: rgba(8,14,28,0.55); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: inset 0 0 0 1px rgba(232,240,255,0.12); }
-.fl-view { flex: none; width: 52px; height: 52px; border-radius: 26px; display: grid; place-items: center; color: var(--fg); background: rgba(8,14,28,0.55); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: inset 0 0 0 1px rgba(232,240,255,0.12); }
-.fl-ret { transition: none; }
 .fl-tk { font: 600 9.5px/1 var(--mono); letter-spacing: 0.14em; color: #9FE6D6; }
 .fl-tgt .r { display: flex; align-items: baseline; gap: 8px; } .fl-tgt b { font-size: 15px; line-height: 17px; font-weight: 650; } .fl-tgt small { font: 500 11.5px/14px var(--mono); color: var(--fg-2); }
 .fl-go { height: 52px; padding: 0 20px; border-radius: 26px; display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 700; color: #06221D; background: #9FE6D6; box-shadow: 0 8px 24px rgba(159,230,214,0.28); }
@@ -3094,7 +3092,7 @@ html.desk .dv-top { top: 22px; } html.desk .dv-pl.me { top: 140px; } html.desk .
             <div class="fl-labels" id="flLabels" aria-hidden="true"></div>
             <div class="fl-ret" aria-hidden="true"></div>
             <div class="fl-mark" id="flMark" hidden aria-hidden="true"></div>
-            <div class="fl-top"><button type="button" class="fl-view press" id="flView"></button><button type="button" class="fl-tgt press" id="flTgt" aria-expanded="false"><span class="fl-tk" id="flTgtK"></span><span class="r"><b id="flTgtName"></b><small id="flTgtSub"></small></span></button><button type="button" class="fl-go press" id="flGo"></button></div>
+            <div class="fl-top"><button type="button" class="fl-tgt press" id="flTgt" aria-expanded="false"><span class="fl-tk" id="flTgtK"></span><span class="r"><b id="flTgtName"></b><small id="flTgtSub"></small></span></button><button type="button" class="fl-go press" id="flGo"></button></div>
             <div class="fl-pick" id="flPick" hidden></div>
             <div class="fl-chip" id="flChip" role="status"></div>
             <div class="fl-read" aria-live="off"><span><i id="flSpdK"></i><b id="flSpd"></b></span><span><i id="flAltK"></i><b id="flAlt"></b></span></div>
@@ -13830,85 +13828,6 @@ var Flight = (() => {
   let renderer = null, scene, cam, sky, skyCam, fx, fxCam, starMat, mwMat, sunMesh, sunGlow, streaks, streakGeo, streakZ;
   const M = {};   // id → { g, mesh, mat, atmo, ring, ringMat, hd }
   let raf = 0, on = false, lastT = 0, started = false, W = 390, H = 844, exp = 1, expT = 1, starK = 1, cloudOff = 0;
-  // Araç (dışarıdan görünüm): ayrı sahnede, metre ölçeğinde, kameraya göre çizilir (dünya ölçeğinde 30 m kırpılırdı)
-  let shipScene, shipCam, shipObj, sunL, shineL, fov = 58, bank = 0, rcsK = 0, shipIn = null, lastSun = new THREE.Vector3(1, 0, 0), lastOccl = false, lastS = null;
-  const camQ = new THREE.Quaternion();
-  let view = (() => { try { return localStorage.getItem('wg.flView') === 'cockpit' ? 'cockpit' : 'chase'; } catch (e) { return 'chase'; } })();
-  const SHINE = { earth: [0.42, 0.6, 1], moon: [0.8, 0.8, 0.8], mars: [1, 0.62, 0.45], venus: [1, 0.94, 0.8], mercury: [0.8, 0.78, 0.74], jupiter: [1, 0.9, 0.74], saturn: [1, 0.92, 0.76] };
-  /** Keşif aracı: ~19 m. Beyaz seramik gövde, grafit ok kanatlar, altın ısı yalıtımı bandı, cam kokpit, iki motor, seyir ışıkları. */
-  function makeShip() {
-    const g = new THREE.Group(), V = (x, y, z) => new THREE.Vector3(x, y, z);
-    const hull = new THREE.MeshStandardMaterial({ color: 0xE3E8EF, roughness: 0.42, metalness: 0.12 }), dark = new THREE.MeshStandardMaterial({ color: 0x262B34, roughness: 0.55, metalness: 0.45 });
-    const gold = new THREE.MeshStandardMaterial({ color: 0xD4A53E, roughness: 0.32, metalness: 0.85 }), glass = new THREE.MeshStandardMaterial({ color: 0x0A1322, roughness: 0.06, metalness: 0.9 });
-    const teal = new THREE.MeshStandardMaterial({ color: 0x6FCFBE, emissive: 0x2A6A60, emissiveIntensity: 0.5, roughness: 0.4 });
-    const prof = [[0, 9.6], [0.45, 8.9], [1.0, 7.3], [1.5, 4.8], [1.8, 1.4], [1.86, -3], [1.72, -6.4], [1.48, -8.4], [1.15, -9.1]].map(([r, y]) => new THREE.Vector2(r, y));
-    const fg = new THREE.LatheGeometry(prof, 48); fg.rotateX(-Math.PI / 2); fg.scale(1.18, 0.78, 1);
-    const body = new THREE.Mesh(fg, hull); g.add(body);
-    const band = new THREE.Mesh(new THREE.CylinderGeometry(1.92, 1.92, 1.6, 48, 1, true), gold); band.rotation.x = Math.PI / 2; band.scale.set(1.18, 1, 0.78); band.position.z = 2.6; g.add(band);
-    const strip = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.22, 7.5), teal); [-1, 1].forEach(sx => { const m = strip.clone(); m.position.set(sx * 2.17, 0.05, -1.2); g.add(m); });
-    const cg = new THREE.SphereGeometry(1, 32, 16); cg.scale(0.95, 0.6, 2.5); const can = new THREE.Mesh(cg, glass); can.position.set(0, 1.02, -4.6); g.add(can);
-    const wing = sx => { const sh = new THREE.Shape(); sh.moveTo(1.6 * sx, -2.2); sh.lineTo(9.2 * sx, 4.6); sh.lineTo(9.6 * sx, 6.3); sh.lineTo(1.6 * sx, 6.8); sh.closePath();
-      const wg = new THREE.ExtrudeGeometry(sh, { depth: 0.26, bevelEnabled: true, bevelThickness: 0.06, bevelSize: 0.08, bevelSegments: 1 }); wg.rotateX(Math.PI / 2); wg.translate(0, -0.25, 0);
-      const m = new THREE.Mesh(wg, dark); m.rotation.z = sx * 0.09; return m; };
-    g.add(wing(1), wing(-1));
-    const fin = new THREE.Shape(); fin.moveTo(3.8, 1.2); fin.lineTo(8.9, 1.25); fin.lineTo(9.4, 4.3); fin.lineTo(7.4, 4.3); fin.closePath();
-    const fgeo = new THREE.ExtrudeGeometry(fin, { depth: 0.22, bevelEnabled: false }); fgeo.rotateY(-Math.PI / 2); fgeo.translate(0.11, 0, 0); g.add(new THREE.Mesh(fgeo, dark));
-    const glowC = document.createElement('canvas'); glowC.width = glowC.height = 64; const gx = glowC.getContext('2d'), gr = gx.createRadialGradient(32, 32, 0, 32, 32, 32);
-    gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.25, 'rgba(255,255,255,0.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); gx.fillStyle = gr; gx.fillRect(0, 0, 64, 64);
-    const glowT = new THREE.CanvasTexture(glowC), spr = (c, s) => { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowT, color: c, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); m.scale.setScalar(s); return m; };
-    const plumeMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { uK: { value: 0 }, uF: { value: 1 } },
-      vertexShader: `varying vec2 vUv; varying float vF; void main(){ vUv=uv; vec3 n=normalize(normalMatrix*normal); vec4 p=modelViewMatrix*vec4(position,1.); vF=abs(dot(n,normalize(-p.xyz))); gl_Position=projectionMatrix*p; }`,
-      fragmentShader: `uniform float uK, uF; varying vec2 vUv; varying float vF; void main(){ float a=pow(1.-vUv.y,1.6)*uK*uF*(0.25+0.75*vF); vec3 c=mix(vec3(0.75,0.92,1.),vec3(0.25,0.55,1.),vUv.y); gl_FragColor=vec4(c*a,1.); }` });
-    const plumes = [], cores = [];
-    [-1, 1].forEach(sx => {
-      const nac = new THREE.Mesh(new THREE.CylinderGeometry(0.88, 0.95, 5.4, 32), hull); nac.rotation.x = Math.PI / 2; nac.position.set(sx * 2.45, -0.35, 6.0); g.add(nac);
-      const noz = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 1.0, 1.3, 32, 1, true), dark); noz.rotation.x = Math.PI / 2; noz.position.set(sx * 2.45, -0.35, 9.3); g.add(noz);
-      const pg = new THREE.ConeGeometry(0.78, 7, 24, 1, true); pg.rotateX(Math.PI / 2); pg.translate(0, 0, 3.5);
-      const pl = new THREE.Mesh(pg, plumeMat); pl.position.set(sx * 2.45, -0.35, 9.9); g.add(pl); plumes.push(pl);
-      const c = spr(0xBFEFFF, 2.6); c.position.set(sx * 2.45, -0.35, 10.0); g.add(c); cores.push(c);
-    });
-    const navL = spr(0xFF3B30, 1.1), navR = spr(0x34C759, 1.1), strobe = spr(0xFFFFFF, 1.6); navL.position.set(-9.5, -0.2, 5.6); navR.position.set(9.5, -0.2, 5.6); strobe.position.set(0, 4.4, 8.3); g.add(navL, navR, strobe);
-    const rcs = [spr(0xDDE8FF, 1.3), spr(0xDDE8FF, 1.3)]; rcs[0].position.set(-1.1, 0.2, -7.4); rcs[1].position.set(1.1, 0.2, -7.4); g.add(...rcs);
-    return { g, plumes, cores, plumeMat, navL, navR, strobe, rcs };
-  }
-  function initShip() {
-    shipScene = new THREE.Scene(); shipCam = new THREE.PerspectiveCamera(58, W / H, 0.5, 900);
-    sunL = new THREE.DirectionalLight(0xFFF4E6, 3.0); shineL = new THREE.DirectionalLight(0x6E98FF, 0); shipScene.add(sunL, sunL.target, shineL, shineL.target, new THREE.AmbientLight(0x1A2233, 0.35));
-    // Yansıma ortamı: koyu uzay, alttan hafif gezegen ışığı (metal ve cam bir şey yansıtsın)
-    const ec = document.createElement('canvas'); ec.width = 256; ec.height = 128; const ex = ec.getContext('2d'), eg = ex.createLinearGradient(0, 0, 0, 128);
-    eg.addColorStop(0, '#05070C'); eg.addColorStop(0.55, '#0A1222'); eg.addColorStop(0.78, '#2A4A78'); eg.addColorStop(1, '#0C1830'); ex.fillStyle = eg; ex.fillRect(0, 0, 256, 128);
-    ex.fillStyle = 'rgba(255,245,225,0.9)'; ex.beginPath(); ex.arc(60, 40, 6, 0, 7); ex.fill();
-    const et = new THREE.CanvasTexture(ec); et.mapping = THREE.EquirectangularReflectionMapping; et.encoding = THREE.sRGBEncoding;
-    const pm = new THREE.PMREMGenerator(renderer); shipScene.environment = pm.fromEquirectangular(et).texture; pm.dispose();
-    shipObj = makeShip(); shipScene.add(shipObj.g);
-  }
-  /** Aracı çiz: konumu kameraya göre (kamera gecikmeli izler → dönüşte araç kadrajda kayar), yatış, motor, ışıklar */
-  function drawShip(now, dt) {
-    if (view !== 'chase' || !shipObj) { retAt(W / 2, H / 2); return; }
-    const inv = camQ.clone().invert(), rel = inv.clone().multiply(ship.q), o = shipObj;
-    const bankT = clamp(-ship.wy * 0.5, -0.45, 0.45); bank += (bankT - bank) * (1 - Math.exp(-dt / 0.3));
-    o.g.quaternion.copy(rel).multiply(new THREE.Quaternion().setFromAxisAngle(V3Z, bank));
-    let off = new THREE.Vector3(0, -9.2, -66);
-    if (shipIn) { const u = clamp((now - shipIn.t0) / 1500, 0, 1), e = 1 - Math.pow(1 - u, 3); off.lerp(new THREE.Vector3(0, -22, 14), 1 - e); if (u >= 1) shipIn = null; }
-    const bob = Math.sin(now / 1000 * 1.4) * 0.07; o.g.position.copy(off).add(new THREE.Vector3(0, bob, 0)).add(new THREE.Vector3(0, 0, 0).applyQuaternion(rel));
-    // Işık: Güneş (gölgedeyse yok) + en yakın gezegenden yansıyan ışık
-    sunL.position.copy(lastSun.clone().applyQuaternion(inv)); sunL.target.position.set(0, 0, 0); sunL.intensity = lastOccl ? 0 : 2.3;
-    if (lastS) { const nb = nearest(lastS), rB = P[nb.id].clone().sub(lastS), d = rB.length(), R = BOD[nb.id].R, sB = P.sun.clone().sub(P[nb.id]).normalize(), toShip = rB.clone().negate().normalize();
-      const k = clamp(Math.pow(R / d, 2) * 2.2, 0, 1) * clamp(0.5 + 0.5 * toShip.dot(sB), 0, 1); shineL.color.setRGB(...SHINE[nb.id]); shineL.intensity = k * 1.4; shineL.position.copy(rB.normalize().applyQuaternion(inv)); }
-    // Motor: gaz kolu (ya da hızlı yolculuk) alevi uzatır; %3 titreşim
-    const pk = ap ? 1 : Math.max(0, thr), fl = 0.97 + Math.random() * 0.06; o.plumeMat.uniforms.uK.value += (pk * 1.25 - o.plumeMat.uniforms.uK.value) * (1 - Math.exp(-dt / 0.15)); o.plumeMat.uniforms.uF.value = fl;
-    const pK = o.plumeMat.uniforms.uK.value; o.plumes.forEach(p => p.scale.set(1, 1, 0.25 + pK * (ap ? 2.2 : 1.3))); o.cores.forEach(c => { c.material.opacity = 0.25 + pK * 0.75; c.scale.setScalar(1.6 + pK * 2.2 * fl); });
-    // Seyir ışıkları: kırmızı/yeşil sabit, beyaz 1 Hz çakar; burun iticileri dönüş başlarken parlar
-    const ph = (now % 1000) / 1000; o.strobe.material.opacity = ph < 0.06 ? 1 : 0; o.navL.material.opacity = o.navR.material.opacity = 0.85;
-    o.rcs.forEach((r, i) => { r.material.opacity = rcsK * (i ? (joy.x > 0 ? 1 : 0.3) : (joy.x < 0 ? 1 : 0.3)); });
-    renderer.clearDepth(); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = exp * 0.95; renderer.outputEncoding = THREE.sRGBEncoding;
-    renderer.render(shipScene, shipCam); renderer.toneMapping = THREE.NoToneMapping; renderer.outputEncoding = THREE.LinearEncoding;
-    // Nişangâh: aracın burnunun gösterdiği yer
-    const aim = new THREE.Vector3(0, 0, -600).applyQuaternion(rel).add(o.g.position).project(shipCam);
-    retAt((aim.x + 1) / 2 * W, (1 - aim.y) / 2 * H);
-  }
-  const V3Z = new THREE.Vector3(0, 0, -1), retEl = $('#fl .fl-ret');
-  function retAt(x, y) { if (retEl) retEl.style.transform = `translate(${(x - W / 2).toFixed(1)}px,${(y - H / 2).toFixed(1)}px)`; }
   const loader = new THREE.TextureLoader(), texCache = {};
   /** Doku yükle; maxW'den genişse yüklerken küçült (telefon belleği: küre görünümü aynı dokuları ayrı bağlamda tutar) */
   function tex(url, slot, mat, cb, maxW = 4096) {
@@ -13967,7 +13886,6 @@ var Flight = (() => {
     streakGeo.setAttribute('position', new THREE.BufferAttribute(sp, 3)); streakGeo.setAttribute('color', new THREE.BufferAttribute(sc, 3));
     streaks = new THREE.LineSegments(streakGeo, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
     streaks.frustumCulled = false; fx.add(streaks);
-    initShip();
     new ResizeObserver(layout).observe(root); layout();
     bindControls();
     return true;
@@ -13995,7 +13913,7 @@ var Flight = (() => {
   }
   function layout() {
     if (!renderer) return; const r = root.getBoundingClientRect(); if (!r.width) return; W = r.width; H = r.height;
-    renderer.setSize(W, H, false); [cam, skyCam, fxCam, shipCam].forEach(c => { c.aspect = W / H; c.updateProjectionMatrix(); });
+    renderer.setSize(W, H, false); [cam, skyCam, fxCam].forEach(c => { c.aspect = W / H; c.updateProjectionMatrix(); });
     starMat.uniforms.uPx.value = renderer.getPixelRatio();
   }
 
@@ -14033,8 +13951,7 @@ var Flight = (() => {
     positions(t); ship.ref = 'earth';
     const sun = P.sun.clone().sub(P.earth).normalize(), up = new THREE.Vector3(0, 1, 0), side = sun.clone().cross(up).normalize();
     const dir = sun.clone().multiplyScalar(0.42).add(side.multiplyScalar(0.86)).add(up.multiplyScalar(0.22)).normalize();
-    ship.p.copy(dir.multiplyScalar(BOD.earth.R * 3.4)); ship.v.set(0, 0, 0); faceTo(P.earth, true); camQ.copy(ship.q);
-    if (!reduceMotion.matches) shipIn = { t0: performance.now() + 500 };
+    ship.p.copy(dir.multiplyScalar(BOD.earth.R * 3.4)); ship.v.set(0, 0, 0); faceTo(P.earth, true);
     if (!reduceMotion.matches) intro = { t0: performance.now(), from: 1.38 };
   }
   function faceTo(pt, snap, k = 1) {
@@ -14055,7 +13972,6 @@ var Flight = (() => {
     else {
       // Dönüş: joystick (eğri ve ölü bölge uygulanmış) + serbest bakış; sönüm 0,25 sn
       const k = 1 - Math.exp(-dt / 0.25), ty = look ? look.vy : -joy.x * 0.95, tp = look ? look.vp : joy.y * 0.75;
-      rcsK += (clamp((Math.abs(ty - ship.wy) + Math.abs(tp - ship.wp)) * 1.4, 0, 1) - rcsK) * (1 - Math.exp(-dt / 0.06));
       ship.wy += (ty - ship.wy) * k; ship.wp += (tp - ship.wp) * k; if (look) { look.vy *= Math.exp(-dt / 0.12); look.vp *= Math.exp(-dt / 0.12); }
       ship.q.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), ship.wy * dt)).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), ship.wp * dt));
       ship.q.normalize();
@@ -14071,10 +13987,6 @@ var Flight = (() => {
       reanchor();
       if (intro) { const u = Math.min(1, (now - intro.t0) / 1900), f = intro.from + (1 - intro.from) * (1 - Math.pow(1 - u, 3)); if (u >= 1) intro = null; introF = f; }
     }
-    // Kamera aracı 0,22 sn gecikmeyle izler (hızlı yolculukta 0,12); kokpitte araçla bir
-    const tau = view === 'cockpit' ? 0 : ap ? 0.12 : 0.22; if (!tau) camQ.copy(ship.q); else camQ.slerp(ship.q, 1 - Math.exp(-dt / tau));
-    // Hızlı yolculukta görüş açısı açılır (58° → 68°)
-    const fovT = 58 + 10 * streaks.material.opacity; if (Math.abs(fovT - fov) > 0.01) { fov += (fovT - fov) * (1 - Math.exp(-dt / 0.2)); [cam, skyCam, fxCam, shipCam].forEach(c => { c.fov = fov; c.updateProjectionMatrix(); }); }
     renderAt(t, introF);
     // Yolculuk çizgileri
     const so = streaks.material.opacity, sT = streakV > 0 ? clamp((Math.log10(streakV) - 2.5) / 3, 0, 1) : 0;
@@ -14083,21 +13995,20 @@ var Flight = (() => {
       for (let i = 0; i < streakZ.length / 3; i++) { let z = streakZ[i * 3 + 2] + sp * dt; if (z > 0) z -= 300; streakZ[i * 3 + 2] = z;
         a.set([streakZ[i * 3], streakZ[i * 3 + 1], z, streakZ[i * 3], streakZ[i * 3 + 1], z - len], i * 6); }
       streakGeo.attributes.position.needsUpdate = true; renderer.render(fx, fxCam); }
-    drawShip(now, dt);
     hudUpdate(now);
     raf = requestAnimationFrame(step);
   }
   /** introF: açılış çekimi (geri çekilmiş konumdan gerçek konuma süzülme), yalnız çizimde */
   function renderAt(t, introF) {
     const S = P[ship.ref].clone().add(ship.p.clone().multiplyScalar(introF));
-    cam.quaternion.copy(camQ); skyCam.quaternion.copy(camQ); fxCam.quaternion.set(0, 0, 0, 1);
-    const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(camQ);
+    cam.quaternion.copy(ship.q); skyCam.quaternion.copy(ship.q); fxCam.quaternion.set(0, 0, 0, 1);
+    const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(ship.q);
     // Pozlama: Güneş kadrajda ve önünde cisim yoksa göz kamaşır, yıldızlar söner; büyük aydınlık gezegen de yıldızları bastırır
     const sunRel = P.sun.clone().sub(S), sunD = sunRel.length(), sunDir = sunRel.clone().normalize(), ang = Math.acos(clamp(fwd.dot(sunDir), -1, 1));
     let occl = false, fill = 0;
     TARGETS.forEach(id => { const rel = P[id].clone().sub(S), d = rel.length(), R = BOD[id].R; if (d < sunD) { const along = rel.dot(sunDir); if (along > 0 && rel.lengthSq() - along * along < R * R) occl = true; }
       const a = Math.asin(Math.min(1, R / d)), off = Math.acos(clamp(fwd.dot(rel.normalize()), -1, 1)); if (off < 0.6 + a) fill = Math.max(fill, Math.min(1, a / 0.5)); });
-    const sunIn = !occl && ang < 0.75 ? 1 - ang / 0.75 : 0; lastSun.copy(sunDir); lastOccl = occl; lastS = S;
+    const sunIn = !occl && ang < 0.75 ? 1 - ang / 0.75 : 0;
     expT = 1 - 0.45 * sunIn; exp += (expT - exp) * 0.06; const kT = clamp(1 - sunIn * 1.3 - fill * 0.55, 0.12, 1); starK += (kT - starK) * 0.06;
     starMat.uniforms.uK.value = starK; mwMat.uniforms.uK.value = starK;
     // Güneş
@@ -14170,19 +14081,19 @@ var Flight = (() => {
   function labels(S) {
     const out = []; let html = '';
     TARGETS.concat(['sun']).forEach(id => {
-      const rel = P[id].clone().sub(S), d = rel.length(), v = rel.clone().applyQuaternion(camQ.clone().invert());
-      const R = BOD[id].R, apx = (R / d) / Math.tan(fov / 2 * D2R0) * (H / 2);
+      const rel = P[id].clone().sub(S), d = rel.length(), v = rel.clone().applyQuaternion(ship.q.clone().invert());
+      const R = BOD[id].R, apx = (R / d) / Math.tan(29 * D2R0) * (H / 2);
       if (id === target) out.push({ v, apx });
       if (v.z >= 0 || apx > 26) return;
       const dirN = rel.clone().normalize(); if (TARGETS.some(o => { if (o === id) return false; const r2 = P[o].clone().sub(S), al = r2.dot(dirN); return al > 0 && al < d && r2.lengthSq() - al * al < BOD[o].R * BOD[o].R; })) return;
-      const x = W / 2 + (v.x / -v.z) / Math.tan(fov / 2 * D2R0) * (H / 2), y = H / 2 - (v.y / -v.z) / Math.tan(fov / 2 * D2R0) * (H / 2);
+      const x = W / 2 + (v.x / -v.z) / Math.tan(29 * D2R0) * (H / 2), y = H / 2 - (v.y / -v.z) / Math.tan(29 * D2R0) * (H / 2);
       if (x < -40 || x > W + 40 || y < -40 || y > H + 40) return;
       html += `<span class="fl-lb${id === target ? ' t' : ''}" style="transform:translate(${x.toFixed(1)}px,${(y + Math.max(5, apx) + 6).toFixed(1)}px)">${esc(nameOf(id))}</span>`;
     });
     labelsEl.innerHTML = html;
     // Hedef işareti: ekrandaysa çerçeve, değilse kenarda yön oku
     const tg = out[0]; if (!tg) return;
-    const tanH = Math.tan(fov / 2 * D2R0), fx = tg.v.x / Math.abs(tg.v.z || 1e-6), fy = tg.v.y / Math.abs(tg.v.z || 1e-6);
+    const tanH = Math.tan(29 * D2R0), fx = tg.v.x / Math.abs(tg.v.z || 1e-6), fy = tg.v.y / Math.abs(tg.v.z || 1e-6);
     let x = W / 2 + fx / tanH * (H / 2), y = H / 2 - fy / tanH * (H / 2);
     const inView = tg.v.z < 0 && x > 30 && x < W - 30 && y > 90 && y < H - 200;
     if (inView) { const s = clamp(tg.apx * 2 + 22, 30, 150); mark.className = 'fl-mark box'; mark.style.cssText = `transform:translate(${x.toFixed(1)}px,${y.toFixed(1)}px);--s:${s.toFixed(0)}px`; mark.hidden = tg.apx * 2 > 220; }
@@ -14198,10 +14109,6 @@ var Flight = (() => {
   $f('#flTgtK').textContent = T('HEDEF', 'TARGET'); $f('#flSpdK').textContent = T('HIZ', 'SPEED'); goB.innerHTML = `${T('Git', 'Go')}${icon('chevron-right', 16)}`;
   $f('#flTgt').setAttribute('aria-label', T('Hedef seç', 'Choose target')); joyEl.setAttribute('aria-label', T('Yön kolu', 'Steering stick')); thrEl.setAttribute('aria-label', T('Gaz kolu', 'Throttle'));
   cv.setAttribute('aria-label', T('Uzay uçuşu', 'Space flight'));
-  const viewB = $f('#flView'), syncView = () => { viewB.innerHTML = icon(view === 'chase' ? 'plane' : 'eye', 20); viewB.setAttribute('aria-label', view === 'chase' ? T('Kokpitten bak', 'Cockpit view') : T('Aracı gör', 'Show the ship')); root.classList.toggle('ck', view === 'cockpit'); };
-  syncView();
-  viewB.addEventListener('click', () => { view = view === 'chase' ? 'cockpit' : 'chase'; vibrate(5); try { localStorage.setItem('wg.flView', view); } catch (e) {} syncView();
-    if (view === 'chase' && !reduceMotion.matches) shipIn = { t0: performance.now() }; });
   const curve = v => { const a = Math.abs(v), dz = 0.08; return a < dz ? 0 : Math.sign(v) * Math.pow((a - dz) / (1 - dz), 1.6); };
   function joyRelease() { joy.on = false; joy.x = joy.y = 0; knob.style.transition = ''; knob.style.transform = ''; joyEl.classList.remove('on'); }
   const TH_MIN = -0.25;
