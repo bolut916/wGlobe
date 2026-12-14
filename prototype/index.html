@@ -12006,15 +12006,17 @@ const Sky = (() => {
   }
   const angSep = (a, b) => Math.acos(clamp(sd(a.dec) * sd(b.dec) + cd(a.dec) * cd(b.dec) * cd(a.ra - b.ra), -1, 1)) * R2D;
   /**
-   * Yakın geçişler (kavuşum): iki gezegen 2°'den, Ay ile bir gezegen 1,5°'den yakın görünür (yer merkezli; Ay için
-   * yerel paralaks ~1° fark ettirebilir). Güneş'e 18°'den yakın olanlar görünmez, atlanır. 3 saatlik adım + parabol.
+   * Yakın geçişler (kavuşum): iki gezegen 2°'den, Ay ile bir gezegen 1,5°'den yakın görünür. Gezegen çiftleri yer
+   * merkezli (paralaksları ihmal edilir); Ay çiftleri, yer verilirse o yerden (paralaks dahil, karanlıkta, ufkun üstünde).
+   * Güneş'e 18°'den yakın olanlar görünmez, atlanır. 3 saatlik adım + parabol.
    */
   let conjCache = null;
-  function conjunctions(now = Date.now(), days = 200) {
-    const key = Math.floor(now / (6 * 3600000)); if (conjCache && conjCache.key === key) return conjCache.list;
+  function conjunctions(now = Date.now(), days = 200, lat = null, lng = null) {
+    const here = lat != null && lng != null, key = Math.floor(now / (6 * 3600000)) + (here ? `|${Math.round(lat * 2)}|${Math.round(lng * 2)}` : '');
+    if (conjCache && conjCache.key === key) return conjCache.list;
     const P = ['venus', 'jupiter', 'mars', 'saturn', 'mercury'], pairs = [];
     for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) pairs.push([P[i], P[j], 2]);
-    ['venus', 'jupiter', 'mars', 'saturn'].forEach(id => pairs.push(['moon', id, 1.5]));
+    ['venus', 'jupiter', 'mars', 'saturn'].forEach(id => pairs.push(['moon', id, here ? 2.6 : 1.5]));   // yerelde Ay ~1° kayar: aday geniş, sonuç 1,5°
     const step = 3 * 3600000, t0 = now - 2 * step, n = Math.ceil(days * 86400000 / step) + 4;
     const sep = pairs.map(() => new Float32Array(n)), el = pairs.map(() => new Float32Array(n));
     for (let k = 0; k < n; k++) {
@@ -12030,7 +12032,20 @@ const Sky = (() => {
         const den = v[k - 1] - 2 * v[k] + v[k + 1], off = den > 1e-6 ? clamp(0.5 * (v[k - 1] - v[k + 1]) / den, -1, 1) : 0, t = t0 + (k + off) * step;
         if (t < now - 12 * 3600000) continue;
         const d = dayNum(t), S = sun(d), sq = toEq(S.x, S.y, 0, d), pa = a === 'moon' ? moon(d, S) : planet(a, d, S), pb = planet(b, d, S);
-        out.push({ t, a, b, sep: angSep(pa, pb), evening: rev(pb.ra - sq.ra) < 180 });
+        const ev = { t, a, b, sep: angSep(pa, pb), evening: rev(pb.ra - sq.ra) < 180 };
+        if (a === 'moon' && here) {
+          // Bu yerden bakış: Ay'ın paralaksı (~1°) dahil, karanlıkta (Güneş −6° altı) ve ikisi de ufkun 5° üstündeyken
+          // en yakın göründükleri an. Bu yerden görünmüyorsa olay listeye girmez.
+          let best = null;
+          for (let u = t - 20 * 3600000; u <= t + 20 * 3600000; u += 10 * 60000) {
+            if (sunAlt(u, lat, lng) > -6) continue;
+            const m = pos('moon', u, lat, lng), p = pos(b, u, lat, lng); if (m.alt < 5 || p.alt < 5) continue;
+            const sp = angSep({ ra: m.az, dec: m.alt }, { ra: p.az, dec: p.alt }); if (!best || sp < best.sep) best = { u, sep: sp };
+          }
+          if (!best || best.sep > 1.5) continue;
+          ev.t = best.u; ev.sep = best.sep; ev.local = true;
+        } else if (ev.sep > lim) continue;
+        out.push(ev);
       }
     });
     out.sort((x, y) => x.t - y.t);
@@ -12282,7 +12297,21 @@ var PlanetView = (() => {
     jupiter: () => [T('Bir gün 9 sa 56 dk', 'A day is 9 h 56 min'), T('Dünya’nın 318 katı kütle', '318 Earth masses')],
     saturn: () => [T('Bir gün 10 sa 33 dk', 'A day is 10 h 33 min'), T('Suda yüzecek kadar az yoğun', 'Less dense than water')],
   };
-  const JMOONS = [['Io', 163.8069, 203.4058646, 1.22], ['Europa', 358.4140, 101.2916335, 1.38], ['Ganymede', 5.7176, 50.2345180, 1.56], ['Callisto', 224.8092, 21.4879800, 1.75]];
+  const JMOONS = [['Io', 'g501', 1.22, 5.90], ['Europa', 'g502', 1.38, 9.40], ['Ganymede', 'g503', 1.56, 14.97], ['Callisto', 'g504', 1.75, 26.33]];
+  /**
+   * Uydu konumları: NASA JPL Horizons vektörlerine (2024–2030, ICRF) uydurulmuş model; gezegenin ekvator düzleminde
+   * boylam λ = L0 + n·t + q·t² + dış merkezlik terimleri (apsis kayışıyla), enlem β = yörünge eğikliği (düğüm kayışıyla).
+   * Horizons'a göre en büyük sapma 0,13° (Phobos 0,04°, Titan 0,02°). t: J2000'den gün; ekvator BODIES[].pole ile aynı.
+   * Dizi: [L0, n, q, tc, ϖ̇, s1, c1, s2, c2, Ω̇, bs, bc]
+   */
+  const MEPH = { g401: [215.6700382, 1128.844842, 5.029960448e-09, 10013.0, 0.435, 0.7838251077, -1.54624785, -0.009633700772, -0.01335607272, -0.436, -0.6281871348, -0.8717947517], g402: [258.9432943, 285.1619553, -7.639414434e-09, 10013.0, -0.014, 0.004561372652, -0.0318488226, 0.005453352561, 0.03061452426, -0.0125, -1.716050472, 2.047219374], g606: [8.151812368, 22.57687149, 4.745565718e-09, 10013.0, 0.0015, -2.581905903, 2.038540344, 0.01417269645, -0.05703161234, -0.0005, -0.1358766053, 0.3880803975],
+    g501: [20.44765802, 203.4888932, 3.120419478e-09, 10013.0, -0.7395, -0.4303104019, 0.1950007049, 0.001030930993, -0.00117770231, -0.1415, 0.03175255045, -0.004298620984], g502: [216.5184452, 101.3743259, 2.041902292e-08, 10013.0, -0.7395, 0.9705369674, -0.4379162239, 0.003480103806, -0.003864940217, -0.033, -0.3589957777, 0.2812089086], g503: [222.0530524, 50.31754911, 3.445506991e-09, 10013.0, 0.0055, 0.2185457198, 0.07148636616, 0.0001892436246, 0.0001285647441, -0.0125, 0.1355293164, 0.002036928498], g504: [82.60254526, 21.57072229, 1.867162425e-08, 10013.0, 0.002, 0.8090158479, -0.183893605, 0.003113864685, -0.001711974475, 0.0, -0.2639820116, -0.06159463375] };
+  /** Uydunun gezegen gövdesine sabit (enlem, doğu boylamı) yönü; dd = J2000'den gün (ışık süresi düşülmüş) */
+  function moonDir(key, pole, dd) {
+    const [L0, n, q, tc, wd, s1, c1, s2, c2, nd, bs, bc] = MEPH[key], tt = dd - tc, lp = L0 + n * dd + q * dd * dd, ph = (lp - wd * tt) * D2R;
+    const lam = lp + s1 * Math.sin(ph) + c1 * Math.cos(ph) + s2 * Math.sin(2 * ph) + c2 * Math.cos(2 * ph), p2 = (lam - nd * tt) * D2R;
+    return { lat: bs * Math.sin(p2) + bc * Math.cos(p2), lng: rev(lam - (pole[2] + pole[3] * dd) + 180) - 180 };
+  }
   // Kadraj yarıçapı (gezegen yarıçapı = 1): Satürn'de halkalar, Jüpiter'de uydular sığar
   const FIT = { moon: 1, mercury: 1, venus: 1, mars: 1, jupiter: 1.55, saturn: 2.3 }, FOV = 30, TAN = Math.tan(FOV / 2 * D2R);
 
@@ -12297,12 +12326,13 @@ var PlanetView = (() => {
     c = cd(W); s = sd(W); [x, y] = [c * x + s * y, -s * x + c * y];
     const r = Math.hypot(x, y, z); return { lat: Math.asin(z / r) * R2D, lng: ((Math.atan2(y, x) * R2D) % 360 + 540) % 360 - 180 };
   }
+  const lightMs = g => g && g.B && g.B.distAU ? g.B.distAU * 499004.784 : 0;   // 1 AU ışık süresi, ms
   /** Gezegende Güneş'in ve Dünya'nın tepede olduğu noktalar (Ay için evreden: yakın yüz Dünya'ya bakar) */
   function geometry(id, t) {
     const B = Sky.body(id, t);
     if (id === 'moon') return { sun: { lat: 1.5 * sd(B.elong), lng: ((180 - B.elong) % 360 + 540) % 360 - 180 }, earth: { lat: 0, lng: 0 }, B };
-    const P = BODIES[id].pole;
-    return { sun: toBody(B.helio.map(x => -x), P, t), earth: toBody(B.geo.map(x => -x), P, t), B };
+    const P = BODIES[id].pole, tl = t - lightMs({ B });   // gördüğümüz yüz, ışığın gezegenden çıktığı andaki yüz
+    return { sun: toBody(B.helio.map(x => -x), P, tl), earth: toBody(B.geo.map(x => -x), P, tl), B };
   }
   /** Mars24 (Allison & McEwen 2000): Güneş boylamı Ls, koordinatlı Mars saati, saat denklemi */
   function marsTime(t) {
@@ -12662,7 +12692,7 @@ var PlanetView = (() => {
     moonObjs = [];
     (MOONS[id] || []).forEach((M, i) => {
       const m = new THREE.Mesh(new THREE.SphereGeometry(M.size, 16, 12), new THREE.MeshBasicMaterial({ color: M.color, transparent: true })); moonsG.add(m); moonObjs.push({ m, M });
-      addMark({ id: 'm' + i, n: M.n, k: 'moon', d: () => T(M.tr, M.en) + ' · ' + (id === 'jupiter' ? T('konum gerçek, uzaklıklar ölçekli değil', 'real position, distances not to scale') : T('konum temsili, uzaklıklar ölçekli değil', 'illustrative position, distances not to scale')) }, null, m, i);
+      addMark({ id: 'm' + i, n: M.n, k: 'moon', d: () => T(M.tr, M.en) + ' · ' + T('konum gerçek (NASA JPL), uzaklıklar ölçekli değil', 'real position (NASA JPL), distances not to scale') }, null, m, i);
     });
     setMoons(t, g);
     (SITES[id] || []).forEach((s, i) => {
@@ -12675,26 +12705,28 @@ var PlanetView = (() => {
     return g;
   }
   let tgtRot = { x: 0, y: 0 }, moonObjs = [];
-  // Uydular: Jüpiter'inkiler Meeus 44 ile gerçek konumda (u = 0 üst kavuşum, doğuya artar); Mars ve Satürn'ünkiler
-  // gerçek dolanım süresiyle döner ama başlangıç açısı temsili. Uzaklıklar ölçekli değil (gezegenin çevresine sığsın).
+  // Uydular: yönleri gerçek (MEPH, JPL Horizons'tan); uzaklık a (gezegen yarıçapı) ekrana r'ye sıkıştırılır. Sıkıştırma
+  // Dünya'dan bakışı korur: gezegen diskinin içinde görünen (önünden geçen / arkasında kalan) uydu yine öyle görünür.
   const MOONS = {
-    jupiter: JMOONS.map(([n, u0, ud, r], i) => ({ n, size: 0.035, color: [0xE8D9A8, 0xE9E4DA, 0xC9BFB2, 0x9C9083][i], meeus: [u0, ud], r, ...[
+    jupiter: JMOONS.map(([n, eph, r, a], i) => ({ n, size: 0.035, color: [0xE8D9A8, 0xE9E4DA, 0xC9BFB2, 0x9C9083][i], eph, r, a, ...[
       { tr: 'Güneş Sistemi’nin en volkanik yeri: 400’den fazla etkin yanardağ. Jüpiter’i 1,8 günde dolanır', en: 'The most volcanic place in the Solar System: 400+ active volcanoes. Orbits in 1.8 days' },
       { tr: 'Buz kabuğunun altında küresel bir okyanus var; yaşam aranan yerlerden biri. 3,6 günde dolanır', en: 'A global ocean lies under its ice shell, one of the places we look for life. Orbits in 3.6 days' },
       { tr: 'Güneş Sistemi’nin en büyük uydusu, Merkür’den bile büyük; kendi manyetik alanı var. 7,2 günde dolanır', en: 'The largest moon in the Solar System, bigger than Mercury, with its own magnetic field. Orbits in 7.2 days' },
       { tr: 'En çok kraterli yüzeylerden biri; 4 milyar yıldır neredeyse değişmedi. 16,7 günde dolanır', en: 'One of the most cratered surfaces, barely changed in 4 billion years. Orbits in 16.7 days' }][i] })),
     mars: [
-      { n: 'Phobos', per: 0.31891, r: 1.42, size: 0.03, color: 0x8C7B6B, u0: 40, tr: '22 km’lik bir kaya; Mars’a 6.000 km yakın, günde iki kez batıdan doğar. Yavaşça yaklaşıyor: 50 milyon yıl içinde parçalanacak', en: 'A 22 km rock 6,000 km above Mars that rises in the west twice a day. It is slowly spiralling in and will break apart within 50 million years' },
-      { n: 'Deimos', per: 1.26244, r: 1.85, size: 0.022, color: 0xA89A88, u0: 200, tr: '12 km çapında; 30 saatte dolanır, Mars’tan parlak bir yıldız gibi görünür', en: '12 km across; orbits in 30 hours and looks like a bright star from Mars' }],
-    saturn: [{ n: 'Titan', per: 15.945, r: 2.55, size: 0.044, color: 0xD9A957, u0: 120, tr: 'Yoğun azot atmosferi olan tek uydu: metan gölleri ve yağmuru var. Merkür’den büyük; Huygens 2005’te yüzeyine indi', en: 'The only moon with a thick atmosphere, with methane lakes and rain. Bigger than Mercury; Huygens landed there in 2005' }],
+      { n: 'Phobos', eph: 'g401', r: 1.42, a: 2.77, size: 0.03, color: 0x8C7B6B, tr: '22 km’lik bir kaya; Mars’a 6.000 km yakın, günde iki kez batıdan doğar. Yavaşça yaklaşıyor: 50 milyon yıl içinde parçalanacak', en: 'A 22 km rock 6,000 km above Mars that rises in the west twice a day. It is slowly spiralling in and will break apart within 50 million years' },
+      { n: 'Deimos', eph: 'g402', r: 1.85, a: 6.92, size: 0.022, color: 0xA89A88, tr: '12 km çapında; 30 saatte dolanır, Mars’tan parlak bir yıldız gibi görünür', en: '12 km across; orbits in 30 hours and looks like a bright star from Mars' }],
+    saturn: [{ n: 'Titan', eph: 'g606', r: 2.55, a: 20.98, size: 0.044, color: 0xD9A957, tr: 'Yoğun azot atmosferi olan tek uydu: metan gölleri ve yağmuru var. Merkür’den büyük; Huygens 2005’te yüzeyine indi', en: 'The only moon with a thick atmosphere, with methane lakes and rain. Bigger than Mercury; Huygens landed there in 2005' }],
   };
   function setMoons(t, g) {
     if (!moonObjs.length) return;
-    const dd = jd(t) - 2451545;
-    if (cur === 'jupiter') {
-      const e = latLngToVec3(0, g.earth.lng + 180).normalize(), f = latLngToVec3(0, g.earth.lng + 270).normalize();
-      moonObjs.forEach(({ m, M }) => { const u = (M.meeus[0] + M.meeus[1] * dd) * D2R; m.position.copy(e.clone().multiplyScalar(Math.cos(u)).add(f.clone().multiplyScalar(Math.sin(u))).multiplyScalar(M.r)); });
-    } else moonObjs.forEach(({ m, M }) => { const u = (M.u0 + 360 * dd / M.per) * D2R; m.position.set(Math.cos(u) * M.r, 0, -Math.sin(u) * M.r); });
+    const dd = jd(t - lightMs(g)) - 2451545, P = BODIES[cur].pole;   // ışığın yola çıktığı an: o anki konumu görürüz
+    const e = latLngToVec3(g.earth.lat, g.earth.lng).normalize();
+    moonObjs.forEach(({ m, M }) => {
+      const q = moonDir(M.eph, P, dd), v = latLngToVec3(q.lat, q.lng).normalize().multiplyScalar(M.a), z = v.dot(e), w = v.clone().sub(e.clone().multiplyScalar(z)), pr = w.length();
+      const pd = pr < 1 ? pr : 1 + (pr - 1) * (M.r - 1) / (M.a - 1);   // gökteki uzaklık: disk içi aynen, dışı ölçekli
+      m.position.copy(e.clone().multiplyScalar(z * M.r / M.a)).add(pr > 1e-9 ? w.multiplyScalar(pd / pr) : w);
+    });
   }
   function addMark(s, v, obj, i, minDot = 0.12) {
     const el = document.createElement('button'); el.type = 'button'; el.className = 'pv-mk press ' + (s.k === 'band' ? 'area band' : s.k === 'ring' ? 'feat ring' : s.k); el.style.setProperty('--i', i);
@@ -13099,7 +13131,7 @@ var PlanetView = (() => {
   picker.addEventListener('click', e => { if (e.target.closest('[data-pv-sys]')) { openSys(); return; } const b = e.target.closest('[data-pv]'); if (b) switchTo(b.dataset.pv); });
   $('#pvBack').addEventListener('click', () => { if (!fl) close(false); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && (open || fl)) kick(); });
-  return { show, close, escape, prefetch, get isOpen() { return open; }, get sysOpen() { return sysOpen; }, get flying() { return !!fl; }, get current() { return cur; }, _geo: geometry, _mars: marsTime, _L: () => L, _tier: () => tierNow, ORDER, BODIES };
+  return { _moonDir: (k, id, t) => moonDir(k, BODIES[id].pole, jd(t) - 2451545), show, close, escape, prefetch, get isOpen() { return open; }, get sysOpen() { return sysOpen; }, get flying() { return !!fl; }, get current() { return cur; }, _geo: geometry, _mars: marsTime, _L: () => L, _tier: () => tierNow, ORDER, BODIES };
 })();
 
 // ═════════════════════════════════════════════════════════
@@ -13380,10 +13412,11 @@ var LiveWorld = (() => {
       rows += skRow('ecl', 'eclipse', eclName(ev, L), small, `<button type="button" class="sk-bell ecl press" data-ecl="${ev.t}">${EN ? 'Map' : 'Haritada'}</button>`, ri++);
     }
     // Yakın geçişler: önümüzdeki 4 ayda ilk ikisi; "Keşfet" o gezegenin küresini açar
-    Sky.conjunctions().filter(c => c.t < Date.now() + 120 * 86400000).slice(0, 2).forEach(c => {
+    Sky.conjunctions(Date.now(), 200, lat, lng).filter(c => c.t < Date.now() + 120 * 86400000).slice(0, 2).forEach(c => {
       const rel = inMonths(c.t);
-      rows += skRow('cj', 'planet', EN ? `${Sky.nameOf(c.a)} and ${Sky.nameOf(c.b)} side by side` : `${Sky.nameOf(c.a)} ve ${Sky.nameOf(c.b)} yan yana`,
-        `${fmtDate(tz, c.t, true)} · ${degTx(c.sep)} ${EN ? 'apart' : 'aralıkla'} · ${c.evening ? (EN ? 'evening sky, west' : 'akşam, batıda') : (EN ? 'morning sky, east' : 'sabah, doğuda')}${rel ? ' · ' + rel : ''}`,
+      rows += skRow('cj', 'planet', cjTitle(c),
+        (c.local ? (() => { const p = Sky.pos('moon', c.t, lat, lng); return `${fmtDate(tz, c.t, true)} ${localClock(tz, c.t).hm} · ${degTx(c.sep)} ${EN ? 'apart from here' : 'aralıkla (buradan)'} · ${Sky.dir(p.az)} ${Math.round(p.alt)}°`; })()
+          : `${fmtDate(tz, c.t, true)} · ${degTx(c.sep)} ${EN ? 'apart' : 'aralıkla'} · ${c.evening ? (EN ? 'evening sky, west' : 'akşam, batıda') : (EN ? 'morning sky, east' : 'sabah, doğuda')}`) + (rel ? ' · ' + rel : ''),
         `<button type="button" class="sk-bell press" data-planet="${c.b}">${EN ? 'Explore' : 'Keşfet'}</button>`, ri++);
     });
     // Altın saat / mavi saat
@@ -13440,6 +13473,10 @@ var LiveWorld = (() => {
   }
   function inspectCity(c) { if (!open || !c) return; MapGlobe.overview(c.lng, clamp(c.lat, -40, 50), Math.max(1.35, MapGlobe.map ? MapGlobe.map.getZoom() : 1.35)); inspect(c.lat, c.lng, nm(c), c.timezone, c.id); }
 
+  // Ay diskinin yarıçapı ~0,25°: bu yerden daha yakın görünüyorsa gezegen Ay'ın arkasına girer (örtülme)
+  const ACC = { venus: 'Venüs’ü', mars: 'Mars’ı', jupiter: 'Jüpiter’i', saturn: 'Satürn’ü' };
+  const cjTitle = c => c.local && c.sep < 0.25 ? (EN ? `The Moon covers ${Sky.nameOf(c.b)}` : `Ay, ${ACC[c.b]} örtüyor`)
+    : EN ? `${Sky.nameOf(c.a)} and ${Sky.nameOf(c.b)} side by side` : `${Sky.nameOf(c.a)} ve ${Sky.nameOf(c.b)} yan yana`;
   // ── "Tependen geçiyor": seçilen yer için önümüzdeki 5 günün görünür geçişleri yerel bildirim olur (uygulama kabuğu) ──
   function scheduleIss(quiet) {
     if (!canNotify()) return;
@@ -13457,9 +13494,9 @@ var LiveWorld = (() => {
         out.push({ at: nr.t - 10 * 60000, title: EN ? `Station ${nr.front ? 'crosses' : 'passes by'} ${nr.gen} in 10 min` : `İstasyon 10 dk sonra ${nr.gen} ${nr.front ? 'önünden geçebilir' : 'yanından geçiyor'}`,
           body: EN ? `At ${c.hm}:${ss}, ${Sky.dir(nr.az)} ${Math.round(nr.alt)}° up, ${degTx(nr.sep)} apart. A few seconds only: binoculars or a camera.` : `${c.hm}:${ss}’de ${Sky.dir(nr.az)} yönünde ${Math.round(nr.alt)}° yükseklikte, ${degTx(nr.sep)} aralıkla. Birkaç saniye sürer: dürbün ya da fotoğraf makinesi.` });
       });
-      Sky.conjunctions().filter(c => c.t < lim + 86400000).slice(0, 2).forEach(c => {
+      Sky.conjunctions(now, 200, w.lat, w.lng).filter(c => c.t < lim + 86400000).slice(0, 2).forEach(c => {
         const A = Sky.nameOf(c.a), B = Sky.nameOf(c.b);
-        out.push({ at: Math.max(now + 2 * 60000, c.t - 10 * 3600000), title: EN ? `${A} and ${B} side by side` : `${A} ve ${B} yan yana`,
+        out.push({ at: Math.max(now + 2 * 60000, c.t - 10 * 3600000), title: cjTitle(c),
           body: EN ? `Only ${degTx(c.sep)} apart in the ${c.evening ? 'evening sky, low in the west after sunset' : 'morning sky, east before sunrise'}.` : `Yalnız ${degTx(c.sep)} aralıkla: ${c.evening ? 'akşam, gün batımından sonra batıda' : 'sabah, gün doğmadan doğuda'}.` });
       });
       const met = Sky.meteors(w.lat, w.lng);
