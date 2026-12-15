@@ -759,6 +759,12 @@ html.desk .pv-sys-info { left: auto; right: 24px; width: 380px; }
 .lw-d-ic.sky { color: #F4EFD8; background: radial-gradient(circle at 35% 30%, #2B3A6E, #0B1230); box-shadow: inset 0 0 0 1px rgba(200,210,255,0.25); }
 .lw-d-ic.br { color: #E9F7DD; background: radial-gradient(circle at 40% 30%, #6FA85A, #1F3A1C); box-shadow: inset 0 0 0 1px rgba(198,232,180,0.4); }
 /* Dünya'nın nefesi: ay imleci 220 ms kayar; sütunlar verisi gelince 320 ms'de büyür (alt kenardan); oynat/duraklat simgesi 120 ms çapraz geçer */
+.br-snd { position: relative; width: 36px; height: 36px; flex: none; margin-right: 6px; border-radius: 18px; display: grid; place-items: center; color: var(--fg-2); background: rgba(232,240,255,0.07); transition: background 160ms var(--e-standard), color 160ms var(--e-standard); }
+.br-snd .i { grid-area: 1 / 1; transition: opacity 120ms linear, transform 160ms var(--e-spring); }
+.br-snd .i:first-child { opacity: 0; transform: scale(0.6); }
+.br-snd[aria-pressed="true"] { color: #C6E8B4; background: rgba(198,232,180,0.16); }
+.br-snd[aria-pressed="true"] .i:first-child { opacity: 1; transform: none; }
+.br-snd[aria-pressed="true"] .i:last-child { opacity: 0; transform: scale(0.6); }
 .br-play { position: relative; width: 36px; height: 36px; flex: none; border-radius: 18px; display: grid; place-items: center; color: #10180C; background: #C6E8B4; }
 .br-play .i { grid-area: 1 / 1; transition: opacity 120ms linear, transform 160ms var(--e-spring); }
 .br-play .i:last-child, .br-play.on .i:first-child { opacity: 0; transform: scale(0.6); }
@@ -789,6 +795,7 @@ html.desk .pv-sys-info { left: auto; right: 24px; width: 380px; }
 .br-lg span { display: inline-flex; align-items: center; gap: 5px; }
 .br-lg .sw { width: 9px; height: 9px; flex: none; border-radius: 3px; }
 .br-lg .sn { background: #F6F9FD; } .br-lg .ic { background: #CEE4FB; box-shadow: inset 0 0 0 1px #8DB8EE; } .br-lg .dm { background: #96795A; }
+.br-sl { gap: 6px; flex-wrap: nowrap; align-items: flex-start; } .br-sl .i { flex: none; margin-top: 1px; color: #C6E8B4; }
 .br-nt { margin: 6px 0 0; font-size: 11.5px; line-height: 15px; color: #F1D9A6; }
 .br-nt[hidden] { display: none; }
 .br-src { margin: 6px 0 0; font-size: 10.5px; line-height: 14px; color: var(--fg-3); }
@@ -928,7 +935,7 @@ html.desk .lw-panel { left: calc(var(--side) + 520px); right: 32px; bottom: 28px
   .lw-panel, .lw-panel.in { transition: opacity 120ms linear; transform: none; }
   .lw-rb, .lw-rail.in .lw-rb, .lw-sheet-in, .lw-sheet.on .lw-sheet-in, .lw-rb .lb, .lw-rail.tips .lw-rb .lb { transition: opacity 120ms linear; transform: none; }
   .gm-thumb, .map-stage::after { transition: none; }
-  .br-cur, .br-b i, .br-play .i, .br-c em { transition: none; } .br-ch.wait .br-cur { animation: none; }
+  .br-cur, .br-b i, .br-play .i, .br-snd .i, .br-c em { transition: none; } .br-ch.wait .br-cur { animation: none; }
 }
 
 @media (prefers-reduced-motion: reduce) { .tstrip, .tstrip.in { transition: opacity 120ms linear; transform: none; } }
@@ -3892,6 +3899,8 @@ const ICONS = {
   user:'<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>',
   shuffle:'<path d="m18 14 4 4-4 4"/><path d="m18 2 4 4-4 4"/><path d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22"/><path d="M2 6h1.972a4 4 0 0 1 3.6 2.2"/><path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45"/>',
   play:'<polygon points="6 3 20 12 6 21 6 3"/>',
+  volume:'<path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6A1.4 1.4 0 0 1 5.4 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5Z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.4 18.4a9 9 0 0 0 0-12.8"/>',
+  'volume-x':'<path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6A1.4 1.4 0 0 1 5.4 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5Z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/>',
   leaf:'<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>',
   headphones:'<path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/>',
   pause:'<rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/>',
@@ -15834,7 +15843,8 @@ var LiveWorld = (() => {
     vibrate(8); closeLayers(true); rail.classList.remove('tips');
     skyFor = null; if (eclFor) { eclFor = null; MapGlobe.lwEclipse(null); } MapGlobe.lwSelect(null); goTarget = null; sel = 'br';
     const B = br = brNew(new Date().getUTCFullYear() - 1, !reduceMotion.matches);
-    brOwn = true; showDetail(brHtml()); brOwn = false;
+    brOwn = true; showDetail(brHtml()); brOwn = false; brSndSync();
+    if (brSndOn && brAudio()) brMix();   // ses bağlamı dokunuşun içinde açılır (iOS kuralı)
     btnBreath.setAttribute('aria-pressed', 'true');
     sub.textContent = EN ? 'Monthly satellite data · NASA' : 'Aylık uydu verisi · NASA';
     MapGlobe.overview(35, 44, 1.15);   // Avrasya ve Arktik: kuzeyin kışı ve yazı aynı karede
@@ -15843,7 +15853,7 @@ var LiveWorld = (() => {
     brPlay(B, B.play);
   }
   function brStop() {
-    const B = br; if (!B) return; br = null;
+    const B = br; if (!B) return; br = null; brMix();
     clearTimeout(B.timer); B.ac.abort();
     if (!brCache.has(B.y) || brCache.get(B.y).F !== B.F) B.F.forEach(f => f && f.url && URL.revokeObjectURL(f.url));
     MapGlobe.lwBreath(null); btnBreath.setAttribute('aria-pressed', 'false');
@@ -15857,11 +15867,76 @@ var LiveWorld = (() => {
     brUi(B); if (!B.cached) brLoad(B); else brShow(B, B.m);
     brPlay(B, B.play);
   }
+  // ── Nefesin sesi (veriden üretilir, kayıt değil): rüzgâr Kuzey'in kar örtüsüyle güçlenir ve tizleşir; dalgalar açık denizle
+  //    (buz çekildikçe) büyür. Gürültü cihazda üretilir; ay değişince her değer 250 ms zaman sabitiyle yeni hedefe süzülür (kesik yok).
+  //    Açılış 1,2 s'de belirir, kapanış 400 ms'de söner. Radyo çalarken ya da gezegen görünümü açıkken susar.
+  const BR_SND_KEY = 'wglobe-breath-sound-v1';
+  let brA = null, brSndOn = (() => { try { return localStorage.getItem(BR_SND_KEY) !== '0'; } catch (e) { return true; } })();
+  function brNoise(ctx, kind) {   // 4 s döngü: pembe (rüzgâr) ya da kahverengi (dalga) gürültü
+    const n = ctx.sampleRate * 4, buf = ctx.createBuffer(1, n, ctx.sampleRate), d = buf.getChannelData(0);
+    let b0 = 0, b1 = 0, b2 = 0, last = 0, peak = 0;
+    for (let i = 0; i < n; i++) {
+      const w = Math.random() * 2 - 1;
+      if (kind === 'pink') { b0 = 0.99765 * b0 + w * 0.099046; b1 = 0.963 * b1 + w * 0.2965164; b2 = 0.57 * b2 + w * 1.0526913; d[i] = b0 + b1 + b2 + w * 0.1848; }
+      else { last = (last + 0.02 * w) / 1.02; d[i] = last; }
+      peak = Math.max(peak, Math.abs(d[i]));
+    }
+    const fade = Math.floor(ctx.sampleRate * 0.05);   // döngü dikişi duyulmasın: uçlar birbirine karışır
+    for (let i = 0; i < fade; i++) { const k = i / fade; d[i] = d[i] * k + d[n - fade + i] * (1 - k); }
+    for (let i = 0; i < n; i++) d[i] /= peak;
+    return buf;
+  }
+  function brAudio() {
+    if (brA) return brA;
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+    const ctx = new AC(), out = ctx.createGain(); out.gain.value = 0; out.connect(ctx.destination);
+    const lfo = (f, depth, param) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = f; g.gain.value = depth; o.connect(g); g.connect(param); o.start(); return g; };
+    // Rüzgâr: pembe gürültü → bant geçiren; iki düzensiz esinti salınımı (0,07 ve 0,19 Hz) ses ve tınıyı oynatır
+    const wSrc = ctx.createBufferSource(); wSrc.buffer = brNoise(ctx, 'pink'); wSrc.loop = true;
+    const wBp = ctx.createBiquadFilter(); wBp.type = 'bandpass'; wBp.Q.value = 0.9; wBp.frequency.value = 500;
+    const wG = ctx.createGain(); wG.gain.value = 0;
+    wSrc.connect(wBp); wBp.connect(wG); wG.connect(out); wSrc.start();
+    const gust1 = lfo(0.07, 0, wG.gain), gust2 = lfo(0.19, 0, wG.gain); lfo(0.11, 120, wBp.frequency);
+    // Dalga: kahverengi gürültü → alçak geçiren; 0,14 Hz'lik kabarma (≈7 s'de bir dalga kıyıya vurur)
+    const sSrc = ctx.createBufferSource(); sSrc.buffer = brNoise(ctx, 'brown'); sSrc.loop = true;
+    const sLp = ctx.createBiquadFilter(); sLp.type = 'lowpass'; sLp.frequency.value = 600; sLp.Q.value = 0.5;
+    const sG = ctx.createGain(); sG.gain.value = 0;
+    sSrc.connect(sLp); sLp.connect(sG); sG.connect(out); sSrc.start();
+    const swell = lfo(0.14, 0, sG.gain); lfo(0.14, 260, sLp.frequency);
+    brA = { ctx, out, wBp, wG, gust1, gust2, sLp, sG, swell, live: false, tick: 0 };
+    document.addEventListener('visibilitychange', () => { if (document.hidden && brA.ctx.state === 'running') brA.ctx.suspend(); else if (!document.hidden && brA.live) brA.ctx.resume(); });
+    return brA;
+  }
+  /** Sesi verinin o ayına göre ayarlar; on=false → 400 ms'de söner */
+  function brMix() {
+    const A = brA; if (!A) return;
+    const B = br, f = B && B.F[B.m];
+    const quiet = !B || !brSndOn || PlanetView.isOpen || (typeof state !== 'undefined' && ['playing', 'loading', 'failover'].includes(state.status));
+    const t = A.ctx.currentTime, tc = 0.25;
+    if (quiet) {
+      A.out.gain.setTargetAtTime(0, t, 0.12);
+      if (A.live) { A.live = false; clearInterval(A.tick); setTimeout(() => { if (!A.live && A.ctx.state === 'running') A.ctx.suspend(); }, 600); }
+      return;
+    }
+    if (!A.live) { A.live = true; A.ctx.resume(); A.out.gain.setTargetAtTime(0.9, t, 0.4); clearInterval(A.tick); A.tick = setInterval(brMix, 500); }   // 1,2 s'de belirir
+    if (!f) return;
+    const w = clamp((f.snow || 0) / BR_SNOW_MAX, 0, 1), sea = 1 - clamp((f.ice || 0) / BR_ICE_MAX, 0, 1);
+    A.wG.gain.setTargetAtTime(0.05 + 0.2 * w, t, tc);
+    A.gust1.gain.setTargetAtTime(0.03 + 0.09 * w, t, tc); A.gust2.gain.setTargetAtTime(0.015 + 0.04 * w, t, tc);
+    A.wBp.frequency.setTargetAtTime(380 + 900 * w, t, tc);
+    A.sG.gain.setTargetAtTime(0.06 + 0.34 * sea, t, tc); A.swell.gain.setTargetAtTime(0.04 + 0.26 * sea, t, tc);
+    A.sLp.frequency.setTargetAtTime(420 + 700 * sea, t, tc);
+  }
+  function brSndSync() {
+    const b = detail.querySelector('[data-br-snd]'); if (!b) return;
+    b.setAttribute('aria-pressed', String(brSndOn));
+    b.setAttribute('aria-label', brSndOn ? (EN ? 'Mute the sound of the data' : 'Verinin sesini kapat') : (EN ? 'Play the sound of the data' : 'Verinin sesini aç'));
+  }
   function brShow(B, m) {
     if (br !== B) return;
     B.m = m; const f = B.F[m];
     if (f && f.url) MapGlobe.lwBreath(f.url);
-    brUi(B);
+    brUi(B); brMix();
   }
   function brPlay(B, on) {
     clearTimeout(B.timer); B.play = on; B.loops = 0;
@@ -15883,11 +15958,13 @@ var LiveWorld = (() => {
     let cols = '';
     for (let m = 0; m < 12; m++) cols += '<button type="button" class="br-c" data-br-m="' + m + '" style="--i:' + m + '"><span class="br-b"><i class="ic"></i><i class="sn"></i></span><em>' + BR_MON[m] + '</em></button>';
     return '<div class="lw-row"><div class="lw-d-ic br">' + icon('leaf', 18) + '</div><div class="lw-d-tx"><b>' + (EN ? 'Earth’s breath' : 'Dünya’nın nefesi') + '</b><span data-br-s></span></div>'
+      + '<button type="button" class="br-snd press" data-br-snd>' + icon('volume', 17) + icon('volume-x', 17) + '</button>'
       + '<button type="button" class="br-play press" data-br-play>' + icon('play', 15) + icon('pause', 15) + '</button></div>'
       + '<div class="br-top"><div class="br-yr"><button type="button" class="press" data-br-y="-1" aria-label="' + (EN ? 'Previous year' : 'Önceki yıl') + '">' + icon('chevron-left', 16) + '</button><b data-br-yv></b><button type="button" class="press nx" data-br-y="1" aria-label="' + (EN ? 'Next year' : 'Sonraki yıl') + '">' + icon('chevron-left', 16) + '</button></div>'
       + '<div class="br-st"><span class="ic"><b><span data-br-ice>—</span><small>' + (EN ? 'M km²' : 'mn km²') + '</small></b>' + (EN ? 'Arctic sea ice' : 'Kuzey deniz buzu') + '</span><span class="sn"><b><span data-br-snow>—</span><small>' + (EN ? 'M km²' : 'mn km²') + '</small></b>' + (EN ? 'Northern snow' : 'Kuzey kar örtüsü') + '</span></div></div>'
       + '<div class="br-ch" data-br-ch role="group" aria-label="' + (EN ? 'Months' : 'Aylar') + '"><span class="br-cur" aria-hidden="true"></span>' + cols + '</div>'
       + '<p class="br-lg"><span><i class="sw sn"></i>' + (EN ? 'Snow' : 'Kar') + '</span><span><i class="sw ic"></i>' + (EN ? 'Sea ice' : 'Deniz buzu') + '</span><span><i class="sw dm"></i>' + (EN ? 'Dormant plants (vs. the year’s greenest month)' : 'Uyuyan bitki örtüsü (yılın en yeşil ayına göre)') + '</span></p>'
+      + '<p class="br-lg br-sl">' + icon('volume', 12) + (EN ? 'Sound made from the data, not a recording: wind grows with snow cover, waves with open sea.' : 'Ses veriden üretilir, kayıt değildir: rüzgâr kar örtüsüyle, dalgalar açık denizle büyür.') + '</p>'
       + '<p class="br-nt" data-br-nt hidden></p>'
       + '<p class="br-src">NASA GIBS · MODIS Terra (' + (EN ? 'snow, NDVI' : 'kar, NDVI') + ') · GHRSST MUR (' + (EN ? 'sea ice' : 'deniz buzu') + ')</p>';
   }
@@ -15918,6 +15995,11 @@ var LiveWorld = (() => {
     const B = br; if (!B) return;
     const c = e.target.closest('[data-br-m]'); if (c) { vibrate(4); brPlay(B, false); brShow(B, +c.dataset.brM); return; }
     const y = e.target.closest('[data-br-y]'); if (y) { brYear(+y.dataset.brY); return; }
+    if (e.target.closest('[data-br-snd]')) {
+      vibrate(5); brSndOn = !brSndOn; try { localStorage.setItem(BR_SND_KEY, brSndOn ? '1' : '0'); } catch (err) {}
+      if (brSndOn && typeof state !== 'undefined' && ['playing', 'loading', 'failover'].includes(state.status)) pause();   // açıkça istendi: radyo susar
+      brSndSync(); if (brAudio()) brMix(); return;
+    }
     if (e.target.closest('[data-br-play]')) { vibrate(5); const on = !B.play; if (on && B.m >= B.avail - 1) brShow(B, 0); brPlay(B, on); }
   });
   btnBreath.addEventListener('click', brOpen);
