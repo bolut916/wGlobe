@@ -13747,7 +13747,7 @@ var Surface = (() => {
   const SUN_R_KM = 695700, EARTH_R_KM = 6371.0, AU = 149597870.7;
   const HAPKE_W = [0.175, 0.160, 0.142], HAPKE_B = 0.25, HAPKE_B0 = 1.0, HAPKE_H = 0.06;   // Ti'ca zengin mare (Huzur Denizi)
   const EARTH_P = 0.367;                                                  // Dünya geometrik albedosu
-  const D1N = 512, D1S = 0.25, D2N = 512, D2S = 2;                        // ayrıntı pencereleri: 128 m ve 1024 m
+  const D1N = 512, D1S = 0.25, D2N = 512, D2S = 2, H1_NEAR = 7.6;   // H1_NEAR = 0,04·1,3^20: gölgelendiricideki yakın ışın yürütmesinin erimi                        // ayrıntı pencereleri: 128 m ve 1024 m
   const D1H = D1N * D1S / 2, D2H = D2N * D2S / 2;
 
   // ── Gök mekaniği: Sky ile aynı Schlyter öğeleri; Ay'ın gövde yönelimi IAU WGCCRE 2009 (13 periyodik terim) ──
@@ -13874,6 +13874,13 @@ var Surface = (() => {
   }
   // Oktav o: çap [0,5·2^o, 2·0,5·2^o) m; hücre 4·Dmin; hücre başına Poisson(0,0596·16) krater (Gault dengesi)
   const CR_LAM = 0.0794 * 0.75 * 16;
+  // Apollo 11 alanının ölçülmüş kraterleri (Pustynski & Jones 2010-13 fotogrametrik harita, ALSJ; x doğu, z güney, m):
+  // [x, z, çap, aşınma τ]. Haritada "çok aşınmış" olanlar τ≈0,2, "sığ çukur" τ≈0,45; Double Crater'ın batı yarısı genç ve keskin.
+  // Little West: 30 m çap, LM'nin ≈60 m doğusu (ALSJ a11.clsout); güneybatı kenarının içinde taze 4,5 m krater (Pan 5).
+  const SITE_CR = [[-2.55, -16.4, 8.0, 0.2], [-14.2, -24.1, 5.2, 0.2], [-20.8, -20.9, 3.2, 0.2], [3.4, -5.5, 4.5, 0.45], [21.8, 0.6, 6.4, 0.2],
+    [7.0, 10.2, 2.8, 0.2], [-1.4, 19.0, 2.4, 0.2], [-1.3, 22.4, 1.7, 0.2], [12.3, 31.4, 6.1, 0.2], [-19.5, 9.4, 13.8, 0.08], [-7.2, 12.5, 12.4, 0.4],
+    [65, 0, 30, 0.06], [57.5, 8.5, 4.5, 0.004], [25, 1, 7, 0.3], [47, -21, 13, 0.15]];
+  const SITE_R = 36, LW = [65, 0, 15];
   const crCache = new Map();
   function cratersIn(o, ci, cj) {
     const key = o * 1e12 + (ci + 5e5) * 1e6 + (cj + 5e5); let c = crCache.get(key); if (c) return c;
@@ -13882,7 +13889,10 @@ var Surface = (() => {
     c = [];
     for (let k = 0; k < n; k++) { const x = (ci + r()) * C, z = (cj + r()) * C, D = Dlo / Math.sqrt(1 - 0.75 * r()), tau = r() * TAU_MAX;
       // Kartal'ın oturduğu yer düzdü (Armstrong düz alan seçti; LM eğimi 4,5°): ayakların çevresine etkisi değen >0,8 m krater yok
-      if (D / 2 > 0.4 && Math.hypot(x, z) < D * 1.25 + 7) continue; c.push([x, z, D / 2, tau]); }
+      if (D / 2 > 0.4 && Math.hypot(x, z) < D * 1.25 + 7) continue;
+      // haritalanmış bölgede ≥2 m kraterlerin yerini ölçülmüşler alır
+      if (D >= 2 && (Math.hypot(x, z) < SITE_R || Math.hypot(x - LW[0], z - LW[1]) < LW[2] + D / 2 + 3)) continue; c.push([x, z, D / 2, tau]); }
+    for (const [x, z, D, tau] of SITE_CR) if (D >= Dlo && D < 2 * Dlo && Math.floor(x / C) === ci && Math.floor(z / C) === cj) c.push([x, z, D / 2, tau]);
     if (crCache.size > 400000) crCache.clear(); crCache.set(key, c); return c;
   }
   /** Gradyan gürültü (2B), tam sayı karma ile; [-1,1] civarı */
@@ -13967,7 +13977,7 @@ var Surface = (() => {
 
   // ── Gölgelendiriciler ──
   const GLSL_COMMON = `
-    uniform highp sampler2D uDemA, uDemB, uD1, uD2, uS0, uS1, uS2, uSM;
+    uniform highp sampler2D uDemA, uDemB, uD1, uD2, uS0, uS1, uS2, uSM, uT1;
     uniform vec4 uD1c, uD2c;            // merkez x, merkez z, yarı genişlik, solma başlangıç oranı
     uniform vec3 uKey, uKeyE, uFillD, uFillE, uW; uniform float uKeyR, uExp, uBounce, uSMon, uSMnf, uSMr, uD1on, uD2on;
     uniform mat4 uLVP; uniform vec2 uSMc;
@@ -13989,6 +13999,12 @@ var Surface = (() => {
     vec2 demG(vec2 p){ vec2 ua=p/PX+cA; float w=wAof(ua); vec2 g=vec2(0.); if(w>0.) g=gBil(uDemA,${NA},ua); if(w<1.) g=mix(gBil(uDemB,${NB},p/(2.*PX)+cB),g,w); return g-p/RM; }
     float dWin(vec4 c,vec2 p){ return 1.-smoothstep(c.z*0.69,c.z*0.94,max(abs(p.x-c.x),abs(p.y-c.y))); }
     vec2 dUV(vec4 c,vec2 p){ return (p-c.xy)/(2.*c.z)+0.5; }
+    // Kübik B-spline örnekleme (dört çift-doğrusal okumayla; Sigg & Hadwiger 2005): eğim alanı C² sürekli olur. Alçak Güneş'te
+    // aydınlık/karanlık sınırı eğimin sıfır eşdeğer eğrisidir; çift-doğrusal alanın eşdeğer eğrileri doku ızgarasına oturur (köşeli lekeler).
+    vec4 texBS(sampler2D t,vec2 uv,float n){ vec2 f=uv*n-0.5, i=floor(f), a=f-i, a2=a*a, a3=a2*a;
+      vec2 w0=(1.-3.*a+3.*a2-a3)/6., w1=(4.-6.*a2+3.*a3)/6., w2=(1.+3.*a+3.*a2-3.*a3)/6., w3=a3/6., g0=w0+w1, g1=w2+w3;
+      vec2 p0=(i-1.+w1/g0+0.5)/n, p1=(i+1.+w3/g1+0.5)/n;
+      return g0.y*(g0.x*texture(t,p0)+g1.x*texture(t,vec2(p1.x,p0.y)))+g1.y*(g0.x*texture(t,vec2(p0.x,p1.y))+g1.x*texture(t,p1)); }
     float terrainH(vec2 p){ float h=demH(p); if(uD2on>0.){ float w=dWin(uD2c,p); if(w>0.) h+=w*texture(uD2,dUV(uD2c,p)).r; }
       if(uD1on>0.){ float w=dWin(uD1c,p); if(w>0.) h+=w*texture(uD1,dUV(uD1c,p)).r; } return h; }
   `;
@@ -14007,6 +14023,21 @@ var Surface = (() => {
       if(uD2on>0.){ float w=dWin(uD2c,p); if(w>0.) hz=mix(hz,max(hz,texture(uS2,dUV(uD2c,p)).r),w); }
       if(uD1on>0.){ float w=dWin(uD1c,p); if(w>0.) hz=mix(hz,max(hz,texture(uS1,dUV(uD1c,p)).r),w); }
       return hz; }
+    // Güneş görünürlüğü: ufuk açısını değil görünürlüğü süzer (gölge payının dört komşu dokuda ayrı ayrı hesaplanıp karıştırılması).
+    // Ufuk alanı gölge sınırında süreksizdir; açıyı karıştırıp sonra eşiklemek alçak Güneş'te doku ızgarasına oturmuş köşeli lekeler verir.
+    float visTex(sampler2D t,vec2 uv,float n){ vec2 f=uv*n-0.5, i=floor(f), a=f-i, c=(i+0.5)/n; float d=1./n;
+      float v00=diskVis(texture(t,c).r), v10=diskVis(texture(t,c+vec2(d,0.)).r), v01=diskVis(texture(t,c+vec2(0.,d)).r), v11=diskVis(texture(t,c+vec2(d)).r);
+      return mix(mix(v00,v10,a.x),mix(v01,v11,a.x),a.y); }
+    float sunVis(vec2 p){
+      float v=diskVis(-1.); vec2 ua=p/PX+cA; if(ua.x>1.&&ua.y>1.&&ua.x<${NA - 2}.&&ua.y<${NA - 2}.) v=visTex(uS0,(ua+0.5)/${NA}.,${NA}.);
+      if(uD2on>0.){ float w=dWin(uD2c,p); if(w>0.) v=mix(v,min(v,visTex(uS2,dUV(uD2c,p),${D2N}.)),w); }
+      if(uD1on>0.){ float w=dWin(uD1c,p); if(w>0.){ vec2 uv=dUV(uD1c,p);
+        // Yakın alan (0-${H1_NEAR} m): her pikselde Güneş yönünde ışın yürütmesi, toplam yükseklik dokusundan (sürekli: gölge kenarı arazinin
+        // gerçek biçimini izler). Uzağı ufuk haritası (o da ${H1_NEAR} m'den başlar).
+        float h0=texture(uT1,uv).r, best=-0.35, sd=0.04; vec2 dr=normalize(uKey.xz+vec2(1e-6,0.));
+        for(int k=0;k<20;k++){ sd*=1.3; best=max(best,(texture(uT1,dUV(uD1c,p+dr*sd)).r-h0)/sd); }
+        v=mix(v,min(v,min(visTex(uS1,uv,${D1N}.),diskVis(atan(best)))),w); } }
+      return v; }
     // Nesne gölgeleri (kayalar, astronot): ışık yönünden derinlik haritası; yarı gölge = engel uzaklığı × tan(disk yarıçapı)
     const vec2 PD[8]=vec2[8](vec2(-0.613,0.354),vec2(0.208,-0.784),vec2(0.802,0.402),vec2(-0.196,-0.214),vec2(-0.894,-0.312),vec2(0.493,0.115),vec2(0.077,0.928),vec2(-0.412,0.745));
     float smVis(vec3 p){
@@ -14029,6 +14060,13 @@ var Surface = (() => {
     vec3 noised(vec2 p){ vec2 i=floor(p), f=fract(p); vec2 u=f*f*f*(f*(f*6.-15.)+10.), du=30.*f*f*(f*(f-2.)+1.);
       float a=hh(i),b=hh(i+vec2(1,0)),c=hh(i+vec2(0,1)),d=hh(i+vec2(1,1));
       return vec3(a+(b-a)*u.x+(c-a)*u.y+(a-b-c+d)*u.x*u.y, du*(vec2(b-a,c-a)+(a-b-c+d)*u.yx)); }
+    // Gradyan gürültüsü + analitik türev (değer gürültüsünün türevi kafes noktalarında sıfırdır: ızgara deseni verir)
+    vec2 ghh(vec2 i){ float a=hh(i)*6.2831853; return vec2(cos(a),sin(a)); }
+    vec3 gnoised(vec2 p){ vec2 i=floor(p), f=fract(p); vec2 u=f*f*f*(f*(f*6.-15.)+10.), du=30.*f*f*(f*(f-2.)+1.);
+      vec2 ga=ghh(i), gb=ghh(i+vec2(1,0)), gc=ghh(i+vec2(0,1)), gd=ghh(i+vec2(1,1));
+      float va=dot(ga,f), vb=dot(gb,f-vec2(1,0)), vc=dot(gc,f-vec2(0,1)), vd=dot(gd,f-vec2(1,1));
+      return vec3(va+u.x*(vb-va)+u.y*(vc-va)+u.x*u.y*(va-vb-vc+vd),
+        ga+u.x*(gb-ga)+u.y*(gc-ga)+u.x*u.y*(ga-gb-gc+gd)+du*(u.yx*(va-vb-vc+vd)+vec2(vb,vc)-va)); }
   `;
   const TVS = `${GLSL_COMMON}
     attribute vec2 aG; uniform float uLs, uLh; uniform vec2 uLc; varying vec3 vW;
@@ -14040,38 +14078,45 @@ var Surface = (() => {
       vec2 p=vW.xz; if(uIn>0. && max(abs(p.x-uIc.x),abs(p.y-uIc.y))<uIn) discard;
       vec2 g=demG(p); float alb=1.;
       if(uD2on>0.){ float w=dWin(uD2c,p); if(w>0.){ vec4 d=texture(uD2,dUV(uD2c,p)); g+=w*d.gb; alb*=1.+w*d.a; } }
-      if(uD1on>0.){ float w=dWin(uD1c,p); if(w>0.){ vec4 d=texture(uD1,dUV(uD1c,p)); g+=w*d.gb; alb*=1.+w*d.a; } }
+      if(uD1on>0.){ float w=dWin(uD1c,p); if(w>0.){ vec4 d=texBS(uD1,dUV(uD1c,p),${D1N}.); g+=w*d.gb; alb*=1.+w*d.a; } }
       // Çözülemeyen pürüz (Hapke θ̄≈20°): dalga boyu piksele inince söner
       float px=max(length(fwidth(p)),1e-4); vec2 mg=vec2(0.); float am=0.;
-      for(int k=0;k<4;k++){ float L=0.32/pow(2.,float(k)), f=1.-smoothstep(0.3,0.9,px/L); if(f<=0.) break; vec3 nz=noised(p/L+float(k)*17.3);
-        mg+=nz.yz*(0.07+0.05*float(k))*f; am+=(nz.x-0.5)*0.06*f; }
+      for(int k=0;k<4;k++){ float L=0.32/pow(2.,float(k)), f=1.-smoothstep(0.3,0.9,px/L); if(f<=0.) break;
+        float ra=0.9+float(k)*1.37; mat2 R=mat2(cos(ra),sin(ra),-sin(ra),cos(ra));   // her oktav farklı açıda: eksen hizası kalmaz
+        vec3 nz=gnoised(R*p/L+float(k)*17.3); mg+=(transpose(R)*nz.yz)*(0.05+0.035*float(k))*f; am+=nz.x*0.08*f; }
       vec3 n=normalize(vec3(-g.x-mg.x,1.,-g.y-mg.y)); alb*=1.+am;
-      float vis=diskVis(horizonAt(p))*smVis(vW);
+      float vis=sunVis(p)*smVis(vW);
       gl_FragColor=vec4(tone(shadeRegolith(vW,n,alb,${HAPKE_B0.toFixed(2)},vis)),1.); }`;
   // Kaya: aynı ışık; bazalt parçası (taze yüzey biraz daha parlak), hafif pürüzlü normal
   const RVS2 = `varying vec3 vW; varying vec3 vN; varying vec3 vL;
     void main(){ mat4 m=modelMatrix*instanceMatrix; vec4 w=m*vec4(position,1.); vW=w.xyz; vN=normalize(mat3(m)*normal); vL=position; gl_Position=projectionMatrix*viewMatrix*w; }`;
   // Kartal iniş katı: altın Kapton folyo (buruşuk, ayna gibi), siyah termal örtü, metal. Işık birimi araziyle aynı (I/F·E):
   // c = (k_d + π·f_spec)·cosθ·E; çevre yansıması: aşağıda aydınlık regolit (I/F ≈ 0,11·sin e), yukarıda kara gök
-  const LVS = `varying vec3 vW; varying vec3 vN; varying vec3 vL;
-    void main(){ vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; vN=normalize(mat3(modelMatrix)*normal); vL=position+modelMatrix[3].xyz*0.37; gl_Position=projectionMatrix*viewMatrix*w; }`;
+  const LVS = `varying vec3 vW; varying vec3 vN; varying vec3 vL; varying vec2 vUv;
+    void main(){ vUv=uv; vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; vN=normalize(mat3(modelMatrix)*normal); vL=position+modelMatrix[3].xyz*0.37; gl_Position=projectionMatrix*viewMatrix*w; }`;
   const LFS = `${GLSL_COMMON}${GLSL_SHADE}
-    uniform float uMat; varying vec3 vW; varying vec3 vN; varying vec3 vL;
+    uniform float uMat; uniform sampler2D uTx; varying vec3 vW; varying vec3 vN; varying vec3 vL; varying vec2 vUv;
     void main(){
       vec3 n=normalize(vN); if(!gl_FrontFacing) n=-n;
       vec3 F0=vec3(0.04), kd=vec3(0.03); float sp=24., cr=0.;
       if(uMat<0.5){ F0=vec3(0.98,0.70,0.30); kd=vec3(0.16,0.10,0.035); sp=70.; cr=0.3; }       // altın folyo
       else if(uMat<1.5){ F0=vec3(0.05); kd=vec3(0.028); sp=18.; cr=0.12; }                         // siyah örtü
       else if(uMat<2.5){ F0=vec3(0.30,0.29,0.27); kd=vec3(0.07); sp=36.; }                         // motor çanı, gri metal
-      else { F0=vec3(0.86,0.86,0.84); kd=vec3(0.06); sp=140.; cr=0.18; }                          // gümüş folyo
+      else if(uMat<3.5){ F0=vec3(0.86,0.86,0.84); kd=vec3(0.06); sp=140.; cr=0.18; }              // gümüş folyo
+      else if(uMat<4.5){ kd=pow(texture(uTx,vUv).rgb,vec3(2.2))*0.5; F0=vec3(0.03); sp=6.; }         // naylon bayrak
+      else if(uMat<5.5){ vec2 g=fract(vUv*vec2(30.,6.)); float gp=step(0.9,max(g.x,g.y));          // güneş pilleri, gümüş aralıklar
+        kd=mix(vec3(0.006,0.008,0.022),vec3(0.08),gp); F0=mix(vec3(0.05,0.06,0.1),vec3(0.8),gp); sp=mix(500.,80.,gp); }
+      else if(uMat<6.5){ vec2 g=fract(vUv*10.); float rm=step(0.84,max(g.x,g.y));                 // 10×10 köşe küp (erimiş silika) yuvaları
+        kd=mix(vec3(0.012),vec3(0.1),rm); F0=mix(vec3(0.045),vec3(0.7),rm); sp=mix(900.,60.,rm); }
+      else { F0=vec3(0.04); kd=vec3(0.02); sp=10.; }                                                // siyah kılıf
       float crease=0.;
-      if(cr>0.){ vec3 q=vL*vec3(1.,1.3,1.); vec3 a=noised(q.xz*13.+q.y*9.), b=noised(q.zy*29.+q.x*7.), c2=noised(q.xy*67.+3.);
+      if(cr>0.){ vec3 q=vL*vec3(1.,1.3,1.); vec3 a=noised(q.xz*4.5+q.y*3.), b=noised(q.zy*10.+q.x*2.5), c2=noised(q.xy*23.+3.);   // buruşukluk 5-25 cm (yüzey kıvrımı), cm altı yok: örneklemede kumlanmaz
         // buruşuk folyo: sırt (|gürültü|) biçimli kıvrımlar, iri dalgalanma zayıf
         n=normalize(n+(vec3(a.y,b.y,a.z)*0.45+vec3(b.z,c2.y,b.y)*0.8+vec3(c2.y,c2.z,a.y)*0.5)*cr);
         crease=smoothstep(0.08,0.0,abs(b.x-0.5))*0.6+smoothstep(0.06,0.0,abs(c2.x-0.5))*0.4; }
       vec3 v=normalize(cameraPosition-vW), l=uKey, h=normalize(l+v); float nl=max(dot(n,l),0.), nh=max(dot(n,h),0.);
       vec3 Fs=F0+(1.-F0)*pow(1.-max(dot(h,v),0.),5.);
-      float vis=diskVis(horizonAt(vW.xz))*smVis(vW+normalize(vN)*0.04);
+      float vis=sunVis(vW.xz)*smVis(vW+normalize(vN)*0.04);
       vec3 c=(kd+3.14159*Fs*(sp+8.)/(8.*3.14159)*pow(nh,sp))*nl*uKeyE*vis;
       vec3 r=reflect(-v,n); float gnd=smoothstep(0.06,-0.08,r.y);
       vec3 Fr=F0+(1.-F0)*pow(1.-max(dot(n,v),0.),5.);
@@ -14081,7 +14126,7 @@ var Surface = (() => {
   const RFS2 = `${GLSL_COMMON}${GLSL_SHADE}
     varying vec3 vW; varying vec3 vN; varying vec3 vL;
     void main(){ vec3 nz=noised(vL.xz*6.+vL.y*3.), nz2=noised(vL.zy*14.+5.); vec3 n=normalize(vN+vec3(nz.y,0.,nz.z)*0.18+vec3(nz2.y,nz2.z,0.)*0.08);
-      float alb=1.25+(nz.x-0.5)*0.35; float vis=diskVis(horizonAt(vW.xz))*smVis(vW);
+      float alb=1.25+(nz.x-0.5)*0.35; float vis=sunVis(vW.xz)*smVis(vW);
       gl_FragColor=vec4(tone(shadeRegolith(vW,n,alb,0.35,vis)),1.); }`;
   // Ayak izi: sıkışmış regolit; peri-kalesi yapısı ezildiği için karşı-yön parlaması zayıflar (B0 düşer)
   const FVS = `attribute float aA; varying vec3 vW; varying vec2 vUv; varying vec3 vN; varying vec3 vT; varying float vA;
@@ -14091,7 +14136,7 @@ var Surface = (() => {
     uniform sampler2D uBoot; varying vec3 vW; varying vec2 vUv; varying vec3 vN; varying vec3 vT; varying float vA;
     void main(){ vec4 b=texture(uBoot,vUv); if(b.a<0.02) discard; vec3 bt=normalize(cross(vN,vT));
       vec2 d=(b.rg-0.5)*2.4; vec3 n=normalize(vN+vT*(-d.x)+bt*(d.y));
-      float vis=diskVis(horizonAt(vW.xz))*smVis(vW);
+      float vis=sunVis(vW.xz)*smVis(vW);
       vec3 c=shadeRegolith(vW,n,1.0,mix(${HAPKE_B0.toFixed(2)},0.25,b.a),vis);
       gl_FragColor=vec4(tone(c),b.a*vA); }`;
   // Toz taneleri: balistik (havasız: süzülmez, tam parabol), küçük küreler gibi aydınlanır
@@ -14099,7 +14144,7 @@ var Surface = (() => {
     attribute float aS; uniform float uPx; varying vec3 vC;
     void main(){ vec4 mv=viewMatrix*vec4(position,1.); gl_Position=projectionMatrix*mv; gl_PointSize=clamp(aS*uPx/-mv.z,1.,24.);
       vec3 v=normalize(cameraPosition-position); float cg=dot(uKey,v); float ph=(1.-0.0625)/pow(1.-0.5*cg+0.0625,1.5)*0.25;
-      vec3 w=uW*1.2; float vis=diskVis(horizonAt(position.xz)); vC=tone(w*ph*uKeyE*vis*1.4+w*0.05*uFillE); }`;
+      vec3 w=uW*1.2; float vis=sunVis(position.xz); vC=tone(w*ph*uKeyE*vis*1.4+w*0.05*uFillE); }`;
   const DFS = `varying vec3 vC; void main(){ vec2 q=gl_PointCoord-0.5; if(dot(q,q)>0.25) discard; gl_FragColor=vec4(vC,1.); }`;
   // Gök: yıldızlar (Hipparcos), ICRF→yerel matrisle; parlaklık Güneş ışınımına göre gerçek oranında
   const STVS = `attribute vec2 aMB; uniform mat3 uM; uniform float uExp, uPixSr, uPx; varying vec3 vC;
@@ -14153,7 +14198,7 @@ var Surface = (() => {
       uD1c: { value: new THREE.Vector4(0, 0, D1H, 0) }, uD2c: { value: new THREE.Vector4(0, 0, D2H, 0) }, uD1on: { value: 0 }, uD2on: { value: 0 },
       uKey: { value: V3(0, 1, 0) }, uKeyE: { value: V3(1, 1, 1) }, uKeyR: { value: 0.00465 }, uFillD: { value: V3(0, 1, 0) }, uFillE: { value: V3(0, 0, 0) },
       uW: { value: V3(...HAPKE_W) }, uExp: { value: 2 }, uBounce: { value: 0 }, uSMon: { value: 0 }, uSMnf: { value: 599 }, uSMr: { value: 48 },
-      uLVP: { value: new THREE.Matrix4() }, uSMc: { value: new THREE.Vector2() } };
+      uLVP: { value: new THREE.Matrix4() }, uSMc: { value: new THREE.Vector2() }, uT1: { value: dataTex(null, D1N, 1, true) } };
     D0.tex = S0tex;
     // Arazi: 12 iç içe ızgara (0,25 m → 512 m aralık), her biri kendi aralığına oturur; dış kenarda kaba ızgaraya biçim geçişi
     const N = 96;
@@ -14200,6 +14245,8 @@ var Surface = (() => {
         for (let k = 1; k <= 9; k++) { const p = A.clone().addScaledVector(dir, L * k / 10.2); strut(p.clone().add(V3(0, 0, -0.26)), p.clone().add(V3(0, 0, 0.26)), 0.016, silver); }
         const porch = lmAdd(new THREE.BoxGeometry(0.62, 0.05, 1.0), silver); porch.position.set(-2.46, 3.2, 0); }
     });
+    // Gerçek duruş: "Neil landed with the LM rotated 13.3 degrees counterclockwise from east-west" (ALSJ fotogrametri)
+    const cY = Math.cos(LM_YAW), sY = Math.sin(LM_YAW); LMPADS = LMPADS.map(([x, z]) => [x * cY + z * sY, -x * sY + z * cY]); lm.rotation.y = LM_YAW;
     scene.add(lm);
     // Ayak izi (A7L dış bot tabanı: enine kabartmalar), sıkışmış regolit
     prints = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.33, 0.14).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ vertexShader: FVS, fragmentShader: FFS, transparent: true, depthWrite: false,
@@ -14256,6 +14303,134 @@ var Surface = (() => {
     x.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c); t.minFilter = THREE.LinearMipmapLinearFilter; return t;
   }
 
+  // ── Apollo 11 alanı: bırakılanlar, fotogrametrik konumlarında ──
+  // Konumlar: Pustynski & Jones, "Photogrammetric Analysis of Apollo 11 Imagery" (ALSJ, 2010-13) kamera-istasyon haritası;
+  // harita ölçeği gt11 kayasının metinde verilen uzaklığıyla (25,5 m) düzeltildi. Bayrak: LM merkezine 10,7 m, +Y ayağına 7,8 m.
+  const LM_YAW = 13.3 * D2R;
+  const A11 = { flag: [-8.72, -6.20], tv: [-15.4, -18.6], lrrr: [-2.35, 21.1], cover: [1.08, 22.6], psep: [-0.2, 28.0], mesa: [-3.25, -2.0], seq: [3.25, 2.0], ladder: [-5.4, 1.3] };
+  // Haritalanmış kayalar: f (0,5 m; LM'ye 31 m, TV'nin 10 m batısı), r2-r3 (0,7-0,8 m), gt11 (yarık kaya, PSEP'in 2 m kuzeyi)
+  const SITE_ROCKS = [[-24.8, -17.9, 0.5, 3], [21.6, 23.0, 0.75, 4], [22.6, 25.0, 0.75, 5], [-0.45, 25.5, 0.3, 3], [-0.15, 25.7, 0.26, 4]];
+  const T_EVA_END = Date.UTC(1969, 6, 21, 5, 11), T_LIFTOFF = Date.UTC(1969, 6, 21, 17, 54);   // kapak kapandı; kalkış (124:22:00 GET)
+  let site = null, siteNear = [];
+  function seatLM() {
+    if (!lm) return; const h = LMPADS.map(([x, z]) => groundH(x, z)), r2 = 2 * 4.72 * 4.72;
+    let gx = 0, gz = 0; LMPADS.forEach(([x, z], i) => { gx += h[i] * x / r2; gz += h[i] * z / r2; });   // ayak düzlemi (en küçük kareler; dört ayak simetrik)
+    lm.position.y = (h[0] + h[1] + h[2] + h[3]) / 4 - 0.03;
+    lm.quaternion.setFromUnitVectors(V3(0, 1, 0), V3(-gx, 1, -gz).normalize()).multiply(new THREE.Quaternion().setFromAxisAngle(V3(0, 1, 0), LM_YAW));
+  }
+  function flagTex(fade) {
+    const W = 380, H = 200, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+    const col = (r, g, b) => `rgb(${Math.round(r + (255 - r) * fade)},${Math.round(g + (255 - g) * fade)},${Math.round(b + (255 - b) * fade)})`;
+    for (let k = 0; k < 13; k++) { x.fillStyle = k % 2 ? col(255, 255, 255) : col(178, 34, 52); x.fillRect(0, k * H / 13, W, H / 13 + 1); }
+    const uw = W * 0.4, uh = H * 7 / 13; x.fillStyle = col(60, 59, 110); x.fillRect(0, 0, uw, uh); x.fillStyle = col(255, 255, 255);
+    for (let r = 0; r < 9; r++) for (let k = 0; k < (r % 2 ? 5 : 6); k++) { x.beginPath(); x.arc(uw / 12 * (2 * k + 1 + (r % 2)), uh / 10 * (r + 1), 3.2, 0, 6.283); x.fill(); }
+    const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t;
+  }
+  function buildSite() {
+    if (site) { seatSite(); siteEra(); return; }
+    const blank = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); blank.needsUpdate = true;
+    const mat = (k, tx) => new THREE.ShaderMaterial({ vertexShader: LVS, fragmentShader: LFS, side: THREE.DoubleSide, uniforms: Object.assign({}, U, { uMat: { value: k }, uTx: { value: tx || blank } }) });
+    const gold = mat(0), black = mat(1), grey = mat(2), silver = mat(3), cells = mat(5), cubes = mat(6), rubber = mat(7);
+    const G = () => { const g = new THREE.Group(); scene.add(g); return g; }, add = (g, geo, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.layers.set(0); g.add(o); return o; };
+    const rod = (g, a, b, r, m) => { const d = b.clone().sub(a), o = add(g, new THREE.CylinderGeometry(r, r, d.length(), 8), m); o.position.copy(a).add(b).multiplyScalar(0.5); o.quaternion.setFromUnitVectors(V3(0, 1, 0), d.normalize()); return o; };
+    site = { items: [] }; const item = (g, x, z, yaw) => { g.rotation.y = yaw; site.items.push({ g, x, z }); return g; };
+    // Bayrak (Platoff; ALSJ 4.4): direk 235 cm, 18 cm gömülü; yatay çubuk tam açılamadı: kumaş 158 cm, çubukta 118 cm'ye sıkıştı.
+    // Fazla boy kıvrım olur: L(1+(Ak)²/4)=1,58 m, 5 kıvrımda k=2π·5/1,18 → genlik A=4,4 cm. Çubuk doğunun 24° güneyine bakar; direk ≈2° batıya yatık.
+    { const g = item(G(), ...A11.flag, Math.atan2(-0.4067, 0.9135)), cl = new THREE.PlaneGeometry(1.18, 0.83, 48, 12), p = cl.attributes.position, k = 2 * Math.PI * 5 / 1.18;
+      for (let i = 0; i < p.count; i++) { const u = p.getX(i) + 0.59, v = 0.415 - p.getY(i); p.setXYZ(i, u, 2.17 - 0.02 - v, 0.044 * Math.sin(k * u) * (0.85 + 0.15 * v / 0.83)); }
+      cl.computeVertexNormals(); const pole = new THREE.Group(); g.add(pole); pole.rotation.z = 2 * D2R;   // tepe batıya (bayrak doğuya bakar; ağırlık merkezini dengelemek için geriye yatırıldı)
+      rod(pole, V3(0, -0.18, 0), V3(0, 2.17, 0), 0.0125, silver); rod(pole, V3(0, 2.16, 0), V3(1.18, 2.16, 0), 0.008, silver); add(pole, cl, mat(4, flagTex(0)));
+      site.flagUp = g; site.near = [[...A11.flag, 0.12, 2.2]]; }
+    // Kalkışta egzoz bayrağı devirdi (Aldrin): LM'den dışa doğru yatar. Çıplak güneşte 57 yıl: UV ile ağarmış olması beklenir (gözlenmedi).
+    { const d = [A11.flag[0], A11.flag[1]], L = Math.hypot(...d), g = item(G(), ...A11.flag, Math.atan2(-d[0] / L, -d[1] / L)), cl = new THREE.PlaneGeometry(1.18, 0.83, 24, 8), p = cl.attributes.position;
+      for (let i = 0; i < p.count; i++) { const u = p.getX(i) + 0.59, v = p.getY(i) + 0.415; p.setXYZ(i, u * 0.92, 0.012 + 0.03 * Math.max(0, Math.sin(u * 9 + v * 4)) * u, -2.17 + v); }
+      cl.computeVertexNormals(); rod(g, V3(0, 0.0125, 0.18), V3(0, 0.0125, -2.17), 0.0125, silver); rod(g, V3(0, 0.02, -2.17), V3(1.1, 0.02, -2.17), 0.008, silver); add(g, cl, mat(4, flagTex(0.75)));
+      site.flagDown = g; drapeable(g); }
+    // TV kamerası üç ayak üstünde, LM'ye bakar; kablo MESA'ya (Quad IV, kuzeybatı) uzanır
+    { const [x, z] = A11.tv, g = item(G(), x, z, Math.atan2(x, z));
+      for (let k = 0; k < 3; k++) { const a = k * 2.094 + 0.3; rod(g, V3(0, 1.0, 0), V3(Math.cos(a) * 0.42, 0, Math.sin(a) * 0.42), 0.011, silver); }
+      add(g, new THREE.BoxGeometry(0.165, 0.11, 0.27), grey, 0, 1.08, 0); const ln = add(g, new THREE.CylinderGeometry(0.035, 0.035, 0.09, 16), rubber, 0, 1.08, -0.175); ln.rotation.x = Math.PI / 2;
+      rod(g, V3(-0.05, 1.135, 0.06), V3(-0.05, 1.18, 0.06), 0.006, silver); rod(g, V3(-0.05, 1.18, 0.06), V3(-0.05, 1.18, -0.06), 0.006, silver); rod(g, V3(-0.05, 1.18, -0.06), V3(-0.05, 1.135, -0.06), 0.006, silver);
+      site.near.push([x, z, 0.6, 0.5]); }
+    // PSEP (ALSJ 4.1): iki güneş paneli 1,866×0,328 m, alt kenarlar 1,793 m, üst kenarlar 1,463 m ayrık, düşeyden 30° içe yatık
+    { const [x, z] = A11.psep, g = item(G(), x, z, 0);
+      add(g, new THREE.BoxGeometry(0.42, 0.56, 0.42), silver, 0, 0.28, 0); rod(g, V3(0.1, 0.56, 0.1), V3(0.1, 1.08, 0.1), 0.011, silver);
+      add(g, new THREE.ConeGeometry(0.045, 0.14, 12), silver, 0.1, 1.15, 0.1);
+      [-1, 1].forEach(sd => { const pn = add(g, new THREE.BoxGeometry(0.012, 0.328, 1.866), cells, sd * 0.814, 0.40, 0); pn.rotation.z = sd * 30 * D2R;
+        rod(g, V3(sd * 0.21, 0.38, 0.5), V3(sd * 0.75, 0.40, 0.5), 0.008, silver); rod(g, V3(sd * 0.21, 0.38, -0.5), V3(sd * 0.75, 0.40, -0.5), 0.008, silver); });
+      site.near.push([x, z, 1.9, 0.4]); }
+    // LRRR: 100 köşe küplük 0,445 m dizi (ALSJ ölçümü), Dünya'ya yöneltildi: buradan Dünya'nın ortalama yönü batıya 23,5° eğik
+    { const [x, z] = A11.lrrr, g = item(G(), x, z, 0), la = 0.67416 * D2R, lo = 23.47314 * D2R, en = V3(-Math.sin(lo), Math.cos(la) * Math.cos(lo), Math.sin(la) * Math.cos(lo)).normalize();
+      add(g, new THREE.BoxGeometry(0.62, 0.07, 0.55), silver, 0, 0.035, 0); rod(g, V3(0.2, 0.07, 0), V3(0.12, 0.3, 0), 0.015, silver); rod(g, V3(-0.2, 0.07, 0), V3(-0.12, 0.38, 0), 0.015, silver);
+      const ar = new THREE.Group(); ar.position.set(0, 0.36, 0); ar.quaternion.setFromUnitVectors(V3(0, 1, 0), en); g.add(ar);
+      const bx = new THREE.BoxGeometry(0.445, 0.05, 0.445), m = new THREE.Mesh(bx, [silver, silver, cubes, silver, silver, silver]); m.layers.set(0); ar.add(m);
+      site.near.push([x, z, 0.8, 0.2]);
+      const cv2 = item(G(), ...A11.cover, 0.4); add(cv2, new THREE.BoxGeometry(0.47, 0.025, 0.47), silver, 0, 0.0125, 0); drapeable(cv2); }
+    // TV kablosu: zeminde gevşek kıvrımlarla (beyaz-siyah değil: siyah kılıflı)
+    site.cable = new THREE.Mesh(new THREE.BufferGeometry(), rubber); site.cable.layers.set(0); scene.add(site.cable);
+    // Kalkışta saçılan yalıtım parçaları ("Look at that stuff go all over the place"; LROC'ta 120 m'ye kadar seçilenler var)
+    { const r = prng(4242); site.foil = [];
+      for (let k = 0; k < 56; k++) { const d = 4.2 + Math.min(110, -Math.log(1 - r() * 0.999) * 11), a = r() * 6.283, s = 0.05 + Math.pow(r(), 2.2) * 0.42;
+        site.foil.push({ x: Math.cos(a) * d, z: Math.sin(a) * d, s, yaw: r() * 6.283, gold: r() < 0.62, seed: k }); }
+      site.foilG = new THREE.Mesh(new THREE.BufferGeometry(), gold); site.foilB = new THREE.Mesh(new THREE.BufferGeometry(), black);
+      [site.foilG, site.foilB].forEach(m => { m.layers.set(0); scene.add(m); }); }
+    // Tarihî ayak izleri: 1969/1978 haritalarındaki yollar (yaklaşık) + LM çevresindeki çiğnenmiş alan
+    { const r = prng(1969), S = A11, L = [];
+      const walk = (pts, stride, lope) => { for (let i = 0; i < pts.length - 1; i++) { const [ax, az] = pts[i], [bx, bz] = pts[i + 1], len = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / len, uz = (bz - az) / len;
+          let sd = 1; for (let t = 0; t < len; t += stride) { const j = (r() - 0.5) * 0.25, sx = ax + ux * t + (-uz) * (0.13 * sd + j), sz2 = az + uz * t + ux * (0.13 * sd + j), yaw = Math.atan2(ux, uz) + (r() - 0.5) * 0.3;
+            L.push([sx, sz2, yaw]); if (lope) L.push([sx + uz * 0.26, sz2 - ux * 0.26, yaw]); sd = -sd; } } };
+      walk([S.ladder, S.mesa, [-9, -10], S.tv], 0.72); walk([S.tv, [-11, -12], S.flag, S.mesa], 0.75);
+      walk([S.ladder, [-10.7, 2.5], S.flag, [-1.5, -11.6], [0.5, -6.5]], 0.7); walk([S.ladder, [-14.7, 3.0], [-8, 4], S.ladder], 0.72);
+      walk([S.seq, [1, 10], S.lrrr, S.psep, [3, 20], S.seq], 0.7); walk([S.seq, [10, 7], [16.7, 9.9], [35, 11], [54.7, 9.9]], 1.6, true);
+      walk([[54.7, 9.9], [36, 5], [14, 4], S.seq], 1.6, true);
+      for (let k = 0; k < 260; k++) { const a = r() * 6.283, d = 3.3 + Math.pow(r(), 1.6) * 6.5, w = Math.cos(a - Math.atan2(-2.0, -3.25)); if (w < -0.4 && r() < 0.6) continue;
+        L.push([Math.cos(a) * d, Math.sin(a) * d, r() * 6.283]); }
+      site.prints = L.slice(0, 1500);
+      site.pm = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.33, 0.14).rotateX(-Math.PI / 2), prints.material, site.prints.length);
+      const a = new THREE.InstancedBufferAttribute(new Float32Array(site.prints.length).fill(0.8), 1); site.pm.geometry.setAttribute('aA', a);
+      site.pm.frustumCulled = false; site.pm.layers.set(2); site.pm.renderOrder = 19; scene.add(site.pm); }
+    seatSite(); siteEra();
+  }
+  /** Yere yatan nesne: çocukların dönüşleri geometriye gömülür, her köşe zemine göre yüksekliğini korur */
+  function drapeable(g) { g.updateMatrix(); g.children.forEach(m => { m.updateMatrix(); m.geometry.applyMatrix4(m.matrix); m.position.set(0, 0, 0); m.quaternion.identity(); m.scale.set(1, 1, 1);
+    m.geometry.userData.y0 = Float32Array.from(m.geometry.attributes.position.array); }); g.userData.drape = true; }
+  function drape(g) { const c = Math.cos(g.rotation.y), s = Math.sin(g.rotation.y), gy = g.position.y;
+    g.children.forEach(m => { const p = m.geometry.attributes.position, o = m.geometry.userData.y0;
+      for (let i = 0; i < p.count; i++) { const x = o[i * 3], z = o[i * 3 + 2], wx = g.position.x + x * c + z * s, wz = g.position.z - x * s + z * c; p.setY(i, groundH(wx, wz) - gy + o[i * 3 + 1]); }
+      p.needsUpdate = true; m.geometry.computeVertexNormals(); m.geometry.computeBoundingSphere(); }); }
+  /** Hepsini zemine oturt (ayrıntı penceresi taşınınca da) */
+  function seatSite() {
+    if (!site) return; seatLM();
+    site.items.forEach(({ g, x, z }) => { g.position.set(x, groundH(x, z), z); if (g.userData.drape) drape(g); });
+    siteNear = site.near.map(([x, z, D, h]) => [x, z, D, groundH(x, z) + h]);
+    // kablo
+    { const [ax, az] = A11.mesa, [bx, bz] = A11.tv, n = 90, pts = [], ux = bx - ax, uz = bz - az, L = Math.hypot(ux, uz);
+      for (let i = 0; i <= n; i++) { const t = i / n, off = 0.9 * Math.sin(Math.PI * t) + 0.3 * Math.sin(3.7 * Math.PI * t + 1), x = ax + ux * t - uz / L * off, z = az + uz * t + ux / L * off;
+        pts.push(V3(x, groundH(x, z) + 0.008, z)); }
+      const gy = groundH(bx, bz); pts.push(V3(bx, gy + 0.5, bz)); pts.push(V3(bx, gy + 1.03, bz));
+      const lp = new THREE.Vector3(-2.3, 1.0, -2.3).applyQuaternion(lm.quaternion).add(lm.position); pts.unshift(V3(ax, groundH(ax, az) + 0.3, az)); pts.unshift(lp);
+      site.cable.geometry.dispose(); site.cable.geometry = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 360, 0.0065, 6, false); }
+    // folyo parçaları: buruşuk dörtgenler, zemine yatık
+    { const acc = { g: [[], []], b: [[], []] };
+      site.foil.forEach(f => { const r = prng(hash3(f.seed, 5, 9)), pg = new THREE.PlaneGeometry(f.s, f.s * (0.5 + r() * 0.8), 4, 4).rotateX(-Math.PI / 2), p = pg.attributes.position;
+        for (let i = 0; i < p.count; i++) p.setY(i, Math.abs(r() - 0.5) * f.s * 0.35);
+        pg.rotateY(f.yaw); pg.translate(f.x, groundH(f.x, f.z) + 0.004, f.z); const ng = pg.toNonIndexed(); ng.computeVertexNormals();
+        const t = f.gold ? acc.g : acc.b; t[0].push(...ng.attributes.position.array); t[1].push(...ng.attributes.normal.array); });
+      [[site.foilG, acc.g], [site.foilB, acc.b]].forEach(([m, [P, N]]) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
+        g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(P.length / 3 * 2), 2)); m.geometry.dispose(); m.geometry = g; }); }
+    // ayak izleri
+    { const q = new THREE.Quaternion(), q2 = new THREE.Quaternion(), M = new THREE.Matrix4();
+      site.prints.forEach(([x, z, yaw], i) => { q.setFromUnitVectors(V3(0, 1, 0), groundN(x, z)).multiply(q2.setFromAxisAngle(V3(0, 1, 0), yaw + Math.PI / 2));
+        site.pm.setMatrixAt(i, M.compose(V3(x, groundH(x, z) + 0.004, z), q, V3(1, 1, 1))); }); site.pm.instanceMatrix.needsUpdate = true; }
+  }
+  /** Zamana göre: inişte (1969 menüsü) alan bomboş; EVA'dan sonra bayrak dik; kalkıştan sonra devrik */
+  function siteEra() {
+    if (!site) return; const t = simT(), pre = t < T_EVA_END, up = t < T_LIFTOFF;
+    site.items.forEach(({ g }) => { g.visible = !pre; }); site.flagUp.visible = !pre && up; site.flagDown.visible = !pre && !up;
+    [site.cable, site.foilG, site.foilB].forEach(m => { m.visible = !pre && (m === site.cable || !up); }); site.pm.visible = !pre;
+    site.on = !pre; site.flagOn = !pre && up;
+  }
+
   // ── İş kuyruğu: ağır hesaplar kare başına süre bütçesiyle ──
   const jobs = [];
   function job(name, gen, done) { const i = jobs.findIndex(j => j.name === name); if (i >= 0) jobs.splice(i, 1); jobs.push({ name, gen, done }); }
@@ -14269,13 +14444,15 @@ var Surface = (() => {
         for (let i = 0; i < N; i++) { for (let j = 0; j < N; j++) { const x = x0 + (j + 0.5) * W.S, z = z0 + (i + 0.5) * W.S;
           let h = demH(x, z) + data[(i * N + j) * 4]; if (W === D1 && D2.data) h += dW(D2, x, z) * dS(D2, x, z, 0); tot[i * N + j] = h; } if ((i & 15) === 15) yield; }
         const sh = new Float32Array(N * N);
-        yield* genHorizon(tot, N, W.S, x0, z0, keyDir, W === D1 ? 32 : 900, W.S, W === D1 ? 1.075 : 1.07, sh);
+        yield* genHorizon(tot, N, W.S, x0, z0, keyDir, W === D1 ? 32 : 900, W === D1 ? H1_NEAR : W.S, W === D1 ? 1.075 : 1.07, sh);
         return sh;
       })(), sh => {
         W.data = data; W.cx = cx; W.cz = cz; W.tot = tot; W.sh = sh; W.key = keyDir.slice();
+        if (W === D1) { const c0 = tot[(N >> 1) * N + (N >> 1)], rel = new Float32Array(N * N); for (let k = 0; k < N * N; k++) rel[k] = tot[k] - c0; setHalf(U.uT1.value, rel); }
         setHalf(W.tex, data); setHalf(W.shTex, sh);
         const u = W === D1 ? U.uD1c : U.uD2c; u.value.set(cx, cz, W.H, 0); (W === D1 ? U.uD1on : U.uD2on).value = 1;
         if (then) then();
+        if (W === D1 && site) seatSite();
       });
     });
   }
@@ -14285,7 +14462,7 @@ var Surface = (() => {
     const k = keyDir.slice(), s0 = new Float32Array(NA * NA);
     job('h0', genHorizon(D0.arr, NA, PX, 0, 0, k, 12000, PX, 1.06, s0), sh => { D0.sh = sh; setHalf(D0.tex, sh); });
     [D2, D1].forEach(W => { if (!W.tot) return; const sh = new Float32Array(W.N * W.N);
-      job(W === D1 ? 'h1r' : 'h2r', genHorizon(W.tot, W.N, W.S, 0, 0, k, W === D1 ? 32 : 900, W.S, W === D1 ? 1.075 : 1.07, sh), s => { W.sh = s; W.key = k; setHalf(W.shTex, s); }); });
+      job(W === D1 ? 'h1r' : 'h2r', genHorizon(W.tot, W.N, W.S, 0, 0, k, W === D1 ? 32 : 900, W === D1 ? H1_NEAR : W.S, W === D1 ? 1.075 : 1.07, sh), s => { W.sh = s; W.key = k; setHalf(W.shTex, s); }); });
   }
 
   // ── Kaya yerleşimi (Golombek–Rapp): F_k(D)=k·e^(−qD), q=1,79+0,152/k ──
@@ -14300,6 +14477,7 @@ var Surface = (() => {
     return Math.min(k, 0.3);
   }
   let rockAt = null, rocksNear = [];
+  const clearOf = (x, z, D) => [A11.flag, A11.tv, A11.psep, A11.lrrr, A11.cover].some(([a, b]) => Math.hypot(x - a, z - b) < 1.4 + D) || Math.hypot(x, z) < 5.2 + D;
   function placeRocks(px, pz) {
     rockAt = [px, pz]; const per = rockMeshes.map(() => []), near = [];
     const mtx = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
@@ -14311,11 +14489,14 @@ var Surface = (() => {
         let n = 0, p = Math.exp(-lam), s = p; const u = r(); while (u > s && n < 40) { n++; p *= lam / n; s += p; }
         for (let k = 0; k < n; k++) {
           const x = (ci + r()) * C, z = (cj + r()) * C, D = a * Math.pow(b / a, r()), v = (bi >= 2 ? 3 : 0) + Math.floor(r() * 3), y = groundH(x, z) - D * (0.12 + r() * 0.2);
+          if (bi >= 2 && clearOf(x, z, D)) continue;
           e.set((r() - 0.5) * 0.6, r() * 6.283, (r() - 0.5) * 0.6); q.setFromEuler(e); mtx.compose(V3(x, y, z), q, V3(D, D, D));
           if (per[v].length < rockMeshes[v].instanceMatrix.count) per[v].push(mtx.clone()); if (D > 0.3) near.push([x, z, D, y]);
         }
       }
     });
+    SITE_ROCKS.forEach(([x, z, D, v], i) => { if (Math.hypot(x - px, z - pz) > 300) return; e.set(0.2 * i, i * 1.7, -0.1 * i); q.setFromEuler(e);
+      const y = groundH(x, z) - D * 0.18; mtx.compose(V3(x, y, z), q, V3(D, D, D)); per[v].push(mtx.clone()); if (D > 0.3) near.push([x, z, D, y]); });
     per.forEach((L, v) => { const im = rockMeshes[v]; L.forEach((m, i) => im.setMatrixAt(i, m)); im.count = L.length; im.instanceMatrix.needsUpdate = true; });
     if (lm) { const gy = lm.position.y; near.push([0, 0, 4.6, gy + 2.5]); LMPADS.forEach(([x, z]) => near.push([x, z, 0.55, gy + 0.4])); }
     rocksNear = near;
@@ -14342,7 +14523,7 @@ var Surface = (() => {
     } else { P.vy -= g * dt; P.airT += dt; }
     const nx = P.x + P.vx * dt, nz = P.z + P.vz * dt;
     // Büyük kayalara takılma
-    let ox = nx, oz = nz; for (const [x, z, D, y] of rocksNear) { const d = Math.hypot(ox - x, oz - z), rr = D * 0.45 + 0.22; if (d < rr && y + D * 0.4 > P.y + 0.25) { ox = x + (ox - x) / (d || 1) * rr; oz = z + (oz - z) / (d || 1) * rr; } }
+    let ox = nx, oz = nz; for (const [x, z, D, y] of site && site.on ? rocksNear.concat(siteNear) : rocksNear) { const d = Math.hypot(ox - x, oz - z), rr = D * 0.45 + 0.22; if (d < rr && y + D * 0.4 > P.y + 0.25) { ox = x + (ox - x) / (d || 1) * rr; oz = z + (oz - z) / (d || 1) * rr; } }
     const lim = 8500; P.x = clamp(ox, -lim, lim); P.z = clamp(oz, -lim, lim);
     const gh = groundH(P.x, P.z);
     if (P.ground) P.y = gh;
@@ -14511,7 +14692,7 @@ var Surface = (() => {
   const DESC_MS = 6500, X0 = 560, A0 = 150;
   // Son 2 sn'de bakış Kartal'a döner (yaw yumuşak geçiş); iniş noktası LM'nin 15 m güneyi
   const smoother = k => k * k * k * (k * (k * 6 - 15) + 10);
-  const DE = [-2, 15], YAW_E = Math.atan2(-(0 - DE[0]), -(0 - DE[1]));
+  const DE = [-6, 14], YAW_E = Math.atan2(-(0 - DE[0]), -(0 - DE[1]));
   const pathAt = u => { const e = 1 - u, k = 1 - Math.pow(e, 1.8), x = X0 + (DE[0] - X0) * k, z = DE[1] * k * k, a = BODY.eye + (A0 - BODY.eye) * Math.pow(e, 2.4), gy = groundH(x, z);
     const d = Math.hypot(x - DE[0], z - DE[1]), w = smoother(clamp((u - 0.62) / 0.38, 0, 1)), dy = YAW_E - Math.PI / 2;
     const pitch = -Math.atan2(a - BODY.eye + 6 * e, d + 60) * 0.95 * (1 - w) - 0.1 * w; return { x, y: gy + a, z, yaw: Math.PI / 2 + dy * w, pitch }; };
@@ -14564,7 +14745,7 @@ var Surface = (() => {
   // Zaman: şimdi / bu Ay gününün öğlesi / Apollo 11 inişi (20 Temmuz 1969 20:17:40 UTC)
   function noonOffset() { const now = Date.now(); let best = 0, be = -2; for (let h = -360; h <= 360; h += 2) { const f = frame(now + h * 3600000); if (f.sun[1] > be) { be = f.sun[1]; best = h; } }
     let lo = best - 2, hi = best + 2; for (let k = 0; k < 20; k++) { const a = lo + (hi - lo) / 3, b = hi - (hi - lo) / 3; if (frame(now + a * 3600000).sun[1] > frame(now + b * 3600000).sun[1]) hi = b; else lo = a; } return (lo + hi) / 2 * 3600000; }
-  function setTime(m) { timeMode = m; tOff = m === 'now' ? 0 : m === 'a11' ? Date.UTC(1969, 6, 20, 20, 17, 40) - Date.now() : noonOffset(); menu.hidden = true; ui.classList.add('sf-flash'); setTimeout(() => ui.classList.remove('sf-flash'), 420); lights(); hud();
+  function setTime(m) { timeMode = m; tOff = m === 'now' ? 0 : m === 'a11' ? Date.UTC(1969, 6, 20, 20, 17, 40) - Date.now() : noonOffset(); menu.hidden = true; ui.classList.add('sf-flash'); setTimeout(() => ui.classList.remove('sf-flash'), 420); lights(); hud(); siteEra();
     if (m === 'a11') tip(T('20 Temmuz 1969 · 20:17 UTC', '20 July 1969 · 20:17 UTC'), T(`Kartal indiğinde Güneş ${nf(Math.asin(F.sun[1]) * R2D, 1)}° yüksekteydi`, `When the Eagle landed the Sun stood ${nf(Math.asin(F.sun[1]) * R2D, 1)}° high`)); }
   $s('#sfTime').addEventListener('click', () => { menu.innerHTML = [['now', T('Şimdi', 'Now'), T('Gerçek zaman', 'Real time')], ['noon', T('Öğle', 'Noon'), T('Bu Ay gününün öğlesi', 'Midday of this lunar day')], ['a11', '1969', T('Apollo 11 inişi', 'Apollo 11 landing')]]
     .map(([k, a, b], i) => `<button type="button" class="sf-mi press${timeMode === k ? ' on' : ''}" data-m="${k}" style="--i:${i}"><b>${esc(a)}</b><small>${esc(b)}</small></button>`).join(''); menu.hidden = !menu.hidden; });
@@ -14597,8 +14778,7 @@ var Surface = (() => {
     if (!build()) { $('#pane-sky').classList.add('fl-fail'); return quit(); }
     perf.pr = Math.min(1.5, devicePixelRatio || 1); sizeR();
     lights(); reshadow();
-    relocate(D2, 256, 0, () => relocate(D1, 0, 0, () => { if (lm) { const h = LMPADS.map(([x, z]) => groundH(x, z)), sx = (h[1] - h[0]) / 9.44, sz = (h[2] - h[3]) / 9.44;   // ayaklar zemine oturur: LM eğimi ayak düzleminden
-        lm.position.y = (h[0] + h[1] + h[2] + h[3]) / 4 - 0.03; lm.quaternion.setFromUnitVectors(V3(0, 1, 0), V3(-sx, 1, -sz).normalize()); } placeRocks(DE[0], DE[1]); readyAll = true; }));
+    relocate(D2, 256, 0, () => relocate(D1, 0, 0, () => { seatLM(); buildSite(); placeRocks(DE[0], DE[1]); readyAll = true; }));
     lastT = 0; if (act && !raf) raf = requestAnimationFrame(step);
   }
   function quit() { on = false; cancelAnimationFrame(raf); raf = 0; phase = 'off'; ui.hidden = true; ui.className = 'sf'; menu.hidden = true; imm(false); }
