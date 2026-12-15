@@ -356,7 +356,7 @@ html:not(.desk) .screen.lw-on { --tb-top: calc(var(--tb-b) + 54px); }
 @keyframes sfBreath { 50% { opacity: 0.35; } }
 .sf-top { position: absolute; top: calc(var(--sat) + 8px); left: 12px; right: 12px; display: flex; align-items: center; gap: 8px; }
 .sf-back, .sf-time { flex: none; height: 44px; min-width: 44px; border-radius: 22px; display: grid; place-items: center; color: var(--fg); background: rgba(8,10,14,0.5); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: inset 0 0 0 1px rgba(232,240,255,0.12); }
-.sf-sp { flex: none; width: 76px; }
+.sf-sp { flex: none; width: 76px; display: flex; }
 .sf-time { display: flex; gap: 6px; padding: 0 14px; font: 600 12.5px/1 var(--mono); }
 .sf-info { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; text-shadow: 0 1px 6px #000; }
 .sf-info b { font-size: 15px; font-weight: 650; } .sf-info small { font: 500 11px/1.2 var(--mono); color: var(--fg-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
@@ -371,17 +371,11 @@ html:not(.desk) .screen.lw-on { --tb-top: calc(var(--tb-b) + 54px); }
 .sf-read span { display: flex; flex-direction: column; gap: 3px; }
 .sf-read i { font: 600 9px/1 var(--mono); font-style: normal; letter-spacing: 0.14em; color: rgba(159,230,214,0.85); }
 .sf-read b { font: 600 13px/16px var(--mono); color: var(--fg); text-shadow: 0 1px 6px #000; white-space: nowrap; }
-.sf-joy { position: absolute; left: 20px; bottom: var(--sf-b); width: 132px; height: 132px; border-radius: 50%; touch-action: none; background: radial-gradient(circle, rgba(232,240,255,0.04) 0 54%, rgba(232,240,255,0.09) 55% 100%); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: inset 0 0 0 1px rgba(232,240,255,0.16), 0 10px 30px rgba(0,0,0,0.35); }
-.sf-joy.on { box-shadow: inset 0 0 0 1.5px rgba(159,230,214,0.6), 0 10px 30px rgba(0,0,0,0.35); }
-.sf-knob { position: absolute; left: 50%; top: 50%; width: 50px; height: 50px; margin: -25px; border-radius: 50%; pointer-events: none; background: radial-gradient(circle at 40% 32%, rgba(250,252,255,0.95), rgba(170,188,220,0.82) 74%); box-shadow: 0 6px 18px rgba(0,0,0,0.45), inset 0 0 0 1px rgba(255,255,255,0.4); transition: transform 280ms var(--spring); }
-.sf-jump { position: absolute; right: 24px; bottom: calc(var(--sf-b) + 22px); width: 88px; height: 88px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: var(--fg); background: rgba(8,10,14,0.45); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: inset 0 0 0 1px rgba(232,240,255,0.16), 0 10px 30px rgba(0,0,0,0.35); }
-.sf-jump:active { scale: 0.92; }
-.sf-jump small { font: 600 9.5px/1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--fg-2); }
-.sf-top, .sf-read, .sf-joy, .sf-jump { opacity: 0; pointer-events: none; transform: translateY(14px); transition: opacity 200ms var(--e-exit), transform 220ms var(--e-exit), scale 120ms var(--e-standard); }
-.sf-top, .sf-read { transform: translateY(-10px); }
-.sf.sf-live .sf-top, .sf.sf-live .sf-read, .sf.sf-live .sf-joy, .sf.sf-live .sf-jump { opacity: 1; transform: none; transition: opacity 320ms var(--e-enter) var(--d, 0ms), transform 420ms var(--spring) var(--d, 0ms), scale 120ms var(--e-standard); }
-.sf.sf-live .sf-top, .sf.sf-live .sf-joy, .sf.sf-live .sf-jump { pointer-events: auto; }
-.sf.sf-live .sf-top { --d: 700ms; } .sf.sf-live .sf-read { --d: 790ms; } .sf.sf-live .sf-joy { --d: 880ms; } .sf.sf-live .sf-jump { --d: 940ms; }
+.sf-gyro { width: 44px; padding: 0; } .sf-gyro.on { color: #9FE6D6; box-shadow: inset 0 0 0 1.5px rgba(159,230,214,0.7); } .sf-gyro[hidden] { display: none; }
+.sf-top, .sf-read { opacity: 0; pointer-events: none; transform: translateY(-10px); transition: opacity 200ms var(--e-exit), transform 220ms var(--e-exit); }
+.sf.sf-live .sf-top, .sf.sf-live .sf-read { opacity: 1; transform: none; transition: opacity 320ms var(--e-enter) var(--d, 0ms), transform 420ms var(--spring) var(--d, 0ms); }
+.sf.sf-live .sf-top { pointer-events: auto; --d: 700ms; } .sf.sf-live .sf-read { --d: 790ms; }
+.sf { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 @media (prefers-reduced-motion: reduce) { .sf *, .sf .sf-fade { transition-duration: 1ms !important; transition-delay: 0ms !important; animation: none !important; } }
 #app.obs .tabbar .tab.tr, #app.obs .dsk-nav.tr { display: none; }
 #app.obs .tabbar .tab.tw { display: flex; } #app.obs .dsk-nav.tw { display: flex; }
@@ -14512,6 +14506,7 @@ var Surface = (() => {
     const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw), rx = Math.cos(P.yaw), rz = -Math.sin(P.yaw);
     const jm = Math.hypot(joy.x, joy.y), jx = jm > 1 ? joy.x / jm : joy.x, jy = jm > 1 ? joy.y / jm : joy.y;
     let tvx = (fx * jy + rx * jx) * BODY.vmax, tvz = (fz * jy + rz * jx) * BODY.vmax;
+    const wish = walkWish(dt); if (wish) { tvx = wish[0]; tvz = wish[1]; }
     // Yokuş: dik yukarı yavaş; 30°'den diki tutmaz (regolitin doğal yığılma açısı ≈ 35°)
     const up = -(n.x * tvx + n.z * tvz) / Math.max(1e-3, Math.hypot(tvx, tvz) || 1); if (up > 0) { const k = clamp(1 - up * 2.2, 0.15, 1); tvx *= k; tvz *= k; }
     if (P.ground) {
@@ -14633,7 +14628,7 @@ var Surface = (() => {
       if (phase === 'descent') { const u = (now - descent.t0) / DESC_MS; Object.assign(descent, pathAt(Math.min(1, u))); if (u >= 1) touchdown(now); }
     } else if (phase === 'walk') {
       if (phase === 'walk') {
-        if (look.id < 0) { P.yaw -= look.vy * dt; P.pitch = clamp(P.pitch - look.vp * dt, -1.35, 1.45); look.vy *= Math.exp(-dt / 0.12); look.vp *= Math.exp(-dt / 0.12); }
+        if (gyro.on) gyroApply(dt); else if (look.id < 0) { P.yaw -= look.vy * dt; P.pitch = clamp(P.pitch - look.vp * dt, -1.35, 1.45); look.vy *= Math.exp(-dt / 0.12); look.vp *= Math.exp(-dt / 0.12); }
         physics(dt);
         if (D1.data && Math.max(Math.abs(P.x - D1.cx), Math.abs(P.z - D1.cz)) > 20 && !jobs.some(j => j.name === 'd1' || j.name === 'h1')) relocate(D1, Math.round(P.x / 8) * 8, Math.round(P.z / 8) * 8);
         if (D2.data && Math.max(Math.abs(P.x - D2.cx), Math.abs(P.z - D2.cz)) > 150 && !jobs.some(j => j.name === 'd2' || j.name === 'h2')) relocate(D2, Math.round(P.x / 64) * 64, Math.round(P.z / 64) * 64);
@@ -14642,7 +14637,7 @@ var Surface = (() => {
       camY = P.y + BODY.eye + P.bob + P.dip;
     }
     cam.position.set(camX, camY, camZ); eul.set(P.pitch, P.yaw, 0); cam.quaternion.setFromEuler(eul); skyCam.quaternion.copy(cam.quaternion);
-    fwdV.set(0, 0, -1).applyQuaternion(cam.quaternion);
+    fwdV.set(0, 0, -1).applyQuaternion(cam.quaternion); ringTick(now);
     sunVisCam = keyIsSun ? visAt(camX, camZ) : 1;
     exposure(dt, fwdV);
     render(now, camX, camZ);
@@ -14699,13 +14694,15 @@ var Surface = (() => {
   let readyAll = false;
   function startDescent(now) { phase = 'descent'; descent = Object.assign({ t0: now }, pathAt(0)); ui.classList.remove('sf-black'); ui.classList.add('sf-desc'); }
   function touchdown(now) {
-    phase = 'walk'; P.x = DE[0]; P.z = DE[1]; P.y = groundH(P.x, P.z); P.vx = P.vz = P.vy = 0; P.ground = true; P.yaw = YAW_E; P.pitch = descent.pitch; P.dipV = -0.55;
+    phase = 'walk'; gyro.cal = true; P.x = DE[0]; P.z = DE[1]; P.y = groundH(P.x, P.z); P.vx = P.vz = P.vy = 0; P.ground = true; P.yaw = YAW_E; P.pitch = descent.pitch; P.dipV = -0.55;
     kick(P.x, P.z, 140, 1.0, 3); footfall(3, 0.6); vibrate(12); ui.classList.remove('sf-desc'); ui.classList.add('sf-live'); descent = null; ph0 = now; idleAt = now + 600;
-    setTimeout(() => { if (on && !seen.arrive) { seen.arrive = 1; tip(T('Huzur Üssü · Ay', 'Tranquility Base · Moon'), T(`Ağırlığın Dünya'dakinin 1/6'sı · ${nf(G0, 2)} m/s²`, `You weigh 1/6 of your Earth weight · ${nf(G0, 2)} m/s²`)); } }, 900);
+    setTimeout(() => { if (on && !seen.ctl) { seen.ctl = 1; tip(gyro.on ? T('Telefonu çevirerek bak', 'Turn the phone to look') : T('Sürükleyerek bak', 'Drag to look'),
+      T('Zemine dokun, oraya yürü · basılı tut: ileri · çift dokun: zıpla', 'Tap the ground to walk there · hold: forward · double-tap: jump')); } }, 900);
+    setTimeout(() => { if (on && !seen.arrive) { seen.arrive = 1; tip(T('Huzur Üssü · Ay', 'Tranquility Base · Moon'), T(`Ağırlığın Dünya'dakinin 1/6'sı · ${nf(G0, 2)} m/s²`, `You weigh 1/6 of your Earth weight · ${nf(G0, 2)} m/s²`)); } }, 5200);
     // Şu anki gerçek ışık durumu: Ay günü 29,5 Dünya günü sürer; gün doğumu/gece ise söyle, seçenek göster
     setTimeout(() => { if (!on || phase !== 'walk' || timeMode !== 'now' || seen.light) return; seen.light = 1; const e = Math.asin(clamp(F.sun[1], -1, 1)) * R2D;
       if (e < 0) tip(T('Burada şu an gece', 'It is night here right now'), T("Zemini yalnız Dünya ışığı aydınlatıyor · saat menüsünden 'Öğle'yi seç", "Only earthlight lights the ground · pick 'Noon' from the clock menu"));
-      else if (e < 8) tip(T(`Güneş ufkun ${nf(e, 1)}° üstünde`, `The Sun is ${nf(e, 1)}° above the horizon`), T(`Ay günü 29,5 gün sürer: burada sabah · gölgeler uzun`, `A lunar day lasts 29.5 days: it is morning here · long shadows`)); }, 5200);
+      else if (e < 8) tip(T(`Güneş ufkun ${nf(e, 1)}° üstünde`, `The Sun is ${nf(e, 1)}° above the horizon`), T(`Ay günü 29,5 gün sürer: burada sabah · gölgeler uzun`, `A lunar day lasts 29.5 days: it is morning here · long shadows`)); }, 9500);
   }
 
   // ── Arayüz ──
@@ -14713,15 +14710,13 @@ var Surface = (() => {
   const $s = s => ui.querySelector(s);
   ui.innerHTML = `<div class="sf-fade"></div>
     <div class="sf-title"><b>${esc(T('Huzur Üssü', 'Tranquility Base'))}</b><small>${esc(T('Ay · Huzur Denizi · 0,674° K  23,473° D', 'Moon · Sea of Tranquility · 0.674° N  23.473° E'))}</small><i>${esc(T('LRO yükseklik verisi yükleniyor', 'Loading LRO elevation data'))}</i></div>
-    <div class="sf-top"><span class="sf-sp"></span>
+    <div class="sf-top"><span class="sf-sp"><button type="button" class="sf-time sf-gyro press" id="sfGyro" hidden aria-pressed="false" aria-label="${esc(T('Telefonu çevirerek bak', 'Look by turning the phone'))}">${icon('compass', 18)}</button></span>
       <div class="sf-info"><b>${esc(T('Huzur Üssü', 'Tranquility Base'))}</b><small id="sfSub"></small></div>
       <button type="button" class="sf-time press" id="sfTime" aria-haspopup="true">${icon('clock', 16)}<span id="sfTimeL"></span></button></div>
     <div class="sf-menu" id="sfMenu" hidden></div>
     <div class="sf-chip" id="sfChip" role="status"></div>
-    <div class="sf-read"><span><i>${esc(T('YERÇEKİMİ', 'GRAVITY'))}</i><b>${nf(G0, 2)} m/s²</b></span><span><i>${esc(T('YÜZEY', 'SURFACE'))}</i><b id="sfTemp"></b></span><span><i id="sfSunK"></i><b id="sfSun"></b></span></div>
-    <div class="sf-joy" id="sfJoy" aria-label="${esc(T('Yürüme kolu', 'Walk stick'))}"><span class="sf-knob"></span></div>
-    <button type="button" class="sf-jump press" id="sfJump" aria-label="${esc(T('Zıpla', 'Jump'))}">${icon('chevron-up', 22)}<small>${esc(T('Zıpla', 'Jump'))}</small></button>`;
-  const chipEl = $s('#sfChip'), joyEl = $s('#sfJoy'), knob = $s('.sf-knob'), menu = $s('#sfMenu');
+    <div class="sf-read"><span><i>${esc(T('YERÇEKİMİ', 'GRAVITY'))}</i><b>${nf(G0, 2)} m/s²</b></span><span><i>${esc(T('YÜZEY', 'SURFACE'))}</i><b id="sfTemp"></b></span><span><i id="sfSunK"></i><b id="sfSun"></b></span></div>`;
+  const chipEl = $s('#sfChip'), menu = $s('#sfMenu');
   let chipTm = 0;
   function tip(a, b) { chipEl.innerHTML = `<b>${esc(a)}</b>${b ? `<small>${esc(b)}</small>` : ''}`; chipEl.classList.remove('on'); void chipEl.offsetWidth; chipEl.classList.add('on'); clearTimeout(chipTm); chipTm = setTimeout(() => chipEl.classList.remove('on'), 3600); }
   function hud() {
@@ -14750,21 +14745,92 @@ var Surface = (() => {
   $s('#sfTime').addEventListener('click', () => { menu.innerHTML = [['now', T('Şimdi', 'Now'), T('Gerçek zaman', 'Real time')], ['noon', T('Öğle', 'Noon'), T('Bu Ay gününün öğlesi', 'Midday of this lunar day')], ['a11', '1969', T('Apollo 11 inişi', 'Apollo 11 landing')]]
     .map(([k, a, b], i) => `<button type="button" class="sf-mi press${timeMode === k ? ' on' : ''}" data-m="${k}" style="--i:${i}"><b>${esc(a)}</b><small>${esc(b)}</small></button>`).join(''); menu.hidden = !menu.hidden; });
   menu.addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b) { vibrate(5); setTime(b.dataset.m); } });
-  const jumpB = $s('#sfJump');
-  jumpB.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (phase === 'walk' && P.ground) jumpReq = true; });
-  const curve = v => { const a = Math.abs(v), dz = 0.08; return a < dz ? 0 : Math.sign(v) * Math.pow((a - dz) / (1 - dz), 1.4); };
-  const joyRelease = () => { joy.on = false; joy.x = joy.y = 0; knob.style.transition = ''; knob.style.transform = ''; joyEl.classList.remove('on'); };
-  joyEl.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); joyEl.setPointerCapture(e.pointerId); joy.on = true; joy.id = e.pointerId; joyEl.classList.add('on'); knob.style.transition = 'none'; joyMove(e); });
-  const joyMove = e => { if (!joy.on || e.pointerId !== joy.id) return; const r = joyEl.getBoundingClientRect(), Rr = r.width / 2 - 14;
-    let dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2); const L = Math.hypot(dx, dy); if (L > Rr) { dx *= Rr / L; dy *= Rr / L; }
-    knob.style.transform = `translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px)`; joy.x = curve(dx / Rr); joy.y = curve(-dy / Rr); };
-  joyEl.addEventListener('pointermove', joyMove);
-  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => joyEl.addEventListener(n, e => { if (e.pointerId === joy.id) joyRelease(); }));
-  // Boş yerde sürükleme: bakış (parmağı 1:1 izler, bırakınca kısa atalet)
-  ui.addEventListener('pointerdown', e => { if (phase !== 'walk' || e.target.closest('button, .sf-joy, .sf-menu')) return; if (!menu.hidden) menu.hidden = true; ui.setPointerCapture(e.pointerId); look.id = e.pointerId; look.x = e.clientX; look.y = e.clientY; look.t = performance.now(); look.vy = look.vp = 0; });
+  // ── Kontrol: telefon = kask camı (jiroskop) · zemine dokun = oraya yürü · basılı tut = ileri · çift dokun = zıpla · sürükle = bak ──
+  const ctl = { tgt: null, hold: false, down: null, holdTm: 0, last: 0, lastXY: [0, 0], ring: null, ringIn: 0, ringOut: 0, stuck: 0, best: 1e9, asked: false };
+  let gyroPref = 1; try { gyroPref = +(localStorage.getItem('wglobe-sf-gyro') ?? 1); } catch (e) {}
+  const gyro = { on: false, avail: false, cal: true, yaw: 0, pitch: 0, off: 0, poff: 0, fresh: 0, t0: 0 };
+  const gyroB = $s('#sfGyro'), needPerm = !!(window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function') && matchMedia('(pointer: coarse)').matches;
+  if (needPerm) gyroB.hidden = false;
+  const gEul = new THREE.Euler(), gTmp = new THREE.Euler(), gQ = new THREE.Quaternion(), gQ0 = new THREE.Quaternion(), gQ1 = new THREE.Quaternion(-Math.SQRT1_2, 0, 0, Math.SQRT1_2), ZEE = new THREE.Vector3(0, 0, 1);
+  /** Cihaz yönü → kamera (W3C DeviceOrientation: alfa z, beta x, gama y; ekran dönüşü düzeltilir). Yuvarlanma atılır: ufuk hep düz. */
+  function onGyro(e) {
+    if (e.alpha == null || e.beta == null || e.gamma == null) return;
+    if (!gyro.avail) { gyro.avail = true; gyroB.hidden = false; if (gyroPref && !gyro.on) gyroSet(true); }
+    const or = ((screen.orientation && screen.orientation.angle) || window.orientation || 0) * D2R;
+    gEul.set(e.beta * D2R, e.alpha * D2R, -e.gamma * D2R, 'YXZ'); gQ.setFromEuler(gEul).multiply(gQ1).multiply(gQ0.setFromAxisAngle(ZEE, -or));
+    gTmp.setFromQuaternion(gQ, 'YXZ'); gyro.yaw = gTmp.y; gyro.pitch = gTmp.x; gyro.fresh = performance.now();
+  }
+  window.addEventListener('deviceorientation', onGyro);
+  function gyroSet(v) { gyro.on = v; gyro.cal = true; gyroB.classList.toggle('on', v); gyroB.setAttribute('aria-pressed', String(v)); try { localStorage.setItem('wglobe-sf-gyro', v ? '1' : '0'); } catch (e) {} }
+  async function gyroPerm() { if (!needPerm) return true; try { return (await DeviceOrientationEvent.requestPermission()) === 'granted'; } catch (e) { return false; } }
+  gyroB.addEventListener('click', async () => { vibrate(5);
+    if (gyro.on) { gyroSet(false); tip(T('Sürükleyerek bak', 'Drag to look')); return; }
+    if (!(await gyroPerm())) { tip(T('Hareket izni verilmedi', 'Motion permission denied'), T('Sürükleyerek bakabilirsin', 'You can still drag to look')); return; }
+    gyroSet(true); tip(T('Telefonu çevirerek bak', 'Turn the phone to look')); });
+  /** Jiroskop → bakış: 50 ms üstel yumuşatma (titreme süzülür); açılışta yön kalibre, eğim 300 ms'de oturur */
+  function gyroApply(dt) {
+    const now = performance.now(); if (now - gyro.fresh > 1500) return;
+    if (gyro.cal) { gyro.off = P.yaw - gyro.yaw; gyro.poff = 0; gyro.cal = false; gyro.t0 = now; }
+    const tau = now - gyro.t0 < 500 ? 0.3 : 0.05, k = 1 - Math.exp(-dt / tau);
+    let d = gyro.yaw + gyro.off - P.yaw; d = Math.atan2(Math.sin(d), Math.cos(d));
+    P.yaw += d * k; P.pitch += (clamp(gyro.pitch + gyro.poff, -1.35, 1.45) - P.pitch) * k;
+  }
+  // Hedef halkası: zemine yatık; giriş 180 ms (ease-out), çıkış 260 ms büyüyerek söner
+  function ringTick(now) {
+    const r = ctl.ring; if (!r || !r.visible) return; let sc = 1, op = 0.85;
+    if (ctl.ringOut) { const k = clamp((now - ctl.ringOut) / 260, 0, 1), e = 1 - Math.pow(1 - k, 3); sc = 1 + 0.5 * e; op = 0.85 * (1 - k); if (k >= 1) { r.visible = false; ctl.ringOut = 0; } }
+    else { const k = clamp((now - ctl.ringIn) / 180, 0, 1), e = 1 - Math.pow(1 - k, 3); sc = 0.4 + 0.6 * e; op = 0.85 * e * (0.82 + 0.18 * Math.cos((now - ctl.ringIn) / 420)); }
+    r.scale.setScalar(sc); r.material.opacity = op;
+  }
+  const _ray = new THREE.Vector3(), _p = new THREE.Vector3();
+  /** Ekran noktası → zemin: kamera ışınını arazide yürü, kesişmeyi ikiye bölerek incelt */
+  function tapAt(cx, cy) {
+    const r = root.getBoundingClientRect(); cam.updateMatrixWorld();
+    _ray.set((cx - r.left) / r.width * 2 - 1, -(cy - r.top) / r.height * 2 + 1, 0.5).unproject(cam).sub(cam.position).normalize();
+    if (_ray.y > -0.002) return false;
+    let t0 = 0, t = 0.4, hit = -1;
+    while (t < 90) { _p.copy(cam.position).addScaledVector(_ray, t); if (_p.y < groundH(_p.x, _p.z)) { hit = t; break; } t0 = t; t += Math.max(0.05, t * 0.04); }
+    if (hit < 0) return false;
+    for (let k = 0; k < 8; k++) { const m = (t0 + hit) / 2; _p.copy(cam.position).addScaledVector(_ray, m); if (_p.y < groundH(_p.x, _p.z)) hit = m; else t0 = m; }
+    _p.copy(cam.position).addScaledVector(_ray, hit); if (Math.hypot(_p.x - P.x, _p.z - P.z) < 0.6) return false;
+    if (!ctl.ring) { ctl.ring = new THREE.Mesh(new THREE.RingGeometry(0.2, 0.26, 48), new THREE.MeshBasicMaterial({ color: 0x9fe6d6, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }));
+      ctl.ring.layers.set(2); ctl.ring.renderOrder = 25; ctl.ring.frustumCulled = false; scene.add(ctl.ring); }
+    const n = groundN(_p.x, _p.z); ctl.ring.position.set(_p.x, groundH(_p.x, _p.z) + 0.02, _p.z); ctl.ring.quaternion.setFromUnitVectors(V3(0, 0, 1), n);
+    ctl.ring.visible = true; ctl.ringIn = performance.now(); ctl.ringOut = 0;
+    ctl.tgt = [_p.x, _p.z]; ctl.best = 1e9; ctl.stuck = 0; ctl.hold = false; vibrate(4); return true;
+  }
+  function arrive() { if (!ctl.tgt) return; ctl.tgt = null; ctl.best = 1e9; if (ctl.ring && ctl.ring.visible) ctl.ringOut = performance.now(); }
+  /** İstenen yer hızı (m/s). Hedefe giderken fren tam sürtünme sınırında: v = √(2·μg·d) (Ay'da durmak 1,9 m sürer) */
+  function walkWish(dt) {
+    if (ctl.hold) return [-Math.sin(P.yaw) * BODY.vmax, -Math.cos(P.yaw) * BODY.vmax];
+    const t = ctl.tgt; if (!t) return null;
+    const dx = t[0] - P.x, dz = t[1] - P.z, d = Math.hypot(dx, dz);
+    if (d < 0.3) { if (P.ground) arrive(); return [0, 0]; }
+    if (d < ctl.best - 0.05) { ctl.best = d; ctl.stuck = 0; } else if ((ctl.stuck += dt) > 2) { arrive(); return [0, 0]; }   // kayaya takıldı
+    const v = Math.min(BODY.vmax, Math.sqrt(2 * BODY.mu * G0 * 0.9 * Math.max(0, d - 0.25)));
+    return [dx / d * v, dz / d * v];
+  }
+  const ctlRelease = () => { clearTimeout(ctl.holdTm); ctl.hold = false; ctl.down = null; joy.x = joy.y = 0; arrive(); };
+  ui.addEventListener('pointerdown', e => {
+    if (phase !== 'walk' || e.target.closest('button, .sf-menu')) return; if (!menu.hidden) menu.hidden = true;
+    if (needPerm && !ctl.asked && gyroPref && !gyro.on) { ctl.asked = true; gyroPerm().then(ok => { if (ok) gyroSet(true); }); }   // iOS: izin yalnız dokunuşla istenebilir
+    ui.setPointerCapture(e.pointerId); look.id = e.pointerId; look.x = e.clientX; look.y = e.clientY; look.t = performance.now(); look.vy = look.vp = 0;
+    ctl.down = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, moved: false };   // olay zaman damgası: ağır karede bile doğru
+    clearTimeout(ctl.holdTm); ctl.holdTm = setTimeout(() => { if (ctl.down && !ctl.down.moved) { ctl.hold = true; arrive(); vibrate(4); } }, 320);
+  });
   ui.addEventListener('pointermove', e => { if (e.pointerId !== look.id) return; const r = root.getBoundingClientRect(), f = 2 * Math.tan(cam.fov * D2R / 2) / r.height, now = performance.now(), dts = Math.max(8, now - look.t) / 1000;
-    const dx = (e.clientX - look.x) * f, dy = (e.clientY - look.y) * f; P.yaw += dx; P.pitch = clamp(P.pitch + dy, -1.35, 1.45); look.vy = -dx / dts; look.vp = -dy / dts; look.x = e.clientX; look.y = e.clientY; look.t = now; });
-  ['pointerup', 'pointercancel'].forEach(n => ui.addEventListener(n, e => { if (e.pointerId === look.id) look.id = -1; }));
+    if (ctl.down && Math.hypot(e.clientX - ctl.down.x, e.clientY - ctl.down.y) > 10) { ctl.down.moved = true; clearTimeout(ctl.holdTm); }
+    const dx = (e.clientX - look.x) * f, dy = (e.clientY - look.y) * f; P.yaw += dx; P.pitch = clamp(P.pitch + dy, -1.35, 1.45);
+    if (gyro.on) { gyro.off += dx; gyro.poff = clamp(gyro.poff + dy, -0.9, 0.9); }
+    look.vy = -dx / dts; look.vp = -dy / dts; look.x = e.clientX; look.y = e.clientY; look.t = now; });
+  ['pointerup', 'pointercancel'].forEach(n => ui.addEventListener(n, e => {
+    if (e.pointerId !== look.id) return; look.id = -1; clearTimeout(ctl.holdTm); const d = ctl.down; ctl.down = null;
+    if (ctl.hold) { ctl.hold = false; return; }
+    if (n !== 'pointerup' || !d || d.moved || e.timeStamp - d.t > 300) return;
+    const now = e.timeStamp;
+    if (now - ctl.last < 320 && Math.hypot(e.clientX - ctl.lastXY[0], e.clientY - ctl.lastXY[1]) < 40) { ctl.last = 0; if (P.ground) jumpReq = true; return; }
+    ctl.last = now; ctl.lastXY = [e.clientX, e.clientY]; tapAt(e.clientX, e.clientY);
+  }));
 
   // ── Giriş / çıkış ──
   // ── Sekme yaşam döngüsü: Evren açılınca ilk kez iner, sonra kaldığın yerden sürer ──
@@ -14785,13 +14851,13 @@ var Surface = (() => {
   function active(v) {
     if (v === act) return; act = v;
     if (v) { if (phase === 'off') enter(); else { imm(phase !== 'walk'); if (!raf) { lastT = 0; raf = requestAnimationFrame(step); } } }
-    else { cancelAnimationFrame(raf); raf = 0; joyRelease(); look.id = -1; if (!menu.hidden) menu.hidden = true; $('#app').classList.remove('fl-imm'); }
+    else { cancelAnimationFrame(raf); raf = 0; ctlRelease(); look.id = -1; if (!menu.hidden) menu.hidden = true; $('#app').classList.remove('fl-imm'); }
   }
   /** Yürürken sekme çubuğu çekilir; durup kontroller bırakılınca 0,9 sn sonra geri gelir */
-  function dockIdle(now) { if (phase !== 'walk') return; const moving = joy.on || look.id >= 0 || Math.hypot(P.vx, P.vz) > 0.05 || !P.ground; if (moving) { idleAt = now; imm(true); } else if (now - idleAt > 900) imm(false); }
+  function dockIdle(now) { if (phase !== 'walk') return; const moving = ctl.hold || ctl.tgt || look.id >= 0 || Math.hypot(P.vx, P.vz) > 0.05 || !P.ground; if (moving) { idleAt = now; imm(true); } else if (now - idleAt > 900) imm(false); }
   document.addEventListener('visibilitychange', () => { if (!on || !act) return; if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } else if (!raf) { lastT = 0; raf = requestAnimationFrame(step); } });
   return { active, get on() { return on; }, get state() { return { phase, x: P.x, z: P.z, y: P.y, ground: P.ground, v: Math.hypot(P.vx, P.vz), vy: P.vy, exp: expo, sun: F && F.sun, earth: F && F.earth, jobs: jobs.length, ready: readyAll, prints: pN, dust: dN, d1: D1.data ? [D1.cx, D1.cz] : null }; },
-    _joy: (x, y) => { joy.x = x; joy.y = y; }, _look: (yaw, pitch) => { P.yaw = yaw; P.pitch = pitch; }, _at: (x, z) => { P.x = x; P.z = z; P.y = groundH(x, z); }, _jump: () => { if (P.ground) jumpReq = true; }, _time: m => setTime(m), _groundH: groundH };
+    _joy: (x, y) => { joy.x = x; joy.y = y; }, _look: (yaw, pitch) => { P.yaw = yaw; P.pitch = pitch; }, _at: (x, z) => { P.x = x; P.z = z; P.y = groundH(x, z); }, _jump: () => { if (P.ground) jumpReq = true; }, _time: m => setTime(m), _groundH: groundH, _tap: (x, y) => tapAt(x, y), _yaw: () => [P.yaw, P.pitch], _ctl: () => ({ last: ctl.last, jumpReq, ground: P.ground, down: ctl.down }), _tgt: () => ctl.tgt && ctl.tgt.slice(0, 2), _gyro: (a, b, g) => onGyro({ alpha: a, beta: b, gamma: g }) };
 })();
 if (navigator.webdriver) window.__surface = Surface;
 
