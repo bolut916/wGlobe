@@ -486,7 +486,7 @@ html:not(.desk) .screen.lw-on { --tb-top: calc(var(--tb-b) + 54px); }
   background: var(--glass); box-shadow: inset 0 0 0 1px rgba(232,240,255,0.12), 0 10px 28px rgba(2,6,16,0.35); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
   opacity: 0; transform: translateX(8px); transition: opacity 160ms var(--e-exit), transform 160ms var(--e-exit), background 160ms var(--e-standard); }
 .lw-rail.in .lw-rb { opacity: 1; transform: none; transition: opacity 260ms var(--e-enter) calc(300ms + var(--i) * 40ms), transform 260ms var(--e-enter) calc(300ms + var(--i) * 40ms), background 160ms var(--e-standard); }
-.lw-rb.ar { color: #BFEAFF; } .lw-rb.pl { color: #F0DDB0; }
+.lw-rb.ar { color: #BFEAFF; } .lw-rb.pl { color: #F0DDB0; } .lw-rb.br { color: #C6E8B4; } .lw-rb.br[aria-pressed="true"] { background: rgba(198,232,180,0.2); }
 .lw-rb[aria-expanded="true"] { background: rgba(232,240,255,0.22); }
 .lw-rb .lb { position: absolute; right: 52px; top: 50%; padding: 6px 10px; border-radius: 12px; font-size: 12.5px; font-weight: 600; white-space: nowrap; color: var(--fg); background: var(--glass-strong); box-shadow: inset 0 0 0 1px var(--hair);
   opacity: 0; transform: translate(6px, -50%); pointer-events: none; transition: opacity 200ms var(--e-exit), transform 200ms var(--e-exit); }
@@ -630,6 +630,42 @@ html.desk .pv-sys-bar { left: auto; right: 24px; width: 380px; bottom: 28px; }
 .pv-sys-row input { flex: 1; min-width: 0; accent-color: #EAF0FF; height: 28px; }
 .pv-tm { position: absolute; left: 16px; right: 16px; bottom: calc(var(--tb-top) + 12px); z-index: 2; padding: 12px 14px 10px; border-radius: 22px; background: rgba(10,16,32,0.62); backdrop-filter: blur(20px) saturate(140%); -webkit-backdrop-filter: blur(20px) saturate(140%); box-shadow: inset 0 0 0 1px var(--hair), 0 18px 40px rgba(0,0,0,0.35); }
 .pv-tm[hidden] { display: none; }
+/* Gezegenlerin sesi: kart yerine alttan gelen liste. Satırlar 30 ms aralıkla; çalan satırın dalga biçimi 240 ms'de açılır.
+   Çalarken gezegenin arkasındaki ışık kaydın GERÇEK ses düzeyiyle (10 Hz zarf) atar: 40 ms yükselir, 260 ms'de söner. */
+.pv-stage.ui.snd .pv-card, .pv-stage.ui.snd .pv-tools, .pv-stage.ui.snd .pv-chip { opacity: 0 !important; pointer-events: none !important; transition: opacity 160ms var(--e-exit) !important; }
+.pv-snd { padding: 12px 10px 10px; }
+.pv-snd .hd { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 4px 0 6px; }
+.pv-snd .hd b { font-size: 14.5px; font-weight: 650; }
+.pv-snd .hd small { display: block; margin-top: 1px; font-size: 11px; color: var(--fg-2); }
+.pv-snd ul { list-style: none; margin: 8px 0 0; padding: 0; max-height: min(46vh, 360px); overflow-y: auto; overscroll-behavior: contain; }
+#pvSndP li { display: block; height: auto; min-height: 0; padding: 0; margin: 0; border-radius: 16px; animation: pvSwap 240ms var(--e-enter) calc(80ms + var(--i) * 30ms) backwards; transition: background 160ms var(--e-standard); }
+.pv-snd li.sn-on { background: rgba(232,240,255,0.07); }
+.pv-snd .rw { display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 6px; text-align: left; color: inherit; font: inherit; border-radius: 16px; }
+.pv-snd .pb { flex: none; position: relative; width: 36px; height: 36px; border-radius: 18px; display: grid; place-items: center; color: var(--fg); background: rgba(232,240,255,0.08); box-shadow: inset 0 0 0 1px var(--hair); transition: background 160ms var(--e-standard), color 160ms var(--e-standard); }
+.pv-snd li.sn-on .pb { color: #0A1020; background: #EAF0FF; }
+.pv-snd .pb svg { position: absolute; transition: opacity 120ms var(--e-standard), transform 160ms var(--e-spring); }
+.pv-snd .pb .ps { opacity: 0; transform: scale(0.6); }
+.pv-snd li.sn-play .pb .pl { opacity: 0; transform: scale(0.6); }
+.pv-snd li.sn-play .pb .ps { opacity: 1; transform: none; }
+.pv-snd li.sn-wait .pb { animation: breathe 700ms var(--e-inout) infinite alternate; }
+.pv-snd .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.pv-snd .tx b { font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pv-snd .tx span { font: 500 10.5px/1.35 var(--mono); color: var(--fg-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pv-snd .kd { flex: none; font-size: 9.5px; font-weight: 650; letter-spacing: 0.06em; text-transform: uppercase; padding: 4px 7px; border-radius: 9px; color: var(--kc); background: color-mix(in srgb, var(--kc) 14%, transparent); }
+.pv-snd .wv { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 240ms var(--e-standard); }
+.pv-snd li.sn-on .wv { grid-template-rows: 1fr; }
+.pv-snd .wv > div { min-height: 0; overflow: hidden; padding: 0 8px; opacity: 0; transition: opacity 140ms var(--e-exit); }
+.pv-snd li.sn-on .wv > div { opacity: 1; transition: opacity 220ms var(--e-enter) 60ms; }
+.pv-snd .bars { display: flex; align-items: center; gap: 2px; height: 26px; margin: 2px 0 0; cursor: pointer; touch-action: none; }
+.pv-snd .bars i { flex: 1; height: calc(var(--h) * 100%); min-height: 2px; border-radius: 1px; background: rgba(232,240,255,0.22); transition: background 120ms var(--e-standard); }
+.pv-snd .bars i.p { background: var(--sw, #EAF0FF); }
+.pv-snd .ab { margin: 6px 0 8px; font-size: 11.5px; line-height: 1.45; color: var(--fg-2); }
+.pv-snd .ab em { font-style: normal; font: 500 10.5px/1.3 var(--mono); color: var(--fg-3, rgba(232,240,255,.5)); display: block; margin-top: 3px; }
+.pv-snd .tm { font: 500 10.5px/1 var(--mono); color: var(--fg-2); display: flex; justify-content: space-between; margin-top: 4px; }
+.pv-halo { position: absolute; left: 0; top: 0; width: 100px; height: 100px; border-radius: 50%; pointer-events: none; opacity: 0; z-index: 0;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--sw, #EAF0FF) 0%, transparent) 62%, color-mix(in srgb, var(--sw, #EAF0FF) 55%, transparent) 70%, color-mix(in srgb, var(--sw, #EAF0FF) 18%, transparent) 84%, transparent 100%); will-change: transform, opacity; }
+@media (prefers-reduced-motion: reduce) { .pv-snd li { animation: none; } .pv-halo { display: none; } }
+
 html.desk .pv-tm { left: auto; right: 24px; width: 380px; bottom: 28px; }
 .pv-tm.in { animation: pvTmIn 320ms var(--e-enter) both; }
 @keyframes pvTmIn { from { opacity: 0; transform: translateY(14px) scale(0.98); } }
@@ -721,6 +757,41 @@ html.desk .pv-sys-info { left: auto; right: 24px; width: 380px; }
 .lw-d-ic.ecl .i { opacity: 0; }
 .lw-d-ic.ecl.lunar { background: radial-gradient(circle at 42% 40%, #E27A55, #6E2414 70%), #1A0E10; box-shadow: inset 0 0 0 1px rgba(226,122,85,0.5); }
 .lw-d-ic.sky { color: #F4EFD8; background: radial-gradient(circle at 35% 30%, #2B3A6E, #0B1230); box-shadow: inset 0 0 0 1px rgba(200,210,255,0.25); }
+.lw-d-ic.br { color: #E9F7DD; background: radial-gradient(circle at 40% 30%, #6FA85A, #1F3A1C); box-shadow: inset 0 0 0 1px rgba(198,232,180,0.4); }
+/* Dünya'nın nefesi: ay imleci 220 ms kayar; sütunlar verisi gelince 320 ms'de büyür (alt kenardan); oynat/duraklat simgesi 120 ms çapraz geçer */
+.br-play { position: relative; width: 36px; height: 36px; flex: none; border-radius: 18px; display: grid; place-items: center; color: #10180C; background: #C6E8B4; }
+.br-play .i { grid-area: 1 / 1; transition: opacity 120ms linear, transform 160ms var(--e-spring); }
+.br-play .i:last-child, .br-play.on .i:first-child { opacity: 0; transform: scale(0.6); }
+.br-play.on .i:last-child { opacity: 1; transform: none; }
+.br-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; }
+.br-yr { display: inline-flex; align-items: center; gap: 2px; padding: 2px; border-radius: 16px; background: rgba(232,240,255,0.07); }
+.br-yr button { width: 30px; height: 30px; border-radius: 15px; display: grid; place-items: center; color: var(--fg); }
+.br-yr button.nx .i { transform: scaleX(-1); }
+.br-yr button:disabled { opacity: 0.3; }
+.br-yr b { min-width: 40px; text-align: center; font: 600 14px/1 var(--mono); font-variant-numeric: tabular-nums; }
+.br-st { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; justify-content: flex-end; font-size: 11px; line-height: 14px; color: var(--fg-2); }
+.br-st > span { display: inline-flex; flex-direction: column; align-items: flex-end; }
+.br-st small { margin-left: 3px; font-family: system-ui, -apple-system, sans-serif; font-size: 10px; font-weight: 500; line-height: 1; color: var(--fg-2); }
+.br-st b { font: 600 15px/18px var(--mono); font-variant-numeric: tabular-nums; }
+.br-st .ic b { color: #A9D2FF; } .br-st .sn b { color: #F2F6FB; }
+.br-ch { position: relative; display: grid; grid-template-columns: repeat(12, 1fr); margin-top: 8px; }
+.br-cur { position: absolute; left: 0; top: 0; bottom: 0; width: calc(100% / 12); border-radius: 10px; background: rgba(232,240,255,0.1); transform: translateX(calc(var(--m, 0) * 100%)); transition: transform 220ms var(--e-standard); pointer-events: none; }
+.br-ch.wait .br-cur { animation: breathe 700ms var(--e-inout) infinite alternate; }
+.br-c { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 0 4px; min-width: 0; }
+.br-c:disabled { opacity: 0.3; }
+.br-b { height: 38px; display: flex; align-items: flex-end; gap: 2px; }
+.br-b i { width: 5px; height: 100%; border-radius: 3px; transform-origin: 50% 100%; transition: transform 320ms var(--e-enter); }
+.br-b .ic { background: #A9D2FF; transform: scaleY(var(--hi, 0)); }
+.br-b .sn { background: #F2F6FB; transform: scaleY(var(--hs, 0)); }
+.br-c em { font: 600 10.5px/1 var(--mono); font-style: normal; color: var(--fg-3); transition: color 160ms var(--e-standard); }
+.br-c.on em { color: var(--fg); }
+.br-lg { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; margin: 8px 0 0; font-size: 11.5px; line-height: 15px; color: var(--fg-2); }
+.br-lg span { display: inline-flex; align-items: center; gap: 5px; }
+.br-lg .sw { width: 9px; height: 9px; flex: none; border-radius: 3px; }
+.br-lg .sn { background: #F6F9FD; } .br-lg .ic { background: #CEE4FB; box-shadow: inset 0 0 0 1px #8DB8EE; } .br-lg .dm { background: #96795A; }
+.br-nt { margin: 6px 0 0; font-size: 11.5px; line-height: 15px; color: #F1D9A6; }
+.br-nt[hidden] { display: none; }
+.br-src { margin: 6px 0 0; font-size: 10.5px; line-height: 14px; color: var(--fg-3); }
 .lw-d-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .lw-d-tx b { font-size: 14px; line-height: 18px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lw-d-tx span { font-size: 12px; line-height: 16px; color: var(--fg-2); }
@@ -857,6 +928,7 @@ html.desk .lw-panel { left: calc(var(--side) + 520px); right: 32px; bottom: 28px
   .lw-panel, .lw-panel.in { transition: opacity 120ms linear; transform: none; }
   .lw-rb, .lw-rail.in .lw-rb, .lw-sheet-in, .lw-sheet.on .lw-sheet-in, .lw-rb .lb, .lw-rail.tips .lw-rb .lb { transition: opacity 120ms linear; transform: none; }
   .gm-thumb, .map-stage::after { transition: none; }
+  .br-cur, .br-b i, .br-play .i, .br-c em { transition: none; } .br-ch.wait .br-cur { animation: none; }
 }
 
 @media (prefers-reduced-motion: reduce) { .tstrip, .tstrip.in { transition: opacity 120ms linear; transform: none; } }
@@ -2894,11 +2966,11 @@ html.desk .dv-top { top: 22px; } html.desk .dv-pl.me { top: 140px; } html.desk .
       <section class="view" id="app" aria-label="wGlobe">
         <div class="pane" id="pane-globe">
           <div class="pv-stage" id="pvStage" hidden>
-            <div class="pv-bg" id="pvBg" aria-hidden="true"></div>
+            <div class="pv-bg" id="pvBg" aria-hidden="true"></div><div class="pv-halo" id="pvHalo" aria-hidden="true"></div>
             <canvas id="pvCanvas" aria-hidden="true"></canvas>
             <div class="pv-labels" id="pvLabels"></div><div class="pv-transit" id="pvTransit" aria-hidden="true"></div>
             <div class="pv-top" id="pvTop"><button type="button" class="pv-back press" id="pvBack"></button><div class="pv-pick" id="pvPick" role="tablist"></div></div>
-            <div class="pv-chip" id="pvChip" aria-live="polite"><p></p><span class="bar" hidden><i></i></span></div><div class="pv-cmp" id="pvCmp" aria-hidden="true"><span></span><span></span></div><div class="pv-tools" id="pvTools"><div class="pv-seg" id="pvLight" role="radiogroup"></div><button type="button" class="pv-tb press" id="pvLayer" hidden aria-pressed="false"></button><button type="button" class="pv-tb press" id="pvDay" aria-pressed="false"></button><button type="button" class="pv-tb press" id="pvSize" aria-pressed="false"></button><button type="button" class="pv-tb press" id="pvTime" aria-pressed="false"></button></div><div class="pv-tm" id="pvTm" hidden></div><div class="pv-sys" id="pvSys" hidden></div>
+            <div class="pv-chip" id="pvChip" aria-live="polite"><p></p><span class="bar" hidden><i></i></span></div><div class="pv-cmp" id="pvCmp" aria-hidden="true"><span></span><span></span></div><div class="pv-tools" id="pvTools"><div class="pv-seg" id="pvLight" role="radiogroup"></div><button type="button" class="pv-tb press" id="pvLayer" hidden aria-pressed="false"></button><button type="button" class="pv-tb press" id="pvDay" aria-pressed="false"></button><button type="button" class="pv-tb press" id="pvSize" aria-pressed="false"></button><button type="button" class="pv-tb press" id="pvTime" aria-pressed="false"></button><button type="button" class="pv-tb press" id="pvSnd" hidden aria-pressed="false"></button></div><div class="pv-tm" id="pvTm" hidden></div><div class="pv-tm pv-snd" id="pvSndP" hidden></div><div class="pv-sys" id="pvSys" hidden></div>
             <div class="pv-card" id="pvCard" aria-live="polite" data-noi18n></div>
           </div>
           <div class="gmode" id="gMode" role="radiogroup" aria-label="Küre modu" data-mode="radio" hidden>
@@ -2932,6 +3004,7 @@ html.desk .dv-top { top: 22px; } html.desk .dv-pl.me { top: 140px; } html.desk .
             <button type="button" class="lw-rb press" data-lw-layers aria-label="Katmanlar" aria-haspopup="dialog" aria-expanded="false" style="--i:0"><span data-icon="layers" data-size="19"></span><span class="lb">Katmanlar</span></button>
             <button type="button" class="lw-rb ar press" data-sky-ar-open aria-label="Gökyüzüne tut" style="--i:1"><span data-icon="skyar" data-size="19"></span><span class="lb">Gökyüzüne tut</span></button>
             <button type="button" class="lw-rb pl press" data-planet-open aria-label="Gezegenler" style="--i:2"><span data-icon="planet" data-size="19"></span><span class="lb">Gezegenler</span></button>
+            <button type="button" class="lw-rb br press" data-lw-breath aria-label="Dünya’nın nefesi" aria-pressed="false" style="--i:3"><span data-icon="leaf" data-size="19"></span><span class="lb">Dünya’nın nefesi</span></button>
           </div>
           <div class="lw-sheet" id="lwSheet" hidden>
             <div class="lw-scrim" data-lw-sheet-x></div>
@@ -3819,6 +3892,8 @@ const ICONS = {
   user:'<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>',
   shuffle:'<path d="m18 14 4 4-4 4"/><path d="m18 2 4 4-4 4"/><path d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22"/><path d="M2 6h1.972a4 4 0 0 1 3.6 2.2"/><path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45"/>',
   play:'<polygon points="6 3 20 12 6 21 6 3"/>',
+  leaf:'<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>',
+  headphones:'<path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/>',
   pause:'<rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/>',
   'skip-forward':'<polygon points="5 4 15 12 5 20 5 4"/><line x1="19" x2="19" y1="5" y2="19"/>',
   ff:'<path d="M2.5 6.2v11.6c0 .8.9 1.3 1.6.8L12 13.1v4.7c0 .8.9 1.3 1.6.8l8.3-5.8c.6-.4.6-1.2 0-1.6l-8.3-5.8c-.7-.5-1.6 0-1.6.8v4.7L4.1 5.4c-.7-.5-1.6 0-1.6.8Z"/>',
@@ -7661,6 +7736,7 @@ const MapGlobe = (() => {
   // ── Tutulma haritası: Güneş tutulmasında örtülme gölgesi (mor-mavi örtü, %25'lik eş örtülme çizgileri, tam/halkalı şerit altın),
   //    Ay tutulmasında Ay'ın ufkun üstünde olduğu yarıküre kızıl. Izgara 2°; görüntüde ikili doğrusal ara değer. ──
   let eclUrl = null, eclTimer = 0;
+  let brFront = 1, brTimer = 0, brHook = null, brShown = null;   // Dünya'nın nefesi (A/B katmanı)
   function eclipseBlob(E) {
     const M = 512, cv = document.createElement('canvas'); cv.width = cv.height = M;
     const g = cv.getContext('2d'), img = g.createImageData(M, M), d = img.data, G = E.grid, W = E.W, H = E.H, F = E.fine;
@@ -7875,7 +7951,7 @@ const MapGlobe = (() => {
       clearTimeout(lwOffTimer);
       if (!opts) {
         if (!lw || lw.off) return true;
-        const L = lw; L.off = 1; clearInterval(L.issTimer); clearInterval(L.twiTimer); lwEl.classList.add('out'); lwAuroraShow(false); lwTwilightShow(false); this.lwEclipse(null); fxDirty = true; drawTrail(performance.now());
+        const L = lw; L.off = 1; clearInterval(L.issTimer); clearInterval(L.twiTimer); lwEl.classList.add('out'); lwAuroraShow(false); lwTwilightShow(false); this.lwEclipse(null); this.lwBreath(null); fxDirty = true; drawTrail(performance.now());
         lwOffTimer = setTimeout(() => { if (lw === L) { lw = null; lwEl.innerHTML = ''; lwEl.classList.remove('out'); fxDirty = true; drawTrail(performance.now()); } }, 220);
         return true;
       }
@@ -7952,6 +8028,40 @@ const MapGlobe = (() => {
       // Kamera yola çıkınca gölge 900 ms'de belirir (önce yer, sonra olay)
       eclTimer = setTimeout(() => { if (!map.getLayer('eclipse')) return; map.setPaintProperty('eclipse', 'raster-opacity-transition', { duration: reduceMotion.matches ? 0 : 900, delay: 0 }); map.setPaintProperty('eclipse', 'raster-opacity', 0.92); }, reduceMotion.matches ? 0 : 380);
       if (old) setTimeout(() => URL.revokeObjectURL(old), 4000);
+    },
+    /**
+     * Dünya'nın nefesi: url = Mercator karesi (blob), null → 300 ms'de söner. İki katman (A/B) simetrik çapraz geçişle
+     * değişir: yarı saydam örtülerde biri üstüne binerse kar iki kat görünürdü; eski söner, yeni aynı sürede belirir.
+     */
+    lwBreath(url, ms = 350) {
+      if (!ready || !map) return;
+      const ids = ['breath0', 'breath1'], fade = reduceMotion.matches ? 0 : ms;
+      clearTimeout(brTimer); if (brHook) { map.off('sourcedata', brHook); brHook = null; }
+      if (!url) {
+        brShown = null; lwEl.classList.remove('dim'); lwAuroraShow(!!(lw && !lw.off && lw.layers.a)); lwTwilightShow(!!(lw && !lw.off && lw.layers.g));
+        ids.forEach(id => { if (!map.getLayer(id)) return; map.setPaintProperty(id, 'raster-opacity-transition', { duration: reduceMotion.matches ? 0 : 300, delay: 0 }); map.setPaintProperty(id, 'raster-opacity', 0); });
+        return;
+      }
+      if (!lw || lw.off || url === brShown) return;
+      if (url === true) { lwEl.classList.add('dim'); lwAuroraShow(false); lwTwilightShow(false); fxDirty = true; drawTrail(performance.now()); return; }   // yalnız sahneyi hazırla (veri yolda)
+      brShown = url;
+      lwEl.classList.add('dim'); lwAuroraShow(false); lwTwilightShow(false); fxDirty = true; drawTrail(performance.now());
+      const k = 1 - brFront, id = ids[k], other = ids[brFront]; brFront = k;
+      const src = map.getSource(id);
+      if (src) src.updateImage({ url, coordinates: WORLD });
+      else {
+        map.addSource(id, { type: 'image', url, coordinates: WORLD });
+        map.addLayer({ id, type: 'raster', source: id, paint: { 'raster-opacity': 0, 'raster-fade-duration': 0, 'raster-resampling': 'linear' } }, below('borders'));
+      }
+      const go = () => {
+        clearTimeout(brTimer); if (brHook) { map.off('sourcedata', brHook); brHook = null; }
+        if (brShown !== url) return;
+        map.setPaintProperty(id, 'raster-opacity-transition', { duration: fade, delay: 0 }); map.setPaintProperty(id, 'raster-opacity', 0.94);
+        if (map.getLayer(other)) { map.setPaintProperty(other, 'raster-opacity-transition', { duration: fade, delay: 0 }); map.setPaintProperty(other, 'raster-opacity', 0); }
+      };
+      // Görüntü çözülmeden geçiş başlarsa katman eski karesiyle belirirdi: önce kaynağın yüklendiğini bekle (en çok 160 ms)
+      brHook = e => { if (e.sourceId === id) go(); }; map.on('sourcedata', brHook);
+      brTimer = setTimeout(go, 160);
     },
     /** Nokta şu an kürenin görünen yüzünde ve ekranın içinde mi */
     onScreen(lng, lat) { if (!ready || !visible) return false; const p = fastPt(lng, lat); return !!p && p.x > 24 && p.y > 80 && p.x < fxW - 24 && p.y < fxH - 220; },
@@ -13071,7 +13181,7 @@ var PlanetView = (() => {
     sunReal.copy(latLngToVec3(g.sun.lat, g.sun.lng)).normalize();
     mixK = id === 'venus' && venusLayer === 'surface' ? 1 : 0; mat.uniforms.uMix.value = mixK; delete anims.mix;
     if (mixK) mat.uniforms.uTex2.value = bodyTex('venus', BODIES.venus.texS, 'uTex2', 1);
-    segLayer.hidden = id !== 'venus'; syncLayer();
+    segLayer.hidden = id !== 'venus'; syncLayer(); if (typeof sndSync === 'function') sndSync();
     cv.setAttribute('aria-label', `${T(b.tr, b.en)}. ${T('Sürükleyerek ya da ok tuşlarıyla döndür; + ve − ile yaklaş.', 'Drag or use the arrow keys to turn it; + and − to zoom.')}`);
     mat.uniforms.uAtmo.value.set(...(b.atmo || [0, 0, 0])); mat.uniforms.uAtmoK.value = b.atmoK || 0; mat.uniforms.uLimb.value = b.limb || 0; mat.uniforms.uRing.value = b.ring ? 1 : 0;
     mat.uniforms.uBump.value = b.bump || 0; mat.uniforms.uSoft.value.set(...b.soft); mat.uniforms.uLam.value = b.lam;
@@ -13308,7 +13418,7 @@ var PlanetView = (() => {
     if (ms) chipTm = setTimeout(() => chipEl.classList.remove('on'), ms);
   }
   const chipOff = () => { clearTimeout(chipTm); chipEl.classList.remove('on'); };
-  function stopModes() { if (day) endDay(false); back = null; if (cmpOn || cmpK > 0) cmpReset(); if (tm) tmClose(true); chipOff(); }
+  function stopModes() { if (day) endDay(false); back = null; if (cmpOn || cmpK > 0) cmpReset(); if (tm) tmClose(true); if (snd) sndClose(true); chipOff(); }
 
   // ═══ Bir gün: bir güneş günü 10 saniyede. Gezegen kendi ekseninde döner (Venüs ters), gün-gece çizgisi yerinde kalır;
   //     zaman gerçekten ilerletilir (Güneş yönü ve Dünya'ya bakan yüz her karede yeniden hesaplanır). Ay'da bu, evreler. ═══
@@ -13463,6 +13573,121 @@ var PlanetView = (() => {
     if (!tm) return;
     if (e.target.closest('[data-tm-x]')) { vibrate(4); tmClose(false); btnTime.focus({ preventScroll: true }); }
     else if (e.target.closest('[data-tm-today]')) { vibrate(4); tmGlide(); }
+  });
+
+  // ═══ Gezegenlerin sesi: NASA'nın gerçek kayıtları (sounds/, NASA "Sounds from Beyond" ve Photojournal; kamu malı).
+  //     Üç tür ses dürüstçe ayrılır: mikrofon (havada gerçek ses), sismik (yer titreşimi, hızlandırılmış) ve radyo/plazma
+  //     dalgası (kulakla duyulmaz, frekansı kaydırılarak sese çevrilmiş). Dalga biçimi (b, 48 çubuk) ve 10 Hz ses zarfı (e)
+  //     dosyaların kendisinden çıkarıldı; gezegenin arkasındaki ışık bu zarfla atar. Ses düzeyleri −19 LUFS'a eşitlendi. ═══
+  const SND = [
+    { id: 'mars-wind', w: 'mars', k: 'air', t: ['Jezero Krateri’nde rüzgâr', 'Wind in Jezero Crater'], s: ['Perseverance · SuperCam · 22 Şub 2021 · Sol 4', 'Perseverance · SuperCam · 22 Feb 2021 · Sol 4'], a: ['Mars havasında yol alan gerçek ses: mikrofon direğin tepesinde, yerden yaklaşık 2 m yüksekte. 20. saniye civarında rüzgâr sertleşir. Aracın kendi sesleri ayıklanmış.', 'Real sound travelling through Mars’ air: the microphone sits atop the mast, about 2 m above the ground. The wind picks up around 20 seconds in. The rover’s own noise has been removed.'], c: 'NASA/JPL-Caltech/LANL/CNES/CNRS/ISAE-Supaero', d: 40.0, b: '666567575356423221535556754556742131611352643003', e: '767666776556577966666764665535669546859556469797855337778869746986544665686421333244945854247878743446427711017821010335951215232130256033111111211041228578842524544101387578862455886630379697774868678888686963245868576412845665257515256797766776466966875793596631335610023511000076321108451310110188888385000138211000520118411186454686243823263110298377467696632226964321012200001310003101764472105' },
+    { id: 'mars-dustdevil', w: 'mars', k: 'air', t: ['Toz şeytanı aracın üstünden geçiyor', 'A dust devil passes over the rover'], s: ['Perseverance · SuperCam · 27 Eyl 2021 · Sol 215', 'Perseverance · SuperCam · 27 Sep 2021 · Sol 215'], a: ['Başka bir gezegende kaydedilen ilk toz şeytanı sesi. Girdap 25 m genişliğinde, en az 118 m yüksekliğindeydi ve saatte 19 km hızla geçti. İki uğultu girdabın iki duvarı, aradaki kısa sessizlik gözü.', 'The first dust devil ever recorded on another planet: 25 m wide, at least 118 m tall, moving at 19 km/h. The two roars are the vortex’s two walls; the brief lull between them is its eye.'], c: 'NASA/JPL-Caltech/LANL/CNES/CNRS/INTA-CSIC/Space Science Institute/ISAE-Supaero', d: 27.0, b: '000000000000000000187700022000000000000000000000', e: '00000000000000000000000000000000000000000000000000000000000000000000000000000000021000013000000000300025357898875698789897211000000000000000006874524002400000000000000000000000213010130000000000000000000000000102102003000000000000000000000000000000000000000000000000000' },
+    { id: 'mars-laser', w: 'mars', k: 'air', t: ['Lazer kayayı vuruyor', 'Laser zapping a rock'], s: ['Perseverance · SuperCam · 2 Mar 2021 · Sol 12', 'Perseverance · SuperCam · 2 Mar 2021 · Sol 12'], a: ['3,1 m ötedeki Máaz kayasına 30 lazer atışı. Her “tık” kayadan kopan küçük bir plazma patlaması; seslerin şiddeti kayanın sertliğini ele verir.', '30 laser shots at the rock Máaz, 3.1 m away. Each “tick” is a tiny plasma burst off the rock; how loud it is reveals how hard the rock is.'], c: 'NASA/JPL-Caltech/LANL/CNES/CNRS/ISAE-Supaero', d: 11.0, b: '776777676887678677776487868767768868776867770000', e: '86697695669879659566987976966697797696779779668445976977967797797696779769779667976966967786696696773000000000' },
+    { id: 'mars-first', w: 'mars', k: 'air', t: ['İlk ses: direk henüz katlı', 'First sound: mast still stowed'], s: ['Perseverance · SuperCam · 19 Şub 2021 · Sol 1', 'Perseverance · SuperCam · 19 Feb 2021 · Sol 1'], a: ['İnişten 18 saat sonra. Mikrofon direği henüz aracın üstünde katlı olduğu için ses boğuk: kulağa deniz kabuğu tutmak gibi. Hafif bir rüzgâr duyulur.', '18 hours after landing. The mast was still folded on the deck, so the sound is muffled, like holding a seashell to your ear. A light wind can be heard.'], c: 'NASA/JPL-Caltech/LANL/CNES/CNRS/ISAE-Supaero', d: 20.0, b: '765766678766889876667776655444321133431243222331', e: '77777666566678777755556777677778888878777776766677998877799899888877776766667767767866767777777776666666555555554545544455554444433332211012334344333454545332221112344555433232233333333233433444332222' },
+    { id: 'mars-insight-wind', w: 'mars', k: 'seis', t: ['Güneş panellerinde rüzgâr', 'Wind on the solar panels'], s: ['InSight · SEIS sismometresi · 2018', 'InSight · SEIS seismometer · 2018'], a: ['Rüzgârın InSight’ın güneş panellerinde yarattığı titreşim, sismometreyle ölçüldü. İnsan kulağının duyamayacağı kadar pes olduğu için iki oktav yukarı taşındı.', 'Vibrations from wind on InSight’s solar panels, picked up by the seismometer. Too low for human ears, so it was shifted up two octaves.'], c: 'NASA/JPL-Caltech/CNES/IPGP/Imperial College London', d: 20.0, b: '778887877778767787777777787776767787676776667677', e: '58788867789787889888788688887787868798668887788887877877767778787879777578768876886786886877877678778678997778877677777777855878777657776777878877677777768668566777778875478767766667778775567867787677' },
+    { id: 'mars-quake', w: 'mars', k: 'seis', t: ['3,3 büyüklüğünde Mars depremi', 'A magnitude 3.3 marsquake'], s: ['InSight · SEIS · 25 Tem 2019 · Sol 235', 'InSight · SEIS · 25 Jul 2019 · Sol 235'], a: ['Gezegenin içinden gelen titreşim. Duyulamayacak kadar pes olduğu için hızlandırıldı. Mars’ın kabuğu kuru ve çatlaklı: dalgalar Dünya’dakinden uzun çınlar.', 'A tremor from deep inside the planet, sped up to be audible. Mars’ crust is dry and fractured, so the waves ring on far longer than on Earth.'], c: 'NASA/JPL-Caltech/CNES/IPGP/Imperial College London', d: 15.7, b: '000135666666776666666666666777677667988877787776', e: '000000000012334455676666677667766777776777777677777667766667666666676767666666667666666668767677766677767777676667678999898789978777887687887788778767786577' },
+    { id: 'mars-impact', w: 'mars', k: 'seis', t: ['Dev göktaşı çarpması', 'A giant meteoroid impact'], s: ['InSight · SEIS · 24 Ara 2021 · Sol 1094', 'InSight · SEIS · 24 Dec 2021 · Sol 1094'], a: ['Amazonis Planitia’ya düşen göktaşı 150 m genişliğinde bir krater açtı; InSight 3.500 km öteden hissetti. Sinyal 100 kat hızlandırıldı.', 'A meteoroid struck Amazonis Planitia and dug a 150 m crater; InSight felt it 3,500 km away. The signal is sped up 100 times.'], c: 'NASA/JPL-Caltech/CNES/Imperial College London', d: 28.0, b: '474457478776652698776777665554443534213211343200', e: '4444557689775443444555447765666777864354587788898778878768865878877555665666655434321153389998989998888788777776777768667776777878878778777777666666756655566666556555555454444555455545333244447764443334567444344243211232233343343321112223222221225544455554664102233321000000000000' },
+    { id: 'jup-ganymede', w: 'jupiter', k: 'radio', t: ['Ganymede’nin manyetik alanı', 'Ganymede’s magnetic field'], s: ['Juno · Waves · 7 Haz 2021', 'Juno · Waves · 7 Jun 2021'], a: ['Juno, Güneş Sistemi’nin en büyük uydusunun yanından geçerken kaydetti. 10–50 kHz’lik radyo dalgaları duyulur aralığa kaydırıldı. Ortadaki ani tizleşme: araç, Ganymede’nin manyetik alanında bir bölgeden ötekine geçiyor.', 'Recorded as Juno flew past the largest moon in the Solar System. 10–50 kHz radio waves shifted down into hearing range. The sudden jump in pitch midway: the craft crossing from one region of Ganymede’s magnetic field to another.'], c: 'NASA/JPL-Caltech/SwRI/Univ. of Iowa', d: 49.0, b: '666656766788877776777777776667666667766676775877', e: '7776777667777776766766677767776556556667675666565556767666777777867777666777866666665556667677777768777788878888679978897999789987878797787776767667787778777968787777776777667767677677777766777777866778877677876778776777777777776787676677766877877766967677777766777666776567766667777778756766658788777676777666666666776676767877667666687677667776777676666777676788866776776777677766557777667877677666766766777787766677666576767877767688768767977776666555555559987777988877676787877677789876' },
+    { id: 'sat-radio', w: 'saturn', k: 'radio', t: ['Satürn’ün kutup ışıklarının radyosu', 'Radio from Saturn’s auroras'], s: ['Cassini · RPWS · 2002', 'Cassini · RPWS · 2002'], a: ['Satürn’ün kutup ışıklarıyla birlikte doğan radyo dalgaları; Cassini daha 374 milyon km uzaktayken yakaladı. Yükselip alçalan tonlar, manyetik alan çizgileri boyunca kayan küçük kaynaklar. 27 dakika 73 saniyeye sıkıştırıldı.', 'Radio waves born with Saturn’s auroras, caught while Cassini was still 374 million km away. The rising and falling tones are small sources sliding along magnetic field lines. 27 minutes squeezed into 73 seconds.'], c: 'NASA/JPL/Univ. of Iowa', d: 73.5, b: '666788887777665457777877776556656567877676765531', e: '77776766665555645556677777877776676776766666666667777777778899999887788899999988889889899988888888888888888888888888888888878877777787788788887778777777777777776777777777777777777777777776777777666666666666666666565555555555555555555555444433334445666656666667777777777777788888787767666666677777777778777777777777777777777788888888888877787777777777777777777777777777777777778777777777777777776767677777767767666666656554555555555556666666666666666666666666666666666666666665656556666666766666666666666665555455555555666666777777777776677777777777787888888888888888777777777888888887777777777667666666666666666767777777677777767667666667667777778887777777766666666666666666666656666656566565666656666565555545343332223222222111111111' },
+    { id: 'sat-rings', w: 'saturn', k: 'radio', t: ['Halka düzleminden geçiş', 'Crossing the ring plane'], s: ['Cassini · RPWS · 18 Ara 2016', 'Cassini · RPWS · 18 Dec 2016'], a: ['Toz boyutundaki halka taneleri 10 m’lik antenlere çarpıp minik plazma bulutlarına dönüşüyor: her çıtırtı bir tane. Çarpışmalar halka düzleminde en sık, sonra seyreliyor.', 'Dust-sized ring grains hit the 10 m antennas and flash into tiny plasma clouds: each crackle is one grain. The hits peak at the ring plane, then thin out.'], c: 'NASA/JPL-Caltech/Univ. of Iowa', d: 78.2, b: '344633434444444445566456537655555433453454455556', e: '02477666777777336435334235786666666676675343333247666436776667777333333433333464334343333436774434387763343333443343333333343453443444344544336777777944444534544493534434453833456345454564443454444945344544445445444344544434456567544449711344444544544544545554544555455564656585645654546675466656585595134757886666666665696685686298677688445344467463634554454484486454755785675587868658643977767384444445642443434236544523586867877766768658666755767677667556447766563564368454757335688764487843634543753578952454576576554559321455689956767343436754438343333563344333392102446334353367445544633435443357777666678544334392100235445433268863533333335796233333763476767666667667682328020123357563223276667232336676765678323666667668333666666666622332676834442676666685666866666756766567' },
+    { id: 'sat-lightning', w: 'saturn', k: 'radio', t: ['Satürn’de şimşek', 'Lightning on Saturn'], s: ['Cassini · RPWS', 'Cassini · RPWS'], a: ['Satürn’ün fırtınalarındaki şimşeklerin radyo patlamaları. Yaz fırtınasında AM radyoda duyulan cızırtının aynısı, yalnız bir milyar kilometreyi aşkın uzaklıktan.', 'Radio bursts from lightning in Saturn’s storms: the same crackle you hear on an AM radio in a summer thunderstorm, only from over a billion kilometres away.'], c: 'NASA/JPL-Caltech/Univ. of Iowa', d: 27.9, b: '577767767656777666868767777777668867575767766745', e: '087778866786587898886885676789678767887866846868877888682557732868734697788868777798757688764954487866578777889378858988787897678775477757877878567767987578667889866697567798488883688718888688897877668647778785334787888676544878787575774878677867876675488687583858877575540576681' },
+    { id: 'sat-enceladus', w: 'saturn', k: 'radio', t: ['Satürn’den Enceladus’a plazma dalgaları', 'Plasma waves from Saturn to Enceladus'], s: ['Cassini · RPWS · 2 Eyl 2017', 'Cassini · RPWS · 2 Sep 2017'], a: ['Satürn ile buzlu uydusu Enceladus arasında manyetik alan çizgileri boyunca akan enerji. Cassini, atmosfere dalmadan iki hafta önce kaydetti.', 'Energy flowing along magnetic field lines between Saturn and its icy moon Enceladus, recorded two weeks before Cassini plunged into the planet.'], c: 'NASA/JPL-Caltech/Univ. of Iowa', d: 28.5, b: '577889888888888888877777676666666556666655555554', e: '167667867886777777888888889999999988888888888888989988898999998888888888888889888888888888888888888888888888888888788877777777777978777887777777766676777777777666766676766776666666666666666666666566666666566666666666666666666666666666666666665555565555555555555555555555555555555565544' },
+    { id: 'earth-whistler', w: 'earth', k: 'radio', t: ['Karşılaştır: Dünya’nın çevresindeki dalgalar', 'Compare: the waves around Earth'], s: ['Van Allen Sondaları · EMFISIS', 'Van Allen Probes · EMFISIS'], a: ['Dünya’nın çevresindeki radyasyon kuşaklarında aynı türden plazma dalgaları: kuş cıvıltısına benzeyen “koro” ve şimşeklerden doğan “ıslıkçılar”. Dev gezegenlerin sesleriyle aynı fizik.', 'The same kind of plasma waves in the radiation belts around Earth: bird-like “chorus” and “whistlers” launched by lightning. The same physics as the giant planets’ sounds.'], c: 'NASA/Univ. of Iowa', d: 53.7, b: '644345545458557464344454434454323322143223554453', e: '566776665545555554454455545444453434443434344444444444445434677666666655454544444444444556665555565655554445456555444567778888989989765555555655555655666667777777777776755443334337775665655545555555544544444444344444455545555655544343333325555567776655555444433334677776655544433223224343444334455555544675544445445675434557654344444434443333433222223233444355543334323234444334422232322222212223333232231122232223223367664433443433333333333333323233333333333322334344455455544556996556554566643235677554434455536787765334444444454223233' },
+  ];
+  const KIND = { air: ['Mikrofon', 'Microphone', '#9FE6D6', 'Gerçek ses: havada yol alan basınç dalgası, mikrofonla kaydedildi.', 'Real sound: a pressure wave travelling through air, caught by a microphone.'],
+    seis: ['Sismik', 'Seismic', '#F1D9A6', 'Yer titreşimi: kulağın duyamayacağı kadar pes, hızlandırılarak sese çevrildi.', 'Ground vibration: too low for the ear, sped up into sound.'],
+    radio: ['Radyo → ses', 'Radio → sound', '#B9C8FF', 'Uzay boşluğunda ses yayılmaz: bunlar radyo ve plazma dalgaları. Frekansları duyulur aralığa kaydırıldı.', 'Sound cannot travel through space: these are radio and plasma waves, shifted into hearing range.'] };
+  const SND_W = { mars: ['Mars’ın sesleri', 'Sounds of Mars'], jupiter: ['Jüpiter’in sesleri', 'Sounds of Jupiter'], saturn: ['Satürn’ün sesleri', 'Sounds of Saturn'] };
+  const btnSnd = $('#pvSnd'), sndEl = $('#pvSndP'), halo = $('#pvHalo');
+  btnSnd.innerHTML = icon('headphones', 16); btnSnd.setAttribute('aria-label', T('Gezegenin sesleri', 'Sounds of this world')); btnSnd.title = T('Sesler', 'Sounds');
+  let snd = null;   // { list, a: Audio, i, raf, env, last }
+  const mmss = x => `${Math.floor(x / 60)}:${pad(Math.floor(x % 60))}`;
+  function sndList(w) { return SND.filter(x => x.w === w).concat(w === 'jupiter' || w === 'saturn' ? SND.filter(x => x.w === 'earth') : []); }
+  function sndSync() { btnSnd.hidden = !SND_W[cur]; if (snd) sndClose(true); }
+  function sndOpen() {
+    stopModes(); if (!SND_W[cur]) return;
+    const list = sndList(cur);
+    snd = { list, a: null, i: -1, raf: 0, env: 0, last: 0 };
+    sndEl.innerHTML = `<div class="hd"><div><b>${esc(T(...SND_W[cur]))}</b><small>${T('NASA’nın gerçek kayıtları · kulaklıkla daha iyi', 'Real NASA recordings · best with headphones')}</small></div><button type="button" class="pv-tm-x press" data-snd-x aria-label="${T('Kapat', 'Close')}">${icon('x', 16)}</button></div>
+      <ul>${list.map((x, i) => { const K = KIND[x.k]; return `<li style="--i:${i}" data-i="${i}"><button type="button" class="rw press" data-snd="${i}" aria-label="${esc(T(...x.t))}, ${mmss(x.d)}"><span class="pb">${icon('play', 15, 'pl')}${icon('pause', 15, 'ps')}</span><span class="tx"><b>${esc(T(...x.t))}</b><span>${esc(T(...x.s))} · ${mmss(x.d)}</span></span><span class="kd" style="--kc:${K[2]}">${T(K[0], K[1])}</span></button>
+        <div class="wv"><div><div class="bars" data-seek="${i}" role="slider" aria-label="${T('Kayıtta ilerle', 'Seek')}" aria-valuemin="0" aria-valuemax="${Math.round(x.d)}" aria-valuenow="0">${[...x.b].map(c => `<i style="--h:${(+c / 9).toFixed(2)}"></i>`).join('')}</div><div class="tm"><span class="c">0:00</span><span>${mmss(x.d)}</span></div>
+        <p class="ab">${esc(T(...x.a))} ${esc(T(KIND[x.k][3], KIND[x.k][4]))}<em>${esc(x.c)}</em></p></div></div></li>`; }).join('')}</ul>`;
+    hydrateIcons(sndEl); sndEl.hidden = false; sndEl.classList.remove('out', 'in'); void sndEl.offsetWidth; sndEl.classList.add('in');
+    stage.classList.add('snd'); btnSnd.classList.add('on'); btnSnd.setAttribute('aria-pressed', 'true');
+    halo.style.setProperty('--sw', BODIES[cur].sw); sndHaloPlace(); requestAnimationFrame(() => { if (snd) sndShift(true); });
+  }
+  // Gezegen, panelin üstündeki boşluğa 360 ms'de kayar (yavaş giriş-çıkış); yakınlık aynı anda kendi yumuşaklığıyla oturur
+  function sndShift(toPanel) {
+    const top = topRow.offsetTop + topRow.offsetHeight + 8, bot = toPanel ? sndEl.offsetTop - 14 : (L.cardTop || card.offsetTop) - tools.offsetHeight - 14;
+    const A = { cy: L.cy, r: L.r }, B = { cy: (top + bot) / 2, r: Math.max(70, Math.min(L.w * 0.43, (bot - top) * 0.47)) }, t0 = performance.now(), dur = reduceMotion.matches ? 0 : 360;
+    cancelAnimationFrame(sndShift.raf);
+    const st = now => {
+      const k = dur ? eInOut(clamp((now - t0) / dur, 0, 1)) : 1; L.cy = lerp(A.cy, B.cy, k); L.r = lerp(A.r, B.r, k);
+      camera.setViewOffset(L.w, L.h, 0, Math.round(L.h / 2 - L.cy), L.w, L.h); camera.updateProjectionMatrix(); sndHaloPlace(); kick();
+      if (k < 1) sndShift.raf = requestAnimationFrame(st);
+    };
+    camZT = clamp(distFor(FIT[cur] || 1, B.r), zMin, zMax * 1.2); sndShift.raf = requestAnimationFrame(st);
+  }
+  function sndHaloPlace() { if (!L.w) return; const R = L.r * 1.55; halo.style.width = halo.style.height = `${2 * R}px`; halo.style.left = `${L.w / 2 - R}px`; halo.style.top = `${L.cy - R}px`; }
+  function sndStop() {
+    if (!snd || !snd.a) return; const a = snd.a; snd.a = null; cancelAnimationFrame(snd.raf); snd.raf = 0;
+    try { a.pause(); } catch (e) {} a.removeAttribute('src'); try { a.load(); } catch (e) {}
+    const li = sndEl.querySelector(`li[data-i="${snd.i}"]`); if (li) li.classList.remove('sn-play', 'sn-wait');
+    halo.style.transition = 'opacity 400ms var(--e-exit), transform 400ms var(--e-exit)'; halo.style.opacity = '0'; halo.style.transform = 'scale(1)';
+  }
+  function sndPlay(i) {
+    if (!snd) return;
+    if (snd.i === i && snd.a) { if (snd.a.paused) { snd.a.play().catch(() => {}); } else snd.a.pause(); return; }
+    sndStop(); snd.i = i; const x = snd.list[i]; sndHaloPlace();
+    sndEl.querySelectorAll('li').forEach(li => li.classList.toggle('sn-on', +li.dataset.i === i));
+    if (typeof state !== 'undefined' && ['playing', 'loading', 'failover'].includes(state.status)) pause();   // radyo ile üst üste binmesin
+    const a = new Audio(); a.preload = 'auto'; a.src = `sounds/${x.id}.mp3`; snd.a = a; const li = sndEl.querySelector(`li[data-i="${i}"]`);
+    li.classList.add('sn-wait');
+    a.addEventListener('playing', () => { li.classList.remove('sn-wait'); li.classList.add('sn-play'); sndLoop(); });
+    a.addEventListener('pause', () => { if (snd && snd.a === a) li.classList.remove('sn-play'); });
+    a.addEventListener('ended', () => { if (snd && snd.a === a) { sndStop(); sndBars(li, 0, x); } });
+    a.addEventListener('error', () => { if (snd && snd.a === a) { sndStop(); toast(T('Kayıt açılamadı: bağlantını kontrol et', 'Could not load the recording: check your connection')); } });
+    a.play().catch(() => { li.classList.remove('sn-wait'); });
+    setTimeout(() => { if (li.isConnected) li.scrollIntoView({ block: 'nearest', behavior: reduceMotion.matches ? 'auto' : 'smooth' }); }, 250);
+  }
+  function sndBars(li, f, x) {
+    const n = Math.round(f * 48); li.querySelectorAll('.bars i').forEach((b, j) => b.classList.toggle('p', j < n));
+    li.querySelector('.tm .c').textContent = mmss(f * x.d); li.querySelector('.bars').setAttribute('aria-valuenow', String(Math.round(f * x.d)));
+  }
+  // Işık: zarf değeri hedefe 40 ms (yükselirken) / 260 ms (inerken) zaman sabitiyle yaklaşır — bir ses ölçerin balistiği
+  function sndLoop() {
+    if (!snd || !snd.a) return; cancelAnimationFrame(snd.raf);
+    const step = now => {
+      if (!snd || !snd.a) return; const a = snd.a, x = snd.list[snd.i], li = sndEl.querySelector(`li[data-i="${snd.i}"]`);
+      const dt = Math.min(0.1, (now - (snd.last || now)) / 1000); snd.last = now;
+      const f = a.duration ? a.currentTime / a.duration : 0; if (li) sndBars(li, f, x);
+      const k = a.currentTime * 10, j = Math.min(x.e.length - 1, Math.floor(k)), j2 = Math.min(x.e.length - 1, j + 1);
+      const tgt = a.paused ? 0 : (+x.e[j] * (1 - (k - j)) + +x.e[j2] * (k - j)) / 9;
+      snd.env += (tgt - snd.env) * (1 - Math.exp(-dt / (tgt > snd.env ? 0.04 : 0.26)));
+      halo.style.transition = 'none'; halo.style.opacity = (snd.env * 0.85).toFixed(3); halo.style.transform = `scale(${(0.96 + 0.1 * snd.env).toFixed(4)})`;
+      snd.raf = requestAnimationFrame(step);
+    };
+    snd.last = 0; snd.raf = requestAnimationFrame(step);
+  }
+  function sndClose(instant) {
+    if (!snd) return; sndStop(); snd = null; if (open && !instant) sndShift(false); else if (open) { layout(); applyFit(false); }
+    btnSnd.classList.remove('on'); btnSnd.setAttribute('aria-pressed', 'false');
+    stage.classList.remove('snd'); sndEl.classList.remove('in'); sndEl.classList.add('out');
+    setTimeout(() => { if (!snd) { sndEl.hidden = true; sndEl.classList.remove('out'); sndEl.innerHTML = ''; } }, instant ? 0 : 220);
+  }
+  btnSnd.addEventListener('click', () => { if (fl || sysOpen) return; vibrate(5); if (snd) sndClose(false); else sndOpen(); });
+  sndEl.addEventListener('click', e => {
+    if (!snd) return;
+    if (e.target.closest('[data-snd-x]')) { vibrate(4); sndClose(false); btnSnd.focus({ preventScroll: true }); return; }
+    const r = e.target.closest('[data-snd]'); if (r) { vibrate(5); sndPlay(+r.dataset.snd); }
+  });
+  // Dalga biçimine dokun/sürükle: o ana atla
+  sndEl.addEventListener('pointerdown', e => {
+    const b = e.target.closest('[data-seek]'); if (!b || !snd || !snd.a || snd.i !== +b.dataset.seek) return;
+    const seek = ev => { const r = b.getBoundingClientRect(), f = clamp((ev.clientX - r.left) / r.width, 0, 1); if (snd && snd.a && snd.a.duration) snd.a.currentTime = f * snd.a.duration; };
+    seek(e); b.setPointerCapture(e.pointerId);
+    const mv = ev => seek(ev), up = () => { b.removeEventListener('pointermove', mv); b.removeEventListener('pointerup', up); b.removeEventListener('pointercancel', up); };
+    b.addEventListener('pointermove', mv); b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up);
   });
 
   // ═══ Güneş Sistemi: gerçek konumlar (Güneş merkezli, tutulum düzlemi, kuzeyden bakış), uzaklıklar karekök ölçeğinde.
@@ -15202,12 +15427,13 @@ var LiveWorld = (() => {
   }
   function syncChips() { sheet.querySelectorAll('[data-lw]').forEach(b => b.setAttribute('aria-pressed', String(!!layers[b.dataset.lw]))); }
   function showDetail(html) {
+    if (br && !brOwn) { brStop(); if (sel === 'br') sel = null; }   // başka bir ayrıntı açıldı: nefes biter
     detail.innerHTML = html; hydrateIcons(detail);
     if (detail.hidden) detail.hidden = false;
     detail.classList.remove('swap'); void detail.offsetWidth; detail.classList.add('swap');
     panel.classList.add('has-detail');
   }
-  function clearDetail() { sel = null; skyFor = null; eclFor = null; goTarget = null; MapGlobe.lwSelect(null); MapGlobe.lwEclipse(null); detail.hidden = true; detail.innerHTML = ''; panel.classList.remove('has-detail'); summary(); }
+  function clearDetail() { brStop(); sel = null; skyFor = null; eclFor = null; goTarget = null; MapGlobe.lwSelect(null); MapGlobe.lwEclipse(null); detail.hidden = true; detail.innerHTML = ''; panel.classList.remove('has-detail'); summary(); }
   function goCity(c) {
     if (!c) return; const pl = asPlace(c);
     exit(false);
@@ -15431,6 +15657,270 @@ var LiveWorld = (() => {
       showDetail(`<div class="lw-row"><div class="lw-d-ic ecl${ev.type === 'lunar' ? ' lunar' : ''}">${icon('eclipse', 18)}</div><div class="lw-d-tx"><b>${esc(line.b)}</b><span>${esc(line.s)}</span></div></div>${ev.type === 'solar' ? `<p class="sk-none warn">${icon('alert', 13)} ${EN ? 'Never look at the Sun without certified eclipse glasses.' : 'Güneşe sertifikalı tutulma gözlüğü olmadan asla bakma.'}</p>` : ''}${back ? `<button type="button" class="lw-back press" data-ecl-back>${icon('chevron-left', 15)}${EN ? 'Back to the sky' : 'Gökyüzüne dön'}</button>` : ''}`);
     }, reduceMotion.matches ? 0 : 60);
   }
+  // ═══ Dünya'nın nefesi: NASA GIBS aylık uydu ürünleri. Kar: MODIS Terra aylık ortalama kar örtüsü (%), bitki: MODIS Terra aylık NDVI,
+  //  deniz buzu: GHRSST MUR (ayın 15'i, %). PNG'ler GIBS'in resmî renk tablosuyla birebir değere çevrilir (her renk tek değer: tahmin yok),
+  //  küre için 1024² Mercator karesi cihazda boyanır. Bitki örtüsü oranı Carlson & Ripley (1997): fc = ((NDVI − 0,05) / 0,80)²;
+  //  yılın en yeşil ayına göre eksilen pay toprak rengiyle örtülür (kışın uyuyan orman ve tarla). Kutup gecesinde MODIS göremez:
+  //  orada kar, aynı yılın en yakın gözlenen ayından alınır ve kartta söylenir.
+  //  Hareket: ay başına 600 ms (350 ms simetrik çapraz geçiş + 250 ms durak); ay imleci 220 ms kayar; sütunlar verisi gelince 320 ms'de büyür.
+  const BR_LUT = { n: 'f1ecec03f1eced08efe7e70defe7e80iece2e20nece2e30se2d8d80xe2d8d912e1d9d417e1d9d51ce0dad21he0dad31mddd5cb1rddd5cc1we5dbcd21e5dbce26e1d2c52be1d2c62gdfcec12ldfcec22qddc9bc2vddc9bd30d7c4b335d7c4b43ad1c0ab3fd1c0ac3kcdba9e3pcdba9f3uc8b5a53zc8b5a644c0b09649c0b0974eb9ab9b4jb9ab9c4ob4a5954tb4a5964yb09f8e53b09f8f58b09b895db09b8a5ib198835nb198845sb0957d5xb0957e62b0927867b092796cac8d736hac8d746ma9896e6ra9896f6wa5846871a5846976a180637ba180647g9d7c5e7l9d7c5f7q9a6e597v9a6e5a80965a4685965a478abfde778gbfde788nb0cf688vb0cf6992a7cc4b9aa7cc4c9ha4c63d9pa4c63e9wa0c030a4a0c031ab96ba20aj96ba21aq8fb715ay8fb716b587b30abd87b30bbk80b005bs80b006bz78ad00c778ad01ce6eaa00cm6eaa01ct64a600d164a601d85da300dg5da301dn56a100dv56a101e2529800ea529801eh539700ep539701ew4e9400f44e9401fb489000fj489001fq438d00fy438d01g53e8a00gd3e8a01gk398700gt398701h3338300hd338301hn2e8000hx2e8001i7297d00ih297d01ir217800j1217801jb1d7500jl1d7501jv197300k5197301kf126e00kp126e01kz0a6900l90a6901lj086700lt086701m3056400md056401mn006400mx006401n7006000nh006001nr005a00o1005a01ob005400ol005401ov004800p5004801pf003c00pp003c01pz003600q9003601qj002400qt002401r3001800rd001801rn', s: 'f0f0800af0f0810kf0f0820uf0f08314f0f0841ef0f0851of0f0861yf0f08728f0f0882if0f0892sf0f08a32f0f08b3cf0f08c3mf0f08d3wf0f08e46f0f08f4gf0f0904qf0f09150f0f0925af0f0935kf0d2805uf0d28164f0d2826ef0d2836of0d2846yf0d28578f0d2867if0d2877sf0d28882f0d2898cf0d28a8mf0d28b8wf0d28c96f0d28d9gf0d28e9qf0d28fa0f0d290aaf0d291akf0d292auf0d293b4f0b480bef0b481bof0b482byf0b483c8f0b484cif0b485csf0b486d2f0b487dcf0b488dmf0b489dwf0b48ae6f0b48begf0b48ceqf0b48df0f0b48efaf0b48ffkf0b490fuf0b491g4f0b492gef0b493gof09680gyf09681h8f09682hif09683hsf09684i2f09685icf09686imf09687iwf09688j6f09689jgf0968ajqf0968bk0f0968ckaf0968dkkf0968ekuf0968fl4f09690lef09691lof09692lyf09693m8f07880mif07980msf07a80n2f07b80ncf07c80nmf07d80nwf07e80o6f07f80ogf08080oqf08081p0f08181paf08182pkf08282puf08283q4f08383qef08384qof08484qyf08485r8f08585riff0000rs', i: '111111050e000e0f1c001c0p3200320z400040194e004e1j6300631t710071238700872d9500952na300a32xb800b837c600c63hdc00dc3rea00ea41f800f84bf100ff4le300ff4vcd00ff55bf00ff5fb100ff5p9c00ff5z8e00ff697f00ff6j6a00ff6t5c00ff734700ff7d3900ff7n2a00ff7x1500ff870700ff8h0010ff8r0021ff910031ff9b004aff9l005aff9v0073ffa50084ffaf0094ffap00adffaz00bdffb900ceffbj00e6ffbt00f7ffc300faf1cd00f6e3cn00f1d4cx00eabfd700e5b1dh00de9cdr00d98ee100d47feb00cd6ael00c95cev00c247f500bd39ff00b82afp00b115fz00ac07g90faf00gj1eb400gt2db900h344c100hd53c600hn62cb00hx78d200i787d700ih9edf00irade400j1bce900jbd2f000jle1f500jvf8fd00k5fff800kfffea00kpffd400kzffc600l9ffb100ljffa300ltff9500m3ff7f00mdff7100mnff6300mxff4e00n7ff4000nhff2a00nrff1c00o1ff0e00obff0909olff1a1aovff3333p5ff4444pfff5555ppff6f6fpzff8080q9ff9999qjffaaaaqtffbbbbr3ffd5d5rdffe6e6rnffffffrs' };
+  const BR_WMS = 'https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&CRS=EPSG:4326&BBOX=-90,-180,90,180&FORMAT=image/png&STYLES=';
+  const BR_L = { n: ['MODIS_Terra_L3_NDVI_Monthly', 512], s: ['MODIS_Terra_L3_Snow_Cover_Monthly_Average_Pct', 1024], i: ['GHRSST_L4_MUR25_Sea_Ice_Concentration', 1024] };
+  const BR_FIRST = 2003, BR_STEP = 600, BR_MON = EN ? 'JFMAMJJASOND' : 'OŞMNMHTAEEKA', BR_ICE_MAX = 16, BR_SNOW_MAX = 50;
+  let br = null, brOwn = false, brLut = null;
+  const brCache = new Map();   // tamamlanmış yıllar (en çok 3): { urls, ice, snow, note }
+  const btnBreath = rail.querySelector('[data-lw-breath]');
+  function brLuts() {
+    if (brLut) return brLut; brLut = {};
+    for (const k in BR_LUT) {
+      const m = new Map(), t = BR_LUT[k], f = k === 'n' ? 0.25 : 0.1;   // NDVI 0–250 (×250), kar/buz 0–100 (%)
+      for (let j = 0; j < t.length; j += 8) m.set(parseInt(t.substr(j, 6), 16), Math.min(250, Math.round(parseInt(t.substr(j + 6, 2), 36) * f)));
+      brLut[k] = m;
+    }
+    return brLut;
+  }
+  async function brPixels(blob, W, H) {
+    let src;
+    if (typeof createImageBitmap === 'function') { try { src = await createImageBitmap(blob, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }); } catch (e) { src = null; } }
+    if (!src) { const u = URL.createObjectURL(blob); try { src = new Image(); src.src = u; await src.decode(); } finally { setTimeout(() => URL.revokeObjectURL(u), 0); } }
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(src, 0, 0, W, H); if (src.close) src.close();
+    return g.getImageData(0, 0, W, H).data;
+  }
+  /** Bir katmanın bir ayı: Uint8 değer ızgarası (255 = veri yok) ya da null (o tarih boş) */
+  async function brGet(k, y, m, day, sig) {
+    const W = BR_L[k][1], H = W / 2;
+    const r = await fetch(BR_WMS + '&LAYERS=' + BR_L[k][0] + '&WIDTH=' + W + '&HEIGHT=' + H + '&TIME=' + y + '-' + String(m + 1).padStart(2, '0') + '-' + day, { signal: sig });
+    if (!r.ok) throw new Error('GIBS ' + r.status);
+    const px = await brPixels(await r.blob(), W, H), L = brLuts()[k], v = new Uint8Array(W * H).fill(255);
+    let ok = 0, lk = -1, lv;
+    for (let i = 0, o = 0; i < v.length; i++, o += 4) {
+      if (px[o + 3] !== 255) continue;
+      const key = (px[o] << 16) | (px[o + 1] << 8) | px[o + 2];
+      if (key !== lk) { lk = key; lv = L.get(key); }
+      if (lv !== undefined) { v[i] = lv; ok++; }
+    }
+    return ok > v.length * 0.002 ? v : null;
+  }
+  // Bitki örtüsü oranı ve orman örtüsünün karı saklama payı: 0–250 NDVI baytı için önceden hesaplı tablolar
+  const BR_FC = new Float32Array(256), BR_CAN = new Float32Array(256);
+  for (let b = 0; b < 256; b++) { const t = Math.min(1, Math.max(0, (b / 250 - 0.05) / 0.8)), u = Math.min(1, Math.max(0, (b / 250 - 0.6) / 0.25)); BR_FC[b] = b === 255 ? 0 : t * t; BR_CAN[b] = b === 255 ? 1 : 1 - 0.5 * u * u * (3 - 2 * u); }
+  /** Boş ayı komşu iki ayın ortalamasıyla doldurur (yalnız ikisinde de değer varsa; biri varsa o) */
+  function brBridge(A, m, n) {
+    let p = m - 1, q = m + 1; while (p >= 0 && !A[p]) p--; while (q < n && !A[q]) q++;
+    const a = p >= 0 ? A[p] : null, b = q < n ? A[q] : null; if (!a && !b) return null;
+    const out = new Uint8Array((a || b).length);
+    for (let i = 0; i < out.length; i++) { const x = a ? a[i] : 255, y = b ? b[i] : 255; out[i] = x === 255 ? y : y === 255 ? x : (x + y) >> 1; }
+    return out;
+  }
+  function brPrep(B) {   // yılın NDVI'ları tamam: boşlukları köprüle, her piksel için yılın en yeşil değeri
+    const N = B.N, n = B.avail;
+    for (let m = 0; m < n; m++) if (!N[m]) { N[m] = brBridge(N, m, n); if (N[m]) B.gap.n.push(m); }
+    const nx = new Uint8Array(512 * 256).fill(255);
+    for (let m = 0; m < n; m++) { const a = N[m]; if (!a) continue; for (let i = 0; i < nx.length; i++) { const v = a[i]; if (v !== 255 && (nx[i] === 255 || v > nx[i])) nx[i] = v; } }
+    B.nmax = nx;
+  }
+  /** Bir ayın karesi: Mercator RGBA + Kuzey Yarıküre deniz buzu yayılımı (≥ %15) ve kar alanı (milyon km²) */
+  async function brFrame(B, m) {
+    let S = B.S[m]; const I = B.I[m] || null, N = B.N[m] || null, NX = B.nmax, n = B.avail;
+    if (!S) { S = brBridge(B.S, m, n); if (S) B.gap.s.push(m); }
+    let filled = 0;
+    if (S) {   // kutup gecesi: Güneş öğlen 12°'nin altında kalan enlemlerde boş kar pikseli, aynı yılın en yakın gözlenen ayından
+      S = S.slice(); const doy = m * 30.44 + 15, dec = -23.44 * Math.cos(2 * Math.PI / 365 * (doy + 10));
+      for (let r = 0; r < 512; r++) {
+        const lat = 90 - (r + 0.5) * 180 / 512; if (90 - Math.abs(lat - dec) >= 12) continue;
+        for (let c = 0, i = r * 1024; c < 1024; c++, i++) {
+          if (S[i] !== 255) continue;
+          for (let d = 1; d < 12; d++) { const a = B.S[m - d], b = B.S[m + d]; const v = a && a[i] !== 255 ? a[i] : b && b[i] !== 255 ? b[i] : 255; if (v !== 255) { S[i] = v; filled++; break; } }
+        }
+      }
+    }
+    // Alanlar: 1024×512 eşdikdörtgen hücre alanı (km²) × cos(enlem)
+    const R = 6371.0088, cell = (Math.PI * R / 512) * (2 * Math.PI * R / 1024);
+    let ice = 0, snow = 0;
+    for (let r = 0; r < 256; r++) {
+      const a = cell * Math.cos((90 - (r + 0.5) * 180 / 512) * D2R);
+      for (let c = 0, i = r * 1024; c < 1024; c++, i++) {
+        if (I && I[i] !== 255 && I[i] >= 15) ice += a;
+        if (S && S[i] !== 255) snow += a * S[i] / 100;
+      }
+    }
+    // 1) Eşdikdörtgen ızgarada (1024×512) önceden çarpılmış RGBA; 2) Mercator karesine ikili doğrusal örnekleme: kenarlar basamaklı değil yumuşak
+    const W = 1024, Hh = 512, P = new Float32Array(W * Hh * 4);
+    for (let r = 0; r < Hh; r++) for (let c = 0; c < W; c++) {
+      const is = r * W + c, ino = (r >> 1) * 512 + (c >> 1);
+      let pr = 0, pg = 0, pb = 0, A = 0;
+      const nx = NX ? NX[ino] : 255, nv = N ? N[ino] : 255;
+      if (nx !== 255 && nv !== 255) {   // uyuyan bitki örtüsü: toprak rengi
+        const av = Math.min(0.78, (BR_FC[nx] - BR_FC[nv]) * 1.15);
+        if (av > 0.015) { pr = 150 * av; pg = 122 * av; pb = 86 * av; A = av; }
+      }
+      const sv = S ? S[is] : 255;
+      if (sv !== 255 && sv > 0) {   // kar: yeşil orman tepe örtüsü karı kısmen saklar
+        const as = sv * 0.0096 * BR_CAN[nx];
+        pr = 246 * as + pr * (1 - as); pg = 249 * as + pg * (1 - as); pb = 253 * as + pb * (1 - as); A = as + A * (1 - as);
+      }
+      const iv = I ? I[is] : 255;
+      if (iv !== 255 && iv > 0) {
+        const ai = iv / 100 * 0.95;
+        pr = 206 * ai + pr * (1 - ai); pg = 228 * ai + pg * (1 - ai); pb = 251 * ai + pb * (1 - ai); A = ai + A * (1 - ai);
+      }
+      const o = is * 4; P[o] = pr; P[o + 1] = pg; P[o + 2] = pb; P[o + 3] = A;
+    }
+    // Mercator karesi ızgarayla aynı genişlikte (1024): sütunlar birebir, yalnız enlem yönünde iki satır arası doğrusal ara değer
+    const M = W, cv = document.createElement('canvas'); cv.width = cv.height = M;
+    const g = cv.getContext('2d'), img = g.createImageData(M, M), d = img.data;
+    for (let y = 0; y < M; y++) {
+      const lat = Math.atan(Math.sinh(Math.PI * (1 - 2 * (y + 0.5) / M))) * R2D;
+      const fy = clamp((90 - lat) / 180 * Hh - 0.5, 0, Hh - 1.001), r0 = Math.floor(fy), ky = fy - r0, ka = 1 - ky;
+      let i0 = r0 * W * 4, i1 = i0 + W * 4, o = y * M * 4;
+      for (let x = 0; x < M; x++, i0 += 4, i1 += 4, o += 4) {
+        const A = P[i0 + 3] * ka + P[i1 + 3] * ky; if (A < 0.004) continue;
+        d[o] = (P[i0] * ka + P[i1] * ky) / A; d[o + 1] = (P[i0 + 1] * ka + P[i1 + 1] * ky) / A; d[o + 2] = (P[i0 + 2] * ka + P[i1 + 2] * ky) / A; d[o + 3] = A * 255;
+      }
+    }
+    g.putImageData(img, 0, 0);
+    const url = await new Promise(res => cv.toBlob(b => res(b ? URL.createObjectURL(b) : null), 'image/png'));
+    return { url, ice: I ? ice / 1e6 : null, snow: S ? snow / 1e6 : null, polar: filled > 0 };
+  }
+  function brLoad(B) {
+    const y = B.y, sig = B.ac.signal, jobs = [];
+    for (let m = 0; m < B.avail; m++) jobs.push(['n', m]);
+    for (let m = 0; m < B.avail; m++) jobs.push(['s', m]);   // kar boşlukları komşu aylardan dolar: önce bütün yıl
+    for (let m = 0; m < B.avail; m++) jobs.push(['i', m]);
+    B.total = jobs.length; B.done = 0;
+    let next = 0, chain = Promise.resolve();
+    const build = () => {   // kareler sırayla: aynı anda tek Mercator boyaması
+      chain = chain.then(async () => {
+        if (br !== B || !B.nmax || B.S.filter(a => a !== undefined).length < B.avail) return;
+        for (let m = 0; m < B.avail; m++) {
+          if (B.F[m] || B.S[m] === undefined || B.I[m] === undefined) continue;
+          const f = await brFrame(B, m); if (br !== B) { if (f.url) URL.revokeObjectURL(f.url); return; }
+          B.F[m] = f; brUi(B); if (m === B.m) brShow(B, m);
+        }
+        if (B.F.filter(Boolean).length === B.avail) {
+          brCache.set(B.y, { F: B.F, gap: B.gap, avail: B.avail });
+          while (brCache.size > 3) { const k = brCache.keys().next().value; brCache.get(k).F.forEach(f => f && f.url && URL.revokeObjectURL(f.url)); brCache.delete(k); }
+        }
+      }).catch(() => {});
+    };
+    const worker = async () => {
+      while (next < jobs.length && br === B) {
+        const [k, m] = jobs[next++]; let v = null;
+        try {
+          if (k === 'i') { for (const day of ['15', '14', '16', '13', '17']) { v = await brGet(k, y, m, day, sig); if (v || br !== B) break; } }
+          else v = await brGet(k, y, m, '01', sig);
+        } catch (e) { if (sig.aborted || br !== B) return; v = null; B.err++; }
+        (k === 'n' ? B.N : k === 's' ? B.S : B.I)[m] = v || 0;
+        B.done++;
+        if (k === 'n' && B.N.filter(a => a !== undefined).length === B.avail) brPrep(B);
+        brUi(B); build();
+      }
+    };
+    for (let w = 0; w < 6; w++) worker();
+  }
+  function brNew(y, play) {
+    const now = new Date(), cy = now.getUTCFullYear();
+    // GIBS aylık ürünü ay bitince yayımlar: bu yılda geçen aya kadar
+    const avail = y < cy ? 12 : Math.max(0, now.getUTCMonth() - (now.getUTCDate() < 10 ? 2 : 1) + 1);
+    const B = { y, m: 0, play, loops: 0, avail, N: [], S: [], I: [], F: [], nmax: null, gap: { n: [], s: [] }, err: 0, done: 0, total: 1, ac: new AbortController(), timer: 0 };
+    const c = brCache.get(y);
+    if (c) { brCache.delete(y); brCache.set(y, c); B.F = c.F; B.gap = c.gap; B.cached = true; B.done = B.total; }
+    return B;
+  }
+  function brOpen() {
+    if (!open) return;
+    if (br) { vibrate(4); clearDetail(); return; }
+    vibrate(8); closeLayers(true); rail.classList.remove('tips');
+    skyFor = null; if (eclFor) { eclFor = null; MapGlobe.lwEclipse(null); } MapGlobe.lwSelect(null); goTarget = null; sel = 'br';
+    const B = br = brNew(new Date().getUTCFullYear() - 1, !reduceMotion.matches);
+    brOwn = true; showDetail(brHtml()); brOwn = false;
+    btnBreath.setAttribute('aria-pressed', 'true');
+    sub.textContent = EN ? 'Monthly satellite data · NASA' : 'Aylık uydu verisi · NASA';
+    MapGlobe.overview(35, 44, 1.15);   // Avrasya ve Arktik: kuzeyin kışı ve yazı aynı karede
+    MapGlobe.lwBreath(true);   // işaretler hemen soluklaşır: sahne veriye hazırlanır
+    brUi(B); if (!B.cached) brLoad(B); else brShow(B, 0);
+    brPlay(B, B.play);
+  }
+  function brStop() {
+    const B = br; if (!B) return; br = null;
+    clearTimeout(B.timer); B.ac.abort();
+    if (!brCache.has(B.y) || brCache.get(B.y).F !== B.F) B.F.forEach(f => f && f.url && URL.revokeObjectURL(f.url));
+    MapGlobe.lwBreath(null); btnBreath.setAttribute('aria-pressed', 'false');
+  }
+  function brYear(dy) {
+    const B0 = br; if (!B0) return;
+    const y = clamp(B0.y + dy, BR_FIRST, new Date().getUTCFullYear()); if (y === B0.y) return;
+    vibrate(5); clearTimeout(B0.timer); B0.ac.abort();
+    if (!brCache.has(B0.y) || brCache.get(B0.y).F !== B0.F) B0.F.forEach(f => f && f.url && URL.revokeObjectURL(f.url));
+    const B = br = brNew(y, B0.play); B.m = Math.min(B0.m, Math.max(0, B.avail - 1));
+    brUi(B); if (!B.cached) brLoad(B); else brShow(B, B.m);
+    brPlay(B, B.play);
+  }
+  function brShow(B, m) {
+    if (br !== B) return;
+    B.m = m; const f = B.F[m];
+    if (f && f.url) MapGlobe.lwBreath(f.url);
+    brUi(B);
+  }
+  function brPlay(B, on) {
+    clearTimeout(B.timer); B.play = on; B.loops = 0;
+    const p = detail.querySelector('[data-br-play]');
+    if (p) { p.classList.toggle('on', on); p.setAttribute('aria-label', on ? (EN ? 'Pause' : 'Duraklat') : (EN ? 'Play the year' : 'Yılı oynat')); }
+    if (on) B.timer = setTimeout(() => brTick(B), BR_STEP);
+  }
+  function brTick(B) {
+    if (br !== B || !B.play) return;
+    const nx = (B.m + 1) % Math.max(1, B.avail);
+    if (!B.F[nx]) { B.timer = setTimeout(() => brTick(B), 200); return; }   // veri gelmedi: ay imleci bekler
+    if (nx === 0 && ++B.loops >= 3) { brPlay(B, false); return; }   // üç tur nefes, sonra durur (pil)
+    brShow(B, nx);
+    B.timer = setTimeout(() => brTick(B), BR_STEP);
+  }
+  const brMonth = (y, m) => new Date(Date.UTC(y, m, 15)).toLocaleDateString(LOC, { month: 'long', year: 'numeric', timeZone: 'UTC' });
+  const brNum = v => v == null ? '—' : v.toLocaleString(LOC, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  function brHtml() {
+    let cols = '';
+    for (let m = 0; m < 12; m++) cols += '<button type="button" class="br-c" data-br-m="' + m + '" style="--i:' + m + '"><span class="br-b"><i class="ic"></i><i class="sn"></i></span><em>' + BR_MON[m] + '</em></button>';
+    return '<div class="lw-row"><div class="lw-d-ic br">' + icon('leaf', 18) + '</div><div class="lw-d-tx"><b>' + (EN ? 'Earth’s breath' : 'Dünya’nın nefesi') + '</b><span data-br-s></span></div>'
+      + '<button type="button" class="br-play press" data-br-play>' + icon('play', 15) + icon('pause', 15) + '</button></div>'
+      + '<div class="br-top"><div class="br-yr"><button type="button" class="press" data-br-y="-1" aria-label="' + (EN ? 'Previous year' : 'Önceki yıl') + '">' + icon('chevron-left', 16) + '</button><b data-br-yv></b><button type="button" class="press nx" data-br-y="1" aria-label="' + (EN ? 'Next year' : 'Sonraki yıl') + '">' + icon('chevron-left', 16) + '</button></div>'
+      + '<div class="br-st"><span class="ic"><b><span data-br-ice>—</span><small>' + (EN ? 'M km²' : 'mn km²') + '</small></b>' + (EN ? 'Arctic sea ice' : 'Kuzey deniz buzu') + '</span><span class="sn"><b><span data-br-snow>—</span><small>' + (EN ? 'M km²' : 'mn km²') + '</small></b>' + (EN ? 'Northern snow' : 'Kuzey kar örtüsü') + '</span></div></div>'
+      + '<div class="br-ch" data-br-ch role="group" aria-label="' + (EN ? 'Months' : 'Aylar') + '"><span class="br-cur" aria-hidden="true"></span>' + cols + '</div>'
+      + '<p class="br-lg"><span><i class="sw sn"></i>' + (EN ? 'Snow' : 'Kar') + '</span><span><i class="sw ic"></i>' + (EN ? 'Sea ice' : 'Deniz buzu') + '</span><span><i class="sw dm"></i>' + (EN ? 'Dormant plants (vs. the year’s greenest month)' : 'Uyuyan bitki örtüsü (yılın en yeşil ayına göre)') + '</span></p>'
+      + '<p class="br-nt" data-br-nt hidden></p>'
+      + '<p class="br-src">NASA GIBS · MODIS Terra (' + (EN ? 'snow, NDVI' : 'kar, NDVI') + ') · GHRSST MUR (' + (EN ? 'sea ice' : 'deniz buzu') + ')</p>';
+  }
+  function brUi(B) {
+    if (br !== B || detail.hidden) return;
+    const q = s => detail.querySelector(s), f = B.F[B.m];
+    const yv = q('[data-br-yv]'); if (!yv) return;
+    yv.textContent = B.y;
+    q('[data-br-y="-1"]').disabled = B.y <= BR_FIRST; q('[data-br-y="1"]').disabled = B.y >= new Date().getUTCFullYear();
+    const loading = B.done < B.total && !B.cached;
+    const pct = Math.round(B.done / B.total * 100);
+    q('[data-br-s]').textContent = brMonth(B.y, B.m) + (loading ? (EN ? ' · satellite data ' : ' · uydu verisi %') + (EN ? pct + '%' : pct) : !f && B.err ? (EN ? ' · no data' : ' · veri alınamadı') : '');
+    q('[data-br-ice]').textContent = brNum(f && f.ice); q('[data-br-snow]').textContent = brNum(f && f.snow);
+    const ch = q('[data-br-ch]'); ch.style.setProperty('--m', B.m); ch.classList.toggle('wait', !f);
+    ch.querySelectorAll('.br-c').forEach((c, m) => {
+      const F = B.F[m]; c.disabled = m >= B.avail; c.classList.toggle('on', m === B.m); c.setAttribute('aria-pressed', String(m === B.m));
+      c.setAttribute('aria-label', brMonth(B.y, m) + (F ? ' · ' + (EN ? 'sea ice ' : 'deniz buzu ') + brNum(F.ice) + ' · ' + (EN ? 'snow ' : 'kar ') + brNum(F.snow) + (EN ? ' million km²' : ' milyon km²') : ''));
+      c.style.setProperty('--hi', F && F.ice != null ? Math.min(1, F.ice / BR_ICE_MAX).toFixed(3) : 0);
+      c.style.setProperty('--hs', F && F.snow != null ? Math.min(1, F.snow / BR_SNOW_MAX).toFixed(3) : 0);
+    });
+    const nt = [];
+    if (f && f.polar) nt.push(EN ? 'In the polar night MODIS cannot see; there, snow comes from the nearest observed month.' : 'Kutup gecesinde MODIS göremez; oradaki kar aynı yılın en yakın gözlenen ayından.');
+    if (B.gap.n.includes(B.m) || B.gap.s.includes(B.m)) nt.push(EN ? 'No satellite map for this month; averaged from the months either side.' : 'Bu ayın uydu haritası yok; komşu iki ayın ortalaması.');
+    if (f && f.ice == null) nt.push(EN ? 'No sea-ice map for this month.' : 'Bu ayın deniz buzu haritası yok.');
+    const n = q('[data-br-nt]'); n.hidden = !nt.length; n.textContent = nt.join(' ');
+  }
+  detail.addEventListener('click', e => {
+    const B = br; if (!B) return;
+    const c = e.target.closest('[data-br-m]'); if (c) { vibrate(4); brPlay(B, false); brShow(B, +c.dataset.brM); return; }
+    const y = e.target.closest('[data-br-y]'); if (y) { brYear(+y.dataset.brY); return; }
+    if (e.target.closest('[data-br-play]')) { vibrate(5); const on = !B.play; if (on && B.m >= B.avail - 1) brShow(B, 0); brPlay(B, on); }
+  });
+  btnBreath.addEventListener('click', brOpen);
   function inspectSpot(ll) {
     const lat = clamp(ll.lat, -89.9, 89.9), lng = ((ll.lng + 540) % 360) - 180;
     const N = nearTo(lat, lng, Infinity), c = N.near ? asPlace(N.near) : null;
@@ -15687,7 +16177,7 @@ var LiveWorld = (() => {
   /** Radyoya dön: işaretler 200 ms'de söner, panel 180 ms'de iner, küre geri döner ve ısınır; radyo öğeleri 320 ms'de gelir. */
   function exit(instant) {
     if (!open) return;
-    open = false; seq++; sel = null; skyFor = null; eclFor = null; clearInterval(refresh);
+    open = false; seq++; brStop(); sel = null; skyFor = null; eclFor = null; clearInterval(refresh);
     if (PlanetView.isOpen) PlanetView.close(true);
     MapGlobe.liveWorld(null);
     MapGlobe.watch(false);
