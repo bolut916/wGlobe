@@ -156,12 +156,24 @@ kullanıcılar kayıt onayı alamaz.
    - SKU: `wglobe-ios`
 2. İngilizce yerelleştirmeyi ekle (*App Information → Localizable Information → English (U.S.)*). İki dilde
    metinler: `docs/magaza/metinler.md`
-3. **6,9" ekran görüntüleri** (1320×2868): `docs/magaza/ekran/tr/appstore-6.9-1…9.jpg` ve `en/` karşılıkları, bu sırayla.
-   Apple bunlardan küçük ekranları kendisi üretir. 1, 8 ve 9 `node scripts/store-shots.mjs` ile üretilir (8: kilit ekranı +
-   uyku kartı, 9: widget + Siri; uygulamanın kendi kapak/widget görselleriyle kurulmuş canlandırma).
-   **Önizleme videosu** (886×1920, 22 sn, sessiz ses izi): `docs/magaza/ekran/tr/appstore-onizleme.mp4` (EN: `en/`).
-   Uygulamanın kendi arayüzünden kare kare kaydedilir: `node scripts/store-preview.cjs <site> tr|en <çıktı>`.
-   Video sayfada ilk görselden önce oynar; kapak karesi olarak 6. saniyeyi (küre + şehir kartı) seç.
+3. **6,9" ekran görüntüleri** (1320×2868, 10 adet): `docs/magaza/ekran/tr/appstore-6.9-1…10.jpg` ve `en/` karşılıkları,
+   bu sırayla. Apple küçük ekranları bunlardan kendisi üretir. Sıra bilinçli: arama sonuçlarında yalnız ilk üçü görünür
+   (küre, şehir, Düello).
+   Üretim (`scripts/magaza-v2/`; prototipi yerelde sun: `cd prototype && python3 -m http.server 8765`):
+   ```bash
+   node scripts/magaza-v2/capture.cjs http://localhost:8765/ tr /tmp/ham-tr   # uygulamanın gerçek ekranları
+   node scripts/magaza-v2/mock.mjs /tmp/mock                                  # kilit ekranı + widget/Siri
+   cp /tmp/mock/tr/*.png /tmp/ham-tr/
+   node scripts/magaza-v2/compose.cjs /tmp/ham-tr tr docs/magaza/ekran/tr     # başlık, çerçeve, çıkartmalar
+   ```
+   Gözlem karesi için ağda USGS, NASA EONET, wheretheiss.at, CelesTrak ve NOAA SWPC açık olmalı.
+   **Önizleme videosu** (886×1920, 30 fps, ~27 sn, sentetik müzik + NASA'nın Satürn kaydı): `docs/magaza/ekran/tr/appstore-onizleme.mp4` (EN: `en/`).
+   ```bash
+   node scripts/magaza-v2/preview-record.cjs http://localhost:8765/ tr /tmp/kayit-tr
+   python3 scripts/magaza-v2/preview-audio.py /tmp/onizleme.wav
+   node scripts/magaza-v2/preview-compose.cjs /tmp/kayit-tr tr docs/magaza/ekran/tr/appstore-onizleme.mp4 /tmp/onizleme.wav
+   ```
+   Video sayfada ilk görselden önce oynar; kapak karesi olarak 2. saniyeyi (dönen küre + başlık) seç.
 4. *App Privacy*, *Age Rating*, *Content Rights*: `docs/magaza/gizlilik-yanitlari.md`
 5. Kategori: **Music** (ikincil: Travel). Fiyat: Free.
 6. Uygulama içi satın almalar: `docs/bahsis-kurulumu.md`. İlk sürümle birlikte seçilip gönderilir.

@@ -68,15 +68,16 @@ Yayınlar radyo istasyonlarının kendisine aittir. İstasyon listesi, topluluk 
 
 ### Ekran görüntüsü başlıkları
 
-1. Küreyi çevir, 50.000 radyoyu dinle
-2. Bir şehre dokun, radyosu çalsın
-3. Geceyi ve gündüzü parmağınla kaydır
-4. Kürelerin cepte, 100 küre aç
-5. Pasaportun: ülkeler, şehirler, rotan
-6. Ruh hâline göre dünyayı sırayla dinle
-7. Ülke ülke, şehir şehir keşfet
-8. Telefon kilitli, radyo seninle
-9. Ana ekranda, Siri’de bir cümle
+1. Dünyayı çevir, her şehri dinle
+2. Bir şehre dokun, o an çalsın
+3. Kulağına güven: Radyo Düellosu
+4. Deprem, fırtına, ISS: Dünya canlı
+5. Satürn’ün sesini duy
+6. Mars’a, Jüpiter’e: gezegenleri gez
+7. Ay’da yürü
+8. Tutulma, meteor yağmuru: hiçbirini kaçırma
+9. Telefon kilitli, radyo çalıyor
+10. Ana ekranda, Siri’de bir cümle
 
 ## İngilizce (English, U.S.)
 
@@ -142,13 +143,14 @@ Broadcasts belong to the radio stations themselves. The station list comes from 
 
 ### Ekran görüntüsü başlıkları
 
-1. Spin the globe. Hear 50,000 stations.
-2. Tap a city. Its radio plays.
-3. Slide day into night
-4. Your globes in a pocket. Unlock 100.
-5. Your passport: countries, cities, routes
-6. Play the world by mood
-7. Explore country by country
-8. Phone locked, radio still on.
-9. On your home screen, one phrase to Siri.
+1. Spin the world. Hear every city.
+2. Tap a city. Hear it live.
+3. Trust your ears: Radio Duel
+4. Quakes, storms, the ISS: Earth, live
+5. Hear the sound of Saturn
+6. Mars, Jupiter & more: tour the planets
+7. Walk on the Moon
+8. Eclipses, meteor showers: never miss one
+9. Phone locked. Radio still on.
+10. On your home screen. One phrase to Siri.
 
