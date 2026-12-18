@@ -90,7 +90,13 @@ img.f { position: absolute; inset: 0; width: 886px; height: 1920px; }
       await load(A, st.a); A.style.opacity = st.aO;
       if (st.b) { await load(B, st.b); B.style.opacity = st.bO; } else B.style.opacity = 0;
       const l1 = document.getElementById('l1'), l2 = document.getElementById('l2');
-      l1.textContent = st.l1; l2.textContent = st.l2; l2.style.color = st.ac || '#fff';
+      if (l1.textContent !== st.l1 || l2.textContent !== st.l2) {
+        l1.textContent = st.l1; l2.textContent = st.l2;
+        // satır 806 px'e sığmazsa iki satır birlikte küçülür
+        const cap = document.getElementById('cap'); let px = 96; cap.style.fontSize = px + 'px';
+        while ([l1, l2].some((d) => d.scrollWidth > 806) && px > 60) { px -= 2; cap.style.fontSize = px + 'px'; }
+      }
+      l2.style.color = st.ac || '#fff';
       l1.style.opacity = st.c1.o; l1.style.transform = `translateY(${st.c1.y}px)`;
       l2.style.opacity = st.c2.o; l2.style.transform = `translateY(${st.c2.y}px)`;
       document.getElementById('scrim').style.opacity = st.scrim;
