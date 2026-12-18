@@ -1,50 +1,29 @@
-// Mağaza ekran görüntüleri (App Store 6,9": 1320×2868), mevcut setin tasarım diliyle:
-// gece mavisi zemin, iki satır Bricolage Grotesque başlık (beyaz + buz mavisi), alt kenara taşan telefon çerçevesi.
-//
-//   node scripts/store-shots.mjs
-//
-// Üretir (tr/ ve en/ altında):
-//   appstore-6.9-1.jpg  → mevcut görselin başlığı "50.000 radyo" ile yenilenir (alt kısım aynen korunur)
-//   appstore-6.9-8.jpg  → telefon kilitli: "Şu an çalıyor" (ufuk kapağı) + uyku zamanlayıcısı canlı kartı
-//   appstore-6.9-9.jpg  → ana ekran widget'ları + Siri kestirmesi
-// Kapak ve widget görselleri uygulamanın kendi çizdiği görsellerdir (docs/magaza/onizleme/kaynak/).
-// Not: 1 numaralı görsel ilk kez yenilenirken eski başlıklı hâli appstore-6.9-1.orig.jpg olarak saklanır ve sonraki
-// çalıştırmalar hep o özgün görselden başlar (başlık üst üste binmez).
+// Mağaza v2: uygulamanın yerel yüzleri (kilit ekranı + uyku zamanlayıcısı, widget + Siri) ham ekran olarak.
+// Uygulamanın kendi kapak/widget görselleriyle kurulmuş canlandırma (docs/magaza/onizleme/kaynak/).
+//   node scripts/magaza-v2/mock.mjs <çıktı-klasörü>   → <çıktı>/<tr|en>/{lock,widgets}.png (1320×2855)
 import { createRequire } from 'node:module';
-import { existsSync, copyFileSync, writeFileSync, mkdtempSync } from 'node:fs';
+import { writeFileSync, mkdtempSync, mkdirSync } from 'node:fs';
 import os from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
-
-// Playwright genel kurulu olabilir (NODE_PATH): ESM import bulamaz, require bulur
 const { chromium } = createRequire(import.meta.url)('playwright');
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const url = (p) => pathToFileURL(path.join(ROOT, p)).href;
 const SRC = 'docs/magaza/onizleme/kaynak';
-
+const OUT = process.argv[2];
+if (!OUT) { console.error('kullanım: node mock.mjs <çıktı>'); process.exit(2); }
 const T = {
-  tr: {
-    h1: ['Küreyi çevir,', '50.000 radyoyu dinle'],
-    h8: ['Telefon kilitli,', 'radyo seninle'],
-    h9: ['Ana ekranda,', 'Siri’de bir cümle'],
-    time: '22:41', date: '29 Kasım Pazar',
+  tr: { time: '22:41', date: '18 Aralık Cuma',
     np: { title: 'Radyo Eksen', sub: 'İstanbul · Türkiye' },
     sleep: { label: 'UYKU ZAMANLAYICISI', city: 'İstanbul', st: 'Radyo Eksen · Türkiye', left: '18:42' },
     w: { eyebrow: '● SON İSTASYON', listen: 'Dinle', country: 'Türkiye', clock: '22:41' },
-    siri: '“wGlobe ile gün doğumunu çal”', siriAns: 'Varşova’da güneş doğuyor · Radio Kampus',
-  },
-  en: {
-    h1: ['Spin the globe.', 'Hear 50,000 stations.'],
-    h8: ['Phone locked,', 'radio still on.'],
-    h9: ['On your home screen,', 'one phrase to Siri.'],
-    time: '22:41', date: 'Sunday, November 29',
+    siri: '“wGlobe ile gün doğumunu çal”', siriAns: 'Varşova’da güneş doğuyor · Radio Kampus' },
+  en: { time: '22:41', date: 'Friday, December 18',
     np: { title: 'Radyo Eksen', sub: 'Istanbul · Türkiye' },
     sleep: { label: 'SLEEP TIMER', city: 'Istanbul', st: 'Radyo Eksen · Türkiye', left: '18:42' },
     w: { eyebrow: '● LAST STATION', listen: 'Listen', country: 'Türkiye', clock: '22:41' },
-    siri: '“Play the sunrise in wGlobe”', siriAns: 'The sun is rising in Warsaw · Radio Kampus',
-  },
+    siri: '“Play the sunrise in wGlobe”', siriAns: 'The sun is rising in Warsaw · Radio Kampus' },
 };
-
 const FONTS = `
 @font-face { font-family: 'Bricolage Grotesque'; font-weight: 200 800; src: url(${url('prototype/lib/fonts/bricolage-grotesque-latin-opsz-normal.woff2')}) format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F; }
 @font-face { font-family: 'Bricolage Grotesque'; font-weight: 200 800; src: url(${url('prototype/lib/fonts/bricolage-grotesque-latin-ext-opsz-normal.woff2')}) format('woff2'); unicode-range: U+0100-02BA,U+02BD-02C5,U+1E00-1E9F; }
@@ -57,27 +36,10 @@ const FONTS = `
 const BASE = `
 ${FONTS}
 * { box-sizing: border-box; margin: 0; }
-html, body { width: 1320px; height: 2868px; overflow: hidden; background: #050B19; color: #F2F6FF; font-family: Geist, system-ui, sans-serif; }
-.head { position: absolute; left: 0; right: 0; top: 0; height: 520px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding-top: 30px;
-  font: 800 112px/1.0 'Bricolage Grotesque'; letter-spacing: -0.04em; text-align: center; }
-.head > div { white-space: nowrap; }
-.head .a { color: #F2F6FF; } .head .b { color: #9CCBFF; }
-.glow { position: absolute; left: -10%; right: -10%; top: 380px; height: 600px; background: radial-gradient(50% 50% at 50% 60%, rgba(120,170,255,0.10), rgba(120,170,255,0) 70%); }
-.phone { position: absolute; left: 152px; top: 585px; width: 1016px; height: 2400px; border-radius: 96px; overflow: hidden; box-shadow: inset 0 0 0 3px rgba(232,240,255,0.13), 0 -30px 120px rgba(80,140,255,0.08); }
-.screen { position: absolute; inset: 3px; border-radius: 93px; overflow: hidden; }
+html, body { width: 1016px; height: 2196px; overflow: hidden; background: #050B19; color: #F2F6FF; font-family: Geist, system-ui, sans-serif; }
+.phone { position: absolute; inset: 0; } .screen { position: absolute; inset: 0; overflow: hidden; }
 `;
-
-const fit = (lines) => `<div class="head"><div class="a">${lines[0]}</div><div class="b">${lines[1]}</div></div>`;
-
-// ── 1: mevcut görselin başlığını yenile ──
-function shot1(lang, t) {
-  const orig = `docs/magaza/ekran/${lang}/appstore-6.9-1.orig.jpg`;
-  return `<style>${BASE}
-  .bg { position: absolute; inset: 0; background: url(${url(orig)}) 0 0 / 1320px 2868px no-repeat; }
-  .cover { position: absolute; left: 0; right: 0; top: 0; height: 500px; background: linear-gradient(#050B19 0, #050B19 440px, rgba(5,11,25,0) 500px); }
-  </style><div class="bg"></div><div class="cover"></div>${fit(t.h1)}`;
-}
-
+const fit = () => '';
 // ── 8: kilit ekranı ──
 function shot8(lang, t) {
   return `<style>${BASE}
@@ -169,23 +131,18 @@ function shot9(lang, t) {
   </div></div>`;
 }
 
-const TMP = mkdtempSync(path.join(os.tmpdir(), 'wglobe-shots-'));
+
+const TMP = mkdtempSync(path.join(os.tmpdir(), 'wglobe-mock-'));
 const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 1320, height: 2868 }, deviceScaleFactor: 1 });
+const page = await browser.newPage({ viewport: { width: 1016, height: 2196 }, deviceScaleFactor: 1.3 });
 for (const lang of ['tr', 'en']) {
-  const t = T[lang], dir = path.join(ROOT, 'docs/magaza/ekran', lang);
-  const one = path.join(dir, 'appstore-6.9-1.jpg'), orig = path.join(dir, 'appstore-6.9-1.orig.jpg');
-  if (!existsSync(orig)) copyFileSync(one, orig);
-  for (const [n, html] of [[1, shot1(lang, t)], [8, shot8(lang, t)], [9, shot9(lang, t)]]) {
-    // file:// sayfası: yerel yazı tipleri ve görseller aynı kökenden yüklenir (about:blank file:// okuyamaz)
-    const tmp = path.join(TMP, `shot-${lang}-${n}.html`);
-    writeFileSync(tmp, `<!doctype html><html><head><meta charset="utf-8"></head><body>${html}</body></html>`);
+  const dir = path.join(OUT, lang); mkdirSync(dir, { recursive: true });
+  for (const [n, html] of [['lock', shot8(lang, T[lang])], ['widgets', shot9(lang, T[lang])]]) {
+    const tmp = path.join(TMP, `${lang}-${n}.html`);
+    writeFileSync(tmp, `<!doctype html><html><head><meta charset="utf-8"></head><body>${html.replace('<div class="glow"></div>', '')}</body></html>`);
     await page.goto(pathToFileURL(tmp).href, { waitUntil: 'load' });
-    await page.evaluate(() => document.fonts.ready);
-    // Başlık satırı 1160 px'i aşarsa yazı boyutu küçültülür (iki satır aynı boyutta kalır)
-    await page.evaluate(() => { const h = document.querySelector('.head'); if (!h) return; let px = 112; const wide = () => [...h.children].some((d) => d.scrollWidth > 1160); while (wide() && px > 80) { px -= 2; h.style.fontSize = px + 'px'; } });
-    await page.waitForTimeout(150);
-    await page.screenshot({ path: path.join(dir, `appstore-6.9-${n}.jpg`), type: 'jpeg', quality: 92 });
+    await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(150);
+    await page.screenshot({ path: path.join(dir, `${n}.png`) });
     console.log(lang, n, 'ok');
   }
 }
