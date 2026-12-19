@@ -1,0 +1,16 @@
+{
+  "name": "wGlobe",
+  "short_name": "wGlobe",
+  "description": "Spin the globe, tap a city and hear its live radio.",
+  "lang": "tr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#050B18",
+  "theme_color": "#050B18",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

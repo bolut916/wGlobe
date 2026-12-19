@@ -1,0 +1,35 @@
+Ay yüzeyi (Huzur Üssü) veri kaynakları
+
+a11-sldem.bin, a11-sldem-wide.bin
+  SLDEM2015: LRO LOLA + SELENE (Kaguya) Terrain Camera ortak sayısal yükseklik modeli,
+  512 piksel/derece (≈59 m). Barker, M.K. ve ark. (2016), Icarus 273, 346-355.
+  NASA Planetary Data System, Geosciences Node:
+  https://pds-geosciences.wustl.edu/lro/lro-l-lola-3-rdr-v1/lrolol_1xxx/data/sldem2015/
+  Kesit: 0,67416° K 23,47314° D (Apollo 11 LM) çevresi; Int16 (cm ve dm), h0 = −1929,9625 m.
+  NASA verisi kamu malıdır.
+
+stars7.bin
+  Hipparcos/Tycho kadir ≤ 7 yıldızları (ESA 1997), d3-celestial (Olaf Frohn) stars.8.json üzerinden,
+  BSD-3-Clause lisansı. Biçim: ra uint16, dec int16, kadir uint8, B−V uint8 (yıldız başına 6 bayt).
+
+Fizik ve model kaynakları (kodda açıklanmıştır)
+  Gault (1970) krater denge yoğunluğu; Pike (1977) krater biçimi; Fassett ve Thomson (2014) difüzyon;
+  Golombek ve Rapp (1997) kaya boyut dağılımı; Hapke (1981, 2002) yansıma; Alexander (1989) yürüyüş;
+  IAU WGCCRE (2009) Ay yönelimi; JPL Horizons ile doğrulama (≤0,03°).
+
+Apollo 11 alanı (bırakılan ekipman, kraterler, izler)
+  Konumlar: V. Pustynski ve E. M. Jones, "Photogrammetric Analysis of Apollo 11 Imagery: New camera-station
+  map with improved locations", Apollo Lunar Surface Journal (2010, son düzeltme 2013):
+  https://apollojournals.org/alsj/a11/a11Photogrammetry.html ve kamera-istasyon haritası a11photomapVP120124.pdf.
+  - LM: "rotated 13.3 degrees counterclockwise from east-west".
+  - Bayrak: LM merkezine 10,7 m, +Y ayağına 7,8 m, TV üçayağına 14,3 m; çubuk doğunun 24° güneyine bakar;
+    direk 235 cm (18 cm gömülü), çubukta kumaş boyu 118 cm (tam açılamadı), kumaş eni 83 cm.
+  - PSEP güneş panelleri 1,866 × 0,328 m, alt kenarlar 1,793 m, üst kenarlar 1,463 m ayrık; LRRR dizisi 0,445 m.
+  - TV, LRRR, PSEP, LRRR kapağı, kraterler (α…ι, Double Crater) ve kayalar (f, r2, r3, gt11): haritadan okundu;
+    ölçek gt11 kayasının metindeki uzaklığıyla (25,5 m) düzeltildi. Hata payı ≈0,5 m.
+  - Little West Crater: 30 m çap, LM'nin ≈60 m doğusu (ALSJ "Closeout": a11.clsout.html); Pan 5'teki 4,5 m taze krater.
+  - Kalkışta yalıtım parçalarının saçılması: Aldrin, 124:22:02 ("Look at that stuff go all over the place"),
+    ALSJ a11.launch.html; LROC görüntülerinde LM'den 120 m'ye kadar parçalar (ALSJ fotogrametri §4.3).
+  Yaklaşık olanlar (ölçü kaynağı bulunamadı; görünüş için tahmin): TV kamerası ve üçayağın ölçüleri, PSEP gövdesi ve
+  anteni, LRRR paleti, kablonun izlediği yol, ayak izi yolları (1969/1978 haritalarındaki izlere göre), parçaların yerleri,
+  devrik bayrağın duruşu ve UV ile ağarması.
