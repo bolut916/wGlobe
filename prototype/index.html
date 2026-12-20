@@ -864,6 +864,30 @@ button.sk-p:hover { background: rgba(232,240,255,0.12); }
 .sar-arrow[hidden] { display: flex; opacity: 0; }
 .sar-arrow i { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 16px; background: rgba(234,242,255,0.92); color: #0A1020; }
 .sar-arrow span { padding: 4px 8px; border-radius: 10px; font-size: 12px; font-weight: 600; background: rgba(10,16,32,0.72); white-space: nowrap; }
+.sar-gl { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.sar.glass .sar-svg .gr { fill: none; }
+.sar.glass .sar-o.below { opacity: 0.9; } .sar.glass .sar-o.below small { color: #FFCF9A; }
+/* Dünya'nın içinden: yer etiketleri 200 ms'de belirir; kesit kartı 240 ms'de alttan yükselir, kapanış 160 ms */
+.sar-gw { position: absolute; inset: 0; pointer-events: none; }
+.sar-g, .sar-anti { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; align-items: center; margin: -5px 0 0 -60px; width: 120px; text-align: center; will-change: transform; transition: opacity 200ms var(--e-standard); }
+.sar-g i, .sar-anti i { width: 6px; height: 6px; border-radius: 50%; background: #FFE9C2; box-shadow: 0 0 8px rgba(255,220,160,0.9); }
+.sar-g span, .sar-anti span { margin-top: 3px; font-size: 12px; font-weight: 650; text-shadow: 0 1px 4px rgba(0,0,0,0.95); }
+.sar-g small, .sar-anti small { font-size: 10.5px; color: rgba(230,238,255,0.78); text-shadow: 0 1px 3px rgba(0,0,0,0.95); white-space: nowrap; }
+.sar-g.off, .sar-anti.off, .sar-ly.off { opacity: 0; transition-duration: 0ms; }
+.sar-g.pop { animation: sarIn 200ms var(--e-enter); }
+.sar-anti { width: 200px; margin-left: -100px; }
+.sar-anti i { width: 12px; height: 12px; background: none; border: 2px solid #FFE9C2; box-shadow: 0 0 12px rgba(255,220,160,0.8); }
+.sar-anti span { color: #FFE9C2; }
+.sar-ly { position: absolute; left: 0; top: 0; margin: -9px 0 0 -80px; width: 160px; text-align: center; font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255,196,140,0.85); text-shadow: 0 1px 4px rgba(0,0,0,0.9); will-change: transform; transition: opacity 200ms var(--e-standard); }
+.sar-ly.ic { color: rgba(255,232,190,0.92); }
+.sar-cut { display: flex; align-items: center; gap: 12px; margin: 0 16px 8px; padding: 10px 14px 10px 10px; border-radius: 18px; background: rgba(10,16,32,0.78); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.1);
+  opacity: 0; transform: translateY(12px); pointer-events: none; transition: opacity 160ms var(--e-exit), transform 160ms var(--e-exit); }
+.sar.thru .sar-cut { opacity: 1; transform: none; transition: opacity 240ms var(--e-enter), transform 240ms var(--e-enter); }
+.sar-cut svg { width: 58px; height: 58px; flex: none; overflow: visible; }
+.sar-cut .cr { fill: rgba(150,110,80,0.35); stroke: rgba(255,210,170,0.5); stroke-width: 1; } .sar-cut .oc { fill: rgba(255,140,60,0.45); } .sar-cut .ic { fill: rgba(255,226,170,0.85); }
+.sar-cut .ln { stroke: #EAF2FF; stroke-width: 1.6; stroke-linecap: round; } .sar-cut .me { fill: #9FE6D6; } .sar-cut .ex { fill: #FFE9C2; }
+.sar-cut b { display: block; font-size: 13.5px; font-weight: 650; } .sar-cut small { display: block; margin-top: 2px; font-size: 11.5px; color: rgba(220,232,255,0.7); }
+@media (prefers-reduced-motion: reduce) { .sar-cut, .sar.thru .sar-cut, .sar-g, .sar-ly { transition: none; } .sar-g.pop { animation: none; } }
 .sar-bot { position: absolute; left: 0; right: 0; bottom: calc(var(--sab, 0px) + 14px); }
 .sar-hint { margin: 0 16px 8px; text-align: center; font-size: 12px; color: rgba(220,232,255,0.72); }
 .sar-list { display: flex; gap: 8px; overflow-x: auto; padding: 2px 16px; scrollbar-width: none; }
@@ -15161,7 +15185,7 @@ var SkyAR = (() => {
     const iss = Iss.ok ? Iss.look(now, lat, lng) : null; list.push({ id: 'iss', n: tx('İstasyon', 'Station'), k: 'iss', alt: iss ? iss.alt : -90, az: iss ? iss.az : 0, lit: iss && iss.lit, none: !iss || iss.alt < -5 });
     if (!objs.length) build(list); else list.forEach(o => { const x = objs.find(y => y.id === o.id); if (x) Object.assign(x, o); });
     objs.forEach(o => { o.v = vec(o.alt, o.az); label(o); });
-    chips();
+    chips(); thruCalc(now);
   }
   function updIss(now) {
     const o = objs.find(x => x.id === 'iss'); if (!o || !Iss.ok) return; const q = Iss.look(now, obs.lat, obs.lng); if (!q) return;
@@ -15170,7 +15194,7 @@ var SkyAR = (() => {
   function label(o) {
     const w = `${dirName(o.az)} ${Math.round(o.alt)}°`, below = o.alt < 0;
     o.el.classList.toggle('below', below);
-    o.el.querySelector('small').textContent = o.k === 'star' ? '' : below ? tx('ufkun altında', 'below horizon') : o.k === 'iss' && !o.lit ? tx('gölgede', 'in shadow') : o.k === 'comet' ? tx(`parlaklık ~${o.mag.toFixed(1).replace('.', EN ? '.' : ',')}`, `mag ~${o.mag.toFixed(1)}`) : w;
+    o.el.querySelector('small').textContent = o.k === 'star' ? '' : below ? tx('Dünya’nın içinden', 'through the Earth') : o.k === 'iss' && !o.lit ? tx('gölgede', 'in shadow') : o.k === 'comet' ? tx(`parlaklık ~${o.mag.toFixed(1).replace('.', EN ? '.' : ',')}`, `mag ~${o.mag.toFixed(1)}`) : w;
     o.el.setAttribute('aria-label', `${o.n} · ${below ? tx('ufkun altında', 'below the horizon') : `${w}`}`);
   }
   function build(list) {
@@ -15218,6 +15242,145 @@ var SkyAR = (() => {
     const y1 = o.az * D2R, p1 = clamp(o.alt, -80, 85) * D2R; let dy = y1 - yaw; while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI;
     glide = { t0: performance.now(), dur: reduceMotion.matches ? 0 : 700, y0: yaw, p0: pitch, dy, p1 };
   }
+  // ═══ Dünya'nın içinden: yere bakınca gezegen cama döner. Her bakış yönü Dünya'nın içinden düz bir çizgidir: ufkun d° altına
+  //  bakan çizgi 2·R·sin d km sonra yüzeye çıkar, çıkış noktası 2d° uzaktadır (kiriş geometrisi). O noktadaki gerçek Dünya görüntüsü
+  //  (gündüz: Blue Marble, gece: şehir ışıkları; Güneş'in o anki konumuyla) yerde görünür. Çizginin merkeze en yakın uzaklığı R·cos d:
+  //  d > 56,9° → dış çekirdekten (3480 km), d > 79,0° → iç çekirdekten (1220 km) geçer (PREM yarıçapları).
+  //  Hareket: cam 600 ms'de belirir; kesit kartı 240 ms'de yükselir; çekirdeğe girince telefon kısa titrer.
+  const R_KM = 6371, R_OC = 3480 / R_KM, R_IC = 1220 / R_KM, DEP_OC = Math.acos(R_OC) * R2D, DEP_IC = Math.acos(R_IC) * R2D;
+  const GVS = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+  const GFS = `precision highp float;
+uniform vec3 uR,uU,uF,uE,uN,uUp,uSun;uniform vec2 uSize;uniform float uFocal,uDpr,uA,uOC,uIC;uniform sampler2D uDay,uNight;
+void main(){
+  vec2 px=vec2(gl_FragCoord.x,uSize.y*uDpr-gl_FragCoord.y)/uDpr;
+  vec3 d=normalize(uF+uR*(px.x-uSize.x*.5)/uFocal-uU*(px.y-uSize.y*.5)/uFocal);
+  if(d.z>=0.)discard;
+  float s=-d.z;vec3 D=uE*d.x+uN*d.y+uUp*d.z;vec3 P=uUp+D*(2.*s);
+  float lat=asin(clamp(P.z,-1.,1.)),lng=atan(P.y,P.x);
+  vec2 uv=vec2(fract(lng/6.2831853+.5),.5-lat/3.1415927);
+  vec3 day=texture2D(uDay,uv).rgb,ngt=texture2D(uNight,uv).rgb;
+  float cz=dot(P,uSun),k=smoothstep(-.1,.12,cz);
+  vec3 col=mix(ngt*1.5+vec3(.012,.02,.05),day*(.32+.8*max(cz,0.)),k);
+  float g=max(1.-smoothstep(0.,.0045,abs(fract(lat/.5235988+.5)-.5)*.5235988),1.-smoothstep(0.,.0045*max(cos(lat),.05),abs(fract(lng/.5235988+.5)-.5)*.5235988*cos(lat)));
+  col+=vec3(.25,.45,.8)*g*.22;
+  float rm=sqrt(max(0.,1.-s*s));
+  col=mix(col,vec3(1.,.5,.2),.14*step(rm,uOC));col=mix(col,vec3(1.,.86,.55),.22*step(rm,uIC));
+  col+=vec3(1.,.62,.3)*exp(-pow((rm-uOC)/.007,2.))*.75+vec3(1.,.9,.65)*exp(-pow((rm-uIC)/.006,2.))*.8;
+  col=mix(col,vec3(.04,.09,.2),.16);
+  float a=uA*.94*smoothstep(0.,.05,s);
+  gl_FragColor=vec4(col*a,a);
+}`;
+  let gl = null, glc = null, glP = null, glU = null, glTex = 0, glA = 0, glT0 = 0, enu = null, sunE = null, cand = [], anti = null, thru = false, band = 0, gLbl = [];
+  function glInit() {
+    if (gl || glc === false) return;
+    glc = document.createElement('canvas'); glc.className = 'sar-gl'; glc.setAttribute('aria-hidden', 'true');
+    gl = glc.getContext('webgl', { premultipliedAlpha: true, antialias: false });
+    if (!gl) { glc = false; gl = null; return; }
+    el.insertBefore(glc, el.firstChild);
+    const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; };
+    glP = gl.createProgram(); gl.attachShader(glP, sh(gl.VERTEX_SHADER, GVS)); gl.attachShader(glP, sh(gl.FRAGMENT_SHADER, GFS)); gl.linkProgram(glP);
+    if (!gl.getProgramParameter(glP, gl.LINK_STATUS)) { glc.remove(); glc = false; gl = null; return; }
+    gl.useProgram(glP);
+    const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(glP, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    glU = {}; ['uR', 'uU', 'uF', 'uE', 'uN', 'uUp', 'uSun', 'uSize', 'uFocal', 'uDpr', 'uA', 'uOC', 'uIC', 'uDay', 'uNight'].forEach(n => { glU[n] = gl.getUniformLocation(glP, n); });
+    gl.uniform1i(glU.uDay, 0); gl.uniform1i(glU.uNight, 1); gl.uniform1f(glU.uOC, R_OC); gl.uniform1f(glU.uIC, R_IC);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    // Dokular 2048×1024'e indirilir (telefon belleği): yerde görünen ayrıntı için yeter
+    ['earth-day.webp', 'earth-lights.jpg'].forEach((src, i) => {
+      const im = new Image(); im.decoding = 'async';
+      im.onload = () => {
+        if (!gl) return;
+        const c = document.createElement('canvas'); c.width = 2048; c.height = 1024; c.getContext('2d').drawImage(im, 0, 0, 2048, 1024);
+        const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        if (++glTex === 2) { glT0 = performance.now(); el.classList.add('glass'); }
+      };
+      im.src = src;
+    });
+  }
+  /** Gözlemcinin yerel doğu/kuzey/yukarı eksenleri yer merkezli (ECEF) koordinatta; şehirlerin çıkış yönleri */
+  function thruCalc(now) {
+    const la = obs.lat * D2R, lo = obs.lng * D2R, sl = Math.sin(la), cl = Math.cos(la), so = Math.sin(lo), co = Math.cos(lo);
+    enu = { E: [-so, co, 0], N: [-sl * co, -sl * so, cl], U: [cl * co, cl * so, sl] };
+    const sa = Sky.sunAltAz(now, obs.lat, obs.lng), v = vec(sa.alt, sa.az);
+    sunE = [0, 1, 2].map(i => enu.E[i] * v[0] + enu.N[i] * v[1] + enu.U[i] * v[2]);
+    if (!cand.length) {
+      CITIES.forEach(r => {
+        const id = r.id, lat = r.lat, lng = r.lng, c = kmBetween([obs.lat, obs.lng], [lat, lng]) / R_KM;   // merkez açısı (radyan)
+        if (c < 0.35) return;   // yakın şehirler ufka yapışır: gösterilmez
+        const y = Math.sin((lng - obs.lng) * D2R) * Math.cos(lat * D2R), x = cl * Math.sin(lat * D2R) - sl * Math.cos(lat * D2R) * Math.cos((lng - obs.lng) * D2R);
+        const az = (Math.atan2(y, x) * R2D + 360) % 360;
+        cand.push({ id, n: (EN && CITY_EN[id]) || r.name, lat, lng, tz: r.timezone, v: vec(-c / 2 * R2D, az), km: 2 * R_KM * Math.sin(c / 2), el: null });
+      });
+      const al = -obs.lat, ag = ((obs.lng + 360) % 360) - 180, np = nearestPlace(al, ag);
+      anti = { lat: al, lng: ag, near: np, d: np ? kmBetween([al, ag], [np.lat, np.lng]) : 0 };
+    }
+    const lit = (lat, lng) => { const p = [Math.cos(lat * D2R) * Math.cos(lng * D2R), Math.cos(lat * D2R) * Math.sin(lng * D2R), Math.sin(lat * D2R)]; return dot(p, sunE) > -0.0145; };
+    const hm = tz => { try { return new Date(now).toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit', timeZone: tz }); } catch (e) { return ''; } };
+    cand.forEach(c => { c.sub = `${Math.round(c.km).toLocaleString(LOC)} km · ${hm(c.tz)} ${lit(c.lat, c.lng) ? '☀︎' : '☾'}`; });
+    if (anti && anti.near) anti.sub = tx(`${Math.round(2 * R_KM).toLocaleString(LOC)} km aşağıda · ${anti.d < 60 ? anti.near.name : `en yakın kara ${anti.near.name}, ${Math.round(anti.d).toLocaleString(LOC)} km`} · ${lit(anti.lat, anti.lng) ? 'gündüz' : 'gece'}`,
+      `${Math.round(2 * R_KM).toLocaleString(LOC)} km down · ${anti.d < 60 ? (CITY_EN[anti.near.id] || anti.near.name) : `nearest land ${CITY_EN[anti.near.id] || anti.near.name}, ${Math.round(anti.d).toLocaleString(LOC)} km`} · ${lit(anti.lat, anti.lng) ? 'daytime' : 'night'}`);
+  }
+  function glDraw(W, H) {
+    if (!gl || glTex < 2 || !enu) return;
+    const dpr = Math.min(2, devicePixelRatio || 1), w = Math.round(W * dpr), h = Math.round(H * dpr);
+    if (glc.width !== w || glc.height !== h) { glc.width = w; glc.height = h; gl.viewport(0, 0, w, h); }
+    glA = reduceMotion.matches ? 1 : clamp((performance.now() - glT0) / 600, 0, 1); glA = glA * glA * (3 - 2 * glA);
+    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.uniform3fv(glU.uR, B.r); gl.uniform3fv(glU.uU, B.u); gl.uniform3fv(glU.uF, B.f);
+    gl.uniform3fv(glU.uE, enu.E); gl.uniform3fv(glU.uN, enu.N); gl.uniform3fv(glU.uUp, enu.U); gl.uniform3fv(glU.uSun, sunE);
+    gl.uniform2f(glU.uSize, W, H); gl.uniform1f(glU.uFocal, fpx); gl.uniform1f(glU.uDpr, dpr); gl.uniform1f(glU.uA, glA);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
+  /** Yerdeki etiketler: ekran ortasına en yakın, birbirinden ≥ 70 px uzak en çok 7 şehir; tam altta karşı uç; katman adları */
+  function thruLabels(proj, W, H) {
+    const box = el.querySelector('.sar-gw'); if (!box || !enu) return;
+    const pick = [];
+    if (glTex >= 2) {
+      const vis = [];
+      cand.forEach(c => { const q = proj(c.v); if (q && q.x > 40 && q.x < W - 40 && q.y > 110 && q.y < H - 190) vis.push({ c, q, k: dot(c.v, B.f) }); });
+      vis.sort((a, b) => b.k - a.k);
+      for (const o of vis) { if (pick.length >= 7) break; if (pick.every(p => Math.hypot(p.q.x - o.q.x, p.q.y - o.q.y) > 70)) pick.push(o); }
+    }
+    while (gLbl.length < 7) { const d = document.createElement('div'); d.className = 'sar-g'; d.innerHTML = '<i></i><span></span><small></small>'; box.appendChild(d); gLbl.push(d); }
+    gLbl.forEach((d, i) => {
+      const o = pick[i]; d.classList.toggle('off', !o); if (!o) { d.dataset.id = ''; return; }
+      if (d.dataset.id !== o.c.id) { d.dataset.id = o.c.id; d.querySelector('span').textContent = o.c.n; d.classList.remove('pop'); void d.offsetWidth; d.classList.add('pop'); }
+      d.querySelector('small').textContent = o.c.sub;
+      d.style.transform = `translate3d(${o.q.x.toFixed(1)}px,${o.q.y.toFixed(1)}px,0)`;
+    });
+    const an = el.querySelector('.sar-anti'), qa = glTex >= 2 ? proj([0, 0, -1]) : null;
+    an.classList.toggle('off', !(qa && qa.x > 30 && qa.x < W - 30 && qa.y > 100 && qa.y < H - 170));
+    if (qa) { an.style.transform = `translate3d(${qa.x.toFixed(1)}px,${qa.y.toFixed(1)}px,0)`; an.querySelector('small').textContent = anti && anti.sub || ''; }
+    // Katman adları: bakış yönünün azimutunda, her kuşağın ortasında
+    const az0 = Math.atan2(B.f[0], B.f[1]) * R2D;
+    [['.sar-ly.m', 30], ['.sar-ly.oc', (DEP_OC + DEP_IC) / 2], ['.sar-ly.ic', 84]].forEach(([s, dep]) => {
+      const e2 = el.querySelector(s), q = glTex >= 2 ? proj(vec(-dep, az0)) : null, ok = q && q.x > 20 && q.x < W - 20 && q.y > 100 && q.y < H - 170;
+      e2.classList.toggle('off', !ok); if (ok) e2.style.transform = `translate3d(${q.x.toFixed(1)}px,${q.y.toFixed(1)}px,0)`;
+    });
+  }
+  /** Bakış çizgisinin kesiti: ortadaki yönün ufuk altı açısından tünelin boyu, en derin noktası ve geçtiği katmanlar */
+  function thruCard() {
+    const dep = Math.asin(clamp(-B.f[2], -1, 1)) * R2D, on = glTex >= 2 && dep > 8;
+    if (on !== thru) {
+      thru = on; el.classList.toggle('thru', on);
+      if (on) setHint(tx('Dünya’nın içinden bakıyorsun', 'You are looking through the Earth'));
+      else setHint(mode === 'drag' ? tx('Sürükleyerek bak · aşağı indir: Dünya’nın içinden', 'Drag to look · look down: through the Earth') : tx('Telefonu yere çevir: Dünya’nın içinden bak', 'Point your phone at the ground: look through the Earth'));
+    }
+    if (!on) { band = 0; return; }
+    const s = Math.sin(dep * D2R), len = 2 * R_KM * s, rmin = Math.cos(dep * D2R), deep = R_KM * (1 - rmin), nb = rmin < R_IC ? 2 : rmin < R_OC ? 1 : 0;
+    if (nb > band) vibrate(nb === 2 ? 14 : 9); band = nb;
+    const c = el.querySelector('.sar-cut');
+    const ex = 32 * Math.cos(dep * D2R) * 2 * s, ey = -32 + 32 * Math.sin(dep * D2R) * 2 * s;   // kesit: gözlemci tepede (0,−32)
+    c.querySelector('.ln').setAttribute('d', `M0 -32L${ex.toFixed(2)} ${ey.toFixed(2)}`); c.querySelector('.ex').setAttribute('cx', ex.toFixed(2)); c.querySelector('.ex').setAttribute('cy', ey.toFixed(2));
+    const lay = nb === 2 ? tx('kabuk, manto, dış ve iç çekirdek', 'crust, mantle, outer and inner core') : nb === 1 ? tx('kabuk, manto ve dış çekirdek', 'crust, mantle and outer core') : tx('kabuk ve manto', 'crust and mantle');
+    const f = v => Math.round(v).toLocaleString(LOC);
+    c.querySelector('b').textContent = tx(`${f(len)} km kayanın ve metalin içinden`, `${f(len)} km of rock and metal`);
+    c.querySelector('small').textContent = tx(`En derin ${f(deep)} km · ${lay}`, `Deepest ${f(deep)} km · ${lay}`);
+  }
   // ── Çizim
   function frame() {
     raf = requestAnimationFrame(frame);
@@ -15228,6 +15391,7 @@ var SkyAR = (() => {
     else { const k = 0.22; ['r', 'u', 'f'].forEach(a => { for (let i = 0; i < 3; i++) B[a][i] += (T0[a][i] - B[a][i]) * k; }); B.f = norm(B.f); B.r = norm(cross(B.f, cross(B.r, B.f))); B.u = cross(B.r, B.f); }
     const W = el.clientWidth, H = el.clientHeight, cx = W / 2, cy = H / 2; fpx = focal(W, H);
     const proj = v => { const z = dot(v, B.f); return z > 0.03 ? { x: cx + fpx * dot(v, B.r) / z, y: cy - fpx * dot(v, B.u) / z, z } : null; };
+    glDraw(W, H); thruLabels(proj, W, H); thruCard();
     objs.forEach(o => {
       const q = o.none ? null : proj(o.v), on = q && q.x > -80 && q.x < W + 80 && q.y > -40 && q.y < H + 40;
       o.el.classList.toggle('off', !on); if (on) o.el.style.transform = `translate3d(${q.x.toFixed(1)}px,${q.y.toFixed(1)}px,0)`; o.scr = on ? q : null;
@@ -15264,9 +15428,10 @@ var SkyAR = (() => {
     el = document.createElement('div'); el.className = 'sar'; el.hidden = true; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
     const C = EN ? ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'] : ['K', 'KD', 'D', 'GD', 'G', 'GB', 'B', 'KB'];
     el.innerHTML = `<svg class="sar-svg" aria-hidden="true"><path class="gr"/><path class="hz"/></svg>${C.map((c, i) => `<span class="sar-c${i ? '' : ' n'}" data-az="${i * 45}" aria-hidden="true">${c}</span>`).join('')}
+      <div class="sar-gw" aria-hidden="true"><span class="sar-ly m off">${tx('Manto', 'Mantle')}</span><span class="sar-ly oc off">${tx('Dış çekirdek · sıvı demir', 'Outer core · liquid iron')}</span><span class="sar-ly ic off">${tx('İç çekirdek', 'Inner core')}</span><div class="sar-anti off"><i></i><span>${tx('Dünya’nın öbür ucu', 'The other side of the Earth')}</span><small></small></div></div>
       <div class="sar-lb"></div><div class="sar-arrow" hidden aria-hidden="true"><i>${icon('arrow-right', 16)}</i><span></span></div>
       <div class="sar-top"><div class="sar-t"><b></b><small></small></div><button type="button" class="sar-x press" data-sar-x aria-label="${tx('Kapat', 'Close')}">${icon('x', 18)}</button></div>
-      <div class="sar-bot"><p class="sar-hint" aria-live="polite"></p><div class="sar-list" role="group" aria-label="${tx('Bul', 'Find')}"></div></div>`;
+      <div class="sar-bot"><div class="sar-cut" aria-live="polite"><svg viewBox="-40 -40 80 80" aria-hidden="true"><circle r="32" class="cr"/><circle r="${(32 * R_OC).toFixed(2)}" class="oc"/><circle r="${(32 * R_IC).toFixed(2)}" class="ic"/><path class="ln"/><circle cx="0" cy="-32" r="3" class="me"/><circle r="2.6" class="ex"/></svg><div><b></b><small></small></div></div><p class="sar-hint" aria-live="polite"></p><div class="sar-list" role="group" aria-label="${tx('Bul', 'Find')}"></div></div>`;
     document.body.appendChild(el); hydrateIcons(el);
     el.addEventListener('click', e => {
       if (e.target.closest('[data-sar-x]')) { close(); return; }
@@ -15288,8 +15453,9 @@ var SkyAR = (() => {
     el.setAttribute('aria-label', tx(`${o.label} gökyüzü`, `Sky over ${o.label}`));
     el.querySelector('.sar-t b').textContent = o.label;
     el.querySelector('.sar-t small').textContent = tx('Canlı · cihazda hesaplandı', 'Live · computed on this device');
+    cand = []; anti = null; thru = false; band = 0; el.classList.remove('thru'); glInit();
     startSensor(); calc(Date.now()); lastCalc = Date.now(); if (mode === 'wait') { const b0 = objs.find(x => x.id === 'moon'); yaw = (b0 && b0.alt > 0 ? b0.az : 180) * D2R; }
-    setHint(tx('Telefonu gökyüzüne kaldır, çevrende dön', 'Hold your phone up to the sky and turn around'));
+    setHint(tx('Gökyüzüne kaldır · yere çevir: Dünya’nın içinden bak', 'Raise to the sky · point down: look through the Earth'));
     el.hidden = false; el.classList.remove('out'); void el.offsetWidth; el.classList.add('on');
     vibrate(6); cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
     setTimeout(() => { const x = el.querySelector('[data-sar-x]'); if (open && x) x.focus({ preventScroll: true }); }, 300);
