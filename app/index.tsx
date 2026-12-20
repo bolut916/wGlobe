@@ -41,8 +41,10 @@ const SITE_URL = 'https://wglobe.app/app/';
 // sleep: uyku zamanlayıcısı yerelde sayılır (ekran kilitliyken de radyoyu kapatır); web yalnız arayüzü gösterir.
 // shortcuts: Siri / Kestirmeler eylemleri (wglobe://?a=…) bu kabukta tanımlı.
 // issNotify: Uzay İstasyonu geçiş uyarıları ('iss:schedule') yerel bildirim olarak kurulabilir.
+// camera: kamera izni (NSCameraUsageDescription) bu derlemede var; Gökyüzüne tut kamerayı arka plan yapabilir.
+// Bayraksız eski bir derlemede sayfa kamerayı hiç istemez: izin metni olmayan uygulamada iOS bunu kapatır.
 const SHELL_CAPS = Platform.OS === 'ios'
-  ? "window.__wglobeShell = Object.freeze({ v: 4, httpAudio: true, hls: true, sleep: true, shortcuts: true, review: true, issNotify: true }); true;"
+  ? "window.__wglobeShell = Object.freeze({ v: 4, httpAudio: true, hls: true, sleep: true, shortcuts: true, review: true, issNotify: true, camera: true }); true;"
   : "window.__wglobeShell = Object.freeze({ v: 4, httpAudio: false, hls: false, sleep: true, shortcuts: false, review: true, issNotify: true }); true;";
 // Yalnız bu adres ağacı uygulamanın içinde açılır ve yerel köprüye mesaj gönderebilir. Düz metin karşılaştırması
 // (startsWith) 'https://wglobe.app.kotu.com' gibi sahte adresleri de geçirirdi; kalıp ana makineyi kesin sınırlar.
@@ -275,6 +277,7 @@ export default function WGlobeShell() {
         domStorageEnabled
         allowsInlineMediaPlayback
         mediaPlaybackRequiresUserAction={false}
+        mediaCapturePermissionGrantType="grantIfSameHostElsePrompt"
         allowsBackForwardNavigationGestures={false}
         bounces={false}
         contentInsetAdjustmentBehavior="never"

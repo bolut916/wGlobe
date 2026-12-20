@@ -21,6 +21,7 @@
         "UIBackgroundModes": [
           "audio"
         ],
+        "NSCameraUsageDescription": "Gökyüzüne tut görünümünde kameran arka plan olur: yere bakınca zeminin saydamlaşıp Dünya'nın öbür yüzünü göstermesi için. Görüntü cihazdan çıkmaz, kaydedilmez.",
         "NSAppTransportSecurity": {
           "NSAllowsArbitraryLoads": false,
           "NSAllowsArbitraryLoadsForMedia": true,

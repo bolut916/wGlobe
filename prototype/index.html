@@ -864,6 +864,9 @@ button.sk-p:hover { background: rgba(232,240,255,0.12); }
 .sar-arrow[hidden] { display: flex; opacity: 0; }
 .sar-arrow i { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 16px; background: rgba(234,242,255,0.92); color: #0A1020; }
 .sar-arrow span { padding: 4px 8px; border-radius: 10px; font-size: 12px; font-weight: 600; background: rgba(10,16,32,0.72); white-space: nowrap; }
+.sar-cam { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; filter: brightness(0.72) saturate(0.9); opacity: 0; transition: opacity 400ms var(--e-enter); }
+.sar.cam .sar-cam { opacity: 1; } .sar.cam { background: #000; }
+.sar.cam .sar-svg .gr { fill: none; }
 .sar-gl { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .sar.glass .sar-svg .gr { fill: none; }
 .sar.glass .sar-o.below { opacity: 0.9; } .sar.glass .sar-o.below small { color: #FFCF9A; }
@@ -15246,16 +15249,21 @@ var SkyAR = (() => {
   //  bakan çizgi 2·R·sin d km sonra yüzeye çıkar, çıkış noktası 2d° uzaktadır (kiriş geometrisi). O noktadaki gerçek Dünya görüntüsü
   //  (gündüz: Blue Marble, gece: şehir ışıkları; Güneş'in o anki konumuyla) yerde görünür. Çizginin merkeze en yakın uzaklığı R·cos d:
   //  d > 56,9° → dış çekirdekten (3480 km), d > 79,0° → iç çekirdekten (1220 km) geçer (PREM yarıçapları).
+  //  Saydamlaşma: zemin önce katıdır (kamera varsa gerçek zeminin); yere dönünce baktığın noktadan açılan bir pencereyle cama döner
+  //  (900 ms, yavaşlayarak; kenarda ışık kırılır), yukarı bakınca 400 ms'de kapanır.
   //  Hareket: cam 600 ms'de belirir; kesit kartı 240 ms'de yükselir; çekirdeğe girince telefon kısa titrer.
   const R_KM = 6371, R_OC = 3480 / R_KM, R_IC = 1220 / R_KM, DEP_OC = Math.acos(R_OC) * R2D, DEP_IC = Math.acos(R_IC) * R2D;
   const GVS = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
   const GFS = `precision highp float;
-uniform vec3 uR,uU,uF,uE,uN,uUp,uSun;uniform vec2 uSize;uniform float uFocal,uDpr,uA,uOC,uIC;uniform sampler2D uDay,uNight;
+uniform vec3 uR,uU,uF,uE,uN,uUp,uSun,uRC;uniform vec2 uSize;uniform float uFocal,uDpr,uA,uOC,uIC,uRev,uCam;uniform sampler2D uDay,uNight;
 void main(){
   vec2 px=vec2(gl_FragCoord.x,uSize.y*uDpr-gl_FragCoord.y)/uDpr;
   vec3 d=normalize(uF+uR*(px.x-uSize.x*.5)/uFocal-uU*(px.y-uSize.y*.5)/uFocal);
   if(d.z>=0.)discard;
-  float s=-d.z;vec3 D=uE*d.x+uN*d.y+uUp*d.z;vec3 P=uUp+D*(2.*s);
+  float s=-d.z;
+  float ang=acos(clamp(dot(d,uRC),-1.,1.)),r=uRev*3.3,m=smoothstep(r,r-.1,ang),rim=exp(-pow((ang-r+.03)/.028,2.))*step(.001,uRev)*step(uRev,.999);
+  d=normalize(d+(uR*.035+uU*.02)*rim);
+  vec3 D=uE*d.x+uN*d.y+uUp*d.z;vec3 P=uUp+D*(2.*s);
   float lat=asin(clamp(P.z,-1.,1.)),lng=atan(P.y,P.x);
   vec2 uv=vec2(fract(lng/6.2831853+.5),.5-lat/3.1415927);
   vec3 day=texture2D(uDay,uv).rgb,ngt=texture2D(uNight,uv).rgb;
@@ -15267,9 +15275,25 @@ void main(){
   col=mix(col,vec3(1.,.5,.2),.14*step(rm,uOC));col=mix(col,vec3(1.,.86,.55),.22*step(rm,uIC));
   col+=vec3(1.,.62,.3)*exp(-pow((rm-uOC)/.007,2.))*.75+vec3(1.,.9,.65)*exp(-pow((rm-uIC)/.006,2.))*.8;
   col=mix(col,vec3(.04,.09,.2),.16);
-  float a=uA*.94*smoothstep(0.,.05,s);
-  gl_FragColor=vec4(col*a,a);
+  float a=uA*.94*smoothstep(0.,.05,s),fa=uA*(1.-uCam)*.94*smoothstep(0.,.02,s);
+  vec3 fl=vec3(.06,.05,.045)+vec3(.02,.018,.014)*sin(px.x*.9+px.y*.4)*sin(px.y*.7);
+  vec3 o=col*a*m+fl*fa*(1.-m)+vec3(.65,.88,1.)*rim*uA*.85;
+  gl_FragColor=vec4(o,a*m+fa*(1.-m)+rim*uA*.6);
 }`;
+  const rev = { p: 0, t: 0, c: [0, 0, -1] }, cam = { on: false, v: null, st: null };
+  const camOK = () => !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) && (!NATIVE || !!(window.__wglobeShell && window.__wglobeShell.camera === true));
+  /** Arka plan kamerası (yalnız izin metni olan derlemede ya da tarayıcıda): görüntü cihazda kalır, kapanınca kamera hemen bırakılır */
+  async function camStart() {
+    if (!camOK() || cam.st) return;
+    try {
+      const st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+      if (!open) { st.getTracks().forEach(t => t.stop()); return; }
+      cam.st = st; let v = el.querySelector('.sar-cam');
+      if (!v) { v = document.createElement('video'); v.className = 'sar-cam'; v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true'); el.insertBefore(v, el.firstChild); }
+      v.srcObject = st; await v.play().catch(() => {}); cam.v = v; cam.on = true; el.classList.add('cam');
+    } catch (e) { cam.on = false; }
+  }
+  function camStop() { if (cam.st) cam.st.getTracks().forEach(t => t.stop()); cam.st = null; cam.on = false; if (cam.v) cam.v.srcObject = null; if (el) el.classList.remove('cam'); }
   let gl = null, glc = null, glP = null, glU = null, glTex = 0, glA = 0, glT0 = 0, enu = null, sunE = null, cand = [], anti = null, thru = false, band = 0, gLbl = [];
   function glInit() {
     if (gl || glc === false) return;
@@ -15283,7 +15307,7 @@ void main(){
     gl.useProgram(glP);
     const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
     const loc = gl.getAttribLocation(glP, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-    glU = {}; ['uR', 'uU', 'uF', 'uE', 'uN', 'uUp', 'uSun', 'uSize', 'uFocal', 'uDpr', 'uA', 'uOC', 'uIC', 'uDay', 'uNight'].forEach(n => { glU[n] = gl.getUniformLocation(glP, n); });
+    glU = {}; ['uR', 'uU', 'uF', 'uE', 'uN', 'uUp', 'uSun', 'uRC', 'uSize', 'uFocal', 'uDpr', 'uA', 'uOC', 'uIC', 'uRev', 'uCam', 'uDay', 'uNight'].forEach(n => { glU[n] = gl.getUniformLocation(glP, n); });
     gl.uniform1i(glU.uDay, 0); gl.uniform1i(glU.uNight, 1); gl.uniform1f(glU.uOC, R_OC); gl.uniform1f(glU.uIC, R_IC);
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     // Dokular 2048×1024'e indirilir (telefon belleği): yerde görünen ayrıntı için yeter
@@ -15333,13 +15357,17 @@ void main(){
     gl.uniform3fv(glU.uR, B.r); gl.uniform3fv(glU.uU, B.u); gl.uniform3fv(glU.uF, B.f);
     gl.uniform3fv(glU.uE, enu.E); gl.uniform3fv(glU.uN, enu.N); gl.uniform3fv(glU.uUp, enu.U); gl.uniform3fv(glU.uSun, sunE);
     gl.uniform2f(glU.uSize, W, H); gl.uniform1f(glU.uFocal, fpx); gl.uniform1f(glU.uDpr, dpr); gl.uniform1f(glU.uA, glA);
+    const tNow = performance.now(), dt = Math.min(0.05, (tNow - (rev.t || tNow)) / 1000); rev.t = tNow;
+    if (reduceMotion.matches) rev.p = thru ? 1 : 0; else rev.p = clamp(rev.p + (thru ? dt / 0.9 : -dt / 0.4), 0, 1);
+    const rv = thru ? 1 - Math.pow(1 - rev.p, 3) : rev.p * rev.p;
+    gl.uniform1f(glU.uRev, rv); gl.uniform3fv(glU.uRC, rev.c); gl.uniform1f(glU.uCam, cam.on ? 1 : 0);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
   /** Yerdeki etiketler: ekran ortasına en yakın, birbirinden ≥ 70 px uzak en çok 7 şehir; tam altta karşı uç; katman adları */
   function thruLabels(proj, W, H) {
     const box = el.querySelector('.sar-gw'); if (!box || !enu) return;
-    const pick = [];
-    if (glTex >= 2) {
+    const pick = [], seen = glTex >= 2 && thru && rev.p > 0.5;   // etiketler cam açıldıktan sonra: katı zeminin üstünde yazı olmaz
+    if (seen) {
       const vis = [];
       cand.forEach(c => { const q = proj(c.v); if (q && q.x > 40 && q.x < W - 40 && q.y > 110 && q.y < H - 190) vis.push({ c, q, k: dot(c.v, B.f) }); });
       vis.sort((a, b) => b.k - a.k);
@@ -15352,21 +15380,22 @@ void main(){
       d.querySelector('small').textContent = o.c.sub;
       d.style.transform = `translate3d(${o.q.x.toFixed(1)}px,${o.q.y.toFixed(1)}px,0)`;
     });
-    const an = el.querySelector('.sar-anti'), qa = glTex >= 2 ? proj([0, 0, -1]) : null;
+    const an = el.querySelector('.sar-anti'), qa = seen ? proj([0, 0, -1]) : null;
     an.classList.toggle('off', !(qa && qa.x > 30 && qa.x < W - 30 && qa.y > 100 && qa.y < H - 170));
     if (qa) { an.style.transform = `translate3d(${qa.x.toFixed(1)}px,${qa.y.toFixed(1)}px,0)`; an.querySelector('small').textContent = anti && anti.sub || ''; }
     // Katman adları: bakış yönünün azimutunda, her kuşağın ortasında
     const az0 = Math.atan2(B.f[0], B.f[1]) * R2D;
     [['.sar-ly.m', 30], ['.sar-ly.oc', (DEP_OC + DEP_IC) / 2], ['.sar-ly.ic', 84]].forEach(([s, dep]) => {
-      const e2 = el.querySelector(s), q = glTex >= 2 ? proj(vec(-dep, az0)) : null, ok = q && q.x > 20 && q.x < W - 20 && q.y > 100 && q.y < H - 170;
+      const e2 = el.querySelector(s), q = seen ? proj(vec(-dep, az0)) : null, ok = q && q.x > 20 && q.x < W - 20 && q.y > 100 && q.y < H - 170;
       e2.classList.toggle('off', !ok); if (ok) e2.style.transform = `translate3d(${q.x.toFixed(1)}px,${q.y.toFixed(1)}px,0)`;
     });
   }
   /** Bakış çizgisinin kesiti: ortadaki yönün ufuk altı açısından tünelin boyu, en derin noktası ve geçtiği katmanlar */
   function thruCard() {
-    const dep = Math.asin(clamp(-B.f[2], -1, 1)) * R2D, on = glTex >= 2 && dep > 8;
+    const dep = Math.asin(clamp(-B.f[2], -1, 1)) * R2D, on = glTex >= 2 && dep > (thru ? 14 : 22);   // eşik aralığı: sınırda titremesin
     if (on !== thru) {
       thru = on; el.classList.toggle('thru', on);
+      if (on && rev.p < 0.05) { rev.c = B.f.slice(); vibrate([8, 30, 14]); }   // pencere baktığın yerden açılır
       if (on) setHint(tx('Dünya’nın içinden bakıyorsun', 'You are looking through the Earth'));
       else setHint(mode === 'drag' ? tx('Sürükleyerek bak · aşağı indir: Dünya’nın içinden', 'Drag to look · look down: through the Earth') : tx('Telefonu yere çevir: Dünya’nın içinden bak', 'Point your phone at the ground: look through the Earth'));
     }
@@ -15453,7 +15482,7 @@ void main(){
     el.setAttribute('aria-label', tx(`${o.label} gökyüzü`, `Sky over ${o.label}`));
     el.querySelector('.sar-t b').textContent = o.label;
     el.querySelector('.sar-t small').textContent = tx('Canlı · cihazda hesaplandı', 'Live · computed on this device');
-    cand = []; anti = null; thru = false; band = 0; el.classList.remove('thru'); glInit();
+    cand = []; anti = null; thru = false; band = 0; rev.p = 0; rev.t = 0; el.classList.remove('thru'); glInit(); camStart();
     startSensor(); calc(Date.now()); lastCalc = Date.now(); if (mode === 'wait') { const b0 = objs.find(x => x.id === 'moon'); yaw = (b0 && b0.alt > 0 ? b0.az : 180) * D2R; }
     setHint(tx('Gökyüzüne kaldır · yere çevir: Dünya’nın içinden bak', 'Raise to the sky · point down: look through the Earth'));
     el.hidden = false; el.classList.remove('out'); void el.offsetWidth; el.classList.add('on');
@@ -15461,7 +15490,7 @@ void main(){
     setTimeout(() => { const x = el.querySelector('[data-sar-x]'); if (open && x) x.focus({ preventScroll: true }); }, 300);
   }
   function close() {
-    if (!open) return; open = false; stopSensor(); vibrate(4);
+    if (!open) return; open = false; stopSensor(); camStop(); vibrate(4);
     el.classList.remove('on'); el.classList.add('out');
     setTimeout(() => { if (!open) { cancelAnimationFrame(raf); el.hidden = true; el.classList.remove('out'); } }, reduceMotion.matches ? 0 : 210);
     if (opener && document.contains(opener)) opener.focus({ preventScroll: true });
